@@ -1,6 +1,6 @@
 import {Alert, Modal} from 'antd'
 import {KakaoPostcodeEmbed} from 'react-daum-postcode'
-import type {Address} from './Address'
+import type {Address} from './Address.interface'
 import {toAddress} from './postcode'
 
 interface Props {

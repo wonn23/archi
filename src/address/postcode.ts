@@ -1,5 +1,5 @@
 import type {Address as PostcodeResult} from 'react-daum-postcode'
-import type {Address} from './Address'
+import type {Address} from './Address.interface'
 
 /** 법정동코드(10) + 대지 1/산 2 + 본번(4) + 부번(4). 지번을 읽을 수 없으면 null. */
 export function toPnu(bcode: string, jibunAddress: string): string | null {

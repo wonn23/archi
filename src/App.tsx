@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {useAddressPopup} from './address/AddressPopupProvider'
-import type {Address} from './address/Address'
+import type {Address} from './address/Address.interface'
 
 export default function App() {
   const openAddressPopup = useAddressPopup()

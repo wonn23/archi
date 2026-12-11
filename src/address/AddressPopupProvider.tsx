@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from 'react'
 import {AddressPopup} from './AddressPopup'
-import type {Address} from './Address'
+import type {Address} from './Address.interface'
 
 type OpenAddressPopup = () => Promise<Address | null>
 
