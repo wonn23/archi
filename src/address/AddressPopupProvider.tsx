@@ -1,12 +1,19 @@
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
-import { AddressPopup } from './AddressPopup'
-import type { Address } from './api'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
+import {AddressPopup} from './AddressPopup'
+import type {Address} from './Address'
 
 type OpenAddressPopup = () => Promise<Address | null>
 
 const AddressPopupContext = createContext<OpenAddressPopup | null>(null)
 
-export function AddressPopupProvider({ children }: { children: ReactNode }) {
+export function AddressPopupProvider({children}: {children: ReactNode}) {
   const [isOpen, setIsOpen] = useState(false)
   const resolveRef = useRef<((address: Address | null) => void) | null>(null)
 

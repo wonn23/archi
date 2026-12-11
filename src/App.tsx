@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { useAddressPopup } from './address/AddressPopupProvider'
-import type { Address } from './address/api'
+import {useState} from 'react'
+import {useAddressPopup} from './address/AddressPopupProvider'
+import type {Address} from './address/Address'
 
 export default function App() {
   const openAddressPopup = useAddressPopup()
@@ -12,8 +12,15 @@ export default function App() {
   }
 
   return (
-    <main style={{ maxWidth: 560, margin: '48px auto', padding: 16, fontFamily: 'system-ui, sans-serif' }}>
-      <button type="button" onClick={handleClick}>
+    <main
+      style={{
+        maxWidth: 560,
+        margin: '48px auto',
+        padding: 16,
+        fontFamily: 'system-ui, sans-serif',
+      }}
+    >
+      <button type='button' onClick={handleClick}>
         주소 검색
       </button>
       {address && (
