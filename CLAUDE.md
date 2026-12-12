@@ -14,13 +14,11 @@ ARCHI는 건축사가 클라이언트로부터 건축 의뢰를 받았을 때 �
 
 ## 기술 스택
 
-(예정) 표시는 아직 설치하지 않은 것이다. 해당 영역을 새로 작성할 때 이 라이브러리로 시작한다.
-
-- 공통: TypeScript, pnpm + Turborepo, fejl(예정)
-- api: NestJS, class-validator
+- 공통: TypeScript, pnpm + Turborepo
+- api: NestJS, class-validator, fejl
 - web: React, Vite, antd
-  - 스타일: 컴포넌트는 antd, 레이아웃·간격은 tailwindcss(예정)
-  - 상태: 서버 데이터는 tanstack query(예정), 클라이언트 UI 상태만 zustand(예정)
+  - 스타일: 컴포넌트는 antd, 레이아웃·간격은 tailwindcss
+  - 상태: 서버 데이터는 tanstack query, 클라이언트 UI 상태만 zustand
 
 사용하지 않는 기술: styled-components, redux, material ui
 
@@ -28,7 +26,6 @@ ARCHI는 건축사가 클라이언트로부터 건축 의뢰를 받았을 때 �
 
 ## 공통 규칙
 
-- 오류 처리는 fejl로 한다.
 - `packages/types`(`@archi/types`)에는 api·web이 주고받는 타입만 둔다. 빌드 없이 소스를 직접 가져가므로 런타임 코드를 넣지 않는다.
 - 환경변수는 저장소 루트의 `.env` 하나로 관리한다. 외부 API 키는 api에서만 쓰고 web에 노출하지 않는다.
 

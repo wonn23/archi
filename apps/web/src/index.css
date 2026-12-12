@@ -1,0 +1,4 @@
+/* preflight는 antd reset.css와 겹치므로 넣지 않고 theme·utilities만 쓴다. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
