@@ -16,6 +16,7 @@ ARCHI는 건축사가 클라이언트로부터 건축 의뢰를 받았을 때 �
 
 - 공통: TypeScript, pnpm + Turborepo
 - api: NestJS(Fastify), class-validator, fejl, Swagger
+  - DB: MariaDB, TypeORM(`@nestjs/typeorm`, 드라이버 `mysql2`)
 - web: React, Vite, antd
   - 스타일: 컴포넌트는 antd, 레이아웃·간격은 tailwindcss
   - 상태: 서버 데이터는 tanstack query, 클라이언트 UI 상태만 zustand
@@ -28,7 +29,6 @@ ARCHI는 건축사가 클라이언트로부터 건축 의뢰를 받았을 때 �
 
 - `packages/types`(`@archi/types`)에는 api·web이 주고받는 타입만 둔다. 빌드 없이 소스를 직접 가져가므로 런타임 코드를 넣지 않는다.
 - 앱 안의 다른 폴더 파일은 `@/`(각 앱의 `src/`)로 가져온다. 같은 폴더 파일만 `./`로 가져오고 `../`는 쓰지 않는다. 별칭은 각 앱 `tsconfig.json`의 `paths`에만 정의한다(Vite·vitest는 `resolve.tsconfigPaths`로, `nest build`는 Nest CLI가 읽는다).
-- 환경변수는 저장소 루트의 `.env` 하나로 관리한다. 외부 API 키 변수 이름에 `VITE_` 접두사를 붙이지 않는다. Vite는 이 접두사가 붙은 변수를 web 번들에 넣는다.
 
 ## 명령어
 
