@@ -3,7 +3,7 @@ import {Module} from '@nestjs/common'
 import {ConfigModule} from '@nestjs/config'
 import {LoggerModule} from 'nestjs-pino'
 import {AddressModule} from '@/address/address.module'
-import {DatabaseModule} from './database/database.module'
+import {DatabaseModule} from '@/database/database.module'
 
 @Module({
   imports: [
