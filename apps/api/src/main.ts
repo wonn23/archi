@@ -56,7 +56,7 @@ async function bootstrap() {
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('ARCHI API')
-    .setDescription('ARHCI API DOCUMENT')
+    .setDescription('ARCHI API DOCUMENT')
     .setVersion('1.0')
     .addBearerAuth(
       {
