@@ -27,11 +27,9 @@ ARCHI는 건축사가 클라이언트로부터 건축 의뢰를 받았을 때 �
 ## 공통 규칙
 
 - `packages/types`(`@archi/types`)에는 api·web이 주고받는 타입만 둔다. 빌드 없이 소스를 직접 가져가므로 런타임 코드를 넣지 않는다.
-- 환경변수는 저장소 루트의 `.env` 하나로 관리한다. 외부 API 키는 api에서만 쓰고 web에 노출하지 않는다.
+- 환경변수는 저장소 루트의 `.env` 하나로 관리한다. 외부 API 키 변수 이름에 `VITE_` 접두사를 붙이지 않는다. Vite는 이 접두사가 붙은 변수를 web 번들에 넣는다.
 
 ## 명령어
-
-루트에서 `pnpm dev`·`build`·`test`·`check-types`를 실행하면 turbo가 모든 패키지에 돌린다.
 
 ```sh
 pnpm --filter @archi/api exec vitest run src/address/juso.spec.ts   # 테스트 파일 하나
@@ -41,3 +39,11 @@ pnpm --filter @archi/api exec vitest run -t '테스트 이름'             # 이
 ## 관례
 
 코드 주석, 오류 메시지, 테스트 이름, 커밋 메시지는 한국어로 쓴다. 커밋은 `fix:`/`chore:` 같은 Conventional Commits 접두사를 붙이고, 본문에 이유를 적는다.
+
+## CLAUDE.md 관리
+
+- 각 CLAUDE.md는 200줄 미만으로 유지한다. 한 앱에만 해당하는 규칙은 `apps/<앱>/CLAUDE.md`에, 폴더가 아닌 파일 패턴(예: `**/*.spec.ts`)에 해당하는 규칙은 `.claude/rules/*.md`의 `paths:` 프런트매터로 둔다. 둘 다 해당 파일을 다룰 때만 불러온다.
+- `@경로` import는 쓰지 않는다. 가져온 파일은 세션 시작 때 전부 불러오므로 맥락이 줄지 않는다.
+- "기술 스택" 절은 개발자가 `package.json`을 열지 않고 스택을 파악하도록 둔 요약이다. 주요 라이브러리를 추가·교체·제거하는 커밋에서 이 절도 함께 고친다. 그 밖에는 코드에서 바로 보이는 사실을 다시 적지 않는다.
+- 지켰는지 코드로 확인할 수 있는 지시만 쓴다.
+- CLAUDE.md에 적힌 경로·명령·클래스 이름을 바꾸거나 지우는 커밋에서 CLAUDE.md도 함께 고친다.
