@@ -15,7 +15,7 @@ ARCHI는 건축사가 클라이언트로부터 건축 의뢰를 받았을 때 �
 ## 기술 스택
 
 - 공통: TypeScript, pnpm + Turborepo
-- api: NestJS, class-validator, fejl
+- api: NestJS(Fastify), class-validator, fejl, Swagger
 - web: React, Vite, antd
   - 스타일: 컴포넌트는 antd, 레이아웃·간격은 tailwindcss
   - 상태: 서버 데이터는 tanstack query, 클라이언트 UI 상태만 zustand

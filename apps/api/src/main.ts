@@ -1,13 +1,94 @@
-import 'reflect-metadata'
-import {ValidationPipe} from '@nestjs/common'
-import {NestFactory} from '@nestjs/core'
-import {AppModule} from './app.module'
+import {AppModule} from '@/app.module'
+import multipart, {ajvFilePlugin, type MultipartFile} from '@fastify/multipart'
+import {
+  ClassSerializerInterceptor,
+  Logger,
+  ValidationPipe,
+} from '@nestjs/common'
+import {ConfigService} from '@nestjs/config'
+import {NestFactory, Reflector} from '@nestjs/core'
+import {
+  FastifyAdapter,
+  type NestFastifyApplication,
+} from '@nestjs/platform-fastify'
+import {DocumentBuilder, OpenAPIObject, SwaggerModule} from '@nestjs/swagger'
+import morgan from 'morgan'
+import path from 'node:path'
+
+const FILE_SIZE_LIMIT = 50 * 1024 * 1024 // 50MB
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule)
+  const app = await NestFactory.create<NestFastifyApplication>(
+    AppModule,
+    new FastifyAdapter({
+      bodyLimit: FILE_SIZE_LIMIT, // multipart가 아닌 요청의 최대 크기
+      ajv: {
+        plugins: [ajvFilePlugin],
+      },
+    }),
+  )
+
+  const configService = app.get(ConfigService)
+
+  app.use(morgan('dev'))
+
+  // 필드와 파일을 req.body의 일반 객체로 넣어 @Body()와 DTO 검증으로 받는다.
+  // 필드 값은 모두 문자열이므로 숫자는 DTO에서 @Type(() => Number)로 변환한다.
+  await app.register(multipart, {
+    attachFieldsToBody: 'keyValues',
+    limits: {fileSize: FILE_SIZE_LIMIT},
+    async onFile(part: MultipartFile & {value?: unknown}) {
+      // keyValues 모드에서는 part.value가 body[필드 이름]이 된다.
+      // 스트림을 끝까지 읽어야 요청 처리가 이어진다.
+      part.value = {
+        filename: part.filename,
+        mimetype: part.mimetype,
+        buffer: await part.toBuffer(),
+      }
+    },
+  })
+
+  app.useStaticAssets({
+    root: path.join(__dirname, '../public'),
+  })
+
   app.setGlobalPrefix('api')
   app.useGlobalPipes(new ValidationPipe({transform: true, whitelist: true}))
+  app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)))
+
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('SELLER MAKERS API')
+    .setDescription('SELLER MAKERS API DOCUMENT')
+    .setVersion('1.0')
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+      },
+      'access-token',
+    )
+    .build()
+
+  const document: OpenAPIObject = SwaggerModule.createDocument(
+    app,
+    swaggerConfig,
+  )
+
+  document.security = [{'access-token': []}]
+
+  SwaggerModule.setup('document', app, document, {
+    swaggerOptions: {
+      persistAuthorization: true,
+      docExpansion: 'none',
+      filter: true,
+      showRequestDuration: true,
+    },
+  })
+
   await app.listen(process.env.PORT ?? 8000, '127.0.0.1')
+  const port = Number(configService.get('PORT')) || 8000
+  Logger.log(`Swagger API 문서 주소: http://localhost:${port}/document`)
 }
 
 void bootstrap()
