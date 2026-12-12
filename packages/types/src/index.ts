@@ -1,1 +1,1 @@
-export type {Address, AddressSearchResult} from './address'
+export type {Address, AddressSearchResult} from './address.js'
