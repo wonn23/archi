@@ -5,7 +5,7 @@ import {App as AntdApp, ConfigProvider} from 'antd'
 import koKR from 'antd/locale/ko_KR'
 import 'antd/dist/reset.css'
 import './index.css'
-import {AddressPopupProvider} from './address/AddressPopupProvider'
+import {AddressPopupProvider} from '@/address/AddressPopupProvider'
 import App from './App'
 
 const queryClient = new QueryClient()
