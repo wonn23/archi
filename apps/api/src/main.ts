@@ -1,10 +1,6 @@
 import {AppModule} from '@/app.module'
 import multipart, {ajvFilePlugin, type MultipartFile} from '@fastify/multipart'
-import {
-  ClassSerializerInterceptor,
-  Logger,
-  ValidationPipe,
-} from '@nestjs/common'
+import {ClassSerializerInterceptor, ValidationPipe} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
 import {NestFactory, Reflector} from '@nestjs/core'
 import {
@@ -12,7 +8,7 @@ import {
   type NestFastifyApplication,
 } from '@nestjs/platform-fastify'
 import {DocumentBuilder, OpenAPIObject, SwaggerModule} from '@nestjs/swagger'
-import morgan from 'morgan'
+import {Logger} from 'nestjs-pino'
 import path from 'node:path'
 
 const FILE_SIZE_LIMIT = 50 * 1024 * 1024 // 50MB
@@ -26,11 +22,13 @@ async function bootstrap() {
         plugins: [ajvFilePlugin],
       },
     }),
+    {bufferLogs: true}, // 로거가 연결되기 전 로그도 pino로 내보낸다
   )
 
-  const configService = app.get(ConfigService)
+  const logger = app.get(Logger)
+  app.useLogger(logger)
 
-  app.use(morgan('dev'))
+  const configService = app.get(ConfigService)
 
   // 필드와 파일을 req.body의 일반 객체로 넣어 @Body()와 DTO 검증으로 받는다.
   // 필드 값은 모두 문자열이므로 숫자는 DTO에서 @Type(() => Number)로 변환한다.
@@ -57,8 +55,8 @@ async function bootstrap() {
   app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)))
 
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('SELLER MAKERS API')
-    .setDescription('SELLER MAKERS API DOCUMENT')
+    .setTitle('ARCHI API')
+    .setDescription('ARHCI API DOCUMENT')
     .setVersion('1.0')
     .addBearerAuth(
       {
@@ -88,7 +86,7 @@ async function bootstrap() {
 
   await app.listen(process.env.PORT ?? 8000, '127.0.0.1')
   const port = Number(configService.get('PORT')) || 8000
-  Logger.log(`Swagger API 문서 주소: http://localhost:${port}/document`)
+  logger.log(`Swagger API 문서 주소: http://localhost:${port}/document`)
 }
 
 void bootstrap()
