@@ -1,27 +1,24 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react'
+import {createContext, useCallback, useContext, useRef, useState} from 'react'
+import type {Address} from '@archi/types'
 import {AddressPopup} from './AddressPopup'
-import type {Address} from './Address.interface'
+
+type ContextProviderProps = {
+  children: React.ReactNode
+}
 
 type OpenAddressPopup = () => Promise<Address | null>
 
 const AddressPopupContext = createContext<OpenAddressPopup | null>(null)
 
-export function AddressPopupProvider({children}: {children: ReactNode}) {
+export function AddressPopupProvider({children}: ContextProviderProps) {
   const [isOpen, setIsOpen] = useState(false)
   const resolveRef = useRef<((address: Address | null) => void) | null>(null)
 
-  const finish = useCallback((address: Address | null) => {
+  const finish = (address: Address | null) => {
     resolveRef.current?.(address)
     resolveRef.current = null
     setIsOpen(false)
-  }, [])
+  }
 
   const open = useCallback<OpenAddressPopup>(() => {
     resolveRef.current?.(null)
@@ -39,7 +36,6 @@ export function AddressPopupProvider({children}: {children: ReactNode}) {
   )
 }
 
-/** 팝업을 여는 함수를 준다. 선택하면 주소, 그냥 닫으면 null로 끝난다. */
 export function useAddressPopup(): OpenAddressPopup {
   const open = useContext(AddressPopupContext)
   if (!open) throw new Error('AddressPopupProvider 안에서 사용해야 합니다.')
