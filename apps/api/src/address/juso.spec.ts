@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest'
-import {JusoError, KeywordError, parse, toPnu} from './juso'
+import {JusoError, KeywordError} from '@/common/errors/address.error'
+import {parse, toPnu} from './juso'
 
 const ITEM = {admCd: '1121510500', mtYn: '0', lnbrMnnm: '870', lnbrSlno: '0'}
 

@@ -17,6 +17,9 @@ importers:
       '@archi/types':
         specifier: workspace:*
         version: link:../../packages/types
+      '@fastify/formbody':
+        specifier: ^9.0.2
+        version: 9.0.2
       '@fastify/multipart':
         specifier: ^10.1.10
         version: 10.1.10

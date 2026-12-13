@@ -1,9 +1,9 @@
 import {Module} from '@nestjs/common'
 import {AddressController} from './address.controller'
-import {JusoService} from './juso.service'
+import {AddressService} from './address.service'
 
 @Module({
   controllers: [AddressController],
-  providers: [JusoService],
+  providers: [AddressService],
 })
 export class AddressModule {}

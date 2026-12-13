@@ -1,8 +1,10 @@
 import {AppModule} from '@/app.module'
+import {FejlExceptionFilter} from '@/common/errors/fejl-exception.filter'
+import formbody from '@fastify/formbody'
 import multipart, {ajvFilePlugin, type MultipartFile} from '@fastify/multipart'
 import {ClassSerializerInterceptor, ValidationPipe} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
-import {NestFactory, Reflector} from '@nestjs/core'
+import {HttpAdapterHost, NestFactory, Reflector} from '@nestjs/core'
 import {
   FastifyAdapter,
   type NestFastifyApplication,
@@ -46,6 +48,9 @@ async function bootstrap() {
     },
   })
 
+  // 주소 검색 팝업(juso.go.kr)이 선택 결과를 form-urlencoded로 POST한다.
+  await app.register(formbody)
+
   app.useStaticAssets({
     root: path.join(__dirname, '../public'),
   })
@@ -53,6 +58,7 @@ async function bootstrap() {
   app.setGlobalPrefix('api')
   app.useGlobalPipes(new ValidationPipe({transform: true, whitelist: true}))
   app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)))
+  app.useGlobalFilters(new FejlExceptionFilter(app.get(HttpAdapterHost)))
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('ARCHI API')
