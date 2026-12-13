@@ -1,5 +1,13 @@
 import {Body, Controller, Get, Header, Post} from '@nestjs/common'
-import {ApiBadRequestResponse, ApiTags} from '@nestjs/swagger'
+import {
+  ApiBadGatewayResponse,
+  ApiBadRequestResponse,
+  ApiConsumes,
+  ApiOkResponse,
+  ApiOperation,
+  ApiProduces,
+  ApiTags,
+} from '@nestjs/swagger'
 import {AddressService} from './address.service'
 import {fromPopup, popupResultPage} from './utils/juso-popup'
 import {JusoPopupResultDto} from './dto/juso-popup-result.dto'
@@ -12,17 +20,31 @@ const POPUP_RETURN_PATH = '/api/addresses/popup'
 export class AddressController {
   constructor(private readonly address: AddressService) {}
 
-  /** 주소 검색 팝업 열기(web이 팝업 창으로 엶, HTML) */
   @Get('popup')
   @Header('Content-Type', 'text/html; charset=utf-8')
+  @ApiOperation({
+    summary: '주소 검색 팝업 열기',
+    description:
+      'web이 팝업 창으로 여는 페이지. 승인키와 returnUrl을 juso.go.kr 팝업 API로 POST하는 폼을 바로 제출하는 HTML을 돌려준다.',
+  })
+  @ApiProduces('text/html')
+  @ApiOkResponse({description: 'juso.go.kr 주소 검색 화면으로 넘어가는 HTML'})
+  @ApiBadGatewayResponse({description: '주소 검색 서버에 연결하지 못했습니다'})
   popupOpen(): string {
     return this.address.popupPage(POPUP_RETURN_PATH)
   }
 
-  /** 주소 검색 팝업 결과 수신(juso.go.kr이 호출, HTML) */
   @Post('popup')
   @Header('Content-Type', 'text/html; charset=utf-8')
-  @ApiBadRequestResponse({description: 'Bad Request'})
+  @ApiOperation({
+    summary: '주소 검색 팝업 결과 수신',
+    description:
+      'juso.go.kr 팝업이 선택 결과를 form-urlencoded로 POST한다. 결과를 PNU가 든 Address로 바꿔 팝업을 연 창에 postMessage로 보내고 창을 닫는 HTML을 돌려준다.',
+  })
+  @ApiConsumes('application/x-www-form-urlencoded')
+  @ApiProduces('text/html')
+  @ApiOkResponse({description: '주소를 postMessage로 보내고 창을 닫는 HTML'})
+  @ApiBadRequestResponse({description: '팝업 결과 형식이 올바르지 않음'})
   popupResult(@Body() result: JusoPopupResultDto): string {
     return popupResultPage(fromPopup(result))
   }
