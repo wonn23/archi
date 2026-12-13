@@ -5,8 +5,9 @@ import {App as AntdApp, ConfigProvider} from 'antd'
 import koKR from 'antd/locale/ko_KR'
 import 'antd/dist/reset.css'
 import './index.css'
-import {AddressPopupProvider} from '@/address/AddressPopupProvider'
 import App from './App'
+import ModalProvider from '@/components/ModalProvider'
+import {ReactQueryDevtools} from '@tanstack/react-query-devtools'
 
 const queryClient = new QueryClient()
 
@@ -15,9 +16,10 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <ConfigProvider locale={koKR}>
         <AntdApp>
-          <AddressPopupProvider>
+          <ModalProvider>
             <App />
-          </AddressPopupProvider>
+          </ModalProvider>
+          <ReactQueryDevtools initialIsOpen={false} />
         </AntdApp>
       </ConfigProvider>
     </QueryClientProvider>

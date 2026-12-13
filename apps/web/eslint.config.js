@@ -16,4 +16,8 @@ export default defineConfig(globalIgnores(['dist']), {
     pluginQuery.configs['flat/recommended'],
   ],
   languageOptions: {globals: globals.browser},
+  rules: {
+    // any를 허용한다.
+    '@typescript-eslint/no-explicit-any': 'off',
+  },
 })
