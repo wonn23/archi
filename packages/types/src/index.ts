@@ -1,1 +1,1 @@
-export type {Address, AddressSearchResult, JusoPopupMessage} from './address.ts'
+export type {Address, JusoPopupMessage} from './address.ts'
