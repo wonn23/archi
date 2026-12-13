@@ -1,14 +1,11 @@
-import {createContext, useCallback, useContext, useRef, useState} from 'react'
+import {useCallback, useRef, useState} from 'react'
 import type {Address} from '@archi/types'
 import {AddressPopup} from './AddressPopup'
+import {AddressPopupContext, type OpenAddressPopup} from './useAddressPopup'
 
 type ContextProviderProps = {
   children: React.ReactNode
 }
-
-type OpenAddressPopup = () => Promise<Address | null>
-
-const AddressPopupContext = createContext<OpenAddressPopup | null>(null)
 
 export function AddressPopupProvider({children}: ContextProviderProps) {
   const [isOpen, setIsOpen] = useState(false)
@@ -34,10 +31,4 @@ export function AddressPopupProvider({children}: ContextProviderProps) {
       {isOpen && <AddressPopup onFinish={finish} />}
     </AddressPopupContext.Provider>
   )
-}
-
-export function useAddressPopup(): OpenAddressPopup {
-  const open = useContext(AddressPopupContext)
-  if (!open) throw new Error('AddressPopupProvider 안에서 사용해야 합니다.')
-  return open
 }

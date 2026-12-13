@@ -20,6 +20,7 @@ ARCHI는 건축사가 클라이언트로부터 건축 의뢰를 받았을 때 �
 - web: React, Vite, antd
   - 스타일: 컴포넌트는 antd, 레이아웃·간격은 tailwindcss
   - 상태: 서버 데이터는 tanstack query, 클라이언트 UI 상태만 zustand
+  - lint: ESLint(typescript-eslint, react-hooks, react-refresh, tanstack query).
 
 사용하지 않는 기술: styled-components, redux, material ui
 

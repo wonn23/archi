@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {useAddressPopup} from '@/address/AddressPopupProvider'
+import {useAddressPopup} from '@/address/useAddressPopup'
 import type {Address} from '@archi/types'
 
 export default function App() {
