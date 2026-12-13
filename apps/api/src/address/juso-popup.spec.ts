@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {fromPopup, type JusoPopupResult, popupResultPage} from './juso-popup'
+import {fromPopup, type JusoPopupResult, popupOpenPage, popupResultPage} from './juso-popup'
 
 const RESULT: JusoPopupResult = {
   roadAddrPart1: '서울특별시 종로구 세종대로 209',
@@ -35,6 +35,20 @@ describe('popupResultPage', () => {
   it('결과 페이지는 주소 안의 태그로 스크립트가 닫히지 않게 한다', () => {
     const html = popupResultPage(fromPopup({...RESULT, bdNm: '</script><b>'}))
     expect(html).not.toContain('</script><b>')
+    expect(html.match(/<\/script>/g)).toHaveLength(1)
+  })
+})
+
+describe('popupOpenPage', () => {
+  it('승인키와 returnUrl 경로를 담아 juso.go.kr에 폼을 제출한다', () => {
+    const html = popupOpenPage('TEST_KEY', '/api/addresses/popup')
+    expect(html).toContain('"https://business.juso.go.kr/addrlink/addrLinkUrl.do"')
+    expect(html).toContain('"confmKey":"TEST_KEY"')
+    expect(html).toContain('location.origin + "/api/addresses/popup"')
+  })
+
+  it('승인키 안의 태그로 스크립트가 닫히지 않게 한다', () => {
+    const html = popupOpenPage('</script><b>', '/api/addresses/popup')
     expect(html.match(/<\/script>/g)).toHaveLength(1)
   })
 })
