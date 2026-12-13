@@ -1,7 +1,7 @@
 import {JusoError} from '@/common/errors/address.error'
 import {Injectable} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
-import {popupOpenPage} from './juso-popup'
+import {popupOpenPage} from './utils/juso-popup'
 
 @Injectable()
 export class AddressService {

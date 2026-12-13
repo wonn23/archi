@@ -1,5 +1,5 @@
 import {IsString, Matches} from 'class-validator'
-import type {JusoPopupResult} from '../juso-popup'
+import type {JusoPopupResult} from '@/address/utils/juso-popup'
 
 /** juso.go.kr 팝업이 returnUrl로 POST하는 선택 결과(form-urlencoded). 쓰지 않는 필드는 버린다. */
 export class JusoPopupResultDto implements JusoPopupResult {

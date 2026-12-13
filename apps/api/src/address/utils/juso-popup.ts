@@ -1,19 +1,14 @@
 /** 주소기반산업지원서비스 팝업 API의 결과 페이지와 결과 변환. */
 import type {Address, JusoPopupMessage} from '@archi/types'
-import {toAddress} from './juso'
+import {toAddress, type JusoItem} from './juso'
 
-/** 팝업이 returnUrl로 POST하는 필드 중 Address에 쓰는 것. */
-export interface JusoPopupResult {
+/**
+ * 팝업이 returnUrl로 POST하는 필드 중 Address에 쓰는 것.
+ * 검색 API 항목(JusoItem)과 같고, 도로명주소만 본문·참고항목으로 나뉘어 온다.
+ */
+export interface JusoPopupResult extends Omit<JusoItem, 'roadAddr'> {
   roadAddrPart1: string
   roadAddrPart2: string
-  jibunAddr: string
-  zipNo: string
-  bdNm: string
-  bdMgtSn: string
-  admCd: string
-  mtYn: string
-  lnbrMnnm: string
-  lnbrSlno: string
 }
 
 export function fromPopup(result: JusoPopupResult): Address {

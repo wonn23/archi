@@ -1,7 +1,7 @@
 import {Body, Controller, Get, Header, Post} from '@nestjs/common'
 import {ApiBadRequestResponse, ApiTags} from '@nestjs/swagger'
 import {AddressService} from './address.service'
-import {fromPopup, popupResultPage} from './juso-popup'
+import {fromPopup, popupResultPage} from './utils/juso-popup'
 import {JusoPopupResultDto} from './dto/juso-popup-result.dto'
 
 // juso.go.kr이 선택 결과를 POST하는 경로(아래 popupResult).

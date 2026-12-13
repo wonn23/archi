@@ -1,5 +1,10 @@
 import {describe, expect, it} from 'vitest'
-import {fromPopup, type JusoPopupResult, popupOpenPage, popupResultPage} from './juso-popup'
+import {
+  fromPopup,
+  type JusoPopupResult,
+  popupOpenPage,
+  popupResultPage,
+} from './utils/juso-popup'
 
 const RESULT: JusoPopupResult = {
   roadAddrPart1: '서울특별시 종로구 세종대로 209',
@@ -27,7 +32,9 @@ describe('fromPopup', () => {
   })
 
   it('참고항목이 없으면 도로명주소 뒤에 공백을 붙이지 않는다', () => {
-    expect(fromPopup({...RESULT, roadAddrPart2: ''}).roadAddress).toBe('서울특별시 종로구 세종대로 209')
+    expect(fromPopup({...RESULT, roadAddrPart2: ''}).roadAddress).toBe(
+      '서울특별시 종로구 세종대로 209',
+    )
   })
 })
 
@@ -42,7 +49,9 @@ describe('popupResultPage', () => {
 describe('popupOpenPage', () => {
   it('승인키와 returnUrl 경로를 담아 juso.go.kr에 폼을 제출한다', () => {
     const html = popupOpenPage('TEST_KEY', '/api/addresses/popup')
-    expect(html).toContain('"https://business.juso.go.kr/addrlink/addrLinkUrl.do"')
+    expect(html).toContain(
+      '"https://business.juso.go.kr/addrlink/addrLinkUrl.do"',
+    )
     expect(html).toContain('"confmKey":"TEST_KEY"')
     expect(html).toContain('location.origin + "/api/addresses/popup"')
   })
