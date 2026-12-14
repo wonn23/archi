@@ -1,6 +1,6 @@
 import {MakeErrorClass} from 'fejl'
 
-/** 키·네트워크·응답 형식 등 주소 검색 서버 쪽 오류. */
-export class JusoError extends MakeErrorClass('주소 검색 서버에 연결하지 못했습니다', {
-  statusCode: 502,
+/** juso.go.kr 팝업 승인키 환경변수(JUSO_GO_KR_POPUP_KEY)가 없음. */
+export class JusoConfigError extends MakeErrorClass('JUSO_GO_KR_POPUP_KEY가 설정되지 않았습니다', {
+  statusCode: 500,
 }) {}

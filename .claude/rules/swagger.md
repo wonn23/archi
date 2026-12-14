@@ -40,7 +40,7 @@ export class AddressController {
   })
   @ApiProduces('text/html')
   @ApiOkResponse({description: 'juso.go.kr 주소 검색 화면으로 넘어가는 HTML'})
-  @ApiBadGatewayResponse({description: '주소 검색 서버에 연결하지 못했습니다'})
+  @ApiInternalServerErrorResponse({description: 'JUSO_GO_KR_POPUP_KEY가 설정되지 않았습니다'})
   popupOpen(): string {
     // ...
   }
