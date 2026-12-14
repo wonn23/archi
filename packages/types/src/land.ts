@@ -36,3 +36,31 @@ export interface LandCharacteristic {
   lastUpdtDt: string // 데이터기준일자
 }
 
+
+/** 저촉여부코드. 1 포함, 2 저촉, 3 접합. */
+export type LandUseConflict = '1' | '2' | '3'
+
+/** 토지이용계획 조회 요청(POST /api/land-use-plans). */
+export interface LandUsePlansQuery {
+  /** 필지고유번호(19자리) */
+  pnu: string
+  /** 저촉여부코드. 없으면 모든 저촉여부의 계획을 돌려준다. */
+  cnflcAt?: LandUseConflict
+}
+
+/** 브이월드 토지이용계획 한 건(필지에 걸린 용도지역·지구·구역 하나). 조회 응답(POST /api/land-use-plans)의 항목. */
+export interface LandUsePlan {
+  pnu: string
+  ldCode: string // 법정동코드
+  ldCodeNm: string // 법정동명
+  regstrSeCode: string // 대장구분코드
+  regstrSeCodeNm: string // 대장구분명
+  mnnmSlno: string // 지번
+  manageNo: string // 도면번호
+  cnflcAt: LandUseConflict // 저촉여부코드
+  cnflcAtNm: string // 저촉여부
+  prposAreaDstrcCode: string // 용도지역지구코드
+  prposAreaDstrcCodeNm: string // 용도지역지구명
+  registDt: string // 등록일자
+  lastUpdtDt: string // 데이터기준일자
+}

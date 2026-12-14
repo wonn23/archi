@@ -4,13 +4,19 @@ import {
 } from '@/common/errors/vworld.error'
 import {Injectable} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
-import type {LandCharacteristic, LandCharacteristicsQuery} from '@archi/types'
+import type {
+  LandCharacteristic,
+  LandCharacteristicsQuery,
+  LandUsePlan,
+  LandUsePlansQuery,
+} from '@archi/types'
 import {NotFound} from 'fejl'
 import {
   landCharacteristicsUrl,
   latestLandCharacteristic,
   parseLandCharacteristics,
 } from './utils/land-characteristics'
+import {landUsePlansUrl, parseLandUsePlans} from './utils/land-use-plans'
 
 @Injectable()
 export class VworldService {
@@ -21,22 +27,30 @@ export class VworldService {
     query: LandCharacteristicsQuery,
   ): Promise<LandCharacteristic> {
     const url = landCharacteristicsUrl(query, this.key(), this.domain())
-    // 원본 예외에는 키가 든 URL이 담길 수 있어 버리고 HTTP 상태만 로그에 남긴다.
-    const response = await fetch(url).catch(() => null)
-    VworldConnectionError.assert(response?.ok, undefined, {
-      status: response?.status,
-    })
-    const body = await response.json().catch(() => null)
+    const body = await this.fetchJson(url)
     const latest = latestLandCharacteristic(parseLandCharacteristics(body))
     NotFound.assert(latest, '토지특성 정보를 찾을 수 없습니다')
     return latest
   }
 
-  /** 토지이용계획속성조회(getLandUseAttr): 필지에 걸린 용도지역·지구·구역 등 토지이용계획. */
-  getLandUsePlan() {}
+  /** 토지이용계획속성조회(getLandUseAttr): 필지에 걸린 용도지역·지구·구역 등 토지이용계획. 없으면 빈 배열. */
+  async getLandUsePlans(query: LandUsePlansQuery): Promise<LandUsePlan[]> {
+    const url = landUsePlansUrl(query, this.key(), this.domain())
+    return parseLandUsePlans(await this.fetchJson(url))
+  }
 
   /** 토지임야목록조회(ladfrlList): 필지의 토지(임야)대장 목록. */
   getLandForestRegisterList() {}
+
+  /** 응답 본문을 JSON으로 읽는다. JSON이 아니면 null을 돌려 파서가 VworldResponseError로 던지게 한다. */
+  private async fetchJson(url: string): Promise<unknown> {
+    // 원본 예외에는 키가 든 URL이 담길 수 있어 버리고 HTTP 상태만 로그에 남긴다.
+    const response = await fetch(url).catch(() => null)
+    VworldConnectionError.assert(response?.ok, undefined, {
+      status: response?.status,
+    })
+    return response.json().catch(() => null)
+  }
 
   private key(): string {
     const key = this.config.get<string>('VWORLD_KR_KEY')
