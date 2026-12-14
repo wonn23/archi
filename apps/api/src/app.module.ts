@@ -29,10 +29,10 @@ import {AppController} from './app.controller'
         customSuccessMessage: (req, res, time) =>
           `${req.method} ${req.url} ${res.statusCode} ${time}ms`,
         // 배포 플랫폼이 몇 초마다 보내는 상태 확인 요청은 정상 응답일 때 남기지 않는다. 실패(5xx)는 예외 필터가 기록한다.
-        // 미들웨어 안의 req.url에서는 전역 접두사(/api)가 빠질 수 있어, 원래 주소(originalUrl)로 비교한다.
+        // 미들웨어 안의 req.url은 바뀔 수 있어, 원래 주소(originalUrl)로 비교한다.
         autoLogging: {
           ignore: (req: IncomingMessage & {originalUrl?: string}) =>
-            (req.originalUrl ?? req.url) === '/api/health',
+            (req.originalUrl ?? req.url) === '/',
         },
       },
     }),

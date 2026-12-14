@@ -1,7 +1,11 @@
 import {AppModule} from '@/app.module'
 import {FejlExceptionFilter} from '@/common/errors/fejl-exception.filter'
 import multipart, {ajvFilePlugin, type MultipartFile} from '@fastify/multipart'
-import {ClassSerializerInterceptor, ValidationPipe} from '@nestjs/common'
+import {
+  ClassSerializerInterceptor,
+  RequestMethod,
+  ValidationPipe,
+} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
 import {HttpAdapterHost, NestFactory, Reflector} from '@nestjs/core'
 import {
@@ -51,7 +55,8 @@ async function bootstrap() {
     root: path.join(__dirname, '../public'),
   })
 
-  app.setGlobalPrefix('api')
+  // 서버 주소(/)로 들어오면 동작 중 문구를 보여 주도록 루트 경로는 /api 접두사에서 뺀다.
+  app.setGlobalPrefix('api', {exclude: [{path: '/', method: RequestMethod.GET}]})
   app.useGlobalPipes(new ValidationPipe({transform: true, whitelist: true}))
   app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)))
   app.useGlobalFilters(new FejlExceptionFilter(app.get(HttpAdapterHost)))
