@@ -1,0 +1,20 @@
+import type {LandUseLawsQuery} from '@archi/types'
+import {ApiProperty} from '@nestjs/swagger'
+import {ArrayNotEmpty, IsArray, Matches} from 'class-validator'
+
+/** 토지이용규제 법령정보 조회 요청. */
+export class LandUseLawsQueryDto implements LandUseLawsQuery {
+  @ApiProperty({description: '시군구코드(5자리). PNU 앞 5자리.', example: '26290'})
+  @Matches(/^\d{5}$/, {message: '시군구코드는 5자리 숫자여야 합니다'})
+  areaCd: string
+
+  // 포털에는 쉼표로 이어 보내므로 쉼표가 섞이지 않도록 영문 대문자·숫자만 받는다.
+  @ApiProperty({
+    description: '지역지구코드 목록. 토지이용계획 조회의 prposAreaDstrcCode.',
+    example: ['UQA122', 'UOA110'],
+  })
+  @IsArray()
+  @ArrayNotEmpty({message: '지역지구코드를 하나 이상 넣어야 합니다'})
+  @Matches(/^[A-Z0-9]+$/, {each: true, message: '지역지구코드는 영문 대문자와 숫자여야 합니다'})
+  ucodeList: string[]
+}

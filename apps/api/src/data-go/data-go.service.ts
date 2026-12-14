@@ -1,0 +1,43 @@
+import {
+  DataGoConfigError,
+  DataGoConnectionError,
+} from '@/common/errors/data-go.error'
+import {Injectable} from '@nestjs/common'
+import {ConfigService} from '@nestjs/config'
+import type {LandUseLaw, LandUseLawsQuery} from '@archi/types'
+import {assertNoGatewayError, decodeBody, parseXml} from './utils/data-go'
+import {landUseLawsUrl, parseLandUseLaws} from './utils/land-use-laws'
+
+@Injectable()
+export class DataGoService {
+  constructor(private readonly config: ConfigService) {}
+
+  /** 토지이용규제 법령정보(DTluLawInfo): 시군구의 지역지구별로 토지이용을 규제하는 법령·조례 조문. */
+  async getLandUseLaws(query: LandUseLawsQuery): Promise<LandUseLaw[]> {
+    return parseLandUseLaws(await this.fetchXml(landUseLawsUrl(query, this.key())))
+  }
+
+  /** 응답 본문을 charset에 맞게 디코딩해 XML로 읽는다. XML이 아니면 null을 돌려 파서가 DataGoResponseError로 던지게 한다. */
+  private async fetchXml(url: string): Promise<unknown> {
+    // 원본 예외에는 키가 든 URL이 담길 수 있어 버린다.
+    const response = await fetch(url).catch(() => null)
+    DataGoConnectionError.assert(response)
+    const text = await response
+      .arrayBuffer()
+      .then((bytes) => decodeBody(bytes, response.headers.get('content-type')))
+      .catch(() => '')
+    const doc = parseXml(text)
+    // 인증키 오류는 HTTP 403과 함께 본문에 사유가 온다. 그 사유를 먼저 보여 주고, 나머지 HTTP 오류는 상태만 로그에 남긴다.
+    assertNoGatewayError(doc)
+    DataGoConnectionError.assert(response.ok, undefined, {
+      status: response.status,
+    })
+    return doc
+  }
+
+  private key(): string {
+    const key = this.config.get<string>('DATA_GO_KR_KEY')
+    DataGoConfigError.assert(key)
+    return key
+  }
+}

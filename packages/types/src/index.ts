@@ -8,3 +8,4 @@ export type {
   LandUsePlan,
   LandUsePlansQuery,
 } from './land.ts'
+export type {LandUseLaw, LandUseLawsQuery} from './land-use-regulation.ts'
