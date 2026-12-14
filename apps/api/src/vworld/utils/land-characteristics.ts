@@ -1,6 +1,9 @@
 /** 브이월드 토지특성속성조회(getLandCharacteristics) 요청 주소와 응답 해석. */
 import type {LandCharacteristic, LandCharacteristicsQuery} from '@archi/types'
-import {VworldResponseError, VworldResultError} from '@/common/errors/vworld.error'
+import {
+  VworldResponseError,
+  VworldResultError,
+} from '@/common/errors/vworld.error'
 import {maxBy} from 'lodash'
 
 export const LAND_CHARACTERISTICS_URL =
@@ -37,7 +40,8 @@ export function landCharacteristicsUrl(
 }
 
 export function parseLandCharacteristics(body: unknown): LandCharacteristic[] {
-  const result = (body as LandCharacteristicsResponse | null)?.landCharacteristicss
+  const result = (body as LandCharacteristicsResponse | null)
+    ?.landCharacteristicss
   VworldResponseError.assert(result)
   // 오류 응답은 field 없이 resultCode(INCORRECT_KEY 등)·resultMsg만 온다. 조회 결과가 없으면 totalCount가 0이다.
   VworldResultError.assert(

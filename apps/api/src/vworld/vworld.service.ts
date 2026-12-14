@@ -1,4 +1,7 @@
-import {VworldConfigError, VworldConnectionError} from '@/common/errors/vworld.error'
+import {
+  VworldConfigError,
+  VworldConnectionError,
+} from '@/common/errors/vworld.error'
 import {Injectable} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
 import type {LandCharacteristic, LandCharacteristicsQuery} from '@archi/types'
@@ -20,7 +23,9 @@ export class VworldService {
     const url = landCharacteristicsUrl(query, this.key(), this.domain())
     // 원본 예외에는 키가 든 URL이 담길 수 있어 버리고 HTTP 상태만 로그에 남긴다.
     const response = await fetch(url).catch(() => null)
-    VworldConnectionError.assert(response?.ok, undefined, {status: response?.status})
+    VworldConnectionError.assert(response?.ok, undefined, {
+      status: response?.status,
+    })
     const body = await response.json().catch(() => null)
     const latest = latestLandCharacteristic(parseLandCharacteristics(body))
     NotFound.assert(latest, '토지특성 정보를 찾을 수 없습니다')
@@ -41,6 +46,11 @@ export class VworldService {
 
   /** 키 발급 때 등록한 서비스 URL. 키가 도메인에 묶여 있으면 필요하다. */
   private domain(): string | undefined {
-    return this.config.get<string>('VWORLD_KR_DOMAIN') || undefined
+    const domain = this.config.get<string>('VWORLD_KR_DOMAIN')
+    VworldConfigError.assert(
+      domain,
+      'VWORLD_KR_DOMAIN 환경변수가 설정되지 않았습니다',
+    )
+    return domain
   }
 }
