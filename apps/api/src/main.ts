@@ -86,8 +86,8 @@ async function bootstrap() {
     },
   })
 
-  await app.listen(process.env.PORT ?? 8000, '0.0.0.0')
   const port = Number(configService.get('PORT')) || 8000
+  await app.listen(port ?? 8000, '0.0.0.0')
   logger.log(`Swagger API 문서 주소: http://localhost:${port}/document`)
 }
 
