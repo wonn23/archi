@@ -7,6 +7,8 @@ import {ConfigService} from '@nestjs/config'
 import type {
   LandCharacteristic,
   LandCharacteristicsQuery,
+  LandRegister,
+  LandRegistersQuery,
   LandUsePlan,
   LandUsePlansQuery,
 } from '@archi/types'
@@ -16,6 +18,11 @@ import {
   latestLandCharacteristic,
   parseLandCharacteristics,
 } from './utils/land-characteristics'
+import {
+  landRegistersUrl,
+  latestLandRegister,
+  parseLandRegisters,
+} from './utils/land-registers'
 import {landUsePlansUrl, parseLandUsePlans} from './utils/land-use-plans'
 
 @Injectable()
@@ -39,8 +46,14 @@ export class VworldService {
     return parseLandUsePlans(await this.fetchJson(url))
   }
 
-  /** 토지임야목록조회(ladfrlList): 필지의 토지(임야)대장 목록. */
-  getLandForestRegisterList() {}
+  /** 토지임야목록조회(ladfrlList): 필지의 토지(임야)대장 기록. 면적·지목·소유구분·축척. */
+  async getLandRegister(query: LandRegistersQuery): Promise<LandRegister> {
+    const url = landRegistersUrl(query, this.key(), this.domain())
+    const body = await this.fetchJson(url)
+    const latest = latestLandRegister(parseLandRegisters(body))
+    NotFound.assert(latest, '토지임야 정보를 찾을 수 없습니다')
+    return latest
+  }
 
   /** 응답 본문을 JSON으로 읽는다. JSON이 아니면 null을 돌려 파서가 VworldResponseError로 던지게 한다. */
   private async fetchJson(url: string): Promise<unknown> {

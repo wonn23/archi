@@ -64,3 +64,28 @@ export interface LandUsePlan {
   registDt: string // 등록일자
   lastUpdtDt: string // 데이터기준일자
 }
+
+/** 토지임야 조회 요청(POST /api/land-registers). */
+export interface LandRegistersQuery {
+  /** 필지고유번호(19자리) */
+  pnu: string
+}
+
+/** 브이월드 토지(임야)대장 한 건. 조회 응답(POST /api/land-registers). 브이월드는 숫자도 문자열로 보낸다. */
+export interface LandRegister {
+  pnu: string
+  ldCode: string // 법정동코드
+  ldCodeNm: string // 법정동명
+  mnnmSlno: string // 지번
+  regstrSeCode: string // 대장구분코드
+  regstrSeCodeNm: string // 대장구분명
+  lndcgrCode: string // 지목코드
+  lndcgrCodeNm: string // 지목명
+  lndpclAr: string // 면적(㎡)
+  posesnSeCode: string // 소유구분코드
+  posesnSeCodeNm: string // 소유구분명
+  cnrsPsnCo: string // 소유(공유)인수(명)
+  ladFrtlSc: string // 축척구분코드
+  ladFrtlScNm: string // 축척구분명
+  lastUpdtDt: string // 데이터기준일자
+}
