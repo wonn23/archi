@@ -2,3 +2,8 @@
 @layer theme, base, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
+
+/* 법령 별표의 글자 그림 표를 칸에 맞춰 그리는 고정폭 한글 글꼴(font-law). 글꼴 파일은 main.tsx에서 d2coding 패키지로 불러온다. */
+@theme {
+  --font-law: 'D2Coding', ui-monospace, monospace;
+}
