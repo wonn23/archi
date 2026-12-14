@@ -4,9 +4,24 @@ import {
 } from '@/common/errors/data-go.error'
 import {Injectable} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
-import type {LandUseLaw, LandUseLawsQuery} from '@archi/types'
+import type {
+  LandUseActivitiesQuery,
+  LandUseActivity,
+  LandUseLaw,
+  LandUseLawsQuery,
+  LandUseRegulation,
+  LandUseRegulationsQuery,
+} from '@archi/types'
 import {assertNoGatewayError, decodeBody, parseXml} from './utils/data-go'
+import {
+  landUseActivitiesUrl,
+  parseLandUseActivities,
+} from './utils/land-use-activities'
 import {landUseLawsUrl, parseLandUseLaws} from './utils/land-use-laws'
+import {
+  landUseRegulationsUrl,
+  parseLandUseRegulations,
+} from './utils/land-use-regulations'
 
 @Injectable()
 export class DataGoService {
@@ -15,6 +30,22 @@ export class DataGoService {
   /** 토지이용규제 법령정보(DTluLawInfo): 시군구의 지역지구별로 토지이용을 규제하는 법령·조례 조문. */
   async getLandUseLaws(query: LandUseLawsQuery): Promise<LandUseLaw[]> {
     return parseLandUseLaws(await this.fetchXml(landUseLawsUrl(query, this.key())))
+  }
+
+  /** 토지이용규제 행위제한정보(DTarLandUseInfo): 시군구의 지역지구별 토지이용행위 가능여부. */
+  async getLandUseRegulations(
+    query: LandUseRegulationsQuery,
+  ): Promise<LandUseRegulation[]> {
+    const url = landUseRegulationsUrl(query, this.key())
+    return parseLandUseRegulations(await this.fetchXml(url))
+  }
+
+  /** 토지이용행위 조회(DTsearchLunCd): 행위제한정보 조회에 넘길 토지이용행위명 검색. */
+  async getLandUseActivities(
+    query: LandUseActivitiesQuery,
+  ): Promise<LandUseActivity[]> {
+    const url = landUseActivitiesUrl(query, this.key())
+    return parseLandUseActivities(await this.fetchXml(url))
   }
 
   /** 응답 본문을 charset에 맞게 디코딩해 XML로 읽는다. XML이 아니면 null을 돌려 파서가 DataGoResponseError로 던지게 한다. */

@@ -11,7 +11,14 @@ export const DATA_GO_BASE_URL = 'https://apis.data.go.kr/1613000'
 const NO_DATA = '3'
 
 /** 한 건만 와도 배열로 읽을 태그의 경로. */
-const ARRAY_PATHS = new Set(['response.body.items.item'])
+const ARRAY_PATHS = new Set([
+  'response.body.items.item',
+  'response.body.items.item.actRegList',
+  'response.body.items.item.actRegList.QNODE_CONDS',
+  'response.body.items.item.actRegList.QNODE_CONDS.RNUM',
+  'response.body.items.item.actRegList.luInfoList',
+  'response.body.items.QnodeCond',
+])
 
 const parser = new XMLParser({
   // 코드('03651' 등)의 앞자리 0이 사라지지 않도록 값을 모두 문자열로 둔다.
