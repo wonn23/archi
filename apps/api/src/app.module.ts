@@ -4,6 +4,7 @@ import {ConfigModule} from '@nestjs/config'
 import {LoggerModule} from 'nestjs-pino'
 import {AddressModule} from '@/address/address.module'
 import {DatabaseModule} from '@/database/database.module'
+import {VworldModule} from '@/vworld/vworld.module'
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import {DatabaseModule} from '@/database/database.module'
     }),
     DatabaseModule,
     AddressModule,
+    VworldModule,
   ],
 })
 export class AppModule {}

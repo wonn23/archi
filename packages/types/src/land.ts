@@ -1,0 +1,38 @@
+/** 토지특성 조회 요청(POST /api/land-characteristics). */
+export interface LandCharacteristicsQuery {
+  /** 필지고유번호(19자리) */
+  pnu: string
+  /** 기준연도(YYYY). 없으면 가장 최근 연도의 기록을 돌려준다. */
+  stdrYear?: string
+}
+
+/** 브이월드 토지특성 한 건. 조회 응답(POST /api/land-characteristics). 브이월드는 숫자도 문자열로 보낸다. */
+export interface LandCharacteristic {
+  pnu: string
+  ladSn: string // 토지일련번호
+  ldCode: string // 법정동코드
+  ldCodeNm: string // 법정동명
+  regstrSeCode: string // 대장구분코드
+  regstrSeCodeNm: string // 대장구분명
+  mnnmSlno: string // 지번
+  stdrYear: string // 기준연도
+  stdrMt: string // 기준월
+  lndcgrCode: string // 지목코드
+  lndcgrCodeNm: string // 지목명
+  lndpclAr: string // 토지면적(㎡)
+  prposArea1: string // 용도지역코드1
+  prposArea1Nm: string // 용도지역명1
+  prposArea2: string // 용도지역코드2
+  prposArea2Nm: string // 용도지역명2
+  ladUseSittn: string // 토지이용상황코드
+  ladUseSittnNm: string // 토지이용상황명
+  tpgrphHgCode: string // 지형높이코드
+  tpgrphHgCodeNm: string // 지형높이명
+  tpgrphFrmCode: string // 지형형상코드
+  tpgrphFrmCodeNm: string // 지형형상명
+  roadSideCode: string // 도로접면코드
+  roadSideCodeNm: string // 도로접면명
+  pblntfPclnd: string // 공시지가(원/㎡)
+  lastUpdtDt: string // 데이터기준일자
+}
+

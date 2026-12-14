@@ -1,0 +1,46 @@
+import {VworldConfigError, VworldConnectionError} from '@/common/errors/vworld.error'
+import {Injectable} from '@nestjs/common'
+import {ConfigService} from '@nestjs/config'
+import type {LandCharacteristic, LandCharacteristicsQuery} from '@archi/types'
+import {NotFound} from 'fejl'
+import {
+  landCharacteristicsUrl,
+  latestLandCharacteristic,
+  parseLandCharacteristics,
+} from './utils/land-characteristics'
+
+@Injectable()
+export class VworldService {
+  constructor(private readonly config: ConfigService) {}
+
+  /** 토지특성속성조회: 필지의 면적·지목·용도지역·지형·공시지가 중 가장 최근 기록. */
+  async getLandCharacteristics(
+    query: LandCharacteristicsQuery,
+  ): Promise<LandCharacteristic> {
+    const url = landCharacteristicsUrl(query, this.key(), this.domain())
+    // 원본 예외에는 키가 든 URL이 담길 수 있어 버리고 HTTP 상태만 로그에 남긴다.
+    const response = await fetch(url).catch(() => null)
+    VworldConnectionError.assert(response?.ok, undefined, {status: response?.status})
+    const body = await response.json().catch(() => null)
+    const latest = latestLandCharacteristic(parseLandCharacteristics(body))
+    NotFound.assert(latest, '토지특성 정보를 찾을 수 없습니다')
+    return latest
+  }
+
+  /** 토지이용계획속성조회(getLandUseAttr): 필지에 걸린 용도지역·지구·구역 등 토지이용계획. */
+  getLandUsePlan() {}
+
+  /** 토지임야목록조회(ladfrlList): 필지의 토지(임야)대장 목록. */
+  getLandForestRegisterList() {}
+
+  private key(): string {
+    const key = this.config.get<string>('VWORLD_KR_KEY')
+    VworldConfigError.assert(key)
+    return key
+  }
+
+  /** 키 발급 때 등록한 서비스 URL. 키가 도메인에 묶여 있으면 필요하다. */
+  private domain(): string | undefined {
+    return this.config.get<string>('VWORLD_KR_DOMAIN') || undefined
+  }
+}
