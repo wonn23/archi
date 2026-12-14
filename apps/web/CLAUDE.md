@@ -14,10 +14,10 @@
    단일 데이터 조회: `useUserQuery`,`usePostDetailQuery`
    목록 데이터 조회: `useUsersQuery`,`usePostsQuery`
    무한 스크롤 조회: `useInfinitePostsQuery`
-   조건부/필터 조회: `useUserByIdQuer`
+   조건부/필터 조회: `useUserByIdQuery`
 
 2. 데이터 변경
-   `use + [동사] +[대상] Mutation` 형태를 사용ㅎ나다. 어떤 변경 작업인지 명확히 드러낸다.
+   `use + [동사] +[대상] Mutation` 형태를 사용한다. 어떤 변경 작업인지 명확히 드러낸다.
 
    예시
    생성: `useCreatePostMutation`, `useAddCommentMutation`
