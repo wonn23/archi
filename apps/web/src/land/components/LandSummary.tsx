@@ -1,11 +1,12 @@
 import type {Address} from '@archi/types'
-import {Card, Statistic, Tag} from 'antd'
+import {Button, Card, Flex, Statistic, Tag} from 'antd'
 import type {FunctionComponent} from 'react'
 import {formatNumber} from '@/land/landFormat'
 import {
   useLandCharacteristicQuery,
   useLandUsePlansQuery,
 } from '@/land/land.queries'
+import {DownloadOutlined} from '@ant-design/icons'
 
 interface LandSummaryProps {
   address: Address
@@ -30,17 +31,29 @@ const LandSummary: FunctionComponent<LandSummaryProps> = ({address}) => {
 
   return (
     <div className='flex flex-col gap-4'>
-      <div className='flex flex-col gap-1'>
-        <div className='text-xl font-semibold text-gray-900'>
-          {address.roadAddress || address.jibunAddress}
+      <Flex justify='space-between' align='center'>
+        <div className='flex flex-col gap-1'>
+          <div className='text-xl font-semibold text-gray-900'>
+            {address.roadAddress || address.jibunAddress}
+          </div>
+          <div className='flex flex-wrap items-center gap-2 text-sm text-gray-500'>
+            {address.roadAddress && <span>{address.jibunAddress}</span>}
+            <Tag color={address.pnu ? 'blue' : 'error'}>
+              PNU {address.pnu ?? '확인할 수 없음'}
+            </Tag>
+          </div>
         </div>
-        <div className='flex flex-wrap items-center gap-2 text-sm text-gray-500'>
-          {address.roadAddress && <span>{address.jibunAddress}</span>}
-          <Tag color={address.pnu ? 'blue' : 'error'}>
-            PNU {address.pnu ?? '확인할 수 없음'}
-          </Tag>
-        </div>
-      </div>
+        <Button
+          size='large'
+          color='green'
+          variant='solid'
+          iconPlacement='end'
+          icon={<DownloadOutlined />}
+          className='font-semibold shadow-md transition-transform hover:-translate-y-0.5 hover:shadow-lg'
+        >
+          Excel
+        </Button>
+      </Flex>
       <div className='grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6'>
         {stats.map((stat) => (
           <Card key={stat.title} size='small'>
