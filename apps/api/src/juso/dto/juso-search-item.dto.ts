@@ -90,4 +90,10 @@ export class JusoSearchItemDto implements JusoSearchItem {
     example: '청운효자동주민센터',
   })
   hemdNm?: string
+
+  @ApiProperty({
+    description: '필지고유번호(PNU 19자리). admCd·mtYn·lnbrMnnm·lnbrSlno로 서버가 계산한다',
+    example: '1111011900100010068',
+  })
+  pnu: string
 }

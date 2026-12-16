@@ -66,12 +66,12 @@ interface JusoSearchResponse {
       errorCode: string
       errorMessage: string
     }
-    juso?: JusoSearchItemDto[]
+    juso?: Omit<JusoSearchItemDto, 'pnu'>[]
   }
 }
 
 /** 웹에 내려줄 주소 항목 필드. 원본의 나머지 필드(rn·emdNo 등)는 버린다. */
-const ITEM_KEYS: (keyof JusoSearchItemDto)[] = [
+const ITEM_KEYS: (keyof Omit<JusoSearchItemDto, 'pnu'>)[] = [
   'roadAddr',
   'roadAddrPart1',
   'roadAddrPart2',
@@ -118,6 +118,9 @@ export const toJusoSearchResult = (res: unknown): JusoSearchResultDto => {
     totalCount: Number(common.totalCount),
     currentPage: Number(common.currentPage),
     countPerPage: Number(common.countPerPage),
-    items: juso.map((item) => pick(item, ITEM_KEYS) as JusoSearchItemDto),
+    items: juso.map((item) => ({
+      ...(pick(item, ITEM_KEYS) as Omit<JusoSearchItemDto, 'pnu'>),
+      pnu: toPnu(item),
+    })),
   }
 }

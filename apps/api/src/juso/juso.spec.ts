@@ -73,6 +73,12 @@ describe('toJusoSearchResult', () => {
     expect(item).not.toHaveProperty('emdNo')
   })
 
+  it('각 주소 항목에 PNU를 계산해 싣는다', () => {
+    const [item] = toJusoSearchResult({results: {common, juso: [juso]}}).items
+
+    expect(item.pnu).toBe('1144012700115950000')
+  })
+
   it('결과가 없으면 빈 목록을 돌려준다', () => {
     const result = toJusoSearchResult({
       results: {common: {...common, totalCount: '0'}, juso: []},
