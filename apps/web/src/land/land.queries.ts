@@ -14,7 +14,7 @@ import type {
 } from '@archi/types'
 import {useQuery} from '@tanstack/react-query'
 import {uniq} from './landFormat'
-import {postApi} from '@/lib/api'
+import {getApi} from '@/lib/api'
 
 // 조회는 외부 API 응답이 바뀌지 않는 한 같은 결과라, 실패해도 다시 묻지 않고 바로 오류를 보여 준다.
 const RETRY = false
@@ -23,7 +23,7 @@ export function useLandCharacteristicQuery(pnu: string | null) {
   return useQuery({
     queryKey: ['land-characteristics', pnu],
     queryFn: () =>
-      postApi<LandCharacteristic>('/api/land-characteristics', {
+      getApi<LandCharacteristic>('/api/land-characteristics', {
         pnu: pnu!,
       } satisfies LandCharacteristicsQuery),
     enabled: !!pnu,
@@ -37,7 +37,7 @@ export function useLandUsePlansQuery(pnu: string | null) {
   return useQuery({
     queryKey: ['land-use-plans', pnu],
     queryFn: () =>
-      postApi<LandUsePlan[]>('/api/land-use-plans', {
+      getApi<LandUsePlan[]>('/api/land-use-plans', {
         pnu: pnu!,
       } satisfies LandUsePlansQuery),
     enabled: !!pnu,
@@ -51,7 +51,7 @@ export function useLandRegisterQuery(pnu: string | null) {
   return useQuery({
     queryKey: ['land-registers', pnu],
     queryFn: () =>
-      postApi<LandRegister>('/api/land-registers', {
+      getApi<LandRegister>('/api/land-registers', {
         pnu: pnu!,
       } satisfies LandRegistersQuery),
     enabled: !!pnu,
@@ -78,7 +78,7 @@ export function useLandUseLawsQuery(
   return useQuery({
     queryKey: ['land-use-laws', areaCd, ucodeList],
     queryFn: () =>
-      postApi<LandUseLaw[]>('/api/land-use-laws', {
+      getApi<LandUseLaw[]>('/api/land-use-laws', {
         areaCd: areaCd!,
         ucodeList: ucodeList!,
       } satisfies LandUseLawsQuery),
@@ -97,7 +97,7 @@ export function useLandUseRegulationsQuery(
   return useQuery({
     queryKey: ['land-use-regulations', areaCd, ucodeList, landUseNm],
     queryFn: () =>
-      postApi<LandUseRegulation[]>('/api/land-use-regulations', {
+      getApi<LandUseRegulation[]>('/api/land-use-regulations', {
         areaCd: areaCd!,
         ucodeList: ucodeList!,
         landUseNm,
@@ -112,7 +112,7 @@ export function useLandUseActivitiesQuery(landUseNm: string) {
   return useQuery({
     queryKey: ['land-use-activities', landUseNm],
     queryFn: () =>
-      postApi<LandUseActivity[]>('/api/land-use-activities', {
+      getApi<LandUseActivity[]>('/api/land-use-activities', {
         landUseNm,
       } satisfies LandUseActivitiesQuery),
     enabled: !!landUseNm,

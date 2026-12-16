@@ -9,6 +9,7 @@ import {
   Min,
 } from 'class-validator'
 import type {JusoSearchRequest} from '@archi/types'
+import {Type} from 'class-transformer'
 
 /**
  * juso.go.kr 주소 검색 API 요청. 승인키(confmKey)와 응답 형식(resultType)은 서버가 정하므로 받지 않는다.
@@ -24,6 +25,7 @@ export class JusoSearchRequestDto implements JusoSearchRequest {
     default: 1,
     example: 1,
   })
+  @Type(() => Number)
   @IsInt()
   @Min(1)
   currentPage: number
@@ -33,6 +35,7 @@ export class JusoSearchRequestDto implements JusoSearchRequest {
     default: 10,
     example: 10,
   })
+  @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(100)

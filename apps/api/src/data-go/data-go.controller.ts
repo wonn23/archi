@@ -1,5 +1,5 @@
 import type {LandUseActivity, LandUseLaw, LandUseRegulation} from '@archi/types'
-import {Body, Controller, HttpCode, Post} from '@nestjs/common'
+import {Controller, Get, Query} from '@nestjs/common'
 import {
   ApiBadGatewayResponse,
   ApiBadRequestResponse,
@@ -24,8 +24,7 @@ const BAD_GATEWAY =
 export class DataGoController {
   constructor(private readonly dataGoService: DataGoService) {}
 
-  @Post('/land-use-laws')
-  @HttpCode(200)
+  @Get('/land-use-laws')
   @ApiOperation({
     summary: '토지이용규제 법령정보 조회',
     description:
@@ -35,12 +34,11 @@ export class DataGoController {
   @ApiBadRequestResponse({description: '시군구코드·지역지구코드 형식이 올바르지 않음'})
   @ApiInternalServerErrorResponse({description: 'DATA_GO_KR_KEY가 설정되지 않았습니다'})
   @ApiBadGatewayResponse({description: BAD_GATEWAY})
-  async getLandUseLaws(@Body() dto: LandUseLawsQueryDto): Promise<LandUseLaw[]> {
+  async getLandUseLaws(@Query() dto: LandUseLawsQueryDto): Promise<LandUseLaw[]> {
     return this.dataGoService.getLandUseLaws(dto)
   }
 
-  @Post('/land-use-regulations')
-  @HttpCode(200)
+  @Get('/land-use-regulations')
   @ApiOperation({
     summary: '토지이용규제 행위제한정보 조회',
     description:
@@ -51,13 +49,12 @@ export class DataGoController {
   @ApiInternalServerErrorResponse({description: 'DATA_GO_KR_KEY가 설정되지 않았습니다'})
   @ApiBadGatewayResponse({description: BAD_GATEWAY})
   async getLandUseRegulations(
-    @Body() dto: LandUseRegulationsQueryDto,
+    @Query() dto: LandUseRegulationsQueryDto,
   ): Promise<LandUseRegulation[]> {
     return this.dataGoService.getLandUseRegulations(dto)
   }
 
-  @Post('/land-use-activities')
-  @HttpCode(200)
+  @Get('/land-use-activities')
   @ApiOperation({
     summary: '토지이용행위 검색',
     description:
@@ -68,7 +65,7 @@ export class DataGoController {
   @ApiInternalServerErrorResponse({description: 'DATA_GO_KR_KEY가 설정되지 않았습니다'})
   @ApiBadGatewayResponse({description: BAD_GATEWAY})
   async getLandUseActivities(
-    @Body() dto: LandUseActivitiesQueryDto,
+    @Query() dto: LandUseActivitiesQueryDto,
   ): Promise<LandUseActivity[]> {
     return this.dataGoService.getLandUseActivities(dto)
   }

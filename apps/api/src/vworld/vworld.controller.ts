@@ -1,5 +1,5 @@
 import type {LandCharacteristic, LandRegister, LandUsePlan} from '@archi/types'
-import {Body, Controller, HttpCode, Post} from '@nestjs/common'
+import {Controller, Get, Query} from '@nestjs/common'
 import {
   ApiBadGatewayResponse,
   ApiBadRequestResponse,
@@ -22,8 +22,7 @@ import {VworldService} from './vworld.service'
 export class VworldController {
   constructor(private readonly vworldService: VworldService) {}
 
-  @Post('/land-characteristics')
-  @HttpCode(200)
+  @Get('/land-characteristics')
   @ApiOperation({
     summary: '토지특성 조회',
     description:
@@ -38,13 +37,12 @@ export class VworldController {
       '브이월드 서버에 연결하지 못했습니다 / 브이월드 응답 형식이 올바르지 않습니다 / 브이월드가 오류로 응답했습니다(브이월드가 보낸 메시지와 코드로 바뀜)',
   })
   async getLandCharacteristics(
-    @Body() dto: LandCharacteristicsQueryDto,
+    @Query() dto: LandCharacteristicsQueryDto,
   ): Promise<LandCharacteristic> {
     return this.vworldService.getLandCharacteristics(dto)
   }
 
-  @Post('/land-use-plans')
-  @HttpCode(200)
+  @Get('/land-use-plans')
   @ApiOperation({
     summary: '토지이용계획 조회',
     description:
@@ -58,13 +56,12 @@ export class VworldController {
       '브이월드 서버에 연결하지 못했습니다 / 브이월드 응답 형식이 올바르지 않습니다 / 브이월드가 오류로 응답했습니다(브이월드가 보낸 메시지와 코드로 바뀜)',
   })
   async getLandUsePlans(
-    @Body() dto: LandUsePlansQueryDto,
+    @Query() dto: LandUsePlansQueryDto,
   ): Promise<LandUsePlan[]> {
     return this.vworldService.getLandUsePlans(dto)
   }
 
-  @Post('/land-registers')
-  @HttpCode(200)
+  @Get('/land-registers')
   @ApiOperation({
     summary: '토지임야 조회',
     description:
@@ -79,7 +76,7 @@ export class VworldController {
       '브이월드 서버에 연결하지 못했습니다 / 브이월드 응답 형식이 올바르지 않습니다 / 브이월드가 오류로 응답했습니다(브이월드가 보낸 메시지와 코드로 바뀜)',
   })
   async getLandRegister(
-    @Body() dto: LandRegistersQueryDto,
+    @Query() dto: LandRegistersQueryDto,
   ): Promise<LandRegister> {
     return this.vworldService.getLandRegister(dto)
   }

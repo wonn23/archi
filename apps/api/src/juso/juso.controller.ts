@@ -1,6 +1,6 @@
 import {JusoSearchRequestDto} from '@/juso/dto/juso-search-request.dto'
 import {JusoSearchResultDto} from '@/juso/dto/juso-search-result.dto'
-import {Body, Controller, Get, Header, Post} from '@nestjs/common'
+import {Body, Controller, Get, Header, Post, Query} from '@nestjs/common'
 import {
   ApiBadGatewayResponse,
   ApiBadRequestResponse,
@@ -23,7 +23,7 @@ const POPUP_RETURN_PATH = '/api/addresses/popup'
 export class JusoController {
   constructor(private readonly juso: JusoService) {}
 
-  @Post('search')
+  @Get('search')
   @ApiOperation({
     summary: '주소 검색',
     description:
@@ -37,7 +37,7 @@ export class JusoController {
   @ApiBadGatewayResponse({
     description: 'juso.go.kr 서버에 연결하지 못했습니다',
   })
-  search(@Body() request: JusoSearchRequestDto) {
+  search(@Query() request: JusoSearchRequestDto) {
     return this.juso.search(request)
   }
 
