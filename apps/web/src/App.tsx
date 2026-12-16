@@ -43,9 +43,7 @@ export default function App() {
     <div className='min-h-screen bg-gray-50'>
       <header className='border-b border-gray-200 bg-white'>
         <div className='mx-auto flex max-w-6xl items-center gap-3 px-6 py-4'>
-          <div className='flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-lg font-bold text-white'>
-            A
-          </div>
+          <img src='/favicon.png' alt='ARCHI' className='h-9 w-9 rounded-lg' />
           <div>
             <div className='text-lg font-bold leading-tight text-gray-900'>
               ARCHI
