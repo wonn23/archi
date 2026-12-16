@@ -1,39 +1,91 @@
-import {SearchOutlined} from '@ant-design/icons'
+import {CloseOutlined, SearchOutlined} from '@ant-design/icons'
 import {AutoComplete, AutoCompleteProps, Button, Input, Space} from 'antd'
 import {FunctionComponent} from 'react'
 
 interface AddressSearchProps {
-  /** 고른 주소. 없으면 안내 문구를 보여 준다. */
+  /** 입력 중인 검색어 또는 고른 주소. */
   value?: string
   onChange: (keyword: string) => void
-  onSearch: () => void
+  onSearch: (keyword: string) => void
   recentKeywords: string[]
+  onRemoveKeyword: (keyword: string) => void
+  onClearKeywords: () => void
 }
 
-/** 주소 검색 팝업을 여는 입력칸. 직접 입력하지 않고, 칸이나 버튼을 누르면 팝업이 열린다. */
+/** 대지 검색 입력칸. 최근 검색어를 고르면 바로 검색한다. */
 const AddressSearch: FunctionComponent<AddressSearchProps> = ({
   value,
   onChange,
   onSearch,
   recentKeywords,
+  onRemoveKeyword,
+  onClearKeywords,
 }) => {
   const options: AutoCompleteProps['options'] = recentKeywords.map(
     (keyword) => ({
       value: keyword,
+      label: (
+        <div className='flex items-center justify-between gap-2'>
+          <span className='truncate'>{keyword}</span>
+          <Button
+            type='text'
+            size='small'
+            icon={<CloseOutlined />}
+            aria-label={`${keyword} 기록 삭제`}
+            onClick={(e) => {
+              // 항목 클릭(검색)까지 전달되지 않게 한다.
+              e.stopPropagation()
+              onRemoveKeyword(keyword)
+            }}
+          />
+        </div>
+      ),
     }),
   )
   return (
     <Space.Compact block size='large'>
-      <AutoComplete options={options} className='w-full'>
+      <AutoComplete
+        className='w-full'
+        value={value}
+        options={options}
+        // 직접 입력하고 Enter를 눌렀을 때 첫 번째 기록이 대신 선택되지 않게 한다.
+        defaultActiveFirstOption={false}
+        onChange={onChange}
+        onSelect={onSearch}
+        popupRender={(menu) => (
+          <>
+            {menu}
+            {recentKeywords.length > 0 && (
+              <div className='flex justify-end'>
+                <Button
+                  type='link'
+                  size='small'
+                  // 입력칸의 포커스를 유지해 클릭 전에 목록이 닫히지 않게 한다.
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={onClearKeywords}
+                >
+                  전체 삭제
+                </Button>
+              </div>
+            )}
+          </>
+        )}
+      >
         <Input
-          value={value}
           prefix={<SearchOutlined />}
           placeholder='도로명 또는 지번으로 대지를 검색하세요'
-          onChange={(e) => onChange(e.target.value)}
-          onPressEnter={onSearch}
+          onPressEnter={(e) => {
+            // 목록에서 항목을 고르는 Enter는 onSelect가 처리한다. 여기서도 검색하면 입력하다 만 값이 기록에 남는다.
+            const input = e.currentTarget
+            const activeId = input.getAttribute('aria-activedescendant')
+            const isPicking =
+              input.getAttribute('aria-expanded') === 'true' &&
+              document.getElementById(activeId ?? '') !== null
+            if (!isPicking) onSearch(input.value)
+          }}
         />
       </AutoComplete>
-      <Button type='primary' onClick={onSearch}>
+      <Button type='primary' onClick={() => onSearch(value ?? '')}>
         주소 검색
       </Button>
     </Space.Compact>
