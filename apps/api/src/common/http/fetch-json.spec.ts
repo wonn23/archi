@@ -9,6 +9,14 @@ function stubFetch(impl: () => Promise<unknown>) {
   vi.stubGlobal('fetch', vi.fn(impl))
 }
 
+/** fetch가 던지는 모양의 예외. message와 cause에 키가 든 URL이 담긴다. */
+function networkFailure(): Error {
+  const cause = Object.assign(new Error(`connect ECONNREFUSED ${URL_WITH_KEY}`), {
+    code: 'ECONNREFUSED',
+  })
+  return new TypeError(`fetch failed: ${URL_WITH_KEY}`, {cause})
+}
+
 /** 던져진 오류를 잡아 돌려준다. 던지지 않으면 테스트가 실패한다. */
 async function catchError(promise: Promise<unknown>): Promise<Error> {
   try {
@@ -32,15 +40,46 @@ describe('fetchJson', () => {
     )
   })
 
-  it('네트워크 예외가 나면 연결 오류를 던지고 상태는 붙이지 않는다', async () => {
+  it('네트워크 예외가 나면 연결 오류를 던지고 원인 분류를 붙인다', async () => {
     stubFetch(async () => {
-      throw new Error(`fetch failed: ${URL_WITH_KEY}`)
+      throw networkFailure()
     })
 
     const error = await catchError(fetchJson(URL_WITH_KEY, JusoConnectionError))
 
     expect(error).toBeInstanceOf(JusoConnectionError)
-    expect(error).toMatchObject({statusCode: 502, status: undefined})
+    expect(error).toMatchObject({
+      statusCode: 502,
+      reason: 'TypeError',
+      code: 'ECONNREFUSED',
+    })
+    expect(error).not.toHaveProperty('status')
+  })
+
+  it('응답이 없어 시간이 초과되면 TimeoutError로 분류한다', async () => {
+    stubFetch(async () => {
+      throw new DOMException('The operation timed out.', 'TimeoutError')
+    })
+
+    const error = await catchError(fetchJson(URL_WITH_KEY, JusoConnectionError))
+
+    expect(error).toBeInstanceOf(JusoConnectionError)
+    expect(error).toMatchObject({reason: 'TimeoutError'})
+  })
+
+  it('호출할 때 타임아웃 신호를 함께 넘긴다', async () => {
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({}),
+    }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await fetchJson(URL_WITH_KEY, JusoConnectionError)
+
+    expect(fetchMock).toHaveBeenCalledWith(URL_WITH_KEY, {
+      signal: expect.any(AbortSignal),
+    })
   })
 
   it('HTTP 오류 상태면 연결 오류를 던지고 상태를 오류에 붙인다', async () => {
@@ -54,7 +93,7 @@ describe('fetchJson', () => {
 
   it('연결 오류의 메시지·속성·스택에 인증키가 남지 않는다', async () => {
     stubFetch(async () => {
-      throw new Error(`fetch failed: ${URL_WITH_KEY}`)
+      throw networkFailure()
     })
 
     const error = await catchError(fetchJson(URL_WITH_KEY, JusoConnectionError))
