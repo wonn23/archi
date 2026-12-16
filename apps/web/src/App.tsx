@@ -8,6 +8,10 @@ import {QueryState} from '@/land/components/QueryState'
 import type {Address} from '@archi/types'
 import {App as AntdApp, Button, Card, Empty} from 'antd'
 import {useState} from 'react'
+import _ from 'lodash'
+
+const ADDRESS_STORAGE_KEY = 'address-search-history'
+const MAX_HISTORY = 5
 
 export default function App() {
   const [keyword, setKeyword] = useState('')
@@ -20,6 +24,7 @@ export default function App() {
   const [searchLandUseName, setSearchLandUseName] = useState('')
   const [isAddressSearchOpen, setIsAddressSearchOpen] = useState(false)
   const [address, setAddress] = useState<Address | null>(null)
+  const [history, setHistory] = useState([])
   const {message} = AntdApp.useApp()
   const jusoQuery = useSearchJusoQuery({
     keyword: searchKeyword,
@@ -31,7 +36,23 @@ export default function App() {
   })
   const {data, isFetching, isError, refetch} = jusoQuery
 
+  const keywordList = JSON.parse(
+    localStorage.getItem(ADDRESS_STORAGE_KEY) ?? '[]',
+  )
   const handleSearchKeyword = () => {
+    if (!_.isEmpty(keywordList)) {
+      setHistory(keywordList)
+    }
+
+    if (keyword.trim()) {
+      // 다시 검색한 검색어는 맨 뒤(최신)로 옮기고, 5개를 넘으면 오래된 것부터 버린다.
+      const nextKeywordList = _.takeRight(
+        [..._.without(_.uniq(keywordList), keyword), keyword],
+        MAX_HISTORY,
+      )
+      localStorage.setItem(ADDRESS_STORAGE_KEY, JSON.stringify(nextKeywordList))
+    }
+
     try {
       // 실패한 검색을 같은 검색어로 다시 누르면 queryKey가 같아 요청이 나가지 않으므로 직접 다시 조회한다.
       if (isError && keyword === searchKeyword && pagination.current === 1) {
@@ -94,6 +115,7 @@ export default function App() {
               value={keyword}
               onChange={handleChangeKeyword}
               onSearch={handleSearchKeyword}
+              recentKeywords={history}
             />
             <div>
               <div className='text-base font-semibold text-gray-900'>
