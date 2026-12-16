@@ -1,5 +1,8 @@
+import {JusoSearchRequestDto} from '@/juso/dto/juso-search-request.dto'
+import {JusoSearchResultDto} from '@/juso/dto/juso-search-result.dto'
 import {Body, Controller, Get, Header, Post} from '@nestjs/common'
 import {
+  ApiBadGatewayResponse,
   ApiBadRequestResponse,
   ApiConsumes,
   ApiInternalServerErrorResponse,
@@ -8,9 +11,9 @@ import {
   ApiProduces,
   ApiTags,
 } from '@nestjs/swagger'
+import {JusoPopupResultDto} from './dto/juso-popup-result.dto'
 import {JusoService} from './juso.service'
 import {fromPopup, popupResultPage} from './utils/juso-popup'
-import {JusoPopupResultDto} from './dto/juso-popup-result.dto'
 
 // juso.go.kr이 선택 결과를 POST하는 경로(아래 popupResult).
 const POPUP_RETURN_PATH = '/api/addresses/popup'
@@ -19,6 +22,24 @@ const POPUP_RETURN_PATH = '/api/addresses/popup'
 @Controller('addresses')
 export class JusoController {
   constructor(private readonly juso: JusoService) {}
+
+  @Post('search')
+  @ApiOperation({
+    summary: '주소 검색',
+    description:
+      '검색어로 juso.go.kr 주소 검색 API를 호출해 도로명·지번 주소 목록을 돌려준다.',
+  })
+  @ApiOkResponse({type: JusoSearchResultDto})
+  @ApiBadRequestResponse({description: '요청 형식이 올바르지 않음'})
+  @ApiInternalServerErrorResponse({
+    description: 'JUSO_GO_KR_POPUP_KEY가 설정되지 않았습니다',
+  })
+  @ApiBadGatewayResponse({
+    description: 'juso.go.kr 서버에 연결하지 못했습니다',
+  })
+  search(@Body() request: JusoSearchRequestDto) {
+    return this.juso.search(request)
+  }
 
   @Get('popup')
   @Header('Content-Type', 'text/html; charset=utf-8')
@@ -29,7 +50,9 @@ export class JusoController {
   })
   @ApiProduces('text/html')
   @ApiOkResponse({description: 'juso.go.kr 주소 검색 화면으로 넘어가는 HTML'})
-  @ApiInternalServerErrorResponse({description: 'JUSO_GO_KR_POPUP_KEY가 설정되지 않았습니다'})
+  @ApiInternalServerErrorResponse({
+    description: 'JUSO_GO_KR_POPUP_KEY가 설정되지 않았습니다',
+  })
   popupOpen(): string {
     return this.juso.popupPage(POPUP_RETURN_PATH)
   }

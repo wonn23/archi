@@ -38,7 +38,8 @@
     }
   }
   ```
-- 외부 API 호출의 원본 예외(`fetch` 실패 등) 메시지는 클라이언트로 넘기지도, 오류 객체에 붙이지도 않는다. 요청 URL에 API 키가 들어 있을 수 있다. 외부 API 응답 본문의 오류 메시지는 요청 URL을 담지 않으므로 그대로 보여 준다.
+- 외부 API 호출의 원본 예외(`fetch` 실패 등) 메시지는 클라이언트로 넘기지도, 오류 객체에 붙이지도, 로그에 남기지도 않는다. 요청 URL에 API 키가 들어 있을 수 있다. 외부 API 응답 본문의 오류 메시지는 요청 URL을 담지 않으므로 그대로 보여 준다.
+- juso처럼 새로 붙이는 외부 API는 `@/common/http/fetch-json`의 `fetchJson(url, <출처>ConnectionError)`로 호출한다. 원본 예외를 잡는 곳은 이 헬퍼뿐이라 서비스에는 `try/catch`도 `.catch`도 두지 않는다. vworld·data-go는 아직 서비스 안에서 같은 처리를 한다.
 - 응답에는 보일 필요가 없고 원인을 찾는 데만 필요한 값(HTTP 상태 등)은 `assert`의 세 번째 인자로 오류 객체에 붙인다. 전역 예외 필터가 5xx 오류를 기록할 때 메시지 뒤에 함께 적고, 응답에는 싣지 않는다.
   ```ts
   VworldConnectionError.assert(response?.ok, undefined, {status: response?.status})
