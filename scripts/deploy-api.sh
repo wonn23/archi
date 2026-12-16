@@ -94,9 +94,9 @@ ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "
 "
 
 step '상태 확인'
-# DB 접속(실패 시 최대 5번 재시도)까지 끝나야 포트가 열리므로 30초까지 기다린다.
+# DB 접속(실패 시 최대 5번 재시도)까지 끝나야 포트가 열리므로 90초까지 기다린다.
 if ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "
-  for i in \$(seq 1 30); do
+  for i in \$(seq 1 90); do
     curl -fs -o /dev/null http://127.0.0.1:$DEPLOY_PORT/ && exit 0
     sleep 1
   done
@@ -105,5 +105,5 @@ if ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "
   printf '\n\033[1;32m✔ 배포 완료 (%s)\033[0m\n' "$COMMIT"
 else
   ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "pm2 logs '$APP_NAME' --lines 40 --nostream" || true
-  fail "30초 안에 http://127.0.0.1:$DEPLOY_PORT/ 가 응답하지 않습니다. 위 로그를 확인해 주세요."
+  fail "90초 안에 http://127.0.0.1:$DEPLOY_PORT/ 가 응답하지 않습니다. 위 로그를 확인해 주세요."
 fi
