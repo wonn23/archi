@@ -3,8 +3,9 @@ import AddressTable from '@/address/components/AddressTable'
 import {useSearchJusoQuery} from '@/address/juso.queris'
 import LandInfoCollapse from '@/land/components/LandInfoCollapse'
 import LandSummary from '@/land/components/LandSummary'
+import {QueryState} from '@/land/components/QueryState'
 import type {Address} from '@archi/types'
-import {App as AntdApp, Card, Empty} from 'antd'
+import {App as AntdApp, Button, Card, Empty} from 'antd'
 import {useState} from 'react'
 
 export default function App() {
@@ -14,9 +15,10 @@ export default function App() {
     current: 1,
     pageSize: 10,
   })
+  const [isAddressSearchOpen, setIsAddressSearchOpen] = useState(false)
   const [address, setAddress] = useState<Address | null>(null)
   const {message} = AntdApp.useApp()
-  const {data, isLoading, isError, error} = useSearchJusoQuery({
+  const jusoQuery = useSearchJusoQuery({
     keyword: searchKeyword,
     currentPage: pagination.current,
     countPerPage: pagination.pageSize,
@@ -24,10 +26,16 @@ export default function App() {
     firstSort: 'none',
     addInfoYn: 'N',
   })
+  const {data, isFetching, isError, refetch} = jusoQuery
 
   const handleSearchKeyword = () => {
     try {
+      // 실패한 검색을 같은 검색어로 다시 누르면 queryKey가 같아 요청이 나가지 않으므로 직접 다시 조회한다.
+      if (isError && keyword === searchKeyword && pagination.current === 1) {
+        refetch()
+      }
       setSearchkeyword(keyword)
+      setIsAddressSearchOpen(true)
       // 새 검색은 항상 1페이지부터 보여 준다.
       setPagination((prev) => ({...prev, current: 1}))
     } catch (error) {
@@ -35,8 +43,14 @@ export default function App() {
     }
   }
 
-  const handleKeyword = (keyword: string) => {
+  const handleChangeKeyword = (keyword: string) => {
     setKeyword(keyword)
+  }
+
+  const handleSelectAddress = (address: Address) => {
+    setIsAddressSearchOpen(false)
+    setKeyword(address.roadAddress)
+    setAddress(address)
   }
 
   return (
@@ -67,25 +81,38 @@ export default function App() {
             </div>
             <AddressSearch
               value={keyword}
-              onChange={handleKeyword}
+              onChange={handleChangeKeyword}
               onSearch={handleSearchKeyword}
             />
           </div>
         </Card>
-        <AddressTable
-          data={data?.items ?? []}
-          loading={isLoading}
-          pagination={{
-            ...pagination,
-            total: data?.totalCount,
-            showSizeChanger: true,
-            pageSizeOptions: [10, 20, 50, 100],
-            showTotal: (total) => `검색 결과 ${total.toLocaleString()}건`,
-          }}
-          onPageChange={(current, pageSize) =>
-            setPagination({current, pageSize})
-          }
-        />
+
+        {searchKeyword && isAddressSearchOpen && (
+          <QueryState query={jusoQuery}>
+            {(data) => (
+              <AddressTable
+                data={data.items}
+                loading={isFetching}
+                pagination={{
+                  ...pagination,
+                  total: data.totalCount,
+                  showSizeChanger: true,
+                  pageSizeOptions: [10, 20, 50, 100],
+                  showTotal: (total) => `검색 결과 ${total.toLocaleString()}건`,
+                }}
+                onPageChange={(current, pageSize) =>
+                  setPagination({current, pageSize})
+                }
+                onSelect={handleSelectAddress}
+              />
+            )}
+          </QueryState>
+        )}
+        {data && !isAddressSearchOpen && (
+          <Button onClick={() => setIsAddressSearchOpen(true)}>
+            검색 결과 다시 보기
+          </Button>
+        )}
         {address ? (
           <>
             <LandSummary address={address} />

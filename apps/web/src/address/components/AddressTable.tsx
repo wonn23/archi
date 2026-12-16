@@ -1,5 +1,6 @@
-import {JusoSearchItem} from '@archi/types'
+import {Address, JusoSearchItem} from '@archi/types'
 import {Card, Empty, GetProp, Table, TableProps, Tag} from 'antd'
+import clsx from 'clsx'
 import {FunctionComponent} from 'react'
 
 interface AddressTableProps {
@@ -7,6 +8,7 @@ interface AddressTableProps {
   loading: boolean
   pagination?: TablePaginationConfig
   onPageChange: (current: number, pageSize: number) => void
+  onSelect: (address: Address) => void
 }
 
 type TablePaginationConfig = Exclude<GetProp<TableProps, 'pagination'>, boolean>
@@ -16,13 +18,14 @@ const AddressTable: FunctionComponent<AddressTableProps> = ({
   loading,
   pagination,
   onPageChange,
+  onSelect,
 }) => {
   const {current = 1, pageSize = 10} = pagination ?? {}
 
   const columns: TableProps<JusoSearchItem>['columns'] = [
     {
       title: 'No',
-      key: 'number',
+      key: 'No',
       width: 80,
       align: 'center',
       // 앞 페이지에서 지나간 건수를 더해 페이지가 바뀌어도 번호가 이어지게 한다.
@@ -62,6 +65,7 @@ const AddressTable: FunctionComponent<AddressTableProps> = ({
   return (
     <Card title='검색 결과'>
       <Table<JusoSearchItem>
+        bordered
         columns={columns}
         dataSource={data}
         rowKey='bdMgtSn'
@@ -71,6 +75,20 @@ const AddressTable: FunctionComponent<AddressTableProps> = ({
           ...pagination,
           onChange: onPageChange,
         }}
+        rowClassName={() => clsx(`cursor-pointer hover:underline`)}
+        onRow={(record) => ({
+          onClick: () => {
+            const {bdMgtSn, roadAddr, jibunAddr, pnu, zipNo, bdNm} = record
+            onSelect({
+              id: bdMgtSn,
+              roadAddress: roadAddr,
+              jibunAddress: jibunAddr,
+              zipCode: zipNo,
+              buildingName: bdNm ?? '',
+              pnu,
+            })
+          },
+        })}
       />
     </Card>
   )
