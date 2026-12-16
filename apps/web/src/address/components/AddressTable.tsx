@@ -4,7 +4,9 @@ import {FunctionComponent} from 'react'
 
 interface AddressTableProps {
   data: JusoSearchItem[]
+  loading: boolean
   pagination?: TablePaginationConfig
+  onPageChange: (current: number, pageSize: number) => void
 }
 
 type TablePaginationConfig = Exclude<GetProp<TableProps, 'pagination'>, boolean>
@@ -36,13 +38,20 @@ const columns = [
 
 const AddressTable: FunctionComponent<AddressTableProps> = ({
   data,
+  loading,
   pagination,
+  onPageChange,
 }) => {
   return (
     <Table<JusoSearchItem>
       columns={columns}
       dataSource={data}
-      pagination={pagination}
+      rowKey='bdMgtSn'
+      loading={loading}
+      pagination={{
+        ...pagination,
+        onChange: onPageChange,
+      }}
     />
   )
 }

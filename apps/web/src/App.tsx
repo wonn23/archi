@@ -28,6 +28,8 @@ export default function App() {
   const handleSearchKeyword = () => {
     try {
       setSearchkeyword(keyword)
+      // 새 검색은 항상 1페이지부터 보여 준다.
+      setPagination((prev) => ({...prev, current: 1}))
     } catch (error) {
       message.error((error as Error).message)
     }
@@ -72,7 +74,20 @@ export default function App() {
             />
           </div>
         </Card>
-        <AddressTable data={data?.items ?? []} pagination={pagination} />
+        <AddressTable
+          data={data?.items ?? []}
+          loading={isLoading}
+          pagination={{
+            ...pagination,
+            total: data?.totalCount,
+            showSizeChanger: true,
+            pageSizeOptions: [10, 20, 50, 100],
+            showTotal: (total) => `검색 결과 ${total.toLocaleString()}건`,
+          }}
+          onPageChange={(current, pageSize) =>
+            setPagination({current, pageSize})
+          }
+        />
         {address ? (
           <>
             <LandSummary address={address} />
