@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest'
-import {jusoSearchUrl, toPnu} from './utils/juso'
+import {JusoResponseError, JusoResultError} from '@/common/errors/juso.error'
+import {jusoSearchUrl, toJusoSearchResult, toPnu} from './utils/juso'
 
 describe('jusoSearchUrl', () => {
   const REQ = {keyword: '세종대로 209', currentPage: 1, countPerPage: 10}
@@ -35,5 +36,62 @@ describe('toPnu', () => {
     expect(toPnu({...ITEM, mtYn: '1', lnbrMnnm: '12', lnbrSlno: '3'})).toBe(
       '1121510500200120003',
     )
+  })
+})
+
+describe('toJusoSearchResult', () => {
+  const common = {
+    totalCount: '1',
+    currentPage: '1',
+    countPerPage: '5',
+    errorCode: '0',
+    errorMessage: '정상',
+  }
+  const juso = {
+    roadAddr: '서울특별시 마포구 성암로 301 (상암동)',
+    jibunAddr: '서울특별시 마포구 상암동 1595',
+    admCd: '1144012700',
+    mtYn: '0',
+    lnbrMnnm: '1595',
+    lnbrSlno: '0',
+    emdNo: '03',
+  }
+
+  it('common의 숫자 문자열을 숫자로 바꾸고 errorCode·errorMessage는 싣지 않는다', () => {
+    const result = toJusoSearchResult({results: {common, juso: [juso]}})
+
+    expect(result).toMatchObject({totalCount: 1, currentPage: 1, countPerPage: 5})
+    expect(result).not.toHaveProperty('errorCode')
+    expect(result).not.toHaveProperty('errorMessage')
+  })
+
+  it('화면에 쓰는 필드만 남기고 나머지는 버린다', () => {
+    const [item] = toJusoSearchResult({results: {common, juso: [juso]}}).items
+
+    expect(item.roadAddr).toBe(juso.roadAddr)
+    expect(item.admCd).toBe('1144012700')
+    expect(item).not.toHaveProperty('emdNo')
+  })
+
+  it('결과가 없으면 빈 목록을 돌려준다', () => {
+    const result = toJusoSearchResult({
+      results: {common: {...common, totalCount: '0'}, juso: []},
+    })
+
+    expect(result.items).toEqual([])
+  })
+
+  it('errorCode가 0이 아니면 juso.go.kr의 메시지와 코드로 오류를 던진다', () => {
+    const res = {
+      results: {common: {...common, errorCode: 'E0001', errorMessage: '승인되지 않은 KEY 입니다.'}},
+    }
+
+    expect(() => toJusoSearchResult(res)).toThrow(JusoResultError)
+    expect(() => toJusoSearchResult(res)).toThrow('승인되지 않은 KEY 입니다. (E0001)')
+  })
+
+  it('응답 형식이 예상과 다르면 응답 형식 오류를 던진다', () => {
+    expect(() => toJusoSearchResult(null)).toThrow(JusoResponseError)
+    expect(() => toJusoSearchResult({results: {common}})).toThrow(JusoResponseError)
   })
 })

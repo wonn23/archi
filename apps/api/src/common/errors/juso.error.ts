@@ -15,3 +15,19 @@ export class JusoConnectionError extends MakeErrorClass(
     statusCode: 502,
   },
 ) {}
+
+/** juso.go.kr 응답이 예상한 형식이 아님. */
+export class JusoResponseError extends MakeErrorClass(
+  'juso.go.kr 응답 형식이 올바르지 않습니다',
+  {
+    statusCode: 502,
+  },
+) {}
+
+/** juso.go.kr가 오류 코드(errorCode)로 응답함. 메시지는 juso.go.kr가 보낸 것을 그대로 쓴다. */
+export class JusoResultError extends MakeErrorClass(
+  'juso.go.kr가 오류로 응답했습니다',
+  {
+    statusCode: 502,
+  },
+) {}

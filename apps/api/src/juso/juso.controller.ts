@@ -37,7 +37,7 @@ export class JusoController {
   @ApiBadGatewayResponse({
     description: 'juso.go.kr 서버에 연결하지 못했습니다',
   })
-  search(@Query() request: JusoSearchRequestDto) {
+  search(@Query() request: JusoSearchRequestDto): Promise<JusoSearchResultDto> {
     return this.juso.search(request)
   }
 
