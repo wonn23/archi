@@ -27,7 +27,7 @@ async function bootstrap() {
         plugins: [ajvFilePlugin],
       },
     }),
-    {bufferLogs: true}, // 로거가 연결되기 전 로그도 pino로 내보낸다
+    {bufferLogs: true},
   )
 
   const logger = app.get(Logger)
@@ -56,7 +56,9 @@ async function bootstrap() {
   })
 
   // 서버 주소(/)로 들어오면 동작 중 문구를 보여 주도록 루트 경로는 /api 접두사에서 뺀다.
-  app.setGlobalPrefix('api', {exclude: [{path: '/', method: RequestMethod.GET}]})
+  app.setGlobalPrefix('api', {
+    exclude: [{path: '/', method: RequestMethod.GET}],
+  })
   app.useGlobalPipes(new ValidationPipe({transform: true, whitelist: true}))
   app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)))
   app.useGlobalFilters(new FejlExceptionFilter(app.get(HttpAdapterHost)))

@@ -11,9 +11,12 @@ function stubFetch(impl: () => Promise<unknown>) {
 
 /** fetch가 던지는 모양의 예외. message와 cause에 키가 든 URL이 담긴다. */
 function networkFailure(): Error {
-  const cause = Object.assign(new Error(`connect ECONNREFUSED ${URL_WITH_KEY}`), {
-    code: 'ECONNREFUSED',
-  })
+  const cause = Object.assign(
+    new Error(`connect ECONNREFUSED ${URL_WITH_KEY}`),
+    {
+      code: 'ECONNREFUSED',
+    },
+  )
   return new TypeError(`fetch failed: ${URL_WITH_KEY}`, {cause})
 }
 
