@@ -23,9 +23,12 @@ import {
   landUseRegulationsUrl,
   parseLandUseRegulations,
 } from './utils/land-use-regulations'
+import {sortLandUseLaws} from './utils/zoning-order'
 
 // 행위제한정보 API는 지역지구코드를 한 번에 10개까지만 받는다. 넘기면 INVALID_REQUEST_PARAMETER_ERROR로 거절한다.
 const REGULATIONS_UCODE_LIMIT = 10
+// 지역지구의 근거 법령명만 필요할 때 넘기는 용도. 근거 법령명은 용도와 상관없이 같다.
+const REF_LAW_LAND_USE_NM = '다세대주택'
 
 @Injectable()
 export class DataGoService {
@@ -33,7 +36,12 @@ export class DataGoService {
 
   /** 토지이용규제 법령정보(DTluLawInfo): 시군구의 지역지구별로 토지이용을 규제하는 법령·조례 조문. */
   async getLandUseLaws(query: LandUseLawsQuery): Promise<LandUseLaw[]> {
-    return parseLandUseLaws(await this.fetchXml(landUseLawsUrl(query, this.key())))
+    const url = landUseLawsUrl(query, this.key())
+    const [laws, regulations] = await Promise.all([
+      this.fetchXml(url).then(parseLandUseLaws),
+      this.getLandUseRegulations({...query, landUseNm: REF_LAW_LAND_USE_NM}),
+    ])
+    return sortLandUseLaws(laws, regulations)
   }
 
   /** 토지이용규제 행위제한정보(DTarLandUseInfo): 시군구의 지역지구별 토지이용행위 가능여부. */
