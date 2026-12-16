@@ -1,22 +1,40 @@
-import {useState} from 'react'
-import type {Address} from '@archi/types'
 import AddressSearch from '@/address/components/AddressSearch'
-import {App as AntdApp, Card, Empty} from 'antd'
-import {openAddressPopup} from '@/address/addressPopup'
+import AddressTable from '@/address/components/AddressTable'
+import {useSearchJusoQuery} from '@/address/juso.queris'
 import LandInfoCollapse from '@/land/components/LandInfoCollapse'
 import LandSummary from '@/land/components/LandSummary'
+import type {Address} from '@archi/types'
+import {App as AntdApp, Card, Empty} from 'antd'
+import {useState} from 'react'
 
 export default function App() {
+  const [keyword, setKeyword] = useState('')
+  const [searchKeyword, setSearchkeyword] = useState('')
+  const [pagination, setPagination] = useState({
+    current: 1,
+    pageSize: 10,
+  })
   const [address, setAddress] = useState<Address | null>(null)
   const {message} = AntdApp.useApp()
+  const {data, isLoading, isError, error} = useSearchJusoQuery({
+    keyword: searchKeyword,
+    currentPage: pagination.current,
+    countPerPage: pagination.pageSize,
+    hstryYn: 'N',
+    firstSort: 'none',
+    addInfoYn: 'N',
+  })
 
-  async function handleSearch() {
+  const handleSearchKeyword = () => {
     try {
-      const selected = await openAddressPopup()
-      if (selected) setAddress(selected)
+      setSearchkeyword(keyword)
     } catch (error) {
       message.error((error as Error).message)
     }
+  }
+
+  const handleKeyword = (keyword: string) => {
+    setKeyword(keyword)
   }
 
   return (
@@ -27,7 +45,9 @@ export default function App() {
             A
           </div>
           <div>
-            <div className='text-lg font-bold leading-tight text-gray-900'>ARCHI</div>
+            <div className='text-lg font-bold leading-tight text-gray-900'>
+              ARCHI
+            </div>
             <div className='text-xs text-gray-500'>대지·건축 법규 검토</div>
           </div>
         </div>
@@ -37,29 +57,38 @@ export default function App() {
         <Card>
           <div className='flex flex-col gap-3'>
             <div>
-              <div className='text-base font-semibold text-gray-900'>대지 검색</div>
+              <div className='text-base font-semibold text-gray-900'>
+                대지 검색
+              </div>
               <div className='text-sm text-gray-500'>
-                주소를 고르면 토지특성·토지이용계획·토지임야·토지이용규제 정보를 자동으로 조회합니다.
+                주소를 고르면 토지특성·토지이용계획·토지임야·토지이용규제 정보를
+                자동으로 조회합니다.
               </div>
             </div>
             <AddressSearch
-              value={address ? address.roadAddress || address.jibunAddress : undefined}
-              onClick={handleSearch}
+              value={keyword}
+              onChange={handleKeyword}
+              onSearch={handleSearchKeyword}
             />
           </div>
         </Card>
-
+        <AddressTable data={data?.items ?? []} pagination={pagination} />
         {address ? (
           <>
             <LandSummary address={address} />
             <section className='flex flex-col gap-3'>
-              <div className='text-base font-semibold text-gray-900'>상세 조회 결과</div>
+              <div className='text-base font-semibold text-gray-900'>
+                상세 조회 결과
+              </div>
               <LandInfoCollapse address={address} />
             </section>
           </>
         ) : (
           <Card>
-            <Empty className='py-12' description='검토할 대지의 주소를 검색해 주세요' />
+            <Empty
+              className='py-12'
+              description='검토할 대지의 주소를 검색해 주세요'
+            />
           </Card>
         )}
       </main>
