@@ -81,7 +81,10 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
           extra: (
             <QueryStatusTag
               query={regulations}
-              count={regulations.data?.length}
+              // 카드로 보이는 지역지구 수와 맞춘다.
+              count={
+                regulations.data?.filter((item) => item.acts.length > 0).length
+              }
             />
           ),
           children: (

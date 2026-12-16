@@ -1,5 +1,5 @@
 import type {LandUseAct, LandUseRegulation} from '@archi/types'
-import {Card, Empty, Tag, Typography} from 'antd'
+import {Card, Tag, Typography} from 'antd'
 import type {FunctionComponent} from 'react'
 import LawText from './LawText'
 
@@ -45,27 +45,34 @@ const ActView: FunctionComponent<{act: LandUseAct}> = ({act}) => (
   </div>
 )
 
-const LandUseRegulationPanel: FunctionComponent<LandUseRegulationPanelProps> = ({data}) => (
-  <div className='flex flex-col gap-3'>
-    {data.map((regulation) => (
-      <Card
-        key={regulation.ucode}
-        size='small'
-        title={`${regulation.uname} (${regulation.ucode})`}
-        extra={regulation.ucodeRefLawNm}
-      >
-        {regulation.acts.length === 0 ? (
-          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description='이 행위에 대한 규제 정보가 없습니다' />
-        ) : (
+/** 규제 정보가 있는 지역지구만 카드로 보여 준다. 정보가 없는 곳은 제한이 없다는 뜻이 아니므로 이름을 남겨 따로 확인하게 한다. */
+const LandUseRegulationPanel: FunctionComponent<LandUseRegulationPanelProps> = ({data}) => {
+  const regulated = data.filter((regulation) => regulation.acts.length > 0)
+  const unknown = data.filter((regulation) => regulation.acts.length === 0)
+
+  return (
+    <div className='flex flex-col gap-3'>
+      {regulated.map((regulation) => (
+        <Card
+          key={regulation.ucode}
+          size='small'
+          title={`${regulation.uname} (${regulation.ucode})`}
+          extra={regulation.ucodeRefLawNm}
+        >
           <div className='flex flex-col gap-3'>
             {regulation.acts.map((act, index) => (
               <ActView key={`${act.actNm}-${index}`} act={act} />
             ))}
           </div>
-        )}
-      </Card>
-    ))}
-  </div>
-)
+        </Card>
+      ))}
+      {unknown.length > 0 && (
+        <Typography.Text type='secondary'>
+          규제 정보가 없어 별도 확인이 필요한 지역지구: {unknown.map((regulation) => regulation.uname).join(', ')}
+        </Typography.Text>
+      )}
+    </div>
+  )
+}
 
 export default LandUseRegulationPanel
