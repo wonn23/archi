@@ -3,6 +3,7 @@ import AddressTable from '@/address/components/AddressTable'
 import {useSearchJusoQuery} from '@/address/juso.queris'
 import LandInfoCollapse from '@/land/components/LandInfoCollapse'
 import LandSummary from '@/land/components/LandSummary'
+import LandUseActivityInput from '@/land/components/LandUseActivityInput'
 import {QueryState} from '@/land/components/QueryState'
 import type {Address} from '@archi/types'
 import {App as AntdApp, Button, Card, Empty} from 'antd'
@@ -15,6 +16,8 @@ export default function App() {
     current: 1,
     pageSize: 10,
   })
+  const [landUseName, setLandUseName] = useState('')
+  const [searchLandUseName, setSearchLandUseName] = useState('')
   const [isAddressSearchOpen, setIsAddressSearchOpen] = useState(false)
   const [address, setAddress] = useState<Address | null>(null)
   const {message} = AntdApp.useApp()
@@ -45,6 +48,14 @@ export default function App() {
 
   const handleChangeKeyword = (keyword: string) => {
     setKeyword(keyword)
+  }
+
+  const handleSearchUseLandName = () => {
+    try {
+      setSearchLandUseName(landUseName)
+    } catch (error) {
+      message.error((error as Error).message)
+    }
   }
 
   const handleSelectAddress = (address: Address) => {
@@ -83,6 +94,23 @@ export default function App() {
               value={keyword}
               onChange={handleChangeKeyword}
               onSearch={handleSearchKeyword}
+            />
+            <div>
+              <div className='text-base font-semibold text-gray-900'>
+                용도 검색
+              </div>
+              <div className='text-sm text-gray-500'>
+                <p className='text-red-500'>
+                  주소를 선택한 후 검색할 수 있습니다.
+                </p>
+                토지이용규제 행위제한대지 용도에 맞는 값을 입력해주세요. 정확한
+                토지이용행위명을 검색합니다.
+              </div>
+            </div>
+            <LandUseActivityInput
+              value={searchLandUseName || landUseName}
+              onChange={setLandUseName}
+              onSearch={handleSearchUseLandName}
             />
           </div>
         </Card>
