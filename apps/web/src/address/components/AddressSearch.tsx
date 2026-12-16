@@ -1,6 +1,6 @@
 import {CloseOutlined, SearchOutlined} from '@ant-design/icons'
 import {AutoComplete, AutoCompleteProps, Button, Input, Space} from 'antd'
-import {FunctionComponent} from 'react'
+import {FunctionComponent, useRef, useState} from 'react'
 
 interface AddressSearchProps {
   /** 입력 중인 검색어 또는 고른 주소. */
@@ -21,6 +21,9 @@ const AddressSearch: FunctionComponent<AddressSearchProps> = ({
   onRemoveKeyword,
   onClearKeywords,
 }) => {
+  const [open, setOpen] = useState(false)
+  // rc-select는 Enter를 누르면 닫힌 목록을 다시 연다. 키를 누르고 있는 동안의 열기 요청은 무시한다.
+  const isEnterDown = useRef(false)
   const options: AutoCompleteProps['options'] = recentKeywords.map(
     (keyword) => ({
       value: keyword,
@@ -52,6 +55,10 @@ const AddressSearch: FunctionComponent<AddressSearchProps> = ({
         defaultActiveFirstOption={false}
         onChange={onChange}
         onSelect={onSearch}
+        open={open}
+        onOpenChange={(nextOpen) => {
+          if (!(nextOpen && isEnterDown.current)) setOpen(nextOpen)
+        }}
         popupRender={(menu) => (
           <>
             {menu}
@@ -84,6 +91,15 @@ const AddressSearch: FunctionComponent<AddressSearchProps> = ({
               input.getAttribute('aria-expanded') === 'true' &&
               document.getElementById(activeId ?? '') !== null
             if (!isPicking) onSearch(input.value)
+            isEnterDown.current = true
+            setOpen(false)
+          }}
+          onKeyUp={(e) => {
+            if (e.key === 'Enter') isEnterDown.current = false
+          }}
+          // keyup 전에 포커스를 잃어도 다음 열기가 막히지 않게 한다.
+          onBlur={() => {
+            isEnterDown.current = false
           }}
         />
       </AutoComplete>
