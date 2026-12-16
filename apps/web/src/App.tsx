@@ -7,7 +7,7 @@ import LandSummary from '@/land/components/LandSummary'
 import LandUseActivityInput from '@/land/components/LandUseActivityInput'
 import {QueryState} from '@/land/components/QueryState'
 import type {Address} from '@archi/types'
-import {App as AntdApp, Button, Card, Empty} from 'antd'
+import {App as AntdApp, Button, Card, Empty, Flex} from 'antd'
 import {useState} from 'react'
 
 export default function App() {
@@ -104,23 +104,27 @@ export default function App() {
               onRemoveKeyword={removeKeyword}
               onClearKeywords={clearKeywords}
             />
-            <div>
-              <div className='text-base font-semibold text-gray-900'>
-                용도 검색
-              </div>
-              <div className='text-sm text-gray-500'>
-                <p className='text-red-500'>
-                  주소를 선택한 후 검색할 수 있습니다.
-                </p>
-                토지이용규제 행위제한대지 용도에 맞는 값을 입력해주세요. 정확한
-                토지이용행위명을 검색합니다.
-              </div>
-            </div>
-            <LandUseActivityInput
-              value={searchLandUseName || landUseName}
-              onChange={setLandUseName}
-              onSearch={handleSearchUseLandName}
-            />
+            {data && (
+              <Flex vertical>
+                <div>
+                  <div className='text-base font-semibold text-gray-900'>
+                    용도 검색
+                  </div>
+                  <div className='text-sm text-gray-500'>
+                    <p className='text-red-500'>
+                      주소를 선택한 후 검색할 수 있습니다.
+                    </p>
+                    토지이용규제 행위제한대지 용도에 맞는 값을 입력해주세요.
+                    정확한 토지이용행위명을 검색합니다.
+                  </div>
+                </div>
+                <LandUseActivityInput
+                  value={searchLandUseName || landUseName}
+                  onChange={setLandUseName}
+                  onSearch={handleSearchUseLandName}
+                />
+              </Flex>
+            )}
           </div>
         </Card>
 

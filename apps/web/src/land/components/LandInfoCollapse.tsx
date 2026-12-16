@@ -1,5 +1,5 @@
 import type {Address} from '@archi/types'
-import {Collapse, Tag} from 'antd'
+import {Collapse} from 'antd'
 import {type FunctionComponent, useState} from 'react'
 import {
   useLandCharacteristicQuery,
@@ -8,7 +8,6 @@ import {
   useLandUseRegulationsQuery,
   useRegulationTarget,
 } from '@/land/land.queries'
-import AddressPanel from './AddressPanel'
 import LandCharacteristicPanel from './LandCharacteristicPanel'
 import LandRegisterPanel from './LandRegisterPanel'
 import LandUseActivitySelect from './LandUseActivitySelect'
@@ -47,16 +46,6 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
   return (
     <Collapse
       items={[
-        {
-          key: 'address',
-          label: '주소',
-          extra: (
-            <Tag color={pnu ? 'success' : 'error'}>
-              {pnu ? '완료' : 'PNU 없음'}
-            </Tag>
-          ),
-          children: <AddressPanel address={address} />,
-        },
         {
           key: 'characteristic',
           label: '토지특성',

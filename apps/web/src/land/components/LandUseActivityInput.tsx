@@ -18,7 +18,7 @@ const LandUseActivityInput: FunctionComponent<LandUseActivityInputProps> = ({
       <Input
         value={value}
         prefix={<SearchOutlined />}
-        placeholder='도로명 또는 지번으로 대지를 검색하세요'
+        placeholder='용도를 입력하세요'
         onChange={(e) => onChange(e.target.value)}
         onPressEnter={onSearch}
       />
