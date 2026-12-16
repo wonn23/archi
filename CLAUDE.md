@@ -34,7 +34,7 @@ ARCHI는 건축사가 클라이언트로부터 건축 의뢰를 받았을 때 �
 ## 명령어
 
 ```sh
-pnpm --filter @archi/api exec vitest run src/address/juso.spec.ts   # 테스트 파일 하나
+pnpm --filter @archi/api exec vitest run src/juso/juso.spec.ts   # 테스트 파일 하나
 pnpm --filter @archi/api exec vitest run -t '테스트 이름'             # 이름으로 하나
 ```
 

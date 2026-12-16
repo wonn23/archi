@@ -3,7 +3,7 @@ import {resolve} from 'node:path'
 import {Module} from '@nestjs/common'
 import {ConfigModule} from '@nestjs/config'
 import {LoggerModule} from 'nestjs-pino'
-import {AddressModule} from '@/address/address.module'
+import {JusoModule} from '@/juso/juso.module'
 import {DataGoModule} from '@/data-go/data-go.module'
 import {DatabaseModule} from '@/database/database.module'
 import {VworldModule} from '@/vworld/vworld.module'
@@ -37,7 +37,7 @@ import {AppController} from './app.controller'
       },
     }),
     DatabaseModule,
-    AddressModule,
+    JusoModule,
     VworldModule,
     DataGoModule,
   ],

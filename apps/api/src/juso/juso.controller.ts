@@ -8,7 +8,7 @@ import {
   ApiProduces,
   ApiTags,
 } from '@nestjs/swagger'
-import {AddressService} from './address.service'
+import {JusoService} from './juso.service'
 import {fromPopup, popupResultPage} from './utils/juso-popup'
 import {JusoPopupResultDto} from './dto/juso-popup-result.dto'
 
@@ -17,8 +17,8 @@ const POPUP_RETURN_PATH = '/api/addresses/popup'
 
 @ApiTags('주소')
 @Controller('addresses')
-export class AddressController {
-  constructor(private readonly address: AddressService) {}
+export class JusoController {
+  constructor(private readonly juso: JusoService) {}
 
   @Get('popup')
   @Header('Content-Type', 'text/html; charset=utf-8')
@@ -31,7 +31,7 @@ export class AddressController {
   @ApiOkResponse({description: 'juso.go.kr 주소 검색 화면으로 넘어가는 HTML'})
   @ApiInternalServerErrorResponse({description: 'JUSO_GO_KR_POPUP_KEY가 설정되지 않았습니다'})
   popupOpen(): string {
-    return this.address.popupPage(POPUP_RETURN_PATH)
+    return this.juso.popupPage(POPUP_RETURN_PATH)
   }
 
   @Post('popup')

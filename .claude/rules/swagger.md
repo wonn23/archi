@@ -29,10 +29,10 @@ export class JusoPopupResultDto implements JusoPopupResult {
   // ...
 }
 
-// address.controller.ts
+// juso.controller.ts
 @ApiTags('주소')
 @Controller('addresses')
-export class AddressController {
+export class JusoController {
   @Get('popup')
   @ApiOperation({
     summary: '주소 검색 팝업 열기',
