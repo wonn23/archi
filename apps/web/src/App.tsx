@@ -92,7 +92,7 @@ export default function App() {
                 주소 검색
               </div>
               <div className='text-sm text-gray-500'>
-                주소를 고르면 토지특성·토지이용계획·토지임야·토지이용규제 정보를
+                주소를 고르면 토지특성·토지이용계획·토지이용규제 정보를
                 자동으로 조회합니다.
               </div>
             </div>

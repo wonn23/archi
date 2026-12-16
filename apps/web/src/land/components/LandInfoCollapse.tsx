@@ -3,13 +3,11 @@ import {Collapse} from 'antd'
 import {type FunctionComponent, useState} from 'react'
 import {
   useLandCharacteristicQuery,
-  useLandRegisterQuery,
   useLandUseLawsQuery,
   useLandUseRegulationsQuery,
   useRegulationTarget,
 } from '@/land/land.queries'
 import LandCharacteristicPanel from './LandCharacteristicPanel'
-import LandRegisterPanel from './LandRegisterPanel'
 import LandUseActivitySelect from './LandUseActivitySelect'
 import LandUseLawPanel from './LandUseLawPanel'
 import LandUsePlanPanel from './LandUsePlanPanel'
@@ -32,7 +30,6 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
   const [landUseNm, setLandUseNm] = useState(DEFAULT_LAND_USE_NM)
 
   const characteristic = useLandCharacteristicQuery(pnu)
-  const register = useLandRegisterQuery(pnu)
   const {plans, areaCd, ucodeList} = useRegulationTarget(pnu)
   const laws = useLandUseLawsQuery(areaCd, ucodeList)
   const regulations = useLandUseRegulationsQuery(areaCd, ucodeList, landUseNm)
@@ -63,16 +60,6 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
           children: (
             <QueryState query={plans} isEmpty={(data) => data.length === 0}>
               {(data) => <LandUsePlanPanel data={data} />}
-            </QueryState>
-          ),
-        },
-        {
-          key: 'register',
-          label: '토지임야목록',
-          extra: <QueryStatusTag query={register} />,
-          children: (
-            <QueryState query={register}>
-              {(data) => <LandRegisterPanel data={data} />}
             </QueryState>
           ),
         },

@@ -1,8 +1,6 @@
 import type {
   LandCharacteristic,
   LandCharacteristicsQuery,
-  LandRegister,
-  LandRegistersQuery,
   LandUseActivitiesQuery,
   LandUseActivity,
   LandUseLaw,
@@ -40,20 +38,6 @@ export function useLandUsePlansQuery(pnu: string | null) {
       getApi<LandUsePlan[]>('/api/land-use-plans', {
         pnu: pnu!,
       } satisfies LandUsePlansQuery),
-    enabled: !!pnu,
-    staleTime: Infinity,
-    gcTime: Infinity,
-    retry: RETRY,
-  })
-}
-
-export function useLandRegisterQuery(pnu: string | null) {
-  return useQuery({
-    queryKey: ['land-registers', pnu],
-    queryFn: () =>
-      getApi<LandRegister>('/api/land-registers', {
-        pnu: pnu!,
-      } satisfies LandRegistersQuery),
     enabled: !!pnu,
     staleTime: Infinity,
     gcTime: Infinity,
