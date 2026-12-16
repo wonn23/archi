@@ -72,8 +72,10 @@ const AddressSearch: FunctionComponent<AddressSearchProps> = ({
         )}
       >
         <Input
+          autoComplete='off'
+          name='land-search'
           prefix={<SearchOutlined />}
-          placeholder='도로명 또는 지번으로 대지를 검색하세요'
+          placeholder='도로명 또는 지번으로 주소를 검색하세요'
           onPressEnter={(e) => {
             // 목록에서 항목을 고르는 Enter는 onSelect가 처리한다. 여기서도 검색하면 입력하다 만 값이 기록에 남는다.
             const input = e.currentTarget

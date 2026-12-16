@@ -89,7 +89,7 @@ export default function App() {
           <div className='flex flex-col gap-3'>
             <div>
               <div className='text-base font-semibold text-gray-900'>
-                대지 검색
+                주소 검색
               </div>
               <div className='text-sm text-gray-500'>
                 주소를 고르면 토지특성·토지이용계획·토지임야·토지이용규제 정보를
