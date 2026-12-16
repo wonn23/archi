@@ -92,6 +92,29 @@ export function useLandUseRegulationsQuery(
   })
 }
 
+/** 상세 조회 네 가지의 결과. 모두 성공했을 때만 값이 있다. 화면의 상세 조회와 같은 조회 결과를 쓴다. */
+export function useLandDetail(pnu: string | null, landUseNm: string) {
+  const characteristic = useLandCharacteristicQuery(pnu)
+  const {plans, areaCd, ucodeList} = useRegulationTarget(pnu)
+  const laws = useLandUseLawsQuery(areaCd, ucodeList)
+  const regulations = useLandUseRegulationsQuery(areaCd, ucodeList, landUseNm)
+
+  if (
+    !characteristic.isSuccess ||
+    !plans.isSuccess ||
+    !laws.isSuccess ||
+    !regulations.isSuccess
+  ) {
+    return null
+  }
+  return {
+    characteristic: characteristic.data,
+    plans: plans.data,
+    laws: laws.data,
+    regulations: regulations.data,
+  }
+}
+
 export function useLandUseActivitiesQuery(landUseNm: string) {
   return useQuery({
     queryKey: ['land-use-activities', landUseNm],

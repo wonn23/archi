@@ -147,7 +147,7 @@ export default function App() {
         )}
         {address ? (
           <>
-            <LandSummary address={address} />
+            <LandSummary address={address} landUseNm={landUseNm} />
             <section className='flex flex-col gap-3'>
               <div className='text-base font-semibold text-gray-900'>
                 상세 조회 결과

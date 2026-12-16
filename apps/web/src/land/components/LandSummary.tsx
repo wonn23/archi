@@ -1,19 +1,24 @@
 import type {Address} from '@archi/types'
-import {Button, Card, Flex, Statistic, Tag} from 'antd'
+import {Card, Flex, Statistic, Tag} from 'antd'
 import type {FunctionComponent} from 'react'
 import {formatNumber} from '@/land/landFormat'
 import {
   useLandCharacteristicQuery,
   useLandUsePlansQuery,
 } from '@/land/land.queries'
-import {DownloadOutlined} from '@ant-design/icons'
+import ExcelDownloadButton from './ExcelDownloadButton'
 
 interface LandSummaryProps {
   address: Address
+  /** Excel에 담을 행위제한정보의 토지이용행위명. */
+  landUseNm: string
 }
 
 /** 고른 대지의 주소와 검토에 먼저 보는 지표(지목·면적·용도지역 등)를 카드로 요약한다. 상세 조회와 같은 조회 결과를 쓴다. */
-const LandSummary: FunctionComponent<LandSummaryProps> = ({address}) => {
+const LandSummary: FunctionComponent<LandSummaryProps> = ({
+  address,
+  landUseNm,
+}) => {
   const characteristic = useLandCharacteristicQuery(address.pnu)
   const plans = useLandUsePlansQuery(address.pnu)
   const land = characteristic.data
@@ -43,16 +48,7 @@ const LandSummary: FunctionComponent<LandSummaryProps> = ({address}) => {
             </Tag>
           </div>
         </div>
-        <Button
-          size='large'
-          color='green'
-          variant='solid'
-          iconPlacement='end'
-          icon={<DownloadOutlined />}
-          className='font-semibold shadow-md transition-transform hover:-translate-y-0.5 hover:shadow-lg'
-        >
-          Excel
-        </Button>
+        <ExcelDownloadButton address={address} landUseNm={landUseNm} />
       </Flex>
       <div className='grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6'>
         {stats.map((stat) => (
