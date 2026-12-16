@@ -5,6 +5,7 @@ import {useLandUseActivitiesQuery} from '@/land/land.queries'
 interface LandUseActivitySelectProps {
   value: string
   onChange: (landUseNm: string) => void
+  disabled?: boolean
 }
 
 // 글자를 칠 때마다 공공데이터포털을 부르지 않도록 입력이 멈춘 뒤 검색한다.
@@ -14,6 +15,7 @@ const SEARCH_DELAY_MS = 300
 const LandUseActivitySelect: FunctionComponent<LandUseActivitySelectProps> = ({
   value,
   onChange,
+  disabled,
 }) => {
   const [input, setInput] = useState('')
   const [keyword, setKeyword] = useState(value)
@@ -27,9 +29,12 @@ const LandUseActivitySelect: FunctionComponent<LandUseActivitySelectProps> = ({
 
   return (
     <Select
-      className='w-full max-w-sm'
+      className='w-full'
+      size='large'
+      disabled={disabled}
       showSearch={{filterOption: false, onSearch: setInput}}
-      value={value}
+      // 빈 문자열은 고른 값으로 보여 placeholder가 가려지므로 undefined로 넘긴다.
+      value={value || undefined}
       onChange={onChange}
       loading={activities.isFetching}
       notFoundContent={

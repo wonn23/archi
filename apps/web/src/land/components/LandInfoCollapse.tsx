@@ -1,6 +1,6 @@
 import type {Address} from '@archi/types'
 import {Collapse} from 'antd'
-import {type FunctionComponent, useState} from 'react'
+import type {FunctionComponent} from 'react'
 import {
   useLandCharacteristicQuery,
   useLandUseLawsQuery,
@@ -8,7 +8,6 @@ import {
   useRegulationTarget,
 } from '@/land/land.queries'
 import LandCharacteristicPanel from './LandCharacteristicPanel'
-import LandUseActivitySelect from './LandUseActivitySelect'
 import LandUseLawPanel from './LandUseLawPanel'
 import LandUsePlanPanel from './LandUsePlanPanel'
 import LandUseRegulationPanel from './LandUseRegulationPanel'
@@ -16,19 +15,18 @@ import {QueryState, QueryStatusTag} from './QueryState'
 
 interface LandInfoCollapseProps {
   address: Address
+  /** 행위제한정보를 조회할 토지이용행위명. */
+  landUseNm: string
 }
 
-// 행위제한정보 조회의 처음 행위명. 행위명은 정확히 같아야 결과가 오므로 실제로 있는 이름으로 둔다.
-const DEFAULT_LAND_USE_NM = '다세대주택'
 const WAITING_PLANS = '토지이용계획 조회가 끝나면 조회합니다'
 
-/** 주소를 고르면 PNU로 토지 정보를 모두 자동 조회해 항목별로 접어 보여 준다. */
+/** 주소를 고르면 PNU로 토지 정보를 자동 조회해 항목별로 접어 보여 준다. 행위제한정보는 용도를 고른 뒤에 조회한다. */
 const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
   address,
+  landUseNm,
 }) => {
   const {pnu} = address
-  const [landUseNm, setLandUseNm] = useState(DEFAULT_LAND_USE_NM)
-
   const characteristic = useLandCharacteristicQuery(pnu)
   const {plans, areaCd, ucodeList} = useRegulationTarget(pnu)
   const laws = useLandUseLawsQuery(areaCd, ucodeList)
@@ -87,19 +85,15 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
             />
           ),
           children: (
-            <div className='flex flex-col gap-3'>
-              <LandUseActivitySelect
-                value={landUseNm}
-                onChange={setLandUseNm}
-              />
-              <QueryState
-                query={regulations}
-                waiting={regulationWaiting}
-                isEmpty={(data) => data.length === 0}
-              >
-                {(data) => <LandUseRegulationPanel data={data} />}
-              </QueryState>
-            </div>
+            <QueryState
+              query={regulations}
+              waiting={
+                landUseNm ? regulationWaiting : '용도를 선택하면 조회합니다'
+              }
+              isEmpty={(data) => data.length === 0}
+            >
+              {(data) => <LandUseRegulationPanel data={data} />}
+            </QueryState>
           ),
         },
       ]}

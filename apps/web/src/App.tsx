@@ -4,7 +4,7 @@ import {useSearchJusoQuery} from '@/address/juso.queris'
 import {useSearchHistoryStore} from '@/address/searchHistory.store'
 import LandInfoCollapse from '@/land/components/LandInfoCollapse'
 import LandSummary from '@/land/components/LandSummary'
-import LandUseActivityInput from '@/land/components/LandUseActivityInput'
+import LandUseActivitySelect from '@/land/components/LandUseActivitySelect'
 import {QueryState} from '@/land/components/QueryState'
 import type {Address} from '@archi/types'
 import {App as AntdApp, Button, Card, Empty, Flex} from 'antd'
@@ -17,8 +17,7 @@ export default function App() {
     current: 1,
     pageSize: 10,
   })
-  const [landUseName, setLandUseName] = useState('')
-  const [searchLandUseName, setSearchLandUseName] = useState('')
+  const [landUseNm, setLandUseNm] = useState('')
   const [isAddressSearchOpen, setIsAddressSearchOpen] = useState(false)
   const [address, setAddress] = useState<Address | null>(null)
   const {keywords, addKeyword, removeKeyword, clearKeywords} =
@@ -54,14 +53,6 @@ export default function App() {
 
   const handleChangeKeyword = (keyword: string) => {
     setKeyword(keyword)
-  }
-
-  const handleSearchUseLandName = () => {
-    try {
-      setSearchLandUseName(landUseName)
-    } catch (error) {
-      message.error((error as Error).message)
-    }
   }
 
   const handleSelectAddress = (address: Address) => {
@@ -118,10 +109,10 @@ export default function App() {
                     정확한 토지이용행위명을 검색합니다.
                   </div>
                 </div>
-                <LandUseActivityInput
-                  value={searchLandUseName || landUseName}
-                  onChange={setLandUseName}
-                  onSearch={handleSearchUseLandName}
+                <LandUseActivitySelect
+                  value={landUseNm}
+                  onChange={setLandUseNm}
+                  disabled={!address}
                 />
               </Flex>
             )}
@@ -161,7 +152,7 @@ export default function App() {
               <div className='text-base font-semibold text-gray-900'>
                 상세 조회 결과
               </div>
-              <LandInfoCollapse address={address} />
+              <LandInfoCollapse address={address} landUseNm={landUseNm} />
             </section>
           </>
         ) : (
