@@ -12,6 +12,7 @@ import type {
   LandUseRegulation,
   LandUseRegulationsQuery,
 } from '@archi/types'
+import {chunk, uniq} from 'lodash'
 import {assertNoGatewayError, decodeBody, parseXml} from './utils/data-go'
 import {
   landUseActivitiesUrl,
@@ -22,6 +23,9 @@ import {
   landUseRegulationsUrl,
   parseLandUseRegulations,
 } from './utils/land-use-regulations'
+
+// 행위제한정보 API는 지역지구코드를 한 번에 10개까지만 받는다. 넘기면 INVALID_REQUEST_PARAMETER_ERROR로 거절한다.
+const REGULATIONS_UCODE_LIMIT = 10
 
 @Injectable()
 export class DataGoService {
@@ -36,8 +40,15 @@ export class DataGoService {
   async getLandUseRegulations(
     query: LandUseRegulationsQuery,
   ): Promise<LandUseRegulation[]> {
-    const url = landUseRegulationsUrl(query, this.key())
-    return parseLandUseRegulations(await this.fetchXml(url))
+    const key = this.key()
+    // 조건·예외사항의 RNUM은 응답마다 따로 이어지므로, 응답별로 해석한 뒤 합친다. 하나라도 실패하면 빠진 규제가 없어 보이지 않도록 전체를 실패시킨다.
+    const results = await Promise.all(
+      chunk(uniq(query.ucodeList), REGULATIONS_UCODE_LIMIT).map(async (ucodeList) => {
+        const url = landUseRegulationsUrl({...query, ucodeList}, key)
+        return parseLandUseRegulations(await this.fetchXml(url))
+      }),
+    )
+    return results.flat()
   }
 
   /** 토지이용행위 조회(DTsearchLunCd): 행위제한정보 조회에 넘길 토지이용행위명 검색. */
