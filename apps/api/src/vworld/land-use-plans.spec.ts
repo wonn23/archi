@@ -44,13 +44,26 @@ describe('parseLandUsePlans', () => {
     expect(parseLandUsePlans({landUses: {field: ITEM, totalCount: '1'}})).toEqual([ITEM])
   })
 
-  it('저촉여부코드 오름차순으로 정렬하고, 같은 코드끼리는 원래 순서를 지킨다', () => {
-    const touching = {...ITEM, cnflcAt: '3' as const, cnflcAtNm: '접합', prposAreaDstrcCodeNm: '접합 계획'}
-    const conflict = {...ITEM, cnflcAt: '2' as const, cnflcAtNm: '저촉', prposAreaDstrcCodeNm: '저촉 계획'}
-    const first = {...ITEM, prposAreaDstrcCodeNm: '포함 계획 1'}
-    const second = {...ITEM, prposAreaDstrcCodeNm: '포함 계획 2'}
-    const body = {landUses: {field: [touching, first, conflict, second], totalCount: '4'}}
-    expect(parseLandUsePlans(body)).toEqual([first, second, conflict, touching])
+  it('저촉여부, 지역지구코드, 도면번호 순으로 정렬한다', () => {
+    const plan = (cnflcAt: '1' | '2' | '3', prposAreaDstrcCode: string, manageNo: string) => ({
+      ...ITEM,
+      cnflcAt,
+      prposAreaDstrcCode,
+      manageNo,
+    })
+    const included1 = plan('1', 'UQA001', '2')
+    const included2 = plan('1', 'UQQ600', '1')
+    const included3 = plan('1', 'UQQ600', '2')
+    const conflict = plan('2', 'UOA120', '1')
+    const touching = plan('3', 'UQA001', '1')
+    const field = [touching, included3, conflict, included2, included1]
+    expect(parseLandUsePlans({landUses: {field, totalCount: '5'}})).toEqual([
+      included1,
+      included2,
+      included3,
+      conflict,
+      touching,
+    ])
   })
 
   it('조회 결과가 없으면 빈 배열을 돌려준다', () => {

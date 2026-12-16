@@ -54,6 +54,8 @@ export function parseLandUsePlans(body: unknown): LandUsePlan[] {
     `${result.resultMsg || '브이월드가 오류로 응답했습니다'} (${result.resultCode || 'UNKNOWN_ERROR'})`,
   )
   // 결과가 한 건이면 배열이 아닌 객체로 올 수 있다.
-  // 포함(1)·저촉(2)·접합(3) 순으로 보이도록 정렬한다. sortBy는 같은 값끼리 원래 순서를 지킨다.
-  return result.field ? sortBy([result.field].flat(), 'cnflcAt') : []
+  // 저촉여부(포함 1·저촉 2·접합 3), 지역지구코드, 도면번호 순으로 정렬해 같은 지역지구가 모여 보이게 한다.
+  return result.field
+    ? sortBy([result.field].flat(), ['cnflcAt', 'prposAreaDstrcCode', 'manageNo'])
+    : []
 }
