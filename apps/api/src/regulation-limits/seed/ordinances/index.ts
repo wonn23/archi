@@ -4,10 +4,12 @@ import 경상북도김천시 from './경상북도-김천시'
 import 대구광역시 from './대구광역시'
 import 부산광역시 from './부산광역시'
 import 서울특별시 from './서울특별시'
+import 인천광역시 from './인천광역시'
 
 export const ORDINANCES: OrdinanceDefinition[] = [
   경상북도김천시,
   대구광역시,
   부산광역시,
   서울특별시,
+  인천광역시,
 ]
