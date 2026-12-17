@@ -1,6 +1,7 @@
 /** 규칙으로 쌓은 지자체 조례. 조례 하나를 추가할 때마다 여기에 한 줄을 더하고 커밋한다. */
 import type {OrdinanceDefinition} from '@/regulation-limits/seed/ordinance'
 import 경기도고양시 from './경기도-고양시'
+import 경기도김포시 from './경기도-김포시'
 import 경기도남양주시 from './경기도-남양주시'
 import 경기도부천시 from './경기도-부천시'
 import 경기도성남시 from './경기도-성남시'
@@ -23,6 +24,7 @@ import 인천광역시 from './인천광역시'
 
 export const ORDINANCES: OrdinanceDefinition[] = [
   경기도고양시,
+  경기도김포시,
   경기도남양주시,
   경기도부천시,
   경기도성남시,
