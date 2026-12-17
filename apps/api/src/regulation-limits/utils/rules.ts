@@ -11,12 +11,14 @@ import type {
  * - SEOUL_DOWNTOWN: 서울특별시 도시계획 조례의 서울도심. 대지 정보로 판별하지 못하므로 늘 확인을 요구한다.
  * - BUILDING_USE: 건축물 용도에 따라 수치가 달라지는 단서. 설계안 전이므로 늘 확인을 요구한다.
  * - SITE_AREA: 대지면적에 따라 수치가 달라지는 단서. 기준 면적은 conditionNote에 있고 늘 확인을 요구한다.
+ * - SEJONG_RELEASED_AREA: 세종특별자치시 도시계획 조례의 해제지역(행복도시 예정지역에서 해제된 지역). 대지 정보로 판별하지 못하므로 늘 확인을 요구한다.
  */
 export type RuleConditionFlag =
   | 'GROWTH_MANAGEMENT_PLAN_AREA'
   | 'SEOUL_DOWNTOWN'
   | 'BUILDING_USE'
   | 'SITE_AREA'
+  | 'SEJONG_RELEASED_AREA'
 
 /** 시행령 규칙의 jurisdiction. 전국에 적용된다. DB 유일 인덱스에 NULL을 쓰지 않으려고 값으로 둔다. */
 export const NATIONAL_JURISDICTION = '전국'

@@ -82,6 +82,11 @@ const CONDITIONS: Record<
     reason: (rule) =>
       `대지면적에 따라 수치가 달라집니다. ${rule.sourceArticle} 단서(${rule.conditionNote})를 확인해야 합니다.`,
   },
+  SEJONG_RELEASED_AREA: {
+    applies: () => null,
+    reason: (rule) =>
+      `행정중심복합도시 해제지역 여부를 대지 정보로 판별하지 못했습니다. ${rule.sourceArticle} 단서(${rule.conditionNote})에 해당하는지 확인해야 합니다.`,
+  },
 }
 
 /** 용도지역 하나의 한도. 조례는 시행령 범위 안에서 정해지므로 범위를 확인한 뒤 둘 중 작은(엄격한) 값을 쓴다. */
