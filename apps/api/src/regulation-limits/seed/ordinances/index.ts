@@ -7,6 +7,7 @@ import 경기도구리시 from './경기도-구리시'
 import 경기도군포시 from './경기도-군포시'
 import 경기도김포시 from './경기도-김포시'
 import 경기도남양주시 from './경기도-남양주시'
+import 경기도동두천시 from './경기도-동두천시'
 import 경기도부천시 from './경기도-부천시'
 import 경기도성남시 from './경기도-성남시'
 import 경기도수원시 from './경기도-수원시'
@@ -42,6 +43,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   경기도군포시,
   경기도김포시,
   경기도남양주시,
+  경기도동두천시,
   경기도부천시,
   경기도성남시,
   경기도수원시,
