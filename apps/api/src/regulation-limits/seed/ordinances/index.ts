@@ -1,5 +1,6 @@
 /** 규칙으로 쌓은 지자체 조례. 조례 하나를 추가할 때마다 여기에 한 줄을 더하고 커밋한다. */
 import type {OrdinanceDefinition} from '@/regulation-limits/seed/ordinance'
+import 경기도가평군 from './경기도-가평군'
 import 경기도고양시 from './경기도-고양시'
 import 경기도과천시 from './경기도-과천시'
 import 경기도광명시 from './경기도-광명시'
@@ -37,6 +38,7 @@ import 세종특별자치시 from './세종특별자치시'
 import 인천광역시 from './인천광역시'
 
 export const ORDINANCES: OrdinanceDefinition[] = [
+  경기도가평군,
   경기도고양시,
   경기도과천시,
   경기도광명시,
