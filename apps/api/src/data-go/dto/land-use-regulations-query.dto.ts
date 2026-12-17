@@ -23,7 +23,9 @@ export class LandUseRegulationsQueryDto implements LandUseRegulationsQuery {
     description: '지역지구코드 목록. 토지이용계획 조회의 prposAreaDstrcCode.',
     example: ['UQA122', 'UOA110'],
     type: 'array',
-    items: {type: 'string', default: ''},
+    items: {type: 'string', default: '', pattern: '^[A-Z0-9]+$'},
+    // Swagger 플러그인이 @Matches의 패턴을 배열에 붙이면 UI가 항목을 이어 붙인 값을 검사하므로 막는다.
+    pattern: '',
   })
   // 쿼리 문자열에서 값이 하나뿐이면 배열이 아닌 문자열로 오므로 배열로 감싼다.
   @Transform(({value}) => (typeof value === 'string' ? [value] : value))
