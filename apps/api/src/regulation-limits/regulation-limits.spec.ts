@@ -49,13 +49,25 @@ const rule = (
 })
 
 describe('시드 규칙', () => {
-  it('시행령과 각 조례는 21개 용도지역 × 건폐율·용적률을 빠짐없이 갖고 중복이 없다', () => {
+  it('시행령은 21개 용도지역 × 건폐율·용적률을 모두 갖고, 조례는 정한 용도지역마다 두 지표를 함께 가지며, 중복이 없다', () => {
     const jurisdictions = new Set(SEED_RULES.map((r) => r.jurisdiction))
-    expect(jurisdictions.has(NATIONAL_JURISDICTION)).toBe(true)
+    expect(
+      SEED_RULES.filter((r) => r.jurisdiction === NATIONAL_JURISDICTION),
+    ).toHaveLength(42)
+    const decreeZones = new Set(
+      SEED_RULES.filter((r) => r.authorityLevel === 'DECREE').map(
+        (r) => r.zoningDistrict,
+      ),
+    )
     jurisdictions.forEach((jurisdiction) => {
-      expect(
-        SEED_RULES.filter((r) => r.jurisdiction === jurisdiction),
-      ).toHaveLength(42)
+      const rules = SEED_RULES.filter((r) => r.jurisdiction === jurisdiction)
+      const zonesOf = (metric: string) =>
+        rules
+          .filter((r) => r.metric === metric)
+          .map((r) => r.zoningDistrict)
+          .sort()
+      expect(zonesOf('BUILDING_COVERAGE')).toEqual(zonesOf('FLOOR_AREA_RATIO'))
+      rules.forEach((r) => expect(decreeZones.has(r.zoningDistrict)).toBe(true))
     })
     const keys = SEED_RULES.map((r) =>
       [r.metric, r.zoningDistrict, r.authorityLevel, r.jurisdiction].join('|'),
@@ -121,12 +133,10 @@ describe('computeRegulationLimits', () => {
   })
 
   it('조례 규칙이 없는 지자체는 검토필요이고, 시행령 상한은 참고값으로만 준다', () => {
+    // 조례를 쌓아 가도 깨지지 않게 시행령 규칙만 준다.
     const result = computeRegulationLimits(
-      site({
-        pnu: '1111010100100010000',
-        address: '서울특별시 종로구 청운동',
-      }),
-      SEED_RULES,
+      site(),
+      SEED_RULES.filter((r) => r.authorityLevel === 'DECREE'),
     )
     expect(coverage(result)).toMatchObject({
       status: 'NEEDS_REVIEW',
@@ -137,6 +147,40 @@ describe('computeRegulationLimits', () => {
       limitPercent: '60',
       isReferenceOnly: true,
     })
+  })
+
+  it('서울 자치구 주소는 서울특별시 조례로 확정한다(제2종일반주거지역 60%·200%)', () => {
+    const result = computeRegulationLimits(
+      site({address: '서울특별시 종로구 청운동'}),
+      SEED_RULES,
+    )
+    expect(coverage(result)).toMatchObject({
+      status: 'CONFIRMED',
+      limitPercent: '60',
+    })
+    expect(floorArea(result)).toMatchObject({
+      status: 'CONFIRMED',
+      limitPercent: '200',
+    })
+  })
+
+  it('서울 상업지역 용적률은 서울도심 단서를 판별하지 못해 검토필요다', () => {
+    const result = computeRegulationLimits(
+      site({
+        address: '서울특별시 중구 명동1가',
+        zoningDistricts: ['일반상업지역'],
+      }),
+      SEED_RULES,
+    )
+    expect(coverage(result).status).toBe('CONFIRMED')
+    expect(floorArea(result).status).toBe('NEEDS_REVIEW')
+    expect(floorArea(result).zones[0]).toMatchObject({
+      limitPercent: '800',
+      isReferenceOnly: true,
+    })
+    expect(floorArea(result).zones[0]!.reasons[0]).toContain(
+      '서울도심: 600퍼센트',
+    )
   })
 
   it('시행령 규칙도 없으면 검토필요다(규칙 없음은 제한 없음이 아니다)', () => {

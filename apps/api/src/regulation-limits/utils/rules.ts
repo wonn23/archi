@@ -5,8 +5,12 @@ import type {
   RegulationRuleVerificationStatus,
 } from '@archi/types'
 
-/** 규칙의 단서 조건. 대지가 이 조건에 해당하거나 해당 여부를 모르면 본문 수치를 확정하지 않는다. */
-export type RuleConditionFlag = 'GROWTH_MANAGEMENT_PLAN_AREA'
+/**
+ * 규칙의 단서 조건. 대지가 이 조건에 해당하거나 해당 여부를 모르면 본문 수치를 확정하지 않는다.
+ * - GROWTH_MANAGEMENT_PLAN_AREA: 성장관리계획구역. 토지이용계획으로 판별한다.
+ * - SEOUL_DOWNTOWN: 서울특별시 도시계획 조례의 서울도심. 대지 정보로 판별하지 못하므로 늘 확인을 요구한다.
+ */
+export type RuleConditionFlag = 'GROWTH_MANAGEMENT_PLAN_AREA' | 'SEOUL_DOWNTOWN'
 
 /** 시행령 규칙의 jurisdiction. 전국에 적용된다. DB 유일 인덱스에 NULL을 쓰지 않으려고 값으로 둔다. */
 export const NATIONAL_JURISDICTION = '전국'

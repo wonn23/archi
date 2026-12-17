@@ -11,7 +11,11 @@ import type {
   RegulationZoneLimit,
 } from '@archi/types'
 import Decimal from 'decimal.js'
-import {applicableRules, type RegulationLimitRuleData} from './rules'
+import {
+  applicableRules,
+  type RegulationLimitRuleData,
+  type RuleConditionFlag,
+} from './rules'
 import type {SiteContext} from './site-context'
 
 export const ENGINE_VERSION = 'regulation-limits/1.0.0'
@@ -50,9 +54,25 @@ const toBasis = (rule: RegulationLimitRuleData): RegulationLimitBasis => ({
   verificationStatus: rule.verificationStatus,
 })
 
-const CONDITION_LABEL = {
-  GROWTH_MANAGEMENT_PLAN_AREA: '성장관리계획구역',
-} as const
+/** 단서 조건별로 대지가 해당하는지(판별할 수 없으면 null)와 검토 사유. */
+const CONDITIONS: Record<
+  RuleConditionFlag,
+  {
+    applies: (site: SiteContext) => boolean | null
+    reason: (rule: RegulationLimitRuleData) => string
+  }
+> = {
+  GROWTH_MANAGEMENT_PLAN_AREA: {
+    applies: (site) => site.inGrowthManagementPlanArea,
+    reason: (rule) =>
+      `성장관리계획구역에 해당합니다. ${rule.sourceArticle} 단서(${rule.conditionNote})와 성장관리계획을 확인해야 합니다.`,
+  },
+  SEOUL_DOWNTOWN: {
+    applies: () => null,
+    reason: (rule) =>
+      `서울도심 여부를 대지 정보로 판별하지 못했습니다. ${rule.sourceArticle} 단서(${rule.conditionNote})에 해당하는지 확인해야 합니다.`,
+  },
+}
 
 /** 용도지역 하나의 한도. 조례는 시행령 범위 안에서 정해지므로 범위를 확인한 뒤 둘 중 작은(엄격한) 값을 쓴다. */
 const zoneLimit = (
@@ -121,12 +141,12 @@ const zoneLimit = (
   }
 
   const limit = Decimal.min(decreeMax, ordinanceMax).toString()
-  const reasons = [decree, ordinance]
-    .filter((rule) => rule.conditionFlag && site.inGrowthManagementPlanArea)
-    .map(
-      (rule) =>
-        `${CONDITION_LABEL[rule.conditionFlag!]}에 해당합니다. ${rule.sourceArticle} 단서(${rule.conditionNote})와 성장관리계획을 확인해야 합니다.`,
-    )
+  const reasons = [decree, ordinance].flatMap((rule) => {
+    const condition = rule.conditionFlag && CONDITIONS[rule.conditionFlag]
+    return condition && condition.applies(site) !== false
+      ? [condition.reason(rule)]
+      : []
+  })
   return reasons.length > 0
     ? result('NEEDS_REVIEW', limit, reasons, true)
     : result('CONFIRMED', limit, [])

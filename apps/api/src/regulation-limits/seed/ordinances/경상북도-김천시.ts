@@ -1,4 +1,4 @@
-import {defineOrdinance} from '../ordinance'
+import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 
 /** 김천시 도시계획 조례 제59조(건폐율)·제64조제1항(용적률). 2026-12-17 법제처 원문과 대조했다. */
 export default defineOrdinance({
