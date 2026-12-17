@@ -20,6 +20,7 @@ import 경기도안양시 from './경기도-안양시'
 import 경기도양주시 from './경기도-양주시'
 import 경기도양평군 from './경기도-양평군'
 import 경기도여주시 from './경기도-여주시'
+import 경기도연천군 from './경기도-연천군'
 import 경기도오산시 from './경기도-오산시'
 import 경기도용인시 from './경기도-용인시'
 import 경기도의왕시 from './경기도-의왕시'
@@ -60,6 +61,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   경기도양주시,
   경기도양평군,
   경기도여주시,
+  경기도연천군,
   경기도오산시,
   경기도용인시,
   경기도의왕시,
