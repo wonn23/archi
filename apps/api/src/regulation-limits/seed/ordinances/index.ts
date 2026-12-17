@@ -3,6 +3,7 @@ import type {OrdinanceDefinition} from '@/regulation-limits/seed/ordinance'
 import 경기도고양시 from './경기도-고양시'
 import 경기도광명시 from './경기도-광명시'
 import 경기도광주시 from './경기도-광주시'
+import 경기도군포시 from './경기도-군포시'
 import 경기도김포시 from './경기도-김포시'
 import 경기도남양주시 from './경기도-남양주시'
 import 경기도부천시 from './경기도-부천시'
@@ -28,6 +29,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   경기도고양시,
   경기도광명시,
   경기도광주시,
+  경기도군포시,
   경기도김포시,
   경기도남양주시,
   경기도부천시,
