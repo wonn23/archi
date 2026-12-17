@@ -2,6 +2,7 @@ import {
   VworldConfigError,
   VworldConnectionError,
 } from '@/common/errors/vworld.error'
+import {failureKind} from '@/common/http/fetch-json'
 import {Injectable} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
 import type {
@@ -13,6 +14,7 @@ import type {
   LandUsePlansQuery,
 } from '@archi/types'
 import {NotFound} from 'fejl'
+import {attempt, isError} from 'lodash'
 import {
   landCharacteristicsUrl,
   latestLandCharacteristic,
@@ -24,6 +26,9 @@ import {
   parseLandRegisters,
 } from './utils/land-registers'
 import {landUsePlansUrl, parseLandUsePlans} from './utils/land-use-plans'
+
+// 응답 본문까지 이 시간 안에 받지 못하면 연결 실패로 본다. fetchJson과 같은 10초다.
+const TIMEOUT_MS = 10_000
 
 @Injectable()
 export class VworldService {
@@ -57,12 +62,23 @@ export class VworldService {
 
   /** 응답 본문을 JSON으로 읽는다. JSON이 아니면 null을 돌려 파서가 VworldResponseError로 던지게 한다. */
   private async fetchJson(url: string): Promise<unknown> {
-    // 원본 예외에는 키가 든 URL이 담길 수 있어 버리고 HTTP 상태만 로그에 남긴다.
-    const response = await fetch(url).catch(() => null)
-    VworldConnectionError.assert(response?.ok, undefined, {
-      status: response?.status,
+    // 원본 예외에는 키가 든 URL이 담길 수 있어 실패 분류만 남긴다. 제한 시간은 본문을 읽는 동안에도 적용된다.
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    }).catch((error) => {
+      throw new VworldConnectionError(undefined, failureKind(error))
     })
-    return response.json().catch(() => null)
+    VworldConnectionError.assert(response.ok, undefined, {
+      status: response.status,
+    })
+    const text = await response.text().catch((error) => {
+      throw new VworldConnectionError(undefined, {
+        status: response.status,
+        ...failureKind(error),
+      })
+    })
+    const parsed = attempt(JSON.parse, text)
+    return isError(parsed) ? null : parsed
   }
 
   private key(): string {
