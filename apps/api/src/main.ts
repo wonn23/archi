@@ -1,5 +1,4 @@
 import {AppModule} from '@/app.module'
-import {FejlExceptionFilter} from '@/common/errors/fejl-exception.filter'
 import helmet from '@fastify/helmet'
 import multipart, {type MultipartFile} from '@fastify/multipart'
 import {
@@ -8,7 +7,7 @@ import {
   ValidationPipe,
 } from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
-import {HttpAdapterHost, NestFactory, Reflector} from '@nestjs/core'
+import {NestFactory, Reflector} from '@nestjs/core'
 import {
   FastifyAdapter,
   type NestFastifyApplication,
@@ -70,7 +69,6 @@ const bootstrap = async () => {
   })
   app.useGlobalPipes(new ValidationPipe({transform: true, whitelist: true}))
   app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)))
-  app.useGlobalFilters(new FejlExceptionFilter(app.get(HttpAdapterHost)))
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('ARCHI API')

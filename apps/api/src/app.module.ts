@@ -2,10 +2,12 @@ import type {IncomingMessage} from 'node:http'
 import {resolve} from 'node:path'
 import {Module} from '@nestjs/common'
 import {ConfigModule} from '@nestjs/config'
+import {APP_FILTER} from '@nestjs/core'
 import {LoggerModule} from 'nestjs-pino'
 import {JusoModule} from '@/juso/juso.module'
 import {DataGoModule} from '@/data-go/data-go.module'
 import {DatabaseModule} from '@/database/database.module'
+import {GlobalExceptionFilter} from '@/common/errors/global-exception.filter'
 import {VworldModule} from '@/vworld/vworld.module'
 import {AppController} from './app.controller'
 
@@ -39,5 +41,6 @@ import {AppController} from './app.controller'
     DataGoModule,
   ],
   controllers: [AppController],
+  providers: [{provide: APP_FILTER, useClass: GlobalExceptionFilter}],
 })
 export class AppModule {}

@@ -24,3 +24,4 @@ export type {
   LandUseRegulation,
   LandUseRegulationsQuery,
 } from './land-use-regulation.ts'
+export type {ApiErrorResponse} from './error.ts'
