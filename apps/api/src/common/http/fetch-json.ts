@@ -2,7 +2,7 @@ import type {BaseErrorConstructor} from 'fejl'
 import {isString, pickBy} from 'lodash'
 
 /** 연결 실패를 나타내는 fejl 오류 클래스(예: JusoConnectionError). */
-type ConnectionError = Pick<BaseErrorConstructor<object>, 'assert'>
+type ConnectionError = BaseErrorConstructor<object>
 
 /** 이 시간 안에 응답이 없으면 연결 실패로 본다. */
 const TIMEOUT_MS = 10_000
@@ -15,13 +15,12 @@ export const fetchJson = async (
   url: string,
   Connection: ConnectionError,
 ): Promise<unknown> => {
-  let response: Response | undefined
-  try {
-    response = await fetch(url, {signal: AbortSignal.timeout(TIMEOUT_MS)})
-  } catch (error) {
-    Connection.assert(false, undefined, failureKind(error))
-  }
-  Connection.assert(response?.ok, undefined, {status: response?.status})
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  }).catch((error) => {
+    throw new Connection(undefined, failureKind(error))
+  })
+  Connection.assert(response.ok, undefined, {status: response.status})
   return response.json().catch(() => null)
 }
 

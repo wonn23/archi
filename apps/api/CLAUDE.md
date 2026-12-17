@@ -3,7 +3,13 @@
 - 기능(도메인) 단위로 `src/<도메인>/` 폴더를 만들고, 그 안에 module·controller·service·DTO를 둔다.
 - 외부 API 응답 해석·변환 같은 순수 로직은 NestJS에 의존하지 않는 파일로 분리하고 vitest로 단위 테스트한다. 서비스는 HTTP 호출과 설정 조회만 맡는다.
 - 입력은 class-validator DTO로 검증한다. 컨트롤러에서 직접 검사하지 않는다.
-- 오류 검사는 fejl의 `assert`·`makeAssert`로 한 줄에 쓴다. `if (!x) throw`와 컨트롤러의 try/catch 변환을 쓰지 않는다. HTTP 상태는 오류 클래스의 `statusCode`에 두고, 전역 예외 필터가 응답으로 바꾼다.
+- 오류 검사는 fejl의 `assert`·`makeAssert`로 한 줄에 쓴다. `if (!x) throw`를 쓰지 않는다. HTTP 상태는 오류 클래스의 `statusCode`에 두고, 전역 예외 필터가 응답으로 바꾼다. 컨트롤러에서는 오류를 잡아 변환하지 않는다.
+- Promise의 실패를 처리할 때는 `try/catch` 대신 `.catch()` 체인으로 쓴다. 조건 없이 다른 오류로 바꿔 던질 때는 `assert(false, …)`가 아니라 `throw new <오류 클래스>(…)`로 쓴다.
+  ```ts
+  const response = await fetch(url).catch((error) => {
+    throw new JusoConnectionError(undefined, failureKind(error))
+  })
+  ```
 - 도메인 오류는 `src/common/errors/`에 `MakeErrorClass(기본 메시지, {statusCode})`로 만든다. 사용자가 입력을 고쳐 해결되는 오류(4xx)와 서버 쪽 오류(5xx)를 다른 클래스로 구분한다. 오류 클래스의 메서드 안에서도 `HttpException`이 아니라 그 클래스 자신을 던진다. 그래야 전역 예외 필터를 거치고 응답의 `error`에 클래스 이름이 남는다.
 - 외부 API 오류 클래스는 실패 종류(`Config`·`Connection`·`Response`·`Result`)마다 하나씩 만들고 `<출처><종류>Error`로 이름 짓는다. 같은 종류의 검사는 여러 곳에서 같은 클래스를 쓴다. 호출하는 줄만 읽어도 어느 외부 API의 어떤 실패인지 보이게 하기 위함이다. 메시지는 클래스 정의에만 쓰고 `assert`에 넘기지 않는다. 단, `<출처>ResultError`는 외부 API가 보낸 오류 메시지와 코드를 그대로 넘긴다.
   ```ts
