@@ -1,5 +1,6 @@
 /** 규칙으로 쌓은 지자체 조례. 조례 하나를 추가할 때마다 여기에 한 줄을 더하고 커밋한다. */
 import type {OrdinanceDefinition} from '@/regulation-limits/seed/ordinance'
+import 경기도수원시 from './경기도-수원시'
 import 경상북도김천시 from './경상북도-김천시'
 import 대구광역시 from './대구광역시'
 import 대전광역시 from './대전광역시'
@@ -9,6 +10,7 @@ import 세종특별자치시 from './세종특별자치시'
 import 인천광역시 from './인천광역시'
 
 export const ORDINANCES: OrdinanceDefinition[] = [
+  경기도수원시,
   경상북도김천시,
   대구광역시,
   대전광역시,
