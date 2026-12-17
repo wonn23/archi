@@ -70,7 +70,7 @@ export interface RegulationMetricLimit {
 /** 법정 한도 조회 응답(GET /api/regulation-limits). 설계안과의 적합 판정은 하지 않는다. */
 export interface RegulationLimits {
   pnu: string
-  jurisdictionCode: string // 시군구코드(PNU 앞 5자리)
+  address: string | null // 법정동명. 적용할 조례를 정한다. 못 가져오면 null
   referenceDate: string
   status: RegulationLimitStatus
   siteAreaSqm: string | null // 토지대장 면적. 못 가져오면 null

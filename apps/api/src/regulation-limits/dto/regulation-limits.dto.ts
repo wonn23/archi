@@ -142,8 +142,13 @@ export class RegulationLimitsDto implements RegulationLimits {
   @ApiProperty({description: '필지고유번호', example: '4715010500102980003'})
   pnu: string
 
-  @ApiProperty({description: '시군구코드(PNU 앞 5자리)', example: '47150'})
-  jurisdictionCode: string
+  @ApiProperty({
+    description: '법정동명. 적용할 조례를 정한다. 못 가져오면 null',
+    example: '경상북도 김천시 평화동',
+    nullable: true,
+    type: String,
+  })
+  address: string | null
 
   @ApiProperty({description: '법규 기준일', example: '2026-12-17'})
   referenceDate: string

@@ -16,7 +16,7 @@ const DB_RULES = [
     metric: 'BUILDING_COVERAGE',
     zoningDistrict: '제2종일반주거지역',
     authorityLevel: 'DECREE',
-    jurisdictionCode: '00000',
+    jurisdiction: '전국',
     maxPercent: '60.000',
     minPercent: null,
     effectiveFrom: '2026-12-03',
@@ -29,7 +29,7 @@ const DB_RULES = [
     metric: 'BUILDING_COVERAGE',
     zoningDistrict: '제2종일반주거지역',
     authorityLevel: 'ORDINANCE',
-    jurisdictionCode: '47150',
+    jurisdiction: '경상북도 김천시',
     maxPercent: '60.000',
     minPercent: null,
     effectiveFrom: '2026-02-26',
@@ -53,6 +53,7 @@ const setup = (
             cnflcAt: '1',
             prposAreaDstrcCode: 'UQA122',
             prposAreaDstrcCodeNm: '제2종일반주거지역',
+            ldCodeNm: '경상북도 김천시 평화동',
           },
         ] as LandUsePlan[],
     ),
@@ -87,10 +88,16 @@ describe('RegulationLimitsService', () => {
     expect(result.metrics[1]!.status).toBe('NEEDS_REVIEW')
     const where = (
       repository.find.mock.calls[0] as unknown as [
-        {where: {jurisdictionCode: {value: string[]}}},
+        {where: {jurisdiction: {value: string[]}}},
       ]
     )[0].where
-    expect(where.jurisdictionCode.value).toEqual(['00000', '47150'])
+    // 시행령(전국)과 주소 앞부분마다의 조례 관할 후보로 찾는다.
+    expect(where.jurisdiction.value).toEqual([
+      '전국',
+      '경상북도',
+      '경상북도 김천시',
+      '경상북도 김천시 평화동',
+    ])
   })
 
   it('토지대장이 없으면 면적 상한만 비우고 한도(%)는 산출한다', async () => {
@@ -127,6 +134,7 @@ describe('RegulationLimitsService', () => {
         cnflcAt: '1',
         prposAreaDstrcCode: 'UQA001',
         prposAreaDstrcCodeNm: '도시지역',
+        ldCodeNm: '경상북도 김천시 평화동',
       },
     ] as LandUsePlan[])
     const result = await service.getRegulationLimits({

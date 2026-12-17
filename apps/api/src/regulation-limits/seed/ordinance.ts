@@ -1,0 +1,79 @@
+/** 지자체 도시·군계획조례의 건폐율·용적률 조문을 규칙 시드로 바꾼다. 조례 하나 = ordinances/ 파일 하나. */
+import type {RegulationLimitMetric} from '@archi/types'
+import type {RuleConditionFlag} from '@/regulation-limits/utils/rules'
+import type {RegulationLimitRuleSeed} from './seed-types'
+
+export interface OrdinanceDefinition {
+  /** 건폐율·용적률을 정하는 지자체. 브이월드 법정동명의 앞부분과 같게 쓴다(예: '경상북도 김천시', '서울특별시'). */
+  jurisdiction: string
+  /** 조례명 */
+  title: string
+  /** 자치법규일련번호. 원문 주소를 만든다. */
+  officialId: string
+  /** 공포번호 */
+  promulgationNo: string
+  /** 대조한 시행본의 시행일(YYYY-MM-DD) */
+  effectiveFrom: string
+  /** 건폐율 조문(예: '제59조'). 각 호는 '제59조제4호'가 된다. */
+  coverageArticle: string
+  /** 용적률 조문(예: '제64조제1항') */
+  floorAreaArticle: string
+  /** [호, 용도지역, 건폐율(%), 건폐율 원문, 용적률(%), 용적률 원문]. 조례에 없는 용도지역은 넣지 않는다. */
+  items: Array<[number, string, string, string, string, string]>
+  /** 단서 조건이 붙은 호 */
+  conditions?: Array<{
+    zone: string
+    metric: RegulationLimitMetric
+    flag: RuleConditionFlag
+    note: string
+  }>
+}
+
+export const defineOrdinance = (definition: OrdinanceDefinition) => definition
+
+export const ordinanceRules = (
+  ordinance: OrdinanceDefinition,
+): RegulationLimitRuleSeed[] => {
+  const condition = (zone: string, metric: RegulationLimitMetric) =>
+    ordinance.conditions?.find(
+      (item) => item.zone === zone && item.metric === metric,
+    )
+  const common = {
+    authorityLevel: 'ORDINANCE' as const,
+    jurisdiction: ordinance.jurisdiction,
+    minPercent: null,
+    sourceTitle: ordinance.title,
+    sourceUrl: `https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=${ordinance.officialId}`,
+    officialId: ordinance.officialId,
+    promulgationNo: ordinance.promulgationNo,
+    effectiveFrom: ordinance.effectiveFrom,
+  }
+  return ordinance.items.flatMap(
+    ([no, zone, coverage, coverageText, floorArea, floorAreaText]) =>
+      (
+        [
+          [
+            'BUILDING_COVERAGE',
+            coverage,
+            coverageText,
+            ordinance.coverageArticle,
+          ],
+          [
+            'FLOOR_AREA_RATIO',
+            floorArea,
+            floorAreaText,
+            ordinance.floorAreaArticle,
+          ],
+        ] as const
+      ).map(([metric, percent, text, article]) => ({
+        ...common,
+        metric,
+        zoningDistrict: zone,
+        maxPercent: percent,
+        conditionFlag: condition(zone, metric)?.flag ?? null,
+        conditionNote: condition(zone, metric)?.note ?? null,
+        sourceArticle: `${article}제${no}호`,
+        sourceText: text,
+      })),
+  )
+}

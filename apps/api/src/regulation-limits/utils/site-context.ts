@@ -80,8 +80,8 @@ const PARENT_ZONES = new Set([
 
 export interface SiteContext {
   pnu: string
-  /** PNU 앞 5자리. 적용할 조례를 정한다. */
-  jurisdictionCode: string
+  /** 법정동명(예: '경상북도 김천시 평화동'). 적용할 조례를 정한다. 모르면 null */
+  address: string | null
   /** 대지면적(㎡, 10진 문자열). 모르면 null */
   siteAreaSqm: string | null
   /** 대지에 걸친(포함·저촉) 용도지역 */
@@ -151,7 +151,10 @@ export const toSiteContext = (
   const area = register?.lndpclAr?.trim() ?? ''
   return {
     pnu,
-    jurisdictionCode: pnu.slice(0, 5),
+    address:
+      [plans[0]?.ldCodeNm, characteristic?.ldCodeNm, register?.ldCodeNm]
+        .map((name) => name?.trim())
+        .find((name) => !!name) ?? null,
     siteAreaSqm: DECIMAL.test(area) ? area : null,
     zoningDistricts,
     inGrowthManagementPlanArea: names.some((name) =>

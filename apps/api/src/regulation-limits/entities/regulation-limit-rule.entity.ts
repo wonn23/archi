@@ -23,7 +23,7 @@ import type {RuleConditionFlag} from '../utils/rules'
     'metric',
     'zoningDistrict',
     'authorityLevel',
-    'jurisdictionCode',
+    'jurisdiction',
     'effectiveFrom',
   ],
   {unique: true},
@@ -42,9 +42,9 @@ export class RegulationLimitRule {
   @Column({type: 'varchar', length: 16})
   authorityLevel: RegulationAuthorityLevel
 
-  /** 조례: 시군구코드(PNU 앞 5자리). 시행령: '00000'(전국) */
-  @Column({type: 'char', length: 5})
-  jurisdictionCode: string
+  /** 조례를 정한 지자체(예: '경상북도 김천시', '서울특별시'). 시행령: '전국' */
+  @Column({type: 'varchar', length: 32})
+  jurisdiction: string
 
   @Column({type: 'decimal', precision: 7, scale: 3})
   maxPercent: string

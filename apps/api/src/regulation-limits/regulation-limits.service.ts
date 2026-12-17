@@ -7,6 +7,7 @@ import {VworldService} from '@/vworld/vworld.service'
 import {RegulationLimitRule} from './entities/regulation-limit-rule.entity'
 import {computeRegulationLimits} from './utils/compute-regulation-limits'
 import {
+  jurisdictionCandidates,
   NATIONAL_JURISDICTION,
   trimDecimal,
   USABLE_STATUSES,
@@ -29,7 +30,7 @@ const toRuleData = (rule: RegulationLimitRule): RegulationLimitRuleData => ({
   metric: rule.metric,
   zoningDistrict: rule.zoningDistrict,
   authorityLevel: rule.authorityLevel,
-  jurisdictionCode: rule.jurisdictionCode,
+  jurisdiction: rule.jurisdiction,
   maxPercent: trimDecimal(rule.maxPercent),
   minPercent: rule.minPercent === null ? null : trimDecimal(rule.minPercent),
   conditionFlag: rule.conditionFlag,
@@ -56,7 +57,7 @@ export class RegulationLimitsService {
     query: RegulationLimitsQuery,
   ): Promise<RegulationLimits> {
     const referenceDate = query.referenceDate ?? seoulToday()
-    const [plans, characteristic, register, rules] = await Promise.all([
+    const [plans, characteristic, register] = await Promise.all([
       this.vworldService.getLandUsePlans({pnu: query.pnu}),
       // 토지이용계획에 세분 용도지역이 없는 필지가 있어 토지특성의 용도지역명도 함께 읽는다.
       this.vworldService
@@ -66,12 +67,6 @@ export class RegulationLimitsService {
       this.vworldService
         .getLandRegister({pnu: query.pnu})
         .catch(nullIfNotFound),
-      this.rules.find({
-        where: {
-          jurisdictionCode: In([NATIONAL_JURISDICTION, query.pnu.slice(0, 5)]),
-          verificationStatus: In(USABLE_STATUSES),
-        },
-      }),
     ])
     const site = toSiteContext(
       query.pnu,
@@ -80,6 +75,16 @@ export class RegulationLimitsService {
       register,
       referenceDate,
     )
+    // 전국 시행령 규칙과, 법정동명의 앞부분(시도·시군)이 같은 지자체의 조례 규칙만 읽는다.
+    const rules = await this.rules.find({
+      where: {
+        jurisdiction: In([
+          NATIONAL_JURISDICTION,
+          ...(site.address ? jurisdictionCandidates(site.address) : []),
+        ]),
+        verificationStatus: In(USABLE_STATUSES),
+      },
+    })
     return computeRegulationLimits(site, rules.map(toRuleData))
   }
 }

@@ -64,7 +64,7 @@ const zoneLimit = (
   const found = applicableRules(rules, {
     metric,
     zoningDistrict: zoningDistrictName,
-    jurisdictionCode: site.jurisdictionCode,
+    address: site.address,
     referenceDate: site.referenceDate,
   })
   const decrees = found.filter((rule) => rule.authorityLevel === 'DECREE')
@@ -102,7 +102,7 @@ const zoneLimit = (
       'NEEDS_REVIEW',
       decreeMax.toString(),
       [
-        `시군구 ${site.jurisdictionCode}의 도시·군계획조례 규칙이 없어 확정하지 못했습니다. 시행령 상한 ${decreeMax}%는 참고값입니다.`,
+        `${site.address ?? '대지 주소를 알 수 없어'}${site.address ? '를 관할하는 ' : ' '}도시·군계획조례 규칙이 없어 확정하지 못했습니다. 시행령 상한 ${decreeMax}%는 참고값입니다.`,
       ],
       true,
     )
@@ -168,7 +168,7 @@ export const computeRegulationLimits = (
 
   return {
     pnu: site.pnu,
-    jurisdictionCode: site.jurisdictionCode,
+    address: site.address,
     referenceDate: site.referenceDate,
     status: worstStatus(metrics.map((metric) => metric.status)),
     siteAreaSqm: site.siteAreaSqm,

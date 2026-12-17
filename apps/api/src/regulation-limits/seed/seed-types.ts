@@ -9,8 +9,8 @@ export interface RegulationLimitRuleSeed {
   metric: RegulationLimitMetric
   zoningDistrict: string
   authorityLevel: RegulationAuthorityLevel
-  /** 조례: 시군구코드(PNU 앞 5자리). 시행령: NATIONAL_JURISDICTION */
-  jurisdictionCode: string
+  /** 조례: 지자체명(예: '경상북도 김천시'). 시행령: NATIONAL_JURISDICTION */
+  jurisdiction: string
   maxPercent: string
   minPercent: string | null
   conditionFlag: RuleConditionFlag | null

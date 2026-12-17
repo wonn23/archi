@@ -8,6 +8,8 @@ import {describe, expect, it} from 'vitest'
 import {REGULATION_LIMIT_RULE_SEEDS} from './seed/regulation-limit-rules'
 import {computeRegulationLimits} from './utils/compute-regulation-limits'
 import {
+  governs,
+  jurisdictionCandidates,
   NATIONAL_JURISDICTION,
   type RegulationLimitRuleData,
 } from './utils/rules'
@@ -27,7 +29,7 @@ const KIMCHEON_PNU = '4715010500102980003'
 
 const site = (overrides: Partial<SiteContext> = {}): SiteContext => ({
   pnu: KIMCHEON_PNU,
-  jurisdictionCode: '47150',
+  address: '경상북도 김천시 평화동',
   siteAreaSqm: '1000',
   zoningDistricts: ['제2종일반주거지역'],
   inGrowthManagementPlanArea: false,
@@ -47,14 +49,18 @@ const rule = (
 })
 
 describe('시드 규칙', () => {
-  it('시행령·김천시 조례 각 21개 용도지역 × 건폐율·용적률 = 84건이고 중복이 없다', () => {
-    expect(SEED_RULES).toHaveLength(84)
+  it('시행령과 각 조례는 21개 용도지역 × 건폐율·용적률을 빠짐없이 갖고 중복이 없다', () => {
+    const jurisdictions = new Set(SEED_RULES.map((r) => r.jurisdiction))
+    expect(jurisdictions.has(NATIONAL_JURISDICTION)).toBe(true)
+    jurisdictions.forEach((jurisdiction) => {
+      expect(
+        SEED_RULES.filter((r) => r.jurisdiction === jurisdiction),
+      ).toHaveLength(42)
+    })
     const keys = SEED_RULES.map((r) =>
-      [r.metric, r.zoningDistrict, r.authorityLevel, r.jurisdictionCode].join(
-        '|',
-      ),
+      [r.metric, r.zoningDistrict, r.authorityLevel, r.jurisdiction].join('|'),
     )
-    expect(new Set(keys).size).toBe(84)
+    expect(new Set(keys).size).toBe(SEED_RULES.length)
   })
 
   it('조례 수치는 단서 조건이 있는 것을 빼면 모두 시행령 위임 범위 안이다', () => {
@@ -116,7 +122,10 @@ describe('computeRegulationLimits', () => {
 
   it('조례 규칙이 없는 지자체는 검토필요이고, 시행령 상한은 참고값으로만 준다', () => {
     const result = computeRegulationLimits(
-      site({pnu: '1111010100100010000', jurisdictionCode: '11110'}),
+      site({
+        pnu: '1111010100100010000',
+        address: '서울특별시 종로구 청운동',
+      }),
       SEED_RULES,
     )
     expect(coverage(result)).toMatchObject({
@@ -142,7 +151,7 @@ describe('computeRegulationLimits', () => {
       rule({
         id: 'o',
         authorityLevel: 'ORDINANCE',
-        jurisdictionCode: '47150',
+        jurisdiction: '경상북도 김천시',
         maxPercent: '70',
       }),
     ]
@@ -162,7 +171,7 @@ describe('computeRegulationLimits', () => {
         ...decree,
         id: 'o',
         authorityLevel: 'ORDINANCE' as const,
-        jurisdictionCode: '47150',
+        jurisdiction: '경상북도 김천시',
         minPercent: null,
         maxPercent: '90',
       },
@@ -178,7 +187,7 @@ describe('computeRegulationLimits', () => {
       rule({
         id: 'dup',
         authorityLevel: 'ORDINANCE',
-        jurisdictionCode: '47150',
+        jurisdiction: '경상북도 김천시',
         effectiveFrom: '2026-03-01',
         maxPercent: '55',
       }),
@@ -194,13 +203,13 @@ describe('computeRegulationLimits', () => {
       rule({
         id: 'draft',
         authorityLevel: 'ORDINANCE',
-        jurisdictionCode: '47150',
+        jurisdiction: '경상북도 김천시',
         verificationStatus: 'DRAFT',
       }),
       rule({
         id: 'other',
         authorityLevel: 'ORDINANCE',
-        jurisdictionCode: '11110',
+        jurisdiction: '서울특별시',
       }),
     ]
     expect(coverage(computeRegulationLimits(site(), rules)).status).toBe(
@@ -279,12 +288,62 @@ describe('computeRegulationLimits', () => {
     ) // number라면 0.06999999999999999
   })
 
-  it('시행령 규칙은 전국 코드로 찾는다', () => {
+  it('시행령 규칙은 전국 관할로 둔다', () => {
     expect(
       SEED_RULES.filter((r) => r.authorityLevel === 'DECREE').every(
-        (r) => r.jurisdictionCode === NATIONAL_JURISDICTION,
+        (r) => r.jurisdiction === NATIONAL_JURISDICTION,
       ),
     ).toBe(true)
+  })
+
+  it('조례 관할은 주소 앞부분이 낱말 단위로 같아야 한다(김천시가 김천시청동 같은 이름에 걸리지 않음)', () => {
+    expect(governs('경상북도 김천시', '경상북도 김천시 평화동')).toBe(true)
+    expect(governs('경상북도 김천시', '경상북도 김천시청동')).toBe(false)
+    expect(governs('서울특별시', '서울특별시 종로구 청운동')).toBe(true)
+  })
+
+  it('주소에서 관할 후보를 앞에서부터 낱말 단위로 만든다', () => {
+    expect(jurisdictionCandidates('경기도 수원시 장안구 파장동')).toEqual([
+      '경기도',
+      '경기도 수원시',
+      '경기도 수원시 장안구',
+      '경기도 수원시 장안구 파장동',
+    ])
+  })
+
+  it('광역시 조례는 자치구 주소에도 적용된다', () => {
+    const seoul = rule({
+      id: 'seoul',
+      authorityLevel: 'ORDINANCE',
+      jurisdiction: '서울특별시',
+      maxPercent: '50',
+    })
+    const result = computeRegulationLimits(
+      site({address: '서울특별시 종로구 청운동'}),
+      [rule({}), seoul],
+    )
+    expect(coverage(result)).toMatchObject({
+      status: 'CONFIRMED',
+      limitPercent: '50',
+    })
+  })
+
+  it('관할이 겹치면 가장 좁은 관할의 조례를 쓴다', () => {
+    const province = rule({
+      id: 'province',
+      authorityLevel: 'ORDINANCE',
+      jurisdiction: '경상북도',
+      maxPercent: '50',
+    })
+    const city = rule({
+      id: 'city',
+      authorityLevel: 'ORDINANCE',
+      jurisdiction: '경상북도 김천시',
+      maxPercent: '55',
+    })
+    expect(
+      coverage(computeRegulationLimits(site(), [rule({}), province, city])),
+    ).toMatchObject({status: 'CONFIRMED', limitPercent: '55'})
   })
 })
 
@@ -298,6 +357,7 @@ const plan = (
     cnflcAt,
     prposAreaDstrcCode,
     prposAreaDstrcCodeNm,
+    ldCodeNm: '경상북도 김천시 평화동',
   }) as LandUsePlan
 const register = (lndpclAr: string) =>
   ({pnu: KIMCHEON_PNU, lndpclAr}) as LandRegister
@@ -326,7 +386,7 @@ describe('toSiteContext', () => {
       '2026-12-17',
     )
     expect(context).toMatchObject({
-      jurisdictionCode: '47150',
+      address: '경상북도 김천시 평화동',
       siteAreaSqm: '5859.6',
       zoningDistricts: ['제2종일반주거지역', '준주거지역'],
       inGrowthManagementPlanArea: false,
