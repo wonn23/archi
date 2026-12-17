@@ -30,17 +30,14 @@ async function bootstrap() {
 
   const configService = app.get(ConfigService)
 
-  // 필드와 파일을 req.body의 일반 객체로 넣어 @Body()와 DTO 검증으로 받는다.
-  // 필드 값은 모두 문자열이므로 숫자는 DTO에서 @Type(() => Number)로 변환한다.
+  // 필드와 파일을 @Body() DTO로 받을 수 있게하는 설정
   await app.register(multipart, {
     attachFieldsToBody: 'keyValues',
     limits: {fileSize: FILE_SIZE_LIMIT},
     async onFile(part: MultipartFile & {value?: unknown}) {
-      // keyValues 모드에서는 part.value가 body[필드 이름]이 된다.
-      // 스트림을 끝까지 읽어야 요청 처리가 이어진다.
       part.value = {
         filename: part.filename,
-        mimetype: part.mimetype,
+        ext: path.extname(part.filename).slice(1).toLowerCase(),
         buffer: await part.toBuffer(),
       }
     },
