@@ -1,5 +1,6 @@
 import {AppModule} from '@/app.module'
 import {FejlExceptionFilter} from '@/common/errors/fejl-exception.filter'
+import helmet from '@fastify/helmet'
 import multipart, {type MultipartFile} from '@fastify/multipart'
 import {
   ClassSerializerInterceptor,
@@ -30,6 +31,10 @@ async function bootstrap() {
 
   const configService = app.get(ConfigService)
 
+  app.enableCors({
+    origin: '*',
+  })
+
   // 필드와 파일을 @Body() DTO로 받을 수 있게하는 설정
   await app.register(multipart, {
     attachFieldsToBody: 'keyValues',
@@ -46,6 +51,19 @@ async function bootstrap() {
   app.useStaticAssets({
     root: path.join(__dirname, '../public'),
   })
+
+  if (process.env.NODE_ENV !== 'development') {
+    await app.register(helmet, {
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: [`'self'`],
+          styleSrc: [`'self'`, `'unsafe-inline'`],
+          imgSrc: [`'self'`, 'data:', 'validator.swagger.io'],
+          scriptSrc: [`'self'`, `https: 'unsafe-inline'`],
+        },
+      },
+    })
+  }
 
   app.setGlobalPrefix('api', {
     exclude: [{path: '/', method: RequestMethod.GET}],
