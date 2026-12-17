@@ -88,7 +88,7 @@ const PARENT_LAW_IDS: Record<string, string> = {
 }
 
 /** 법령 코드가 속한 법률의 식별자. 대응표에 없으면 그 법령 자신의 식별자다. */
-function lawFamily(lawFullCd: string): string {
+const lawFamily = (lawFullCd: string): string => {
   const lawId = lawFullCd.slice(0, 14)
   return PARENT_LAW_IDS[lawId] ?? lawId
 }
@@ -100,7 +100,7 @@ const TRANSACTION_PERMIT = /^토지거래/
 const NO_LAW_NAME = '\uffff'
 
 /** 가운뎃점·공백과 뒤에 붙은 괄호 설명은 무시하고 비교한다. 목록에 없으면 목록 길이를 돌려준다. */
-function zoningRank(uname: string): number {
+const zoningRank = (uname: string): number => {
   const name = uname.replace(/\(.*$/, '').replace(/[\s·ㆍ・]/g, '')
   return RANKS.get(name) ?? ZONING_ORDER.length
 }
@@ -110,10 +110,10 @@ function zoningRank(uname: string): number {
  * 같은 지역지구 안에서는 법률별로 묶고(PARENT_LAW_IDS), 그 안에서 법령 코드순(법 → 시행령 → 별표 → 시행규칙, 조문 번호순)이다. 조례는 맨 뒤에 온다.
  * 법령정보 응답에는 근거 법령명이 없어 행위제한정보(regulations)에서 가져온다.
  */
-export function sortLandUseLaws(
+export const sortLandUseLaws = (
   laws: LandUseLaw[],
   regulations: LandUseRegulation[],
-): LandUseLaw[] {
+): LandUseLaw[] => {
   const refs = new Map(regulations.map((item) => [item.ucode, item]))
 
   const group = ({ucode, uname}: LandUseLaw): number => {

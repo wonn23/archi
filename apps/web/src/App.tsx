@@ -10,7 +10,7 @@ import type {Address} from '@archi/types'
 import {App as AntdApp, Button, Card, Empty, Flex} from 'antd'
 import {useState} from 'react'
 
-export default function App() {
+const App = () => {
   const [keyword, setKeyword] = useState('')
   const [searchKeyword, setSearchkeyword] = useState('')
   const [pagination, setPagination] = useState({
@@ -167,3 +167,5 @@ export default function App() {
     </div>
   )
 }
+
+export default App

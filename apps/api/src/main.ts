@@ -19,7 +19,7 @@ import path from 'node:path'
 
 const FILE_SIZE_LIMIT = 50 * 1024 * 1024 // 50MB
 
-async function bootstrap() {
+const bootstrap = async () => {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
     new FastifyAdapter(),

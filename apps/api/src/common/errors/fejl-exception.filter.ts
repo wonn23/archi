@@ -11,7 +11,7 @@ import {isEmpty, omit} from 'lodash'
 type FejlError = BaseError<object> & {statusCode?: number}
 
 /** assert의 세 번째 인자로 붙인 값(외부 API의 원래 오류 코드 등)을 메시지 뒤에 적는다. 응답에는 싣지 않는다. */
-function logMessage(error: FejlError): string {
+const logMessage = (error: FejlError): string => {
   const attrs = omit({...error}, ['name', 'statusCode'])
   return isEmpty(attrs)
     ? error.message

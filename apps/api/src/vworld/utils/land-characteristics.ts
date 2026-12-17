@@ -22,11 +22,11 @@ interface LandCharacteristicsResponse {
 }
 
 /** 요청 URL. 인증키가 들어가므로 로그·오류 메시지에 남기지 않는다. */
-export function landCharacteristicsUrl(
+export const landCharacteristicsUrl = (
   query: LandCharacteristicsQuery,
   key: string,
   domain?: string,
-): string {
+): string => {
   const params = new URLSearchParams({
     key,
     pnu: query.pnu,
@@ -39,7 +39,9 @@ export function landCharacteristicsUrl(
   return `${LAND_CHARACTERISTICS_URL}?${params}`
 }
 
-export function parseLandCharacteristics(body: unknown): LandCharacteristic[] {
+export const parseLandCharacteristics = (
+  body: unknown,
+): LandCharacteristic[] => {
   const result = (body as LandCharacteristicsResponse | null)
     ?.landCharacteristicss
   VworldResponseError.assert(result)
@@ -53,7 +55,7 @@ export function parseLandCharacteristics(body: unknown): LandCharacteristic[] {
 }
 
 /** 정렬 키. 연도·월·일자 모두 자릿수가 고정이라 문자열로 비교한다. */
-function recency(item: LandCharacteristic): string {
+const recency = (item: LandCharacteristic): string => {
   return `${item.stdrYear}-${item.stdrMt}|${item.lastUpdtDt}`
 }
 
@@ -61,8 +63,8 @@ function recency(item: LandCharacteristic): string {
  * 가장 최근 기록 한 건. 기준연도·기준월이 가장 늦은 것, 같으면 데이터기준일자가 가장 늦은 것.
  * 브이월드는 같은 기준연도의 기록을 갱신할 때마다 행을 더해 데이터기준일자만 다른 행이 여럿 올 수 있다.
  */
-export function latestLandCharacteristic(
+export const latestLandCharacteristic = (
   items: LandCharacteristic[],
-): LandCharacteristic | undefined {
+): LandCharacteristic | undefined => {
   return maxBy(items, recency)
 }

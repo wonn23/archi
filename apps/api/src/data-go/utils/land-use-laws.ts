@@ -16,7 +16,10 @@ interface LandUseLawsItems {
 }
 
 /** 요청 URL. 인증키가 들어가므로 로그·오류 메시지에 남기지 않는다. */
-export function landUseLawsUrl(query: LandUseLawsQuery, key: string): string {
+export const landUseLawsUrl = (
+  query: LandUseLawsQuery,
+  key: string,
+): string => {
   const params = new URLSearchParams({
     serviceKey: key,
     areaCd: query.areaCd,
@@ -26,7 +29,7 @@ export function landUseLawsUrl(query: LandUseLawsQuery, key: string): string {
   return `${LAND_USE_LAWS_URL}?${params}`
 }
 
-export function parseLandUseLaws(doc: unknown): LandUseLaw[] {
+export const parseLandUseLaws = (doc: unknown): LandUseLaw[] => {
   const items = dataGoItems<LandUseLawsItems>(doc)?.item ?? []
   const laws = items.map((item) => ({
     ucode: item.UCODE ?? '',

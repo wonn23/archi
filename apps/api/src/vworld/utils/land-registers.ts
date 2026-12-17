@@ -27,11 +27,11 @@ interface LandRegistersResponse {
 }
 
 /** 요청 URL. 인증키가 들어가므로 로그·오류 메시지에 남기지 않는다. */
-export function landRegistersUrl(
+export const landRegistersUrl = (
   query: LandRegistersQuery,
   key: string,
   domain?: string,
-): string {
+): string => {
   const params = new URLSearchParams({
     key,
     pnu: query.pnu,
@@ -43,7 +43,7 @@ export function landRegistersUrl(
   return `${LAND_REGISTERS_URL}?${params}`
 }
 
-export function parseLandRegisters(body: unknown): LandRegister[] {
+export const parseLandRegisters = (body: unknown): LandRegister[] => {
   const response = body as LandRegistersResponse | null
   if (response?.response?.totalCount === '0') return []
   const result = response?.ladfrlVOList
@@ -58,8 +58,8 @@ export function parseLandRegisters(body: unknown): LandRegister[] {
 }
 
 /** 19자리 PNU면 보통 한 건이지만, 여러 건이 오면 데이터기준일자가 가장 늦은 기록을 고른다. */
-export function latestLandRegister(
+export const latestLandRegister = (
   items: LandRegister[],
-): LandRegister | undefined {
+): LandRegister | undefined => {
   return maxBy(items, 'lastUpdtDt')
 }

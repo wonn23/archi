@@ -26,11 +26,11 @@ interface LandUsePlansResponse {
 }
 
 /** 요청 URL. 인증키가 들어가므로 로그·오류 메시지에 남기지 않는다. */
-export function landUsePlansUrl(
+export const landUsePlansUrl = (
   query: LandUsePlansQuery,
   key: string,
   domain?: string,
-): string {
+): string => {
   const params = new URLSearchParams({
     key,
     pnu: query.pnu,
@@ -43,7 +43,7 @@ export function landUsePlansUrl(
   return `${LAND_USE_PLANS_URL}?${params}`
 }
 
-export function parseLandUsePlans(body: unknown): LandUsePlan[] {
+export const parseLandUsePlans = (body: unknown): LandUsePlan[] => {
   const response = body as LandUsePlansResponse | null
   if (response?.response?.totalCount === '0') return []
   const result = response?.landUses

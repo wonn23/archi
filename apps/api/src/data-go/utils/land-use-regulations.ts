@@ -37,7 +37,10 @@ interface LandUseRegulationsItems {
 }
 
 /** 요청 URL. 인증키가 들어가므로 로그·오류 메시지에 남기지 않는다. */
-export function landUseRegulationsUrl(query: LandUseRegulationsQuery, key: string): string {
+export const landUseRegulationsUrl = (
+  query: LandUseRegulationsQuery,
+  key: string,
+): string => {
   const params = new URLSearchParams({
     serviceKey: key,
     areaCd: query.areaCd,
@@ -48,7 +51,7 @@ export function landUseRegulationsUrl(query: LandUseRegulationsQuery, key: strin
   return `${LAND_USE_REGULATIONS_URL}?${params}`
 }
 
-export function parseLandUseRegulations(doc: unknown): LandUseRegulation[] {
+export const parseLandUseRegulations = (doc: unknown): LandUseRegulation[] => {
   const items = dataGoItems<LandUseRegulationsItems>(doc)
   const conditions = new Map(
     (items?.QnodeCond ?? []).map((cond) => [cond.RNUM, cond.QNODE_DESC ?? '']),

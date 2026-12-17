@@ -26,11 +26,11 @@ export type LawTextPart =
   | {kind: 'narrow'; text: string}
 
 /** 상자 문자가 들어 있어 고정폭으로 그려야 하는 글자 그림 표인지 본다. */
-export function isTextTable(text: string): boolean {
+export const isTextTable = (text: string): boolean => {
   return BOX_DRAWING.test(text)
 }
 
-function charKind(char: string): LawTextPart['kind'] {
+const charKind = (char: string): LawTextPart['kind'] => {
   const code = char.codePointAt(0)!
   if (code < 0x80) return 'text'
   if (BOX_DRAWING.test(char)) return 'box'
@@ -38,7 +38,7 @@ function charKind(char: string): LawTextPart['kind'] {
 }
 
 /** 글자 그림 표를 그리는 방식이 같은 조각으로 나눈다. 같은 종류의 글자가 이어지면 한 조각으로 묶는다(narrow는 한 글자씩). */
-export function splitLawText(text: string): LawTextPart[] {
+export const splitLawText = (text: string): LawTextPart[] => {
   const parts: LawTextPart[] = []
   for (const char of text) {
     const kind = charKind(char)

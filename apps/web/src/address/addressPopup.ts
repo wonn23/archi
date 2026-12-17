@@ -9,7 +9,7 @@ const POPUP_HEIGHT = 420
 const POPUP_TOP_OFFSET = 80
 
 /** 팝업을 지금 브라우저 창의 가로 중앙, 위쪽에 놓는 window.open 옵션. */
-function popupFeatures(): string {
+const popupFeatures = (): string => {
   const left = window.screenX + (window.outerWidth - POPUP_WIDTH) / 2
   const top = window.screenY + POPUP_TOP_OFFSET
   return [
@@ -22,7 +22,7 @@ function popupFeatures(): string {
   ].join(',')
 }
 
-function isPopupMessage(data: unknown): data is JusoPopupMessage {
+const isPopupMessage = (data: unknown): data is JusoPopupMessage => {
   return (data as JusoPopupMessage | null)?.type === 'archi:juso-popup'
 }
 
@@ -30,7 +30,7 @@ function isPopupMessage(data: unknown): data is JusoPopupMessage {
  * juso.go.kr 주소 검색 팝업 창을 연다.
  * 선택한 주소를, 선택 없이 창을 닫으면 null을 Promise로 돌려준다.
  */
-export function openAddressPopup(): Promise<Address | null> {
+export const openAddressPopup = (): Promise<Address | null> => {
   const popup = window.open(POPUP_PATH, POPUP_NAME, popupFeatures())
   if (!popup) {
     return Promise.reject(

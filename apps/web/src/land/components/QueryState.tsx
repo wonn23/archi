@@ -11,7 +11,12 @@ interface QueryStateProps<T> {
 }
 
 /** 조회 상태(대기·로딩·오류·빈 결과)를 보여 주고, 데이터가 있으면 children으로 그린다. */
-export function QueryState<T>({query, waiting, isEmpty, children}: QueryStateProps<T>) {
+export const QueryState = <T,>({
+  query,
+  waiting,
+  isEmpty,
+  children,
+}: QueryStateProps<T>) => {
   if (query.isError) return <Alert type='error' showIcon title={query.error.message} />
   if (query.isLoading) return <Spin className='block py-4' />
   if (!query.data) return <Empty description={waiting ?? '조회 전입니다'} />

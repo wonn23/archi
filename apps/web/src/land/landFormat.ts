@@ -1,12 +1,12 @@
 import type {LandCharacteristic} from '@archi/types'
 
 /** 처음 나온 순서를 지키며 중복을 뺀다. */
-export function uniq<T>(values: T[]): T[] {
+export const uniq = <T>(values: T[]): T[] => {
   return [...new Set(values)]
 }
 
 /** 브이월드가 문자열로 보내는 숫자를 천 단위 쉼표로 적는다. 숫자가 아니면 그대로 둔다. */
-export function formatNumber(value: string, unit = ''): string {
+export const formatNumber = (value: string, unit = ''): string => {
   if (!value) return '-'
   const number = Number(value)
   if (Number.isNaN(number)) return value
@@ -14,18 +14,18 @@ export function formatNumber(value: string, unit = ''): string {
 }
 
 /** 비어 있는 값은 '-'로 적는다. */
-export function orDash(value: string | null | undefined): string {
+export const orDash = (value: string | null | undefined): string => {
   return value || '-'
 }
 
 /** 코드와 이름이 함께 오는 항목은 '이름 (코드)'로 적는다. */
-function withCode(name: string, code: string): string {
+const withCode = (name: string, code: string): string => {
   if (!name && !code) return '-'
   return code ? `${orDash(name)} (${code})` : name
 }
 
 /** 토지특성 한 건을 화면과 Excel에 같은 이름·표기로 적을 항목 목록으로 바꾼다. */
-export function characteristicItems(data: LandCharacteristic) {
+export const characteristicItems = (data: LandCharacteristic) => {
   return [
     {key: 'pnu', label: 'PNU', value: data.pnu},
     {key: 'ladSn', label: '토지일련번호', value: orDash(data.ladSn)},

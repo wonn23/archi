@@ -29,18 +29,18 @@ interface Column {
 }
 
 /** 긴 글을 Excel 칸에 담을 수 있는 길이로 나눈다. */
-function splitCell(text: string): string[] {
+const splitCell = (text: string): string[] => {
   return range(0, Math.max(text.length, 1), CELL_LIMIT).map((start) =>
     text.slice(start, start + CELL_LIMIT),
   )
 }
 
-function toSheet(
+const toSheet = (
   name: string,
   columns: Column[],
   rows: string[][],
   indentOf: (row: string[]) => number = () => 0,
-): Sheet<Blob> {
+): Sheet<Blob> => {
   const header: Cell[] = columns.map(({title}) => ({
     value: title,
     fontWeight: 'bold',
@@ -70,11 +70,11 @@ function toSheet(
   }
 }
 
-function characteristicSheet(
+const characteristicSheet = (
   address: Address,
   landUseNm: string,
   data: LandCharacteristic,
-): Sheet<Blob> {
+): Sheet<Blob> => {
   return toSheet(
     '토지특성',
     [
@@ -90,7 +90,7 @@ function characteristicSheet(
   )
 }
 
-function planSheet(plans: LandUsePlan[]): Sheet<Blob> {
+const planSheet = (plans: LandUsePlan[]): Sheet<Blob> => {
   return toSheet(
     '토지이용계획',
     [
@@ -113,7 +113,7 @@ function planSheet(plans: LandUsePlan[]): Sheet<Blob> {
 }
 
 // 표기 순서(0 조, 1 항, 2 호, 3 목)만큼 법령 내용을 들여 쓴다. 법령 코드를 함께 적어, 내용만 같고 다른 조문은 지우지 않는다.
-function lawSheet(laws: LandUseLaw[]): Sheet<Blob> {
+const lawSheet = (laws: LandUseLaw[]): Sheet<Blob> => {
   const levels = new Map(laws.map((law) => [law.lawFullCd, Number(law.lawLevel) || 0]))
   return toSheet(
     '법령정보',
@@ -129,7 +129,7 @@ function lawSheet(laws: LandUseLaw[]): Sheet<Blob> {
 }
 
 /** 행위와 토지이용 하나가 한 행이다. 규제 정보가 없는 지역지구도 빠뜨리지 않고 적는다. */
-function regulationSheet(regulations: LandUseRegulation[]): Sheet<Blob> {
+const regulationSheet = (regulations: LandUseRegulation[]): Sheet<Blob> => {
   const rows = regulations.flatMap((regulation) => {
     const zone = [regulation.uname, regulation.ucode, regulation.ucodeRefLawNm ?? '']
     if (regulation.acts.length === 0) {
@@ -164,7 +164,11 @@ function regulationSheet(regulations: LandUseRegulation[]): Sheet<Blob> {
   )
 }
 
-export function landSheets(address: Address, landUseNm: string, detail: LandDetail): Sheet<Blob>[] {
+export const landSheets = (
+  address: Address,
+  landUseNm: string,
+  detail: LandDetail,
+): Sheet<Blob>[] => {
   return [
     characteristicSheet(address, landUseNm, detail.characteristic),
     planSheet(detail.plans),
@@ -174,17 +178,20 @@ export function landSheets(address: Address, landUseNm: string, detail: LandDeta
 }
 
 /** 파일 이름에 쓸 수 없는 글자는 _로 바꾼다. */
-export function landExcelFileName(address: Address, landUseNm: string): string {
+export const landExcelFileName = (
+  address: Address,
+  landUseNm: string,
+): string => {
   const place = address.jibunAddress || address.roadAddress
   return `ARCHI_${place}_${landUseNm}.xlsx`.replace(/[\\/:*?"<>|]/g, '_')
 }
 
 /** 엑셀 라이브러리는 내려받을 때만 불러온다. */
-export async function downloadLandExcel(
+export const downloadLandExcel = async (
   address: Address,
   landUseNm: string,
   detail: LandDetail,
-): Promise<void> {
+): Promise<void> => {
   const {default: writeExcelFile} = await import('write-excel-file/browser')
   await writeExcelFile(landSheets(address, landUseNm, detail)).toFile(
     landExcelFileName(address, landUseNm),
