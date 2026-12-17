@@ -21,8 +21,7 @@ const ARRAY_PATHS = new Set([
 ])
 
 const parser = new XMLParser({
-  // 코드('03651' 등)의 앞자리 0이 사라지지 않도록 값을 모두 문자열로 둔다.
-  parseTagValue: false,
+  parseTagValue: false, // 코드('03651' 등)의 앞자리 0이 사라지지 않도록 값을 모두 문자열로 둔다.
   isArray: (_name, jpath) => ARRAY_PATHS.has(String(jpath)),
 })
 
@@ -67,10 +66,12 @@ export const parseXml = (text: string): unknown => {
 
 /** 포털 게이트웨이 오류(인증키 미등록 등)면 포털이 보낸 사유와 코드를 담아 던진다. HTTP 403과 함께 온다. */
 export const assertNoGatewayError = (doc: unknown): void => {
-  const header = (doc as DataGoDocument | null)?.OpenAPI_ServiceResponse?.cmmMsgHeader
+  const header = (doc as DataGoDocument | null)?.OpenAPI_ServiceResponse
+    ?.cmmMsgHeader
   DataGoResultError.assert(
     !header,
-    () => `${header?.returnAuthMsg || '공공데이터포털이 오류로 응답했습니다'} (${header?.errMsg || 'UNKNOWN_ERROR'})`,
+    () =>
+      `${header?.returnAuthMsg || '공공데이터포털이 오류로 응답했습니다'} (${header?.errMsg || 'UNKNOWN_ERROR'})`,
   )
 }
 
