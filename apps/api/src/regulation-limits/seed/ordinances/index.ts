@@ -8,6 +8,7 @@ import 경기도수원시 from './경기도-수원시'
 import 경기도안산시 from './경기도-안산시'
 import 경기도안양시 from './경기도-안양시'
 import 경기도용인시 from './경기도-용인시'
+import 경기도화성시 from './경기도-화성시'
 import 경상북도김천시 from './경상북도-김천시'
 import 대구광역시 from './대구광역시'
 import 대전광역시 from './대전광역시'
@@ -25,6 +26,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   경기도안산시,
   경기도안양시,
   경기도용인시,
+  경기도화성시,
   경상북도김천시,
   대구광역시,
   대전광역시,
