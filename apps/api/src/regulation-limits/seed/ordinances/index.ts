@@ -4,6 +4,7 @@ import 강원특별자치도강릉시 from './강원특별자치도-강릉시'
 import 강원특별자치도동해시 from './강원특별자치도-동해시'
 import 강원특별자치도원주시 from './강원특별자치도-원주시'
 import 강원특별자치도춘천시 from './강원특별자치도-춘천시'
+import 강원특별자치도태백시 from './강원특별자치도-태백시'
 import 경기도가평군 from './경기도-가평군'
 import 경기도고양시 from './경기도-고양시'
 import 경기도과천시 from './경기도-과천시'
@@ -49,6 +50,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   강원특별자치도동해시,
   강원특별자치도원주시,
   강원특별자치도춘천시,
+  강원특별자치도태백시,
   경기도가평군,
   경기도고양시,
   경기도과천시,
