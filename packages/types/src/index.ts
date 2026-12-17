@@ -25,3 +25,14 @@ export type {
   LandUseRegulationsQuery,
 } from './land-use-regulation.ts'
 export type {ApiErrorResponse} from './error.ts'
+export type {
+  RegulationAuthorityLevel,
+  RegulationLimitBasis,
+  RegulationLimitMetric,
+  RegulationLimits,
+  RegulationLimitsQuery,
+  RegulationLimitStatus,
+  RegulationMetricLimit,
+  RegulationRuleVerificationStatus,
+  RegulationZoneLimit,
+} from './regulation-limit.ts'

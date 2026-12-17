@@ -1,0 +1,385 @@
+import type {LandRegister, LandUsePlan, RegulationLimits} from '@archi/types'
+import {describe, expect, it} from 'vitest'
+import {REGULATION_LIMIT_RULE_SEEDS} from './seed/regulation-limit-rules'
+import {computeRegulationLimits} from './utils/compute-regulation-limits'
+import {
+  NATIONAL_JURISDICTION,
+  type RegulationLimitRuleData,
+} from './utils/rules'
+import {toSiteContext, type SiteContext} from './utils/site-context'
+
+// 실제 시드 규칙(법제처 원문 대조)을 그대로 쓴다.
+const SEED_RULES: RegulationLimitRuleData[] = REGULATION_LIMIT_RULE_SEEDS.map(
+  (rule, index) => ({
+    ...rule,
+    id: String(index + 1),
+    effectiveTo: null,
+    verificationStatus: 'SOURCE_CHECKED',
+  }),
+)
+
+const KIMCHEON_PNU = '4715010500102980003'
+
+const site = (overrides: Partial<SiteContext> = {}): SiteContext => ({
+  pnu: KIMCHEON_PNU,
+  jurisdictionCode: '47150',
+  siteAreaSqm: '1000',
+  zoningDistricts: ['제2종일반주거지역'],
+  inGrowthManagementPlanArea: false,
+  siteReasons: [],
+  referenceDate: '2026-12-17',
+  ...overrides,
+})
+
+const coverage = (result: RegulationLimits) => result.metrics[0]!
+const floorArea = (result: RegulationLimits) => result.metrics[1]!
+
+const rule = (
+  overrides: Partial<RegulationLimitRuleData>,
+): RegulationLimitRuleData => ({
+  ...SEED_RULES[6]!, // 영 제84조제1항제4호(제2종일반주거지역 건폐율)
+  ...overrides,
+})
+
+describe('시드 규칙', () => {
+  it('시행령·김천시 조례 각 21개 용도지역 × 건폐율·용적률 = 84건이고 중복이 없다', () => {
+    expect(SEED_RULES).toHaveLength(84)
+    const keys = SEED_RULES.map((r) =>
+      [r.metric, r.zoningDistrict, r.authorityLevel, r.jurisdictionCode].join(
+        '|',
+      ),
+    )
+    expect(new Set(keys).size).toBe(84)
+  })
+
+  it('조례 수치는 단서 조건이 있는 것을 빼면 모두 시행령 위임 범위 안이다', () => {
+    const decree = (r: RegulationLimitRuleData) =>
+      SEED_RULES.find(
+        (d) =>
+          d.authorityLevel === 'DECREE' &&
+          d.metric === r.metric &&
+          d.zoningDistrict === r.zoningDistrict,
+      )!
+    for (const r of SEED_RULES.filter(
+      (x) => x.authorityLevel === 'ORDINANCE',
+    )) {
+      const d = decree(r)
+      expect(Number(r.maxPercent)).toBeLessThanOrEqual(Number(d.maxPercent))
+      if (d.minPercent)
+        expect(Number(r.maxPercent)).toBeGreaterThanOrEqual(
+          Number(d.minPercent),
+        )
+    }
+  })
+})
+
+describe('computeRegulationLimits', () => {
+  it('김천시 제2종일반주거지역 단일 대지는 건폐율 60%·용적률 250%로 확정하고 근거 조문을 붙인다', () => {
+    const result = computeRegulationLimits(site(), SEED_RULES)
+    expect(result.status).toBe('CONFIRMED')
+    expect(coverage(result)).toMatchObject({
+      status: 'CONFIRMED',
+      limitPercent: '60',
+      maxAreaSqm: '600',
+    })
+    expect(floorArea(result)).toMatchObject({
+      status: 'CONFIRMED',
+      limitPercent: '250',
+      maxAreaSqm: '2500',
+    })
+    expect(
+      coverage(result).zones[0]!.basis.map(
+        (b) => `${b.sourceTitle} ${b.sourceArticle}`,
+      ),
+    ).toEqual([
+      '국토의 계획 및 이용에 관한 법률 시행령 제84조제1항제4호',
+      '김천시 도시계획 조례 제59조제4호',
+    ])
+    expect(floorArea(result).zones[0]!.basis[0]).toMatchObject({
+      minPercent: '100',
+      maxPercent: '250',
+    })
+  })
+
+  it('조례가 시행령보다 작으면 조례(엄격한) 값을 쓴다 — 김천시 제1종전용주거지역 건폐율 30%(시행령 50%)', () => {
+    const result = computeRegulationLimits(
+      site({zoningDistricts: ['제1종전용주거지역']}),
+      SEED_RULES,
+    )
+    expect(coverage(result).limitPercent).toBe('30')
+  })
+
+  it('조례 규칙이 없는 지자체는 검토필요이고, 시행령 상한은 참고값으로만 준다', () => {
+    const result = computeRegulationLimits(
+      site({pnu: '1111010100100010000', jurisdictionCode: '11110'}),
+      SEED_RULES,
+    )
+    expect(coverage(result)).toMatchObject({
+      status: 'NEEDS_REVIEW',
+      limitPercent: null,
+      maxAreaSqm: null,
+    })
+    expect(coverage(result).zones[0]).toMatchObject({
+      limitPercent: '60',
+      isReferenceOnly: true,
+    })
+  })
+
+  it('시행령 규칙도 없으면 검토필요다(규칙 없음은 제한 없음이 아니다)', () => {
+    const result = computeRegulationLimits(site(), [])
+    expect(coverage(result).status).toBe('NEEDS_REVIEW')
+    expect(coverage(result).zones[0]!.limitPercent).toBeNull()
+  })
+
+  it('조례 수치가 시행령 상한을 넘으면 수동검토다', () => {
+    const rules = [
+      rule({}),
+      rule({
+        id: 'o',
+        authorityLevel: 'ORDINANCE',
+        jurisdictionCode: '47150',
+        maxPercent: '70',
+      }),
+    ]
+    expect(coverage(computeRegulationLimits(site(), rules))).toMatchObject({
+      status: 'MANUAL_REVIEW',
+      limitPercent: null,
+    })
+  })
+
+  it('조례 수치가 시행령 하한보다 작으면 수동검토다(용적률 범위)', () => {
+    const decree = SEED_RULES.find(
+      (r) => r.sourceArticle === '제85조제1항제4호',
+    )!
+    const rules = [
+      decree,
+      {
+        ...decree,
+        id: 'o',
+        authorityLevel: 'ORDINANCE' as const,
+        jurisdictionCode: '47150',
+        minPercent: null,
+        maxPercent: '90',
+      },
+    ]
+    expect(floorArea(computeRegulationLimits(site(), rules)).status).toBe(
+      'MANUAL_REVIEW',
+    )
+  })
+
+  it('같은 단계의 규칙이 둘이면 수동검토다', () => {
+    const rules = [
+      ...SEED_RULES,
+      rule({
+        id: 'dup',
+        authorityLevel: 'ORDINANCE',
+        jurisdictionCode: '47150',
+        effectiveFrom: '2026-03-01',
+        maxPercent: '55',
+      }),
+    ]
+    expect(coverage(computeRegulationLimits(site(), rules)).status).toBe(
+      'MANUAL_REVIEW',
+    )
+  })
+
+  it('초안·폐기 규칙과 다른 지자체 조례는 쓰지 않는다', () => {
+    const rules = [
+      rule({}),
+      rule({
+        id: 'draft',
+        authorityLevel: 'ORDINANCE',
+        jurisdictionCode: '47150',
+        verificationStatus: 'DRAFT',
+      }),
+      rule({
+        id: 'other',
+        authorityLevel: 'ORDINANCE',
+        jurisdictionCode: '11110',
+      }),
+    ]
+    expect(coverage(computeRegulationLimits(site(), rules)).status).toBe(
+      'NEEDS_REVIEW',
+    )
+  })
+
+  it('기준일이 규칙 시행일보다 앞이면 규칙 없음으로 검토필요다', () => {
+    const result = computeRegulationLimits(
+      site({referenceDate: '2026-01-01'}),
+      SEED_RULES,
+    )
+    expect(coverage(result).status).toBe('NEEDS_REVIEW')
+  })
+
+  it('시행령 규칙이 둘이어도 기준일에 시행 중인 것 하나만 쓴다', () => {
+    const old = rule({
+      id: 'old',
+      effectiveFrom: '2020-01-01',
+      effectiveTo: '2026-12-02',
+    })
+    expect(
+      coverage(computeRegulationLimits(site(), [...SEED_RULES, old])).status,
+    ).toBe('CONFIRMED')
+  })
+
+  it('성장관리계획구역이면 단서 조항이 있는 조례 규칙은 참고값·검토필요로 둔다', () => {
+    const planned = site({zoningDistricts: ['계획관리지역']})
+    expect(
+      coverage(computeRegulationLimits(planned, SEED_RULES)),
+    ).toMatchObject({status: 'CONFIRMED', limitPercent: '40'})
+    const growth = computeRegulationLimits(
+      {...planned, inGrowthManagementPlanArea: true},
+      SEED_RULES,
+    )
+    expect(coverage(growth).status).toBe('NEEDS_REVIEW')
+    expect(coverage(growth).zones[0]).toMatchObject({
+      limitPercent: '40',
+      isReferenceOnly: true,
+    })
+    expect(coverage(growth).zones[0]!.reasons[0]).toContain(
+      '성장관리계획구역에서는 50퍼센트 이하',
+    )
+  })
+
+  it('대지 전체 사유가 있으면 용도지역 한도는 확정이어도 대지 전체는 검토필요다', () => {
+    const result = computeRegulationLimits(
+      site({siteReasons: ['지구단위계획구역입니다.']}),
+      SEED_RULES,
+    )
+    expect(coverage(result)).toMatchObject({
+      status: 'NEEDS_REVIEW',
+      limitPercent: null,
+    })
+    expect(coverage(result).zones[0]).toMatchObject({
+      status: 'CONFIRMED',
+      limitPercent: '60',
+    })
+  })
+
+  it('용도지역이 없으면 판단불가다', () => {
+    expect(
+      computeRegulationLimits(site({zoningDistricts: []}), SEED_RULES).status,
+    ).toBe('UNDETERMINABLE')
+  })
+
+  it('면적은 10진 연산으로 계산한다(부동소수점 오차 없음)', () => {
+    expect(
+      coverage(
+        computeRegulationLimits(site({siteAreaSqm: '5859.6'}), SEED_RULES),
+      ).maxAreaSqm,
+    ).toBe('3515.76')
+    const semi = site({siteAreaSqm: '0.1', zoningDistricts: ['준주거지역']})
+    expect(coverage(computeRegulationLimits(semi, SEED_RULES)).maxAreaSqm).toBe(
+      '0.07',
+    ) // number라면 0.06999999999999999
+  })
+
+  it('시행령 규칙은 전국 코드로 찾는다', () => {
+    expect(
+      SEED_RULES.filter((r) => r.authorityLevel === 'DECREE').every(
+        (r) => r.jurisdictionCode === NATIONAL_JURISDICTION,
+      ),
+    ).toBe(true)
+  })
+})
+
+const plan = (
+  prposAreaDstrcCodeNm: string,
+  prposAreaDstrcCode: string,
+  cnflcAt: LandUsePlan['cnflcAt'] = '1',
+) =>
+  ({
+    pnu: KIMCHEON_PNU,
+    cnflcAt,
+    prposAreaDstrcCode,
+    prposAreaDstrcCodeNm,
+  }) as LandUsePlan
+const register = (lndpclAr: string) =>
+  ({pnu: KIMCHEON_PNU, lndpclAr}) as LandRegister
+
+describe('toSiteContext', () => {
+  it('김천 평화동 298-3: 용도지역 둘과 도시·군계획시설 부지를 검토필요 사유로 남기고, 접합한 도로는 빼고 본다', () => {
+    const plans = [
+      plan('도시지역', 'UQA001'),
+      plan('제2종일반주거지역', 'UQA122', '2'),
+      plan('준주거지역', 'UQA130', '2'),
+      plan('공공청사', 'UQS610'),
+      plan('중로2류(폭 15M~20M)', 'UQS112', '3'),
+    ]
+    const context = toSiteContext(
+      KIMCHEON_PNU,
+      plans,
+      register('5859.6'),
+      '2026-12-17',
+    )
+    expect(context).toMatchObject({
+      jurisdictionCode: '47150',
+      siteAreaSqm: '5859.6',
+      zoningDistricts: ['제2종일반주거지역', '준주거지역'],
+      inGrowthManagementPlanArea: false,
+    })
+    expect(context.siteReasons).toHaveLength(2)
+    expect(context.siteReasons[0]).toContain('둘 이상의 용도지역')
+    expect(context.siteReasons[1]).toContain('도시·군계획시설(공공청사)')
+    expect(context.siteReasons[1]).not.toContain('중로')
+
+    const result = computeRegulationLimits(context, SEED_RULES)
+    expect(result.status).toBe('NEEDS_REVIEW')
+    expect(
+      coverage(result).zones.map((z) => [
+        z.zoningDistrictName,
+        z.status,
+        z.limitPercent,
+      ]),
+    ).toEqual([
+      ['제2종일반주거지역', 'CONFIRMED', '60'],
+      ['준주거지역', 'CONFIRMED', '70'],
+    ])
+    expect(floorArea(result).zones.map((z) => z.limitPercent)).toEqual([
+      '250',
+      '500',
+    ])
+  })
+
+  it('지구단위계획구역·성장관리계획구역·방화지구를 읽는다', () => {
+    const context = toSiteContext(
+      KIMCHEON_PNU,
+      [
+        plan('계획관리지역', 'UQA310'),
+        plan('성장관리계획구역', 'UQQ800'),
+        plan('지구단위계획구역', 'UQQ300'),
+        plan('방화지구', 'UQB300'),
+      ],
+      null,
+      '2026-12-17',
+    )
+    expect(context.inGrowthManagementPlanArea).toBe(true)
+    expect(context.siteReasons.join('\n')).toMatch(/지구단위계획구역/)
+    expect(context.siteReasons.join('\n')).toMatch(/방화지구/)
+    expect(context.siteAreaSqm).toBeNull()
+  })
+
+  it('해석하지 못한 용도지역 표기는 사유로 남기고, 상위 구분(도시지역 등)은 무시한다', () => {
+    const context = toSiteContext(
+      KIMCHEON_PNU,
+      [
+        plan('도시지역', 'UQA001'),
+        plan('주거지역', 'UQA100'),
+        plan('제2종 일반주거지역', 'UQA122'),
+        plan('특수주거지역', 'UQA999'),
+      ],
+      null,
+      '2026-12-17',
+    )
+    expect(context.zoningDistricts).toEqual(['제2종일반주거지역'])
+    expect(context.siteReasons).toEqual([
+      '해석하지 못한 용도지역 표기가 있습니다: 특수주거지역',
+    ])
+  })
+
+  it('면적이 숫자가 아니면 null로 둔다', () => {
+    expect(
+      toSiteContext(KIMCHEON_PNU, [], register(''), '2026-12-17').siteAreaSqm,
+    ).toBeNull()
+  })
+})

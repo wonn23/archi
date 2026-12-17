@@ -1,0 +1,119 @@
+import type {LandUsePlan} from '@archi/types'
+import {NotFound} from 'fejl'
+import type {Repository} from 'typeorm'
+import {describe, expect, it, vi} from 'vitest'
+import {VworldConnectionError} from '@/common/errors/vworld.error'
+import type {VworldService} from '@/vworld/vworld.service'
+import type {RegulationLimitRule} from './regulation-limit-rule.entity'
+import {RegulationLimitsService} from './regulation-limits.service'
+
+const PNU = '4715010500102980003'
+
+// DB에서 DECIMAL은 "60.000" 같은 문자열로 온다.
+const DB_RULES = [
+  {
+    id: '1',
+    metric: 'BUILDING_COVERAGE',
+    zoningDistrict: '제2종일반주거지역',
+    authorityLevel: 'DECREE',
+    jurisdictionCode: '00000',
+    maxPercent: '60.000',
+    minPercent: null,
+    effectiveFrom: '2026-12-03',
+    effectiveTo: null,
+    verificationStatus: 'SOURCE_CHECKED',
+    sourceArticle: '제84조제1항제4호',
+  },
+  {
+    id: '2',
+    metric: 'BUILDING_COVERAGE',
+    zoningDistrict: '제2종일반주거지역',
+    authorityLevel: 'ORDINANCE',
+    jurisdictionCode: '47150',
+    maxPercent: '60.000',
+    minPercent: null,
+    effectiveFrom: '2026-02-26',
+    effectiveTo: null,
+    verificationStatus: 'SOURCE_CHECKED',
+    sourceArticle: '제59조제4호',
+  },
+] as unknown as RegulationLimitRule[]
+
+const setup = (register: () => Promise<unknown>) => {
+  const vworld = {
+    getLandUsePlans: vi.fn(
+      async () =>
+        [
+          {
+            cnflcAt: '1',
+            prposAreaDstrcCode: 'UQA122',
+            prposAreaDstrcCodeNm: '제2종일반주거지역',
+          },
+        ] as LandUsePlan[],
+    ),
+    getLandRegister: vi.fn(register),
+  }
+  const repository = {find: vi.fn(async () => DB_RULES)}
+  const service = new RegulationLimitsService(
+    vworld as unknown as VworldService,
+    repository as unknown as Repository<RegulationLimitRule>,
+  )
+  return {service, vworld, repository}
+}
+
+describe('RegulationLimitsService', () => {
+  it('브이월드 대지 정보와 DB 규칙으로 한도를 산출하고, DECIMAL 문자열을 정리한다', async () => {
+    const {service, repository} = setup(async () => ({lndpclAr: '1000'}))
+    const result = await service.getRegulationLimits({
+      pnu: PNU,
+      referenceDate: '2026-12-17',
+    })
+
+    expect(result.metrics[0]).toMatchObject({
+      status: 'CONFIRMED',
+      limitPercent: '60',
+      maxAreaSqm: '600',
+    })
+    expect(result.metrics[0]!.zones[0]!.basis.map((b) => b.maxPercent)).toEqual(
+      ['60', '60'],
+    )
+    // 용적률 규칙은 주지 않았으므로 검토필요다.
+    expect(result.metrics[1]!.status).toBe('NEEDS_REVIEW')
+    const where = (
+      repository.find.mock.calls[0] as unknown as [
+        {where: {jurisdictionCode: {value: string[]}}},
+      ]
+    )[0].where
+    expect(where.jurisdictionCode.value).toEqual(['00000', '47150'])
+  })
+
+  it('토지대장이 없으면 면적 상한만 비우고 한도(%)는 산출한다', async () => {
+    const {service} = setup(async () => {
+      throw new NotFound('토지임야 정보를 찾을 수 없습니다')
+    })
+    const result = await service.getRegulationLimits({
+      pnu: PNU,
+      referenceDate: '2026-12-17',
+    })
+    expect(result.siteAreaSqm).toBeNull()
+    expect(result.metrics[0]).toMatchObject({
+      limitPercent: '60',
+      maxAreaSqm: null,
+    })
+  })
+
+  it('토지대장 조회의 연결 오류는 그대로 던진다', async () => {
+    const {service} = setup(async () => {
+      throw new VworldConnectionError()
+    })
+    await expect(
+      service.getRegulationLimits({pnu: PNU}),
+    ).rejects.toBeInstanceOf(VworldConnectionError)
+  })
+
+  it('기준일이 없으면 오늘(한국 시간)을 쓴다', async () => {
+    const {service} = setup(async () => ({lndpclAr: '1000'}))
+    const result = await service.getRegulationLimits({pnu: PNU})
+    expect(result.referenceDate).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+})

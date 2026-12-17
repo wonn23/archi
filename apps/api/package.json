@@ -6,7 +6,8 @@
     "build": "nest build",
     "start": "node dist/main.js",
     "test": "vitest run",
-    "check-types": "tsc --noEmit"
+    "check-types": "tsc --noEmit",
+    "seed:regulation-limits": "nest build && node dist/regulation-limits/seed/seed-regulation-limits.js"
   },
   "dependencies": {
     "@archi/types": "workspace:*",
@@ -22,6 +23,7 @@
     "@nestjs/typeorm": "^12.0.3",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
+    "decimal.js": "^10.6.0",
     "fast-xml-parser": "^5.12.1",
     "fejl": "^4.0.1",
     "lodash": "^4.18.1",
