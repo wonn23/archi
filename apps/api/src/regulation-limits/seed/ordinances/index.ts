@@ -15,6 +15,7 @@ import 경기도안양시 from './경기도-안양시'
 import 경기도오산시 from './경기도-오산시'
 import 경기도용인시 from './경기도-용인시'
 import 경기도의정부시 from './경기도-의정부시'
+import 경기도이천시 from './경기도-이천시'
 import 경기도파주시 from './경기도-파주시'
 import 경기도평택시 from './경기도-평택시'
 import 경기도하남시 from './경기도-하남시'
@@ -43,6 +44,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   경기도오산시,
   경기도용인시,
   경기도의정부시,
+  경기도이천시,
   경기도파주시,
   경기도평택시,
   경기도하남시,
