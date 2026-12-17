@@ -11,6 +11,7 @@ import 경기도성남시 from './경기도-성남시'
 import 경기도수원시 from './경기도-수원시'
 import 경기도시흥시 from './경기도-시흥시'
 import 경기도안산시 from './경기도-안산시'
+import 경기도안성시 from './경기도-안성시'
 import 경기도안양시 from './경기도-안양시'
 import 경기도오산시 from './경기도-오산시'
 import 경기도용인시 from './경기도-용인시'
@@ -40,6 +41,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   경기도수원시,
   경기도시흥시,
   경기도안산시,
+  경기도안성시,
   경기도안양시,
   경기도오산시,
   경기도용인시,
