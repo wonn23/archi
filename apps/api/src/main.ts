@@ -1,6 +1,6 @@
 import {AppModule} from '@/app.module'
 import {FejlExceptionFilter} from '@/common/errors/fejl-exception.filter'
-import multipart, {ajvFilePlugin, type MultipartFile} from '@fastify/multipart'
+import multipart, {type MultipartFile} from '@fastify/multipart'
 import {
   ClassSerializerInterceptor,
   RequestMethod,
@@ -21,12 +21,7 @@ const FILE_SIZE_LIMIT = 50 * 1024 * 1024 // 50MB
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    new FastifyAdapter({
-      bodyLimit: FILE_SIZE_LIMIT, // multipart가 아닌 요청의 최대 크기
-      ajv: {
-        plugins: [ajvFilePlugin],
-      },
-    }),
+    new FastifyAdapter(),
     {bufferLogs: true},
   )
 
@@ -55,7 +50,6 @@ async function bootstrap() {
     root: path.join(__dirname, '../public'),
   })
 
-  // 서버 주소(/)로 들어오면 동작 중 문구를 보여 주도록 루트 경로는 /api 접두사에서 뺀다.
   app.setGlobalPrefix('api', {
     exclude: [{path: '/', method: RequestMethod.GET}],
   })
@@ -94,7 +88,7 @@ async function bootstrap() {
   })
 
   const port = Number(configService.get('PORT')) || 8000
-  await app.listen(port ?? 8000, '0.0.0.0')
+  await app.listen(port, '0.0.0.0')
   logger.log(`Swagger API 문서 주소: http://localhost:${port}/document`)
 }
 
