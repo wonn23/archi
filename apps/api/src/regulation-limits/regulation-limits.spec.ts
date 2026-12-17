@@ -1,4 +1,9 @@
-import type {LandRegister, LandUsePlan, RegulationLimits} from '@archi/types'
+import type {
+  LandCharacteristic,
+  LandRegister,
+  LandUsePlan,
+  RegulationLimits,
+} from '@archi/types'
 import {describe, expect, it} from 'vitest'
 import {REGULATION_LIMIT_RULE_SEEDS} from './seed/regulation-limit-rules'
 import {computeRegulationLimits} from './utils/compute-regulation-limits'
@@ -298,17 +303,25 @@ const register = (lndpclAr: string) =>
   ({pnu: KIMCHEON_PNU, lndpclAr}) as LandRegister
 
 describe('toSiteContext', () => {
-  it('김천 평화동 298-3: 용도지역 둘과 도시·군계획시설 부지를 검토필요 사유로 남기고, 접합한 도로는 빼고 본다', () => {
-    const plans = [
-      plan('도시지역', 'UQA001'),
-      plan('제2종일반주거지역', 'UQA122', '2'),
-      plan('준주거지역', 'UQA130', '2'),
-      plan('공공청사', 'UQS610'),
-      plan('중로2류(폭 15M~20M)', 'UQS112', '3'),
-    ]
+  // 2026-12-17 브이월드 토지이용계획 실제 응답(김천 평화동 298-3). 세분 용도지역 없이 도시지역만 온다.
+  const KIMCHEON_PLANS = [
+    plan('가축사육제한구역', 'UMZ100'),
+    plan('상대보호구역', 'UOA120'),
+    plan('도시지역', 'UQA001'),
+    plan('공공청사', 'UQV200'),
+  ]
+  // 토지이음에서 확인한 용도지역(제2종일반주거지역·준주거지역). 토지특성 응답은 실제로 받아 보지 않았다.
+  const KIMCHEON_CHARACTERISTIC = {
+    pnu: KIMCHEON_PNU,
+    prposArea1Nm: '제2종일반주거지역',
+    prposArea2Nm: '준주거지역',
+  } as LandCharacteristic
+
+  it('김천 평화동 298-3: 용도지역은 토지특성에서 읽고, 용도지역 혼재와 도시·군계획시설(UQV200) 부지를 검토필요 사유로 남긴다', () => {
     const context = toSiteContext(
       KIMCHEON_PNU,
-      plans,
+      KIMCHEON_PLANS,
+      KIMCHEON_CHARACTERISTIC,
       register('5859.6'),
       '2026-12-17',
     )
@@ -321,7 +334,6 @@ describe('toSiteContext', () => {
     expect(context.siteReasons).toHaveLength(2)
     expect(context.siteReasons[0]).toContain('둘 이상의 용도지역')
     expect(context.siteReasons[1]).toContain('도시·군계획시설(공공청사)')
-    expect(context.siteReasons[1]).not.toContain('중로')
 
     const result = computeRegulationLimits(context, SEED_RULES)
     expect(result.status).toBe('NEEDS_REVIEW')
@@ -341,6 +353,56 @@ describe('toSiteContext', () => {
     ])
   })
 
+  it('토지특성이 없고 토지이용계획에 도시지역만 있으면 용도지역을 찾지 못해 판단불가다', () => {
+    const context = toSiteContext(
+      KIMCHEON_PNU,
+      KIMCHEON_PLANS,
+      null,
+      null,
+      '2026-12-17',
+    )
+    expect(context.zoningDistricts).toEqual([])
+    const result = computeRegulationLimits(context, SEED_RULES)
+    expect(result.status).toBe('UNDETERMINABLE')
+    expect(result.siteReasons[0]).toBe(
+      '대지에 걸린 용도지역을 찾지 못했습니다.',
+    )
+  })
+
+  it('토지이용계획의 접합(3)은 대지에 걸린 것으로 보지 않는다', () => {
+    const context = toSiteContext(
+      KIMCHEON_PNU,
+      [
+        plan('제2종일반주거지역', 'UQA122'),
+        plan('일반상업지역', 'UQA220', '3'),
+        plan('중로2류(폭 15M~20M)', 'UQS112', '3'),
+      ],
+      null,
+      null,
+      '2026-12-17',
+    )
+    expect(context.zoningDistricts).toEqual(['제2종일반주거지역'])
+    expect(context.siteReasons).toEqual([])
+  })
+
+  it('토지특성과 토지이용계획의 용도지역을 합치고 중복은 하나로 본다', () => {
+    const context = toSiteContext(
+      KIMCHEON_PNU,
+      [
+        plan('제2종일반주거지역', 'UQA122', '2'),
+        plan('준주거지역', 'UQA130', '2'),
+      ],
+      {
+        pnu: KIMCHEON_PNU,
+        prposArea1Nm: '제2종일반주거지역',
+        prposArea2Nm: '지정되지않음',
+      } as LandCharacteristic,
+      null,
+      '2026-12-17',
+    )
+    expect(context.zoningDistricts).toEqual(['제2종일반주거지역', '준주거지역'])
+  })
+
   it('지구단위계획구역·성장관리계획구역·방화지구를 읽는다', () => {
     const context = toSiteContext(
       KIMCHEON_PNU,
@@ -350,6 +412,7 @@ describe('toSiteContext', () => {
         plan('지구단위계획구역', 'UQQ300'),
         plan('방화지구', 'UQB300'),
       ],
+      null,
       null,
       '2026-12-17',
     )
@@ -369,6 +432,7 @@ describe('toSiteContext', () => {
         plan('특수주거지역', 'UQA999'),
       ],
       null,
+      null,
       '2026-12-17',
     )
     expect(context.zoningDistricts).toEqual(['제2종일반주거지역'])
@@ -379,7 +443,8 @@ describe('toSiteContext', () => {
 
   it('면적이 숫자가 아니면 null로 둔다', () => {
     expect(
-      toSiteContext(KIMCHEON_PNU, [], register(''), '2026-12-17').siteAreaSqm,
+      toSiteContext(KIMCHEON_PNU, [], null, register(''), '2026-12-17')
+        .siteAreaSqm,
     ).toBeNull()
   })
 })

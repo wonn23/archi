@@ -18,6 +18,12 @@ import {toSiteContext} from './utils/site-context'
 const seoulToday = (): string =>
   new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Seoul'}).format(new Date())
 
+/** 찾는 기록이 없으면 null. 연결 오류 등 다른 오류는 그대로 던진다. */
+const nullIfNotFound = (error: unknown): null => {
+  if (error instanceof NotFound) return null
+  throw error
+}
+
 const toRuleData = (rule: RegulationLimitRule): RegulationLimitRuleData => ({
   id: String(rule.id),
   metric: rule.metric,
@@ -45,18 +51,21 @@ export class RegulationLimitsService {
     private readonly rules: Repository<RegulationLimitRule>,
   ) {}
 
-  /** 브이월드 토지이용계획·토지대장으로 대지를 읽고, 규칙 테이블로 건폐율·용적률 법정 한도를 산출한다. */
+  /** 브이월드 토지이용계획·토지특성·토지대장으로 대지를 읽고, 규칙 테이블로 건폐율·용적률 법정 한도를 산출한다. */
   async getRegulationLimits(
     query: RegulationLimitsQuery,
   ): Promise<RegulationLimits> {
     const referenceDate = query.referenceDate ?? seoulToday()
-    const [plans, register, rules] = await Promise.all([
+    const [plans, characteristic, register, rules] = await Promise.all([
       this.vworldService.getLandUsePlans({pnu: query.pnu}),
+      // 토지이용계획에 세분 용도지역이 없는 필지가 있어 토지특성의 용도지역명도 함께 읽는다.
+      this.vworldService
+        .getLandCharacteristics({pnu: query.pnu})
+        .catch(nullIfNotFound),
       // 대장 면적이 없어도 한도(%)는 산출할 수 있다. 면적 상한만 비운다.
-      this.vworldService.getLandRegister({pnu: query.pnu}).catch((error) => {
-        if (error instanceof NotFound) return null
-        throw error
-      }),
+      this.vworldService
+        .getLandRegister({pnu: query.pnu})
+        .catch(nullIfNotFound),
       this.rules.find({
         where: {
           jurisdictionCode: In([NATIONAL_JURISDICTION, query.pnu.slice(0, 5)]),
@@ -64,7 +73,13 @@ export class RegulationLimitsService {
         },
       }),
     ])
-    const site = toSiteContext(query.pnu, plans, register, referenceDate)
+    const site = toSiteContext(
+      query.pnu,
+      plans,
+      characteristic,
+      register,
+      referenceDate,
+    )
     return computeRegulationLimits(site, rules.map(toRuleData))
   }
 }

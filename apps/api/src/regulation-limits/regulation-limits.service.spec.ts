@@ -39,7 +39,12 @@ const DB_RULES = [
   },
 ] as unknown as RegulationLimitRule[]
 
-const setup = (register: () => Promise<unknown>) => {
+const setup = (
+  register: () => Promise<unknown>,
+  characteristic: () => Promise<unknown> = async () => {
+    throw new NotFound('토지특성 정보를 찾을 수 없습니다')
+  },
+) => {
   const vworld = {
     getLandUsePlans: vi.fn(
       async () =>
@@ -52,6 +57,7 @@ const setup = (register: () => Promise<unknown>) => {
         ] as LandUsePlan[],
     ),
     getLandRegister: vi.fn(register),
+    getLandCharacteristics: vi.fn(characteristic),
   }
   const repository = {find: vi.fn(async () => DB_RULES)}
   const service = new RegulationLimitsService(
@@ -109,6 +115,28 @@ describe('RegulationLimitsService', () => {
     await expect(
       service.getRegulationLimits({pnu: PNU}),
     ).rejects.toBeInstanceOf(VworldConnectionError)
+  })
+
+  it('토지이용계획에 세분 용도지역이 없으면 토지특성의 용도지역명을 쓴다', async () => {
+    const {service, vworld} = setup(
+      async () => ({lndpclAr: '1000'}),
+      async () => ({prposArea1Nm: '제2종일반주거지역', prposArea2Nm: ''}),
+    )
+    vworld.getLandUsePlans.mockResolvedValue([
+      {
+        cnflcAt: '1',
+        prposAreaDstrcCode: 'UQA001',
+        prposAreaDstrcCodeNm: '도시지역',
+      },
+    ] as LandUsePlan[])
+    const result = await service.getRegulationLimits({
+      pnu: PNU,
+      referenceDate: '2026-12-17',
+    })
+    expect(result.metrics[0]).toMatchObject({
+      status: 'CONFIRMED',
+      limitPercent: '60',
+    })
   })
 
   it('기준일이 없으면 오늘(한국 시간)을 쓴다', async () => {

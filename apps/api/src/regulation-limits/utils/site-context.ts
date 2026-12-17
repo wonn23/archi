@@ -1,5 +1,5 @@
-/** 브이월드 토지이용계획·토지대장 응답을 법정 한도 산출 입력으로 바꾼다. */
-import type {LandRegister, LandUsePlan} from '@archi/types'
+/** 브이월드 토지이용계획·토지특성·토지대장 응답을 법정 한도 산출 입력으로 바꾼다. */
+import type {LandCharacteristic, LandRegister, LandUsePlan} from '@archi/types'
 import {uniq} from 'lodash'
 import {toZoningDistrict, type ZoningDistrict} from './zoning-districts'
 
@@ -57,10 +57,12 @@ const LIMIT_AFFECTING_PLANS: Array<{pattern: RegExp; reason: string}> = [
 ]
 
 /**
- * 도시·군계획시설 지역지구코드의 머리글자.
- * 가정: 브이월드 토지이용계획의 도시·군계획시설 코드는 UQS로 시작한다(실제 응답으로 아직 확인하지 못함).
+ * 도시·군계획시설 지역지구코드.
+ * 실제 응답에서 공공청사(공공·문화체육시설)가 UQV200으로 왔다(김천 평화동 298-3).
+ * 시설 7분류(교통·공간·유통공급·공공문화체육·방재·보건위생·환경기초)가 UQS~UQY에 차례로 대응한다고 보고 그 범위를 시설로 본다.
+ * UQV 말고는 실제 응답으로 확인하지 못했다.
  */
-const URBAN_FACILITY_CODE = /^UQS/
+const URBAN_FACILITY_CODE = /^UQ[S-Y]/
 
 const GROWTH_MANAGEMENT = /성장관리계획구역/
 
@@ -95,17 +97,24 @@ export interface SiteContext {
 const DECIMAL = /^\d+(\.\d+)?$/
 
 /**
- * 접합(3)은 대지 밖에서 맞닿은 계획이라 빼고, 포함(1)·저촉(2)만 대지에 걸린 것으로 본다.
- * 토지이용계획이 비어 있으면 용도지역 없음으로 판단불가가 된다(조회 실패를 규제 없음으로 보지 않는다).
+ * 용도지역은 토지특성의 용도지역명1·2와 토지이용계획을 합쳐 읽는다.
+ * 토지이용계획에는 세분 용도지역 없이 "도시지역"만 오는 필지가 있다(김천 평화동 298-3).
+ * 토지이용계획의 접합(3)은 대지 밖에서 맞닿은 계획이라 빼고, 포함(1)·저촉(2)만 대지에 걸린 것으로 본다.
+ * 어느 쪽에서도 용도지역을 찾지 못하면 판단불가가 된다(조회 실패를 규제 없음으로 보지 않는다).
  */
 export const toSiteContext = (
   pnu: string,
   plans: LandUsePlan[],
+  characteristic: LandCharacteristic | null,
   register: LandRegister | null,
   referenceDate: string,
 ): SiteContext => {
   const onSite = plans.filter((plan) => plan.cnflcAt !== '3')
-  const names = uniq(onSite.map((plan) => plan.prposAreaDstrcCodeNm))
+  const names = uniq([
+    characteristic?.prposArea1Nm ?? '',
+    characteristic?.prposArea2Nm ?? '',
+    ...onSite.map((plan) => plan.prposAreaDstrcCodeNm),
+  ]).filter((name) => name.trim() !== '')
   const zoningDistricts = uniq(
     names.map(toZoningDistrict).filter((zone) => zone !== null),
   )
