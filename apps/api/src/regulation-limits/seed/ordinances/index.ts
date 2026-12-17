@@ -16,6 +16,7 @@ import 경기도용인시 from './경기도-용인시'
 import 경기도의정부시 from './경기도-의정부시'
 import 경기도파주시 from './경기도-파주시'
 import 경기도평택시 from './경기도-평택시'
+import 경기도하남시 from './경기도-하남시'
 import 경기도화성시 from './경기도-화성시'
 import 경상북도김천시 from './경상북도-김천시'
 import 대구광역시 from './대구광역시'
@@ -42,6 +43,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   경기도의정부시,
   경기도파주시,
   경기도평택시,
+  경기도하남시,
   경기도화성시,
   경상북도김천시,
   대구광역시,
