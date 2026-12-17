@@ -2,6 +2,7 @@ import {
   DataGoConfigError,
   DataGoConnectionError,
 } from '@/common/errors/data-go.error'
+import {failureKind} from '@/common/http/fetch-json'
 import {Injectable} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
 import type {
@@ -29,6 +30,8 @@ import {sortLandUseLaws} from './utils/zoning-order'
 const REGULATIONS_UCODE_LIMIT = 10
 // 지역지구의 근거 법령명만 필요할 때 넘기는 용도. 근거 법령명은 용도와 상관없이 같다.
 const REF_LAW_LAND_USE_NM = '다세대주택'
+// 응답 본문까지 이 시간 안에 받지 못하면 연결 실패로 본다. fetchJson과 같은 10초다.
+const TIMEOUT_MS = 10_000
 
 @Injectable()
 export class DataGoService {
@@ -51,10 +54,12 @@ export class DataGoService {
     const key = this.key()
     // 조건·예외사항의 RNUM은 응답마다 따로 이어지므로, 응답별로 해석한 뒤 합친다. 하나라도 실패하면 빠진 규제가 없어 보이지 않도록 전체를 실패시킨다.
     const results = await Promise.all(
-      chunk(uniq(query.ucodeList), REGULATIONS_UCODE_LIMIT).map(async (ucodeList) => {
-        const url = landUseRegulationsUrl({...query, ucodeList}, key)
-        return parseLandUseRegulations(await this.fetchXml(url))
-      }),
+      chunk(uniq(query.ucodeList), REGULATIONS_UCODE_LIMIT).map(
+        async (ucodeList) => {
+          const url = landUseRegulationsUrl({...query, ucodeList}, key)
+          return parseLandUseRegulations(await this.fetchXml(url))
+        },
+      ),
     )
     return results.flat()
   }
@@ -67,15 +72,21 @@ export class DataGoService {
     return parseLandUseActivities(await this.fetchXml(url))
   }
 
-  /** 응답 본문을 charset에 맞게 디코딩해 XML로 읽는다. XML이 아니면 null을 돌려 파서가 DataGoResponseError로 던지게 한다. */
+  /** 응답 본문을 charset에 맞게 디코딩해 XML로 읽는다. */
   private async fetchXml(url: string): Promise<unknown> {
-    // 원본 예외에는 키가 든 URL이 담길 수 있어 버린다.
-    const response = await fetch(url).catch(() => null)
-    DataGoConnectionError.assert(response)
-    const text = await response
-      .arrayBuffer()
-      .then((bytes) => decodeBody(bytes, response.headers.get('content-type')))
-      .catch(() => '')
+    // 원본 예외에는 키가 든 URL이 담길 수 있어 실패 분류만 남긴다. 제한 시간은 본문을 읽는 동안에도 적용된다.
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    }).catch((error) => {
+      throw new DataGoConnectionError(undefined, failureKind(error))
+    })
+    const bytes = await response.arrayBuffer().catch((error) => {
+      throw new DataGoConnectionError(undefined, {
+        status: response.status,
+        ...failureKind(error),
+      })
+    })
+    const text = decodeBody(bytes, response.headers.get('content-type'))
     const doc = parseXml(text)
     // 인증키 오류는 HTTP 403과 함께 본문에 사유가 온다. 그 사유를 먼저 보여 주고, 나머지 HTTP 오류는 상태만 로그에 남긴다.
     assertNoGatewayError(doc)

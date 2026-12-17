@@ -28,7 +28,9 @@ export const fetchJson = async (
  * 실패 원인의 분류만 뽑는다(TimeoutError, ECONNREFUSED 등).
  * 원본 예외의 message·cause에는 인증키가 든 URL이 담길 수 있어 통째로 붙이지 않는다.
  */
-const failureKind = (error: unknown): {reason?: string; code?: string} => {
+export const failureKind = (
+  error: unknown,
+): {reason?: string; code?: string} => {
   const {name, cause} = (error ?? {}) as {
     name?: unknown
     cause?: {code?: unknown}

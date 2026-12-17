@@ -14,21 +14,23 @@
 - 외부 API 오류 클래스는 실패 종류(`Config`·`Connection`·`Response`·`Result`)마다 하나씩 만들고 `<출처><종류>Error`로 이름 짓는다. 같은 종류의 검사는 여러 곳에서 같은 클래스를 쓴다. 호출하는 줄만 읽어도 어느 외부 API의 어떤 실패인지 보이게 하기 위함이다. 메시지는 클래스 정의에만 쓰고 `assert`에 넘기지 않는다. 단, `<출처>ResultError`는 외부 API가 보낸 오류 메시지와 코드를 그대로 넘긴다.
   ```ts
   VworldConfigError.assert(key)                    // 키 환경변수가 없음
-  VworldConnectionError.assert(response?.ok)       // 서버에 닿지 못함
+  VworldConnectionError.assert(response.ok)        // 서버에 닿지 못함
   VworldResponseError.assert(result)               // 응답 형식이 예상과 다름
   VworldResultError.assert(ok, `${resultMsg} (${resultCode})`)  // 외부 API가 오류로 응답함
   // 응답·로그: 인증키 정보가 올바르지 않습니다. (INCORRECT_KEY)
   ```
 - fejl 기본 오류(`NotFound` 등)는 이름이 범용이라 메시지를 넘겨 쓴다.
 - `assert`와 `makeAssert`는 검사할 값이 어디 있는지로 고른다.
-  - 값이 이미 변수에 있으면 `assert`를 쓴다. 값의 속성(`response?.ok`)이나 식(`/^\d+$/.test(v)`)을 검사할 때도 `assert`를 쓴다. `makeAssert`는 넘겨받은 값 자체가 참인지만 본다.
+  - 값이 이미 변수에 있으면 `assert`를 쓴다. 값의 속성(`response.ok`)이나 식(`/^\d+$/.test(v)`)을 검사할 때도 `assert`를 쓴다. `makeAssert`는 넘겨받은 값 자체가 참인지만 본다.
   - Promise 결과를 받자마자 검사할 때는 `.then(X.makeAssert())`를 쓴다. 검사 하나 때문에 중간 변수를 만들지 않고, 검사가 값을 가져오는 줄에 붙는다.
   - 같은 검사를 여러 곳에서 하면 `makeAssert`로 만든 함수를 상수로 두고 다시 쓴다.
   ```ts
   const key = this.config.get<string>('VWORLD_KR_KEY')
   VworldConfigError.assert(key)                                   // 값이 변수에 있음
-  const response = await fetch(url).catch(() => null)
-  VworldConnectionError.assert(response?.ok)                      // 속성을 검사함
+  const response = await fetch(url).catch((error) => {
+    throw new VworldConnectionError(undefined, failureKind(error))  // 원인 분류를 남김
+  })
+  VworldConnectionError.assert(response.ok)                       // 속성을 검사함
   const land = await this.findLand(pnu).then(NotFound.makeAssert('토지특성 정보를 찾을 수 없습니다'))
   ```
 - fejl의 `makeAssert`는 타입상 메시지가 필수다. 그래서 도메인 오류에서 `makeAssert`를 쓰려면 그 클래스에 메시지를 선택으로 받는 `makeAssert`를 다시 정의한다. 실제로 `makeAssert`를 쓰는 클래스에만 둔다. 메시지를 넘기지 않으면 클래스의 기본 메시지가 쓰인다.
@@ -48,7 +50,7 @@
 - juso처럼 새로 붙이는 외부 API는 `@/common/http/fetch-json`의 `fetchJson(url, <출처>ConnectionError)`로 호출한다. 원본 예외를 잡는 곳은 이 헬퍼뿐이라 서비스에는 `try/catch`도 `.catch`도 두지 않는다. vworld·data-go는 아직 서비스 안에서 같은 처리를 한다.
 - 응답에는 보일 필요가 없고 원인을 찾는 데만 필요한 값(HTTP 상태 등)은 `assert`의 세 번째 인자로 오류 객체에 붙인다. 전역 예외 필터가 5xx 오류를 기록할 때 메시지 뒤에 함께 적고, 응답에는 싣지 않는다.
   ```ts
-  VworldConnectionError.assert(response?.ok, undefined, {status: response?.status})
+  VworldConnectionError.assert(response.ok, undefined, {status: response.status})
   // 로그: 브이월드 서버에 연결하지 못했습니다 {"status":503}
   ```
 - 컨트롤러 반환 타입은 `@archi/types`의 타입으로 명시해 web과 계약을 맞춘다.
