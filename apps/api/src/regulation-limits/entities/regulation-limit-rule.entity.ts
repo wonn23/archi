@@ -10,7 +10,7 @@ import {
   Index,
   PrimaryGeneratedColumn,
 } from 'typeorm'
-import type {RuleConditionFlag} from './utils/rules'
+import type {RuleConditionFlag} from '../utils/rules'
 
 /**
  * 법정 한도 규칙. 한 행 = 한 법령(조례) 버전의 한 조문이 한 용도지역에 정한 수치.

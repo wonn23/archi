@@ -4,7 +4,7 @@ import type {Repository} from 'typeorm'
 import {describe, expect, it, vi} from 'vitest'
 import {VworldConnectionError} from '@/common/errors/vworld.error'
 import type {VworldService} from '@/vworld/vworld.service'
-import type {RegulationLimitRule} from './regulation-limit-rule.entity'
+import type {RegulationLimitRule} from './entities/regulation-limit-rule.entity'
 import {RegulationLimitsService} from './regulation-limits.service'
 
 const PNU = '4715010500102980003'

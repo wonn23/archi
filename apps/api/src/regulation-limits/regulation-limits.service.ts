@@ -4,7 +4,7 @@ import {InjectRepository} from '@nestjs/typeorm'
 import {NotFound} from 'fejl'
 import {In, Repository} from 'typeorm'
 import {VworldService} from '@/vworld/vworld.service'
-import {RegulationLimitRule} from './regulation-limit-rule.entity'
+import {RegulationLimitRule} from './entities/regulation-limit-rule.entity'
 import {computeRegulationLimits} from './utils/compute-regulation-limits'
 import {
   NATIONAL_JURISDICTION,

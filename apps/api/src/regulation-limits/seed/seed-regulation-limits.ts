@@ -10,7 +10,7 @@ import {NestFactory} from '@nestjs/core'
 import {getRepositoryToken, TypeOrmModule} from '@nestjs/typeorm'
 import type {Repository} from 'typeorm'
 import {DatabaseModule} from '@/database/database.module'
-import {RegulationLimitRule} from '@/regulation-limits/regulation-limit-rule.entity'
+import {RegulationLimitRule} from '@/regulation-limits/entities/regulation-limit-rule.entity'
 import {REGULATION_LIMIT_RULE_SEEDS} from './regulation-limit-rules'
 
 @Module({
