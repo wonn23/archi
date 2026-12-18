@@ -22,4 +22,6 @@ export interface RegulationLimitRuleSeed {
   officialId: string | null
   promulgationNo: string | null
   effectiveFrom: string
+  /** 뒤에 시행될 개정본이 있을 때만 적는다. 없으면 생략한다. */
+  effectiveTo?: string | null
 }

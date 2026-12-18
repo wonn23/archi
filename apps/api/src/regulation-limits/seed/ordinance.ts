@@ -14,6 +14,8 @@ export interface OrdinanceDefinition {
   promulgationNo: string
   /** 대조한 시행본의 시행일(YYYY-MM-DD) */
   effectiveFrom: string
+  /** 다음 개정본이 시행되기 전날(YYYY-MM-DD). 미래에 시행될 개정본이 이미 있으면 이전 본에만 적는다. */
+  effectiveTo?: string
   /** 건폐율 조문(예: '제59조'). 각 호는 '제59조제4호'가 된다. */
   coverageArticle: string
   /** 용적률 조문(예: '제64조제1항') */
@@ -47,6 +49,7 @@ export const ordinanceRules = (
     officialId: ordinance.officialId,
     promulgationNo: ordinance.promulgationNo,
     effectiveFrom: ordinance.effectiveFrom,
+    effectiveTo: ordinance.effectiveTo ?? null,
   }
   return ordinance.items.flatMap(
     ([no, zone, coverage, coverageText, floorArea, floorAreaText]) =>

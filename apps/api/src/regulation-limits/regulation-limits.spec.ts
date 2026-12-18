@@ -70,7 +70,13 @@ describe('시드 규칙', () => {
       rules.forEach((r) => expect(decreeZones.has(r.zoningDistrict)).toBe(true))
     })
     const keys = SEED_RULES.map((r) =>
-      [r.metric, r.zoningDistrict, r.authorityLevel, r.jurisdiction].join('|'),
+      [
+        r.metric,
+        r.zoningDistrict,
+        r.authorityLevel,
+        r.jurisdiction,
+        r.effectiveFrom,
+      ].join('|'),
     )
     expect(new Set(keys).size).toBe(SEED_RULES.length)
   })
