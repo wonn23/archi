@@ -52,6 +52,7 @@ import 경기도화성시 from './경기도-화성시'
 import 경상북도경주시 from './경상북도-경주시'
 import 경상북도구미시 from './경상북도-구미시'
 import 경상북도김천시 from './경상북도-김천시'
+import 경상북도상주시 from './경상북도-상주시'
 import 경상북도안동시 from './경상북도-안동시'
 import 경상북도영주시 from './경상북도-영주시'
 import 경상북도영천시 from './경상북도-영천시'
@@ -180,6 +181,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   경상북도경주시,
   경상북도구미시,
   경상북도김천시,
+  경상북도상주시,
   경상북도안동시,
   경상북도영주시,
   경상북도영천시,
