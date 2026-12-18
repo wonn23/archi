@@ -84,6 +84,7 @@ import 충청북도괴산군 from './충청북도-괴산군'
 import 충청북도보은군 from './충청북도-보은군'
 import 충청북도영동군 from './충청북도-영동군'
 import 충청북도옥천군 from './충청북도-옥천군'
+import 충청북도음성군 from './충청북도-음성군'
 import 충청북도제천시 from './충청북도-제천시'
 import 충청북도증평군 from './충청북도-증평군'
 import 충청북도진천군 from './충청북도-진천군'
@@ -175,6 +176,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   충청북도보은군,
   충청북도영동군,
   충청북도옥천군,
+  충청북도음성군,
   충청북도제천시,
   충청북도증평군,
   충청북도진천군,
