@@ -33,28 +33,24 @@ export class RegulationLimitRule {
   id: string
 
   @Column({
-    type: 'varchar',
     length: 32,
     comment: '한도 종류(BUILDING_COVERAGE 건폐율, FLOOR_AREA_RATIO 용적률)',
   })
   metric: RegulationLimitMetric
 
   @Column({
-    type: 'varchar',
     length: 32,
     comment: '용도지역명(브이월드·토지이음 표기)',
   })
   zoningDistrict: string
 
   @Column({
-    type: 'varchar',
     length: 16,
     comment: '규칙을 정한 법령 단계(DECREE 시행령, ORDINANCE 도시·군계획조례)',
   })
   authorityLevel: RegulationAuthorityLevel
 
   @Column({
-    type: 'varchar',
     length: 32,
     comment:
       '조례를 정한 지자체(예: "경상북도 김천시", "서울특별시"). 시행령: "전국"',
@@ -94,17 +90,16 @@ export class RegulationLimitRule {
   })
   conditionNote: string | null
 
-  @Column({type: 'varchar', length: 128, comment: '출처 법령·조례명'})
+  @Column({length: 128, comment: '출처 법령·조례명'})
   sourceTitle: string
 
   @Column({
-    type: 'varchar',
     length: 64,
     comment: '조·항·호(예: 제84조제1항제4호)',
   })
   sourceArticle: string
 
-  @Column({type: 'varchar', length: 512, comment: '출처 원문 URL'})
+  @Column({length: 512, comment: '출처 원문 URL'})
   sourceUrl: string
 
   @Column({type: 'text', comment: '원문 발췌(해당 호)'})
@@ -137,14 +132,13 @@ export class RegulationLimitRule {
   effectiveTo: string | null
 
   @Column({
-    type: 'varchar',
     length: 16,
     comment:
       '검증 상태(DRAFT 초안, SOURCE_CHECKED 원문 대조, APPROVED 실무자 승인, REJECTED 폐기)',
   })
   verificationStatus: RegulationRuleVerificationStatus
 
-  @Column({type: 'varchar', length: 16, comment: '추출 주체(AI·MANUAL)'})
+  @Column({length: 16, comment: '추출 주체(AI·MANUAL)'})
   extractedBy: string
 
   @Column({

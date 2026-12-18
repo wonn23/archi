@@ -7,10 +7,11 @@
   ```ts
   @Entity({name: 'laws', comment: '법제처 현행법령(시행일) 목록 조회 결과'})
   export class Law {
-    @Column({type: 'varchar', length: 16, comment: '법령일련번호(MST). 버전마다 다르다'})
+    @Column({length: 16, comment: '법령일련번호(MST). 버전마다 다르다'})
     lawSerialNo: string
   }
   ```
+- `string` 속성의 `@Column`에는 `type: 'varchar'`를 쓰지 않는다. TypeORM이 기본으로 varchar로 만든다. `string | null`처럼 null을 허용하는 속성은 타입 정보가 `Object`로 남아 추론되지 않으므로 `type`을 적는다.
 - 오류 검사는 fejl의 `assert`·`makeAssert`로 한 줄에 쓴다. `if (!x) throw`를 쓰지 않는다. HTTP 상태는 오류 클래스의 `statusCode`에 두고, 전역 예외 필터가 응답으로 바꾼다. 컨트롤러에서는 오류를 잡아 변환하지 않는다.
 - Promise의 실패를 처리할 때는 `try/catch` 대신 `.catch()` 체인으로 쓴다. 조건 없이 다른 오류로 바꿔 던질 때는 `assert(false, …)`가 아니라 `throw new <오류 클래스>(…)`로 쓴다.
   ```ts
