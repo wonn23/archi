@@ -58,6 +58,7 @@ import 세종특별자치시 from './세종특별자치시'
 import 울산광역시 from './울산광역시'
 import 인천광역시 from './인천광역시'
 import 충청북도청주시 from './충청북도-청주시'
+import 충청북도충주시 from './충청북도-충주시'
 
 export const ORDINANCES: OrdinanceDefinition[] = [
   강원특별자치도강릉시,
@@ -118,4 +119,5 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   울산광역시,
   인천광역시,
   충청북도청주시,
+  충청북도충주시,
 ]
