@@ -54,6 +54,7 @@ import 경상북도구미시 from './경상북도-구미시'
 import 경상북도김천시 from './경상북도-김천시'
 import 경상북도안동시 from './경상북도-안동시'
 import 경상북도영주시 from './경상북도-영주시'
+import 경상북도영천시 from './경상북도-영천시'
 import 경상북도포항시 from './경상북도-포항시'
 import 대구광역시 from './대구광역시'
 import 대전광역시 from './대전광역시'
@@ -181,6 +182,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   경상북도김천시,
   경상북도안동시,
   경상북도영주시,
+  경상북도영천시,
   경상북도포항시,
   대구광역시,
   대전광역시,
