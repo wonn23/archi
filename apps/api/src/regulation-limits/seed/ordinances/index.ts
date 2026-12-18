@@ -59,6 +59,7 @@ import 울산광역시 from './울산광역시'
 import 인천광역시 from './인천광역시'
 import 전남광주통합특별시 from './전남광주통합특별시'
 import 전남광주통합특별시강진군 from './전남광주통합특별시-강진군'
+import 전남광주통합특별시고흥군 from './전남광주통합특별시-고흥군'
 import 충청북도제천시 from './충청북도-제천시'
 import 충청북도청주시 from './충청북도-청주시'
 import 충청북도충주시 from './충청북도-충주시'
@@ -123,6 +124,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   인천광역시,
   전남광주통합특별시,
   전남광주통합특별시강진군,
+  전남광주통합특별시고흥군,
   충청북도제천시,
   충청북도청주시,
   충청북도충주시,
