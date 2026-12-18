@@ -1,6 +1,7 @@
 /** 규칙으로 쌓은 지자체 조례. 조례 하나를 추가할 때마다 여기에 한 줄을 더하고 커밋한다. */
 import type {OrdinanceDefinition} from '@/regulation-limits/seed/ordinance'
 import 강원특별자치도강릉시 from './강원특별자치도-강릉시'
+import 강원특별자치도고성군 from './강원특별자치도-고성군'
 import 강원특별자치도동해시 from './강원특별자치도-동해시'
 import 강원특별자치도삼척시 from './강원특별자치도-삼척시'
 import 강원특별자치도속초시 from './강원특별자치도-속초시'
@@ -58,6 +59,7 @@ import 인천광역시 from './인천광역시'
 
 export const ORDINANCES: OrdinanceDefinition[] = [
   강원특별자치도강릉시,
+  강원특별자치도고성군,
   강원특별자치도동해시,
   강원특별자치도삼척시,
   강원특별자치도속초시,
