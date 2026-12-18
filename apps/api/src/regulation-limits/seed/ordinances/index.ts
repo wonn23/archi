@@ -82,6 +82,7 @@ import 전남광주통합특별시해남군 from './전남광주통합특별시-
 import 전남광주통합특별시화순군 from './전남광주통합특별시-화순군'
 import 충청남도계룡시 from './충청남도-계룡시'
 import 충청남도공주시 from './충청남도-공주시'
+import 충청남도금산군 from './충청남도-금산군'
 import 충청남도논산시 from './충청남도-논산시'
 import 충청남도당진시 from './충청남도-당진시'
 import 충청남도보령시 from './충청남도-보령시'
@@ -185,6 +186,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   전남광주통합특별시화순군,
   충청남도계룡시,
   충청남도공주시,
+  충청남도금산군,
   충청남도논산시,
   충청남도당진시,
   충청남도보령시,
