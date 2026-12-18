@@ -52,6 +52,7 @@ import 경기도화성시 from './경기도-화성시'
 import 경상남도거제시 from './경상남도-거제시'
 import 경상남도고성군 from './경상남도-고성군'
 import 경상남도김해시 from './경상남도-김해시'
+import 경상남도남해군 from './경상남도-남해군'
 import 경상남도밀양시 from './경상남도-밀양시'
 import 경상남도사천시 from './경상남도-사천시'
 import 경상남도양산시 from './경상남도-양산시'
@@ -206,6 +207,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   경상남도거제시,
   경상남도고성군,
   경상남도김해시,
+  경상남도남해군,
   경상남도밀양시,
   경상남도사천시,
   경상남도양산시,
