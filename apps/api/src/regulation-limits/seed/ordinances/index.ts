@@ -50,6 +50,7 @@ import 경기도포천시 from './경기도-포천시'
 import 경기도하남시 from './경기도-하남시'
 import 경기도화성시 from './경기도-화성시'
 import 경상북도경주시 from './경상북도-경주시'
+import 경상북도구미시 from './경상북도-구미시'
 import 경상북도김천시 from './경상북도-김천시'
 import 경상북도안동시 from './경상북도-안동시'
 import 경상북도포항시 from './경상북도-포항시'
@@ -175,6 +176,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   경기도하남시,
   경기도화성시,
   경상북도경주시,
+  경상북도구미시,
   경상북도김천시,
   경상북도안동시,
   경상북도포항시,
