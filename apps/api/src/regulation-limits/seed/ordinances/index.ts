@@ -90,6 +90,7 @@ import 충청남도부여군 from './충청남도-부여군'
 import 충청남도서산시 from './충청남도-서산시'
 import 충청남도서천군 from './충청남도-서천군'
 import 충청남도아산시 from './충청남도-아산시'
+import 충청남도예산군 from './충청남도-예산군'
 import 충청남도천안시 from './충청남도-천안시'
 import 충청남도청양군 from './충청남도-청양군'
 import 충청남도홍성군 from './충청남도-홍성군'
@@ -196,6 +197,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   충청남도서산시,
   충청남도서천군,
   충청남도아산시,
+  충청남도예산군,
   충청남도천안시,
   충청남도청양군,
   충청남도홍성군,
