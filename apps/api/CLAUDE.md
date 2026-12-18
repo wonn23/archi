@@ -3,6 +3,14 @@
 - 기능(도메인) 단위로 `src/<도메인>/` 폴더를 만들고, 그 안에 module·controller·service·DTO를 둔다.
 - 외부 API 응답 해석·변환 같은 순수 로직은 NestJS에 의존하지 않는 파일로 분리하고 vitest로 단위 테스트한다. 서비스는 HTTP 호출과 설정 조회만 맡는다.
 - 입력은 class-validator DTO로 검증한다. 컨트롤러에서 직접 검사하지 않는다.
+- TypeORM 엔티티의 설명은 코드 주석(`//`, `/** */`)이 아니라 `@Entity`·`@Column`의 `comment` 옵션에 쓴다. 설명이 DB 테이블·컬럼 주석으로 남아 DB에서도 바로 보이게 하기 위함이다.
+  ```ts
+  @Entity({name: 'laws', comment: '법제처 현행법령(시행일) 목록 조회 결과'})
+  export class Law {
+    @Column({type: 'varchar', length: 16, comment: '법령일련번호(MST). 버전마다 다르다'})
+    lawSerialNo: string
+  }
+  ```
 - 오류 검사는 fejl의 `assert`·`makeAssert`로 한 줄에 쓴다. `if (!x) throw`를 쓰지 않는다. HTTP 상태는 오류 클래스의 `statusCode`에 두고, 전역 예외 필터가 응답으로 바꾼다. 컨트롤러에서는 오류를 잡아 변환하지 않는다.
 - Promise의 실패를 처리할 때는 `try/catch` 대신 `.catch()` 체인으로 쓴다. 조건 없이 다른 오류로 바꿔 던질 때는 `assert(false, …)`가 아니라 `throw new <오류 클래스>(…)`로 쓴다.
   ```ts
