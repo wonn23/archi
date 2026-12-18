@@ -61,6 +61,7 @@ import 경상북도영양군 from './경상북도-영양군'
 import 경상북도영주시 from './경상북도-영주시'
 import 경상북도영천시 from './경상북도-영천시'
 import 경상북도의성군 from './경상북도-의성군'
+import 경상북도청도군 from './경상북도-청도군'
 import 경상북도청송군 from './경상북도-청송군'
 import 경상북도포항시 from './경상북도-포항시'
 import 대구광역시 from './대구광역시'
@@ -196,6 +197,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   경상북도영주시,
   경상북도영천시,
   경상북도의성군,
+  경상북도청도군,
   경상북도청송군,
   경상북도포항시,
   대구광역시,
