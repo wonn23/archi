@@ -2,6 +2,7 @@
 import type {OrdinanceDefinition} from '@/regulation-limits/seed/ordinance'
 import 강원특별자치도강릉시 from './강원특별자치도-강릉시'
 import 강원특별자치도동해시 from './강원특별자치도-동해시'
+import 강원특별자치도속초시 from './강원특별자치도-속초시'
 import 강원특별자치도원주시 from './강원특별자치도-원주시'
 import 강원특별자치도춘천시 from './강원특별자치도-춘천시'
 import 강원특별자치도태백시 from './강원특별자치도-태백시'
@@ -48,6 +49,7 @@ import 인천광역시 from './인천광역시'
 export const ORDINANCES: OrdinanceDefinition[] = [
   강원특별자치도강릉시,
   강원특별자치도동해시,
+  강원특별자치도속초시,
   강원특별자치도원주시,
   강원특별자치도춘천시,
   강원특별자치도태백시,
