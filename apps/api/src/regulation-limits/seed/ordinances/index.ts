@@ -86,6 +86,7 @@ import 충청남도논산시 from './충청남도-논산시'
 import 충청남도당진시 from './충청남도-당진시'
 import 충청남도보령시 from './충청남도-보령시'
 import 충청남도서산시 from './충청남도-서산시'
+import 충청남도서천군 from './충청남도-서천군'
 import 충청남도아산시 from './충청남도-아산시'
 import 충청남도천안시 from './충청남도-천안시'
 import 충청북도괴산군 from './충청북도-괴산군'
@@ -187,6 +188,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   충청남도당진시,
   충청남도보령시,
   충청남도서산시,
+  충청남도서천군,
   충청남도아산시,
   충청남도천안시,
   충청북도괴산군,
