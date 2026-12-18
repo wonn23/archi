@@ -1,9 +1,17 @@
-import {LawResponseError} from '@/common/errors/law.error'
+import {isPlainObject} from 'lodash'
+import {LawResponseError, LawResultError} from '@/common/errors/law.error'
 import {
   DEFAULT_LAW_STATUSES,
   type LawStatus,
 } from '@/law/dto/law-search-request.dto'
 import type {Law} from '@/law/entities/laws.entity'
+import type {LawDetail} from '@archi/types'
+
+export const LAW_SEARCH_URL = 'http://www.law.go.kr/DRF/lawSearch.do'
+export const LAW_SERVICE_URL = 'http://www.law.go.kr/DRF/lawService.do'
+
+// 목록 조회 한 번에 받을 수 있는 최대 건수
+export const LAW_SEARCH_MAX_PAGE_SIZE = 100
 
 // 법제처 목록 조회 API의 nw 코드
 export const LAW_STATUS_CODES: Record<LawStatus, string> = {
@@ -85,4 +93,83 @@ export const toLawEntity = (
     jointOrdinanceInfo: emptyToNull(item.공동부령정보),
     detailPath: toLawDetailPath(item.법령상세링크),
   }
+}
+
+export interface LawSearchParams {
+  keyword: string
+  page: number
+  pageSize: number
+  statuses?: LawStatus[]
+}
+
+export interface LawSearchPage {
+  totalCount: number
+  items: LawSearchItem[]
+}
+
+// 현행법령(시행일) 목록 조회 URL. 인증키(OC)가 들어가므로 로그에 남기지 않는다
+export const lawSearchUrl = (params: LawSearchParams, key: string) =>
+  `${LAW_SEARCH_URL}?${new URLSearchParams({
+    OC: key,
+    target: 'eflaw',
+    type: 'JSON',
+    query: params.keyword,
+    page: String(params.page),
+    display: String(params.pageSize),
+    nw: toLawStatusParam(params.statuses),
+  })}`
+
+interface LawSearchResponse {
+  LawSearch?: {
+    resultCode?: string
+    resultMsg?: string
+    totalCnt?: string
+    law?: LawSearchItem | LawSearchItem[]
+  }
+  // 인증 실패 같은 오류는 LawSearch 없이 result·msg만 온다
+  result?: string
+  msg?: string
+}
+
+// 목록 조회 응답에서 전체 건수와 법령 목록을 꺼낸다. 결과가 한 건이면 법제처가 배열이 아닌 객체로 준다
+export const toLawSearchPage = (response: unknown): LawSearchPage => {
+  const {LawSearch: search, result, msg} = (response ?? {}) as LawSearchResponse
+  LawResultError.assert(result === undefined, `${result} ${msg ?? ''}`.trim())
+  LawResponseError.assert(search)
+  LawResultError.assert(
+    search.resultCode === '00',
+    `${search.resultMsg} (${search.resultCode})`,
+  )
+  const totalCount = Number(search.totalCnt)
+  LawResponseError.assert(Number.isInteger(totalCount), undefined, {
+    field: 'totalCnt',
+  })
+  const items = search.law ?? []
+  return {totalCount, items: Array.isArray(items) ? items : [items]}
+}
+
+export interface LawDetailParams {
+  lawSerialNo: string
+  effectiveDate: string
+  // 조 번호 6자리. 없으면 법령 전체
+  articleNumber?: string
+}
+
+// 현행법령(시행일) 본문 조회 URL. 목록(lawSearch.do)이 아니라 본문(lawService.do)을 부른다. 인증키(OC)가 들어가므로 로그에 남기지 않는다
+export const lawDetailUrl = (params: LawDetailParams, key: string) =>
+  `${LAW_SERVICE_URL}?${new URLSearchParams({
+    OC: key,
+    target: 'eflaw',
+    type: 'JSON',
+    MST: params.lawSerialNo,
+    efYd: params.effectiveDate.replaceAll('-', ''),
+    ...(params.articleNumber ? {JO: params.articleNumber} : {}),
+  })}`
+
+// 본문 조회 응답이 JSON 객체인지 확인한다. 인증 실패 같은 오류는 result·msg만 온다
+export const toLawDetail = (response: unknown): LawDetail => {
+  LawResponseError.assert(isPlainObject(response))
+  const {result, msg} = response as {result?: string; msg?: string}
+  LawResultError.assert(result === undefined, `${result} ${msg ?? ''}`.trim())
+  return response as LawDetail
 }

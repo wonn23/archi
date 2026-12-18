@@ -1,9 +1,13 @@
 import {describe, expect, it} from 'vitest'
-import {LawResponseError} from '@/common/errors/law.error'
+import {LawResponseError, LawResultError} from '@/common/errors/law.error'
 import {
   type LawSearchItem,
+  lawDetailUrl,
+  lawSearchUrl,
+  toLawDetail,
   toLawDetailPath,
   toLawEntity,
+  toLawSearchPage,
   toLawStatusParam,
 } from './utils/law'
 
@@ -96,5 +100,119 @@ describe('toLawDetailPath', () => {
     expect(
       toLawDetailPath('/DRF/lawService.do?OC=KEY&amp;target=eflaw&amp;MST=1'),
     ).toBe('/DRF/lawService.do?target=eflaw&MST=1')
+  })
+})
+
+describe('lawSearchUrl', () => {
+  it('인증키·대상·페이지·nw를 붙이고 한글 검색어를 인코딩한다', () => {
+    const url = new URL(
+      lawSearchUrl({keyword: '건축법', page: 2, pageSize: 100}, 'KEY'),
+    )
+
+    expect(url.origin + url.pathname).toBe(
+      'http://www.law.go.kr/DRF/lawSearch.do',
+    )
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      OC: 'KEY',
+      target: 'eflaw',
+      type: 'JSON',
+      query: '건축법',
+      page: '2',
+      display: '100',
+      nw: '2,3',
+    })
+  })
+})
+
+describe('toLawSearchPage', () => {
+  const search = (law?: unknown, totalCnt = '1') => ({
+    LawSearch: {resultCode: '00', resultMsg: 'success', totalCnt, law},
+  })
+
+  it('법령 목록과 전체 건수를 꺼낸다', () => {
+    expect(toLawSearchPage(search([ITEM, ITEM], '150'))).toEqual({
+      totalCount: 150,
+      items: [ITEM, ITEM],
+    })
+  })
+
+  it('결과가 한 건이라 객체로 오면 배열로 감싼다', () => {
+    expect(toLawSearchPage(search(ITEM)).items).toEqual([ITEM])
+  })
+
+  it('결과가 없어 law가 없으면 빈 목록이다', () => {
+    expect(toLawSearchPage(search(undefined, '0'))).toEqual({
+      totalCount: 0,
+      items: [],
+    })
+  })
+
+  it('인증 실패처럼 result로 오류가 오면 법제처 메시지를 그대로 담아 던진다', () => {
+    expect(() =>
+      toLawSearchPage({
+        result: '사용자 정보 검증에 실패하였습니다.',
+        msg: 'IP주소를 등록해 주세요.',
+      }),
+    ).toThrow(
+      new LawResultError(
+        '사용자 정보 검증에 실패하였습니다. IP주소를 등록해 주세요.',
+      ),
+    )
+  })
+
+  it('resultCode가 00이 아니면 결과 오류를 던진다', () => {
+    expect(() =>
+      toLawSearchPage({LawSearch: {resultCode: '99', resultMsg: '오류'}}),
+    ).toThrow(LawResultError)
+  })
+
+  it('LawSearch가 없거나 전체 건수가 숫자가 아니면 응답 형식 오류를 던진다', () => {
+    expect(() => toLawSearchPage(null)).toThrow(LawResponseError)
+    expect(() => toLawSearchPage(search([], 'abc'))).toThrow(LawResponseError)
+  })
+})
+
+describe('lawDetailUrl', () => {
+  it('본문 조회(lawService.do)에 MST·시행일자(YYYYMMDD)를 붙인다', () => {
+    const url = new URL(
+      lawDetailUrl({lawSerialNo: '270351', effectiveDate: '2026-01-01'}, 'KEY'),
+    )
+
+    expect(url.origin + url.pathname).toBe(
+      'http://www.law.go.kr/DRF/lawService.do',
+    )
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      OC: 'KEY',
+      target: 'eflaw',
+      type: 'JSON',
+      MST: '270351',
+      efYd: '20260101',
+    })
+  })
+
+  it('조 번호가 있으면 JO로 넘기고 없으면 붙이지 않는다', () => {
+    const base = {lawSerialNo: '1', effectiveDate: '2026-01-01'}
+
+    expect(
+      new URL(lawDetailUrl({...base, articleNumber: '000202'}, 'K')).searchParams.get('JO'),
+    ).toBe('000202')
+    expect(new URL(lawDetailUrl(base, 'K')).searchParams.has('JO')).toBe(false)
+  })
+})
+
+describe('toLawDetail', () => {
+  it('JSON 객체 응답은 그대로 돌려준다', () => {
+    expect(toLawDetail({법령: {법령ID: '1'}})).toEqual({법령: {법령ID: '1'}})
+  })
+
+  it('result로 오류가 오면 법제처 메시지를 담아 던진다', () => {
+    expect(() =>
+      toLawDetail({result: '사용자 정보 검증에 실패하였습니다.', msg: 'IP 등록'}),
+    ).toThrow(new LawResultError('사용자 정보 검증에 실패하였습니다. IP 등록'))
+  })
+
+  it('객체가 아니면 응답 형식 오류를 던진다', () => {
+    expect(() => toLawDetail(null)).toThrow(LawResponseError)
+    expect(() => toLawDetail([])).toThrow(LawResponseError)
   })
 })

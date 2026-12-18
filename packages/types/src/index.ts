@@ -36,3 +36,4 @@ export type {
   RegulationRuleVerificationStatus,
   RegulationZoneLimit,
 } from './regulation-limit.ts'
+export type {LawDetail, LawSyncResult} from './law.ts'

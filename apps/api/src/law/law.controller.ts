@@ -1,19 +1,16 @@
-import {Controller, Get, Query} from '@nestjs/common'
-import {ApiOperation, ApiTags} from '@nestjs/swagger'
-import {ConfigService} from '@nestjs/config'
-import {NotFound} from 'fejl'
-import {fetchJson} from '@/common/http/fetch-json'
-import {LawConnectionError} from '@/common/errors/law.error'
+import type {LawDetail, LawSyncResult} from '@archi/types'
+import {Controller, Get, Post, Query} from '@nestjs/common'
+import {ApiOkResponse, ApiOperation, ApiTags} from '@nestjs/swagger'
 import {LawSearchRequestDto} from '@/law/dto/law-search-request.dto'
 import {EffectiveLawDetailDto} from '@/law/dto/effective-law-detail.dto'
-import {type LawSearchItem, toLawStatusParam} from '@/law/utils/law'
-
-const LAW_OPEN_DATA_URL = 'http://www.law.go.kr/DRF/lawSearch.do'
+import {LawSyncResultDto} from '@/law/dto/law-sync-result.dto'
+import {type LawSearchItem} from '@/law/utils/law'
+import {LawService} from './law.service'
 
 @ApiTags('법규')
 @Controller('laws')
 export class LawController {
-  constructor(private readonly config: ConfigService) {}
+  constructor(private readonly lawService: LawService) {}
 
   @Get()
   @ApiOperation({
@@ -23,40 +20,33 @@ export class LawController {
   async getLawList(
     @Query() dto: LawSearchRequestDto,
   ): Promise<LawSearchItem[]> {
-    const key = this.config.get<string>('OPEN_LAW_GO_KR_KEY')
-    NotFound.assert(key, 'key가 없습니다.')
-
-    const params = new URLSearchParams({
-      OC: key,
-      target: 'eflaw',
-      type: 'JSON',
-      display: '100',
-      query: dto.keyword,
-      nw: toLawStatusParam(dto.statuses),
+    const {items} = await this.lawService.search({
+      keyword: dto.keyword,
+      page: dto.currentPage,
+      pageSize: dto.pageSize,
+      statuses: dto.statuses,
     })
-    const url = `${LAW_OPEN_DATA_URL}?${params}`
-
-    const response = await fetchJson(url, LawConnectionError)
-    return (response as any).LawSearch.law
+    return items
   }
 
-  @Get(':id')
+  @Post('sync')
+  @ApiOperation({
+    summary: '조회 대상 법령 저장',
+    description:
+      '조회 대상 법령(국토계획법·건축법·토지이용규제 기본법과 각 시행령·시행규칙)을 법제처에서 시행예정·현행으로 조회해 laws에 저장한다. 법령명이 정확히 일치하는 항목만 저장하고, 같은 법령일련번호·시행일자가 있으면 갱신한다.',
+  })
+  @ApiOkResponse({type: LawSyncResultDto, isArray: true})
+  syncLaws(): Promise<LawSyncResult[]> {
+    return this.lawService.syncLaws()
+  }
+
+  @Get('detail')
   @ApiOperation({
     summary: '현행법령(시행일) 본문 조회',
-    description: '법령 본문을 조회한다.',
+    description:
+      '법령일련번호(MST)와 시행일자로 해당 버전의 법령 본문을 조회한다. 조 번호를 주면 그 조만, 주지 않으면 법령 전체를 조회한다.',
   })
-  async getLaw(@Query() dto: EffectiveLawDetailDto) {
-    const key = this.config.get<string>('OPEN_LAW_GO_KR_KEY')
-    NotFound.assert(key, 'key가 없습니다.')
-
-    const params = new URLSearchParams({
-      OC: key,
-      target: 'eflaw',
-      type: 'JSON',
-      ID: dto.lawId,
-    })
-    const url = `${LAW_OPEN_DATA_URL}?${params}`
-    const response = await fetchJson(url, LawConnectionError)
-    return response
+  getLawDetail(@Query() dto: EffectiveLawDetailDto): Promise<LawDetail> {
+    return this.lawService.getDetail(dto)
   }
 }
