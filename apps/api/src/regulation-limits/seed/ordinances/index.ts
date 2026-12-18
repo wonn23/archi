@@ -56,6 +56,7 @@ import 경상북도김천시 from './경상북도-김천시'
 import 경상북도문경시 from './경상북도-문경시'
 import 경상북도상주시 from './경상북도-상주시'
 import 경상북도안동시 from './경상북도-안동시'
+import 경상북도영덕군 from './경상북도-영덕군'
 import 경상북도영양군 from './경상북도-영양군'
 import 경상북도영주시 from './경상북도-영주시'
 import 경상북도영천시 from './경상북도-영천시'
@@ -190,6 +191,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   경상북도문경시,
   경상북도상주시,
   경상북도안동시,
+  경상북도영덕군,
   경상북도영양군,
   경상북도영주시,
   경상북도영천시,
