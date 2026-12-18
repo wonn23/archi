@@ -82,6 +82,7 @@ import 전남광주통합특별시해남군 from './전남광주통합특별시-
 import 전남광주통합특별시화순군 from './전남광주통합특별시-화순군'
 import 충청북도영동군 from './충청북도-영동군'
 import 충청북도제천시 from './충청북도-제천시'
+import 충청북도증평군 from './충청북도-증평군'
 import 충청북도청주시 from './충청북도-청주시'
 import 충청북도충주시 from './충청북도-충주시'
 
@@ -168,6 +169,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   전남광주통합특별시화순군,
   충청북도영동군,
   충청북도제천시,
+  충청북도증평군,
   충청북도청주시,
   충청북도충주시,
 ]
