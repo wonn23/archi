@@ -57,6 +57,7 @@ import 경상남도양산시 from './경상남도-양산시'
 import 경상남도의령군 from './경상남도-의령군'
 import 경상남도진주시 from './경상남도-진주시'
 import 경상남도통영시 from './경상남도-통영시'
+import 경상남도함안군 from './경상남도-함안군'
 import 경상북도경산시 from './경상북도-경산시'
 import 경상북도경주시 from './경상북도-경주시'
 import 경상북도고령군 from './경상북도-고령군'
@@ -208,6 +209,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   경상남도의령군,
   경상남도진주시,
   경상남도통영시,
+  경상남도함안군,
   경상북도경산시,
   경상북도경주시,
   경상북도고령군,
