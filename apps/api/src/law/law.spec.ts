@@ -1,11 +1,15 @@
 import {describe, expect, it} from 'vitest'
-import {LawResponseError, LawResultError} from '@/common/errors/law.error'
+import {toDetailPath} from '@/common/utils/open-law-response'
+import {
+  LawNotFoundError,
+  LawResponseError,
+  LawResultError,
+} from '@/common/errors/law.error'
 import {
   type LawSearchItem,
   lawDetailUrl,
   lawSearchUrl,
   toLawDetail,
-  toLawDetailPath,
   toLawEntity,
   toLawSearchPage,
   toLawStatusParam,
@@ -95,10 +99,10 @@ describe('toLawEntity', () => {
   })
 })
 
-describe('toLawDetailPath', () => {
+describe('toDetailPath', () => {
   it('인증키(OC)를 빼고 나머지 파라미터는 순서대로 남긴다', () => {
     expect(
-      toLawDetailPath('/DRF/lawService.do?OC=KEY&amp;target=eflaw&amp;MST=1'),
+      toDetailPath('/DRF/lawService.do?OC=KEY&amp;target=eflaw&amp;MST=1'),
     ).toBe('/DRF/lawService.do?target=eflaw&MST=1')
   })
 })
@@ -106,7 +110,7 @@ describe('toLawDetailPath', () => {
 describe('lawSearchUrl', () => {
   it('인증키·대상·페이지·nw를 붙이고 한글 검색어를 인코딩한다', () => {
     const url = new URL(
-      lawSearchUrl({keyword: '건축법', page: 2, pageSize: 100}, 'KEY'),
+      lawSearchUrl({keyword: '건축법', currentPage: 2, pageSize: 100}, 'KEY'),
     )
 
     expect(url.origin + url.pathname).toBe(
@@ -116,6 +120,7 @@ describe('lawSearchUrl', () => {
       OC: 'KEY',
       target: 'eflaw',
       type: 'JSON',
+      search: '1',
       query: '건축법',
       page: '2',
       display: '100',
@@ -175,7 +180,7 @@ describe('toLawSearchPage', () => {
 describe('lawDetailUrl', () => {
   it('본문 조회(lawService.do)에 MST·시행일자(YYYYMMDD)를 붙인다', () => {
     const url = new URL(
-      lawDetailUrl({lawSerialNo: '270351', effectiveDate: '2026-01-01'}, 'KEY'),
+      lawDetailUrl({lawSerialNo: '270351', effectiveDate: '20260101'}, 'KEY'),
     )
 
     expect(url.origin + url.pathname).toBe(
@@ -190,11 +195,35 @@ describe('lawDetailUrl', () => {
     })
   })
 
+  it('lawSerialNo 없이 lawId·effectiveDate만 주면 ID·efYd로 조회하고 MST는 붙이지 않는다', () => {
+    const {searchParams} = new URL(
+      lawDetailUrl({lawId: '001823', effectiveDate: '20260101'}, 'KEY'),
+    )
+
+    expect(Object.fromEntries(searchParams)).toEqual({
+      OC: 'KEY',
+      target: 'eflaw',
+      type: 'JSON',
+      ID: '001823',
+      efYd: '20260101',
+    })
+  })
+
+  it('lawId만 주면 ID만 붙여 현행 버전을 조회한다', () => {
+    const {searchParams} = new URL(lawDetailUrl({lawId: '001823'}, 'KEY'))
+
+    expect(searchParams.get('ID')).toBe('001823')
+    expect(searchParams.has('MST')).toBe(false)
+    expect(searchParams.has('efYd')).toBe(false)
+  })
+
   it('조 번호가 있으면 JO로 넘기고 없으면 붙이지 않는다', () => {
-    const base = {lawSerialNo: '1', effectiveDate: '2026-01-01'}
+    const base = {lawSerialNo: '1', effectiveDate: '20260101'}
 
     expect(
-      new URL(lawDetailUrl({...base, articleNumber: '000202'}, 'K')).searchParams.get('JO'),
+      new URL(
+        lawDetailUrl({...base, articleNumber: '000202'}, 'K'),
+      ).searchParams.get('JO'),
     ).toBe('000202')
     expect(new URL(lawDetailUrl(base, 'K')).searchParams.has('JO')).toBe(false)
   })
@@ -205,9 +234,27 @@ describe('toLawDetail', () => {
     expect(toLawDetail({법령: {법령ID: '1'}})).toEqual({법령: {법령ID: '1'}})
   })
 
+  it('status 200의 HTML 오류 페이지면 제목을 담아 던진다', () => {
+    const html =
+      '<html><body><h2>미신청된 목록/본문에 대한 접근입니다.</h2><p>문의</p></body></html>'
+
+    expect(() => toLawDetail(html)).toThrow(
+      new LawResultError(
+        '미신청된 목록/본문에 대한 접근입니다. (신청이 되어 있다면 법령일련번호와 시행일자가 같은 버전인지 확인하세요)',
+      ),
+    )
+  })
+
+  it('법령 없이 빈 객체가 오면 법령을 찾지 못했다고 던진다', () => {
+    expect(() => toLawDetail({})).toThrow(LawNotFoundError)
+  })
+
   it('result로 오류가 오면 법제처 메시지를 담아 던진다', () => {
     expect(() =>
-      toLawDetail({result: '사용자 정보 검증에 실패하였습니다.', msg: 'IP 등록'}),
+      toLawDetail({
+        result: '사용자 정보 검증에 실패하였습니다.',
+        msg: 'IP 등록',
+      }),
     ).toThrow(new LawResultError('사용자 정보 검증에 실패하였습니다. IP 등록'))
   })
 

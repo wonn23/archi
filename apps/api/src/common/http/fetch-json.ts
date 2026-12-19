@@ -1,5 +1,5 @@
 import type {BaseErrorConstructor} from 'fejl'
-import {isString, pickBy} from 'lodash'
+import {attempt, isError, isString, pickBy} from 'lodash'
 
 /** 연결 실패를 나타내는 fejl 오류 클래스(예: JusoConnectionError). */
 type ConnectionError = BaseErrorConstructor<object>
@@ -9,7 +9,8 @@ const TIMEOUT_MS = 10_000
 
 /**
  * 외부 API를 호출해 JSON 본문을 돌려준다. 외부 호출의 원본 예외를 잡는 곳은 프로젝트에서 여기뿐이다.
- * 본문이 JSON이 아니면 null을 돌려주므로, 호출하는 쪽이 응답 형식 오류로 판단한다.
+ * 본문이 JSON이 아니면(status 200인 HTML 오류 페이지 등) 원문 문자열을 돌려주므로,
+ * 호출하는 쪽이 응답 형식 오류로 판단하거나 원문에서 오류 내용을 뽑는다.
  */
 export const fetchJson = async (
   url: string,
@@ -21,7 +22,10 @@ export const fetchJson = async (
     throw new Connection(undefined, failureKind(error))
   })
   Connection.assert(response.ok, undefined, {status: response.status})
-  return response.json().catch(() => null)
+  // 응답 오류를 HTML로 돌려주는 경우
+  const text = await response.text()
+  const parsed = attempt(() => JSON.parse(text) as unknown)
+  return isError(parsed) ? text : parsed
 }
 
 /**

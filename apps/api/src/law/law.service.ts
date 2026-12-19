@@ -34,7 +34,7 @@ export class LawService {
     )
   }
 
-  // 법령일련번호·시행일자로 해당 버전의 본문을 조회한다. 조 번호가 있으면 그 조만 받는다
+  // 법령일련번호·시행일자, 또는 법령ID로 해당 버전의 본문을 조회한다. 조 번호가 있으면 그 조만 받는다
   async getDetail(params: LawDetailParams): Promise<LawDetail> {
     return toLawDetail(
       await fetchJson(lawDetailUrl(params, this.authKey()), LawConnectionError),
@@ -72,7 +72,7 @@ export class LawService {
     for (let page = 1; ; page++) {
       const result = await this.search({
         keyword,
-        page,
+        currentPage: page,
         pageSize: LAW_SEARCH_MAX_PAGE_SIZE,
       })
       items.push(...result.items)

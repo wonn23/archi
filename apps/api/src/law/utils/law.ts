@@ -1,14 +1,27 @@
-import {isPlainObject} from 'lodash'
-import {LawResponseError, LawResultError} from '@/common/errors/law.error'
+import {isNil, isPlainObject, omitBy} from 'lodash'
+import {
+  LawNotFoundError,
+  LawResponseError,
+  LawResultError,
+} from '@/common/errors/law.error'
 import {
   DEFAULT_LAW_STATUSES,
   type LawStatus,
 } from '@/law/dto/law-search-request.dto'
+import {
+  LAW_OPEN_DATA_SEARCH_URL,
+  LAW_OPEN_DATA_SERVICE_URL,
+} from '@/common/constants/law-api-urls'
+import {toDateRange} from '@/common/utils/date-range'
+import {
+  assertNotHtml,
+  emptyToNull,
+  toDate,
+  toDetailPath,
+} from '@/common/utils/open-law-response'
+import type {LawSort} from '@/common/constants/law-sorts'
 import type {Law} from '@/law/entities/laws.entity'
 import type {LawDetail} from '@archi/types'
-
-export const LAW_SEARCH_URL = 'http://www.law.go.kr/DRF/lawSearch.do'
-export const LAW_SERVICE_URL = 'http://www.law.go.kr/DRF/lawService.do'
 
 // 목록 조회 한 번에 받을 수 있는 최대 건수
 export const LAW_SEARCH_MAX_PAGE_SIZE = 100
@@ -53,22 +66,6 @@ const LAW_STATUS_NAMES: Record<string, LawStatus> = {
   현행: 'CURRENT',
 }
 
-// "20270617"을 date 컬럼 값 "2027-06-17"로 바꾼다
-const toDate = (value: string) => {
-  const match = /^(\d{4})(\d{2})(\d{2})$/.exec(value)
-  LawResponseError.assert(match, undefined, {field: 'date'})
-  return `${match[1]}-${match[2]}-${match[3]}`
-}
-
-const emptyToNull = (value: string) => value.trim() || null
-
-// 응답의 상세링크에서 인증키(OC)를 빼고 HTML 엔티티(&amp;)를 푼다
-export const toLawDetailPath = (link: string) => {
-  const url = new URL(link.replaceAll('&amp;', '&'), 'https://www.law.go.kr')
-  url.searchParams.delete('OC')
-  return `${url.pathname}${url.search}`
-}
-
 // 법제처 목록 조회 응답 한 건을 laws 엔티티 값으로 바꾼다. 응답의 id는 결과 순번이라 버린다
 export const toLawEntity = (
   item: LawSearchItem,
@@ -91,15 +88,22 @@ export const toLawEntity = (
     effectiveDate: toDate(item.시행일자),
     selfOrOtherLaw: emptyToNull(item.자법타법여부),
     jointOrdinanceInfo: emptyToNull(item.공동부령정보),
-    detailPath: toLawDetailPath(item.법령상세링크),
+    detailPath: toDetailPath(item.법령상세링크),
   }
 }
 
 export interface LawSearchParams {
   keyword: string
-  page: number
+  currentPage: number
   pageSize: number
   statuses?: LawStatus[]
+  lawId?: string
+  sort?: LawSort
+  // 시행일자·공포일자 범위(YYYYMMDD). 시작일·종료일을 함께 줘야 적용한다
+  effectiveFrom?: string
+  effectiveTo?: string
+  promulgatedFrom?: string
+  promulgatedTo?: string
 }
 
 export interface LawSearchPage {
@@ -107,17 +111,38 @@ export interface LawSearchPage {
   items: LawSearchItem[]
 }
 
-// 현행법령(시행일) 목록 조회 URL. 인증키(OC)가 들어가므로 로그에 남기지 않는다
-export const lawSearchUrl = (params: LawSearchParams, key: string) =>
-  `${LAW_SEARCH_URL}?${new URLSearchParams({
-    OC: key,
-    target: 'eflaw',
-    type: 'JSON',
-    query: params.keyword,
-    page: String(params.page),
-    display: String(params.pageSize),
-    nw: toLawStatusParam(params.statuses),
-  })}`
+export const lawSearchUrl = (params: LawSearchParams, key: string) => {
+  const {
+    keyword,
+    statuses,
+    lawId,
+    pageSize,
+    currentPage,
+    sort,
+    effectiveFrom,
+    effectiveTo,
+    promulgatedFrom,
+    promulgatedTo,
+  } = params
+  const query = omitBy(
+    {
+      OC: key,
+      target: 'eflaw',
+      type: 'JSON',
+      search: '1',
+      query: keyword,
+      nw: toLawStatusParam(statuses),
+      LID: lawId,
+      display: String(pageSize),
+      page: String(currentPage),
+      sort,
+      efYd: toDateRange(effectiveFrom, effectiveTo),
+      ancYd: toDateRange(promulgatedFrom, promulgatedTo),
+    },
+    isNil,
+  ) as Record<string, string>
+  return `${LAW_OPEN_DATA_SEARCH_URL}?${new URLSearchParams(query)}`
+}
 
 interface LawSearchResponse {
   LawSearch?: {
@@ -133,6 +158,7 @@ interface LawSearchResponse {
 
 // 목록 조회 응답에서 전체 건수와 법령 목록을 꺼낸다. 결과가 한 건이면 법제처가 배열이 아닌 객체로 준다
 export const toLawSearchPage = (response: unknown): LawSearchPage => {
+  assertNotHtml(response)
   const {LawSearch: search, result, msg} = (response ?? {}) as LawSearchResponse
   LawResultError.assert(result === undefined, `${result} ${msg ?? ''}`.trim())
   LawResponseError.assert(search)
@@ -148,28 +174,53 @@ export const toLawSearchPage = (response: unknown): LawSearchPage => {
   return {totalCount, items: Array.isArray(items) ? items : [items]}
 }
 
+// 법령일련번호와 시행일자(lawSerialNo + effectiveDate), 또는 법령ID(lawId) 중 하나는 있어야 한다. DTO가 검증한다
+// 시행일자는 기준일이 아니라 그 버전의 시행일자와 정확히 같아야 한다
 export interface LawDetailParams {
-  lawSerialNo: string
-  effectiveDate: string
+  lawSerialNo?: string
+  lawId?: string
+  effectiveDate?: string
   // 조 번호 6자리. 없으면 법령 전체
   articleNumber?: string
 }
 
 // 현행법령(시행일) 본문 조회 URL. 목록(lawSearch.do)이 아니라 본문(lawService.do)을 부른다. 인증키(OC)가 들어가므로 로그에 남기지 않는다
-export const lawDetailUrl = (params: LawDetailParams, key: string) =>
-  `${LAW_SERVICE_URL}?${new URLSearchParams({
-    OC: key,
-    target: 'eflaw',
-    type: 'JSON',
-    MST: params.lawSerialNo,
-    efYd: params.effectiveDate.replaceAll('-', ''),
-    ...(params.articleNumber ? {JO: params.articleNumber} : {}),
-  })}`
+export const lawDetailUrl = (params: LawDetailParams, key: string) => {
+  const {lawId, lawSerialNo, effectiveDate, articleNumber} = params
+  const query = omitBy(
+    {
+      OC: key,
+      target: 'eflaw',
+      type: 'JSON',
+      ID: lawId,
+      MST: lawSerialNo,
+      efYd: effectiveDate,
+      JO: articleNumber,
+    },
+    isNil,
+  ) as Record<string, string>
+  return `${LAW_OPEN_DATA_SERVICE_URL}?${new URLSearchParams(query)}`
+}
 
-// 본문 조회 응답이 JSON 객체인지 확인한다. 인증 실패 같은 오류는 result·msg만 온다
+// 법제처는 MST와 시행일자가 맞지 않아도 신청 문제와 같은 "미신청" HTML을 보내므로 원인 후보를 함께 알린다
+const DETAIL_HTML_HINT =
+  '(신청이 되어 있다면 법령일련번호와 시행일자가 같은 버전인지 확인하세요)'
+
+// 본문 조회 응답이 법령 JSON인지 확인한다. 인증 실패 같은 오류는 result·msg만 오고,
+// 법령ID와 시행일자가 맞지 않으면 빈 객체({})가 온다
 export const toLawDetail = (response: unknown): LawDetail => {
+  assertNotHtml(response, DETAIL_HTML_HINT)
   LawResponseError.assert(isPlainObject(response))
-  const {result, msg} = response as {result?: string; msg?: string}
+  const {
+    result,
+    msg,
+    법령: law,
+  } = response as {
+    result?: string
+    msg?: string
+    법령?: unknown
+  }
   LawResultError.assert(result === undefined, `${result} ${msg ?? ''}`.trim())
+  LawNotFoundError.assert(law)
   return response as LawDetail
 }

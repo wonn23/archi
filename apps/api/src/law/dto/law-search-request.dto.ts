@@ -12,26 +12,17 @@ import {
   ValidateIf,
 } from 'class-validator'
 import {Transform, Type} from 'class-transformer'
+import {LAW_SORTS, LawSort} from '@/common/constants/law-sorts'
+import type {LawSearchParams} from '@/law/utils/law'
 
 export const LAW_SEARCH_SCOPES = ['LAW_NAME', 'BODY'] as const
 export const LAW_STATUSES = ['HISTORY', 'SCHEDULED', 'CURRENT'] as const
 export const DEFAULT_LAW_STATUSES: LawStatus[] = ['SCHEDULED', 'CURRENT']
-export const LAW_SORTS = [
-  'lasc',
-  'ldes',
-  'dasc',
-  'ddes',
-  'nasc',
-  'ndes',
-  'efasc',
-  'efdes',
-] as const
 
 export type LawSearchScope = (typeof LAW_SEARCH_SCOPES)[number]
 export type LawStatus = (typeof LAW_STATUSES)[number]
-export type LawSort = (typeof LAW_SORTS)[number]
 
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+const DATE_PATTERN = /^\d{8}$/
 
 // "a,b"나 ["a", "b"] 모두 배열로 받는다
 const toArray = ({value}: {value: unknown}) =>
@@ -41,8 +32,12 @@ const toArray = ({value}: {value: unknown}) =>
 const hasRange = (from: string | undefined, to: string | undefined) =>
   from !== undefined || to !== undefined
 
-export class LawSearchRequestDto {
-  @ApiProperty({description: '법령명 검색어', example: '국토'})
+export class LawSearchRequestDto implements LawSearchParams {
+  @ApiProperty({
+    description:
+      '검색어. 검색 범위(searchScope)에 따라 법령명 또는 본문에서 찾는다',
+    example: '국토',
+  })
   @IsString()
   keyword: string
 
@@ -75,7 +70,10 @@ export class LawSearchRequestDto {
   @IsIn(LAW_STATUSES, {each: true})
   statuses?: LawStatus[]
 
-  @ApiPropertyOptional({description: '법령ID', example: '830'})
+  @ApiPropertyOptional({
+    description: '법령ID. 입력하면 해당 법령의 버전만 조회한다',
+    example: '830',
+  })
   @IsOptional()
   @IsString()
   lawId?: string
@@ -111,7 +109,7 @@ export class LawSearchRequestDto {
   })
   @IsOptional()
   @IsIn(LAW_SORTS)
-  sort?: LawSort
+  sort: LawSort = 'lasc'
 
   @ApiPropertyOptional({description: '법령 종류(코드제공)'})
   @IsOptional()
@@ -119,50 +117,54 @@ export class LawSearchRequestDto {
   kind?: string
 
   @ApiPropertyOptional({
-    description: '시행일자 시작일(종료일과 함께 입력)',
-    example: '2026-01-01',
+    description:
+      '시행일자 범위의 시작일(YYYYMMDD). effectiveTo와 함께 입력한다',
+    example: '20260101',
   })
   @ValidateIf((o: LawSearchRequestDto) =>
     hasRange(o.effectiveFrom, o.effectiveTo),
   )
   @Matches(DATE_PATTERN, {
-    message: 'effectiveFrom은 YYYY-MM-DD 형식이어야 합니다',
+    message: 'effectiveFrom은 YYYYMMDD 형식이어야 합니다',
   })
   effectiveFrom?: string
 
   @ApiPropertyOptional({
-    description: '시행일자 종료일(시작일과 함께 입력)',
-    example: '2026-12-31',
+    description:
+      '시행일자 범위의 종료일(YYYYMMDD). effectiveFrom과 함께 입력한다',
+    example: '20261231',
   })
   @ValidateIf((o: LawSearchRequestDto) =>
     hasRange(o.effectiveFrom, o.effectiveTo),
   )
   @Matches(DATE_PATTERN, {
-    message: 'effectiveTo는 YYYY-MM-DD 형식이어야 합니다',
+    message: 'effectiveTo는 YYYYMMDD 형식이어야 합니다',
   })
   effectiveTo?: string
 
   @ApiPropertyOptional({
-    description: '공포일자 시작일(종료일과 함께 입력)',
-    example: '2026-01-01',
+    description:
+      '공포일자 범위의 시작일(YYYYMMDD). promulgatedTo와 함께 입력한다',
+    example: '20260101',
   })
   @ValidateIf((o: LawSearchRequestDto) =>
     hasRange(o.promulgatedFrom, o.promulgatedTo),
   )
   @Matches(DATE_PATTERN, {
-    message: 'promulgatedFrom은 YYYY-MM-DD 형식이어야 합니다',
+    message: 'promulgatedFrom은 YYYYMMDD 형식이어야 합니다',
   })
   promulgatedFrom?: string
 
   @ApiPropertyOptional({
-    description: '공포일자 종료일(시작일과 함께 입력)',
-    example: '2026-12-31',
+    description:
+      '공포일자 범위의 종료일(YYYYMMDD). promulgatedFrom과 함께 입력한다',
+    example: '20261231',
   })
   @ValidateIf((o: LawSearchRequestDto) =>
     hasRange(o.promulgatedFrom, o.promulgatedTo),
   )
   @Matches(DATE_PATTERN, {
-    message: 'promulgatedTo는 YYYY-MM-DD 형식이어야 합니다',
+    message: 'promulgatedTo는 YYYYMMDD 형식이어야 합니다',
   })
   promulgatedTo?: string
 }

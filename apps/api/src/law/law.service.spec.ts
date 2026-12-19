@@ -42,7 +42,7 @@ const page = (law: LawSearchItem[], totalCnt = law.length) => ({
 const setup = (bodies: unknown[], {hasKey = true} = {}) => {
   const fetchMock = vi.fn(async () => ({
     ok: true,
-    json: async () => bodies.shift(),
+    text: async () => JSON.stringify(bodies.shift()),
   }))
   vi.stubGlobal('fetch', fetchMock)
   const config = {
@@ -152,7 +152,7 @@ describe('LawService.getDetail', () => {
 
     const detail = await service.getDetail({
       lawSerialNo: '100',
-      effectiveDate: '2026-12-17',
+      effectiveDate: '20261217',
       articleNumber: '000200',
     })
 
@@ -168,7 +168,7 @@ describe('LawService.getDetail', () => {
     const {service, fetchMock} = setup([], {hasKey: false})
 
     await expect(
-      service.getDetail({lawSerialNo: '100', effectiveDate: '2026-12-17'}),
+      service.getDetail({lawSerialNo: '100', effectiveDate: '20261217'}),
     ).rejects.toThrow(LawConfigError)
     expect(fetchMock).not.toHaveBeenCalled()
   })
