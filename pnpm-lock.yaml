@@ -208,6 +208,9 @@ importers:
       vite:
         specifier: ^8.4.2
         version: 8.4.2(@types/node@22.20.8)(jiti@2.7.0)
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@22.20.8)(vite@8.4.2(@types/node@22.20.8)(jiti@2.7.0))
 
   packages/types:
     devDependencies:
