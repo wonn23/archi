@@ -6,7 +6,11 @@ import tseslint from 'typescript-eslint'
 export default defineConfig(globalIgnores(['dist']), {
   files: ['**/*.ts'],
   extends: [js.configs.recommended, tseslint.configs.recommended],
-  languageOptions: {globals: globals.node},
+  languageOptions: {
+    globals: globals.node,
+    // 모노레포에서 tsconfig를 찾는 기준을 이 앱 폴더로 고정한다.
+    parserOptions: {tsconfigRootDir: import.meta.dirname},
+  },
   rules: {
     // any를 허용한다.
     '@typescript-eslint/no-explicit-any': 'off',
