@@ -7,9 +7,9 @@ import {
   useLandUseRegulationsQuery,
   useRegulationTarget,
 } from '@/land/land.queries'
-import RegulationLimitsPanel, {
+import RegulationReviewTable, {
   RegulationStatusTag,
-} from '@/regulation-limits/components/RegulationLimitsPanel'
+} from '@/regulation-limits/components/RegulationReviewTable'
 import {useRegulationLimitsQuery} from '@/regulation-limits/regulationLimits.queries'
 import LandCharacteristicPanel from './LandCharacteristicPanel'
 import LandUseLawPanel from './LandUseLawPanel'
@@ -76,7 +76,7 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
           ),
           children: (
             <QueryState query={limits}>
-              {(data) => <RegulationLimitsPanel data={data} />}
+              {(data) => <RegulationReviewTable data={data} />}
             </QueryState>
           ),
         },
