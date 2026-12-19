@@ -1,6 +1,6 @@
 import AddressSearch from '@/address/components/AddressSearch'
 import AddressTable from '@/address/components/AddressTable'
-import {useSearchJusoQuery} from '@/address/juso.queris'
+import {useSearchJusoQuery} from '@/address/juso.queries'
 import {useSearchHistoryStore} from '@/address/searchHistory.store'
 import LandInfoCollapse from '@/land/components/LandInfoCollapse'
 import LandSummary from '@/land/components/LandSummary'
