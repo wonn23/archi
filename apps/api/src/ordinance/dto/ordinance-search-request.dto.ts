@@ -1,0 +1,188 @@
+import {ApiProperty, ApiPropertyOptional} from '@nestjs/swagger'
+import {
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  Min,
+  ValidateIf,
+} from 'class-validator'
+import {Type} from 'class-transformer'
+import {LAW_SORTS, LawSort} from '@/common/constants/law-sorts'
+import {
+  ORDINANCE_KINDS,
+  OrdinanceKindCode,
+} from '@/ordinance/constants/ordinance-kinds'
+import type {OrdinanceSearchParams} from '@/ordinance/utils/ordinance'
+
+export const ORDINANCE_SEARCH_SCOPES = ['LAW_NAME', 'BODY'] as const
+export const ORDINANCE_STATUSES = ['CURRENT', 'HISTORY'] as const
+export const DEFAULT_ORDINANCE_STATUS = 'CURRENT'
+const ORDINANCE_KIND_CODES = Object.keys(ORDINANCE_KINDS) as OrdinanceKindCode[]
+
+export type OrdinanceSearchScope = (typeof ORDINANCE_SEARCH_SCOPES)[number]
+export type OrdinanceStatus = (typeof ORDINANCE_STATUSES)[number]
+
+const DATE_PATTERN = /^\d{8}$/
+const ORG_CODE_PATTERN = /^\d{7}$/
+
+// 범위의 시작일·종료일 중 하나라도 있으면 둘 다 검증한다
+const hasRange = (from: string | undefined, to: string | undefined) =>
+  from !== undefined || to !== undefined
+
+export class OrdinanceSearchRequestDto implements OrdinanceSearchParams {
+  @ApiProperty({description: '지자체 법규명 검색어', example: '부산'})
+  @IsString()
+  keyword: string
+
+  @ApiPropertyOptional({
+    description: `검색 범위
+    LAW_NAME: 자치법규명(기본값)
+    BODY: 본문검색`,
+    enum: ORDINANCE_SEARCH_SCOPES,
+    default: 'LAW_NAME',
+  })
+  @IsOptional()
+  @IsIn(ORDINANCE_SEARCH_SCOPES)
+  searchScope: OrdinanceSearchScope = 'LAW_NAME'
+
+  @ApiPropertyOptional({
+    description: `자치법규 상태(법제처 nw)
+    CURRENT: 현행(nw=1)
+    HISTORY: 연혁(nw=2)
+    입력하지 않으면 CURRENT(nw=1)로 조회한다`,
+    enum: ORDINANCE_STATUSES,
+    default: DEFAULT_ORDINANCE_STATUS,
+    example: 'CURRENT',
+  })
+  @IsOptional()
+  @IsIn(ORDINANCE_STATUSES)
+  status: OrdinanceStatus = 'CURRENT'
+
+  @ApiProperty({description: '검색 결과 페이지', default: 1, example: 1})
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  currentPage: number = 1
+
+  @ApiProperty({
+    description: '페이지 당 출력할 검색된 결과 수(최대 100)',
+    default: 20,
+    example: 20,
+  })
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  pageSize: number = 20
+
+  @ApiPropertyOptional({
+    description: `정렬(기본값 lasc)
+    lasc: 자치법규 오름차순
+    ldes: 자치법규 내림차순
+    dasc: 공포일자 오름차순
+    ddes: 공포일자 내림차순
+    nasc: 공포번호 오름차순
+    ndes: 공포번호 내림차순
+    efasc: 시행일자 오름차순
+    efdes: 시행일자 내림차순`,
+    enum: LAW_SORTS,
+    default: 'lasc',
+  })
+  @IsOptional()
+  @IsIn(LAW_SORTS)
+  sort: LawSort = 'lasc'
+
+  @ApiPropertyOptional({
+    description: `자치법규 종류(법제처 knd)
+    30001: 조례
+    30002: 규칙
+    30003: 훈령
+    30004: 예규
+    30006: 기타
+    30010: 고시
+    30011: 의회규칙`,
+    enum: ORDINANCE_KIND_CODES,
+    example: '30001',
+  })
+  @IsOptional()
+  @IsIn(ORDINANCE_KIND_CODES)
+  kind?: OrdinanceKindCode
+
+  @ApiPropertyOptional({
+    description:
+      '자치법규 분야코드(법제처 ordinFd). 코드는 법제처 지자체 분야코드 openAPI에서 제공한다',
+    example: 1,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  fieldCode?: number
+
+  @ApiPropertyOptional({
+    description: '시행일자 시작일(종료일과 함께 입력)',
+    example: '20260101',
+  })
+  @ValidateIf((o: OrdinanceSearchRequestDto) =>
+    hasRange(o.effectiveFrom, o.effectiveTo),
+  )
+  @Matches(DATE_PATTERN, {
+    message: 'effectiveFrom은 YYYYMMDD 형식이어야 합니다',
+  })
+  effectiveFrom?: string
+
+  @ApiPropertyOptional({
+    description: '시행일자 종료일(시작일과 함께 입력)',
+    example: '20261231',
+  })
+  @ValidateIf((o: OrdinanceSearchRequestDto) =>
+    hasRange(o.effectiveFrom, o.effectiveTo),
+  )
+  @Matches(DATE_PATTERN, {
+    message: 'effectiveTo는 YYYYMMDD 형식이어야 합니다',
+  })
+  effectiveTo?: string
+
+  @ApiPropertyOptional({
+    description: '공포일자 시작일(종료일과 함께 입력)',
+    example: '20260101',
+  })
+  @ValidateIf((o: OrdinanceSearchRequestDto) =>
+    hasRange(o.promulgatedFrom, o.promulgatedTo),
+  )
+  @Matches(DATE_PATTERN, {
+    message: 'promulgatedFrom은 YYYYMMDD 형식이어야 합니다',
+  })
+  promulgatedFrom?: string
+
+  @ApiPropertyOptional({
+    description: '공포일자 종료일(시작일과 함께 입력)',
+    example: '20261231',
+  })
+  @ValidateIf((o: OrdinanceSearchRequestDto) =>
+    hasRange(o.promulgatedFrom, o.promulgatedTo),
+  )
+  @Matches(DATE_PATTERN, {
+    message: 'promulgatedTo는 YYYYMMDD 형식이어야 합니다',
+  })
+  promulgatedTo?: string
+
+  @ApiPropertyOptional({
+    description: '시·도 기관코드(법제처 org, 7자리)',
+    example: '6110000',
+  })
+  @IsOptional()
+  @Matches(ORG_CODE_PATTERN, {message: 'orgCode는 7자리 숫자여야 합니다'})
+  orgCode?: string
+
+  @ApiPropertyOptional({
+    description:
+      '시·군·구 기관코드(법제처 sborg, 7자리). orgCode와 함께 입력한다',
+    example: '3160000',
+  })
+  @IsOptional()
+  @Matches(ORG_CODE_PATTERN, {message: 'subOrgCode는 7자리 숫자여야 합니다'})
+  subOrgCode?: string
+}

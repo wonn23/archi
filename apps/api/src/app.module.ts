@@ -12,6 +12,7 @@ import {RegulationLimitsModule} from '@/regulation-limits/regulation-limits.modu
 import {VworldModule} from '@/vworld/vworld.module'
 import {AppController} from './app.controller'
 import {LawModule} from '@/law/law.module'
+import {OrdinanceModule} from './ordinance/ordinance.module'
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import {LawModule} from '@/law/law.module'
     DataGoModule,
     RegulationLimitsModule,
     LawModule,
+    OrdinanceModule,
   ],
   controllers: [AppController],
   providers: [{provide: APP_FILTER, useClass: GlobalExceptionFilter}],
