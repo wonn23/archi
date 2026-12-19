@@ -29,10 +29,10 @@ const ModalProvider = (props: any) => {
   }
 
   return (
-    <ModalContext.Provider value={{modal, setModal: handleClick, closeModal}}>
+    <ModalContext value={{modal, setModal: handleClick, closeModal}}>
       {props.children}
       {modal}
-    </ModalContext.Provider>
+    </ModalContext>
   )
 }
 export default ModalProvider
