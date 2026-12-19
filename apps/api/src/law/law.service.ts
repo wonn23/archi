@@ -1,0 +1,87 @@
+import type {LawDetail, LawSyncResult} from '@archi/types'
+import {LawConfigError, LawConnectionError} from '@/common/errors/law.error'
+import {fetchJson} from '@/common/http/fetch-json'
+import {Law} from '@/law/entities/laws.entity'
+import {
+  LAW_SEARCH_MAX_PAGE_SIZE,
+  type LawSearchItem,
+  type LawSearchPage,
+  type LawSearchParams,
+  type LawDetailParams,
+  lawDetailUrl,
+  lawSearchUrl,
+  toLawDetail,
+  toLawEntity,
+  toLawSearchPage,
+} from '@/law/utils/law'
+import {LAW_SYNC_TARGETS} from '@/law/utils/law-sync-targets'
+import {Injectable} from '@nestjs/common'
+import {ConfigService} from '@nestjs/config'
+import {InjectRepository} from '@nestjs/typeorm'
+import {Repository} from 'typeorm'
+
+@Injectable()
+export class LawService {
+  constructor(
+    private readonly config: ConfigService,
+    @InjectRepository(Law)
+    private readonly laws: Repository<Law>,
+  ) {}
+
+  async search(params: LawSearchParams): Promise<LawSearchPage> {
+    return toLawSearchPage(
+      await fetchJson(lawSearchUrl(params, this.authKey()), LawConnectionError),
+    )
+  }
+
+  // 법령일련번호·시행일자, 또는 법령ID로 해당 버전의 본문을 조회한다. 조 번호가 있으면 그 조만 받는다
+  async getDetail(params: LawDetailParams): Promise<LawDetail> {
+    return toLawDetail(
+      await fetchJson(lawDetailUrl(params, this.authKey()), LawConnectionError),
+    )
+  }
+
+  private authKey(): string {
+    const key = this.config.get<string>('OPEN_LAW_GO_KR_KEY')
+    LawConfigError.assert(key, undefined, {env: 'OPEN_LAW_GO_KR_KEY'})
+    return key
+  }
+
+  // 조회 대상 법령을 시행예정·현행(nw=2,3)으로 조회해 laws에 저장한다. 크론이 이 메서드를 호출한다
+  async syncLaws(
+    lawNames: readonly string[] = LAW_SYNC_TARGETS,
+  ): Promise<LawSyncResult[]> {
+    const results: LawSyncResult[] = []
+    // 법제처 서버에 부담을 주지 않도록 한 법령씩 차례로 조회한다
+    for (const lawName of lawNames) {
+      const entities = (await this.searchAll(lawName))
+        .filter((item) => item.법령명한글 === lawName)
+        .map(toLawEntity)
+      if (entities.length > 0) {
+        // 같은 법령일련번호·시행일자가 이미 있으면 갱신하고, 새 버전은 새 행으로 넣는다
+        await this.laws.upsert(entities, ['lawSerialNo', 'effectiveDate'])
+      }
+      results.push({lawName, savedCount: entities.length})
+    }
+    return results
+  }
+
+  // 검색어로 나온 모든 페이지를 받는다. 검색어를 포함하는 다른 법령도 함께 나온다
+  private async searchAll(keyword: string): Promise<LawSearchItem[]> {
+    const items: LawSearchItem[] = []
+    for (let page = 1; ; page++) {
+      const result = await this.search({
+        keyword,
+        currentPage: page,
+        pageSize: LAW_SEARCH_MAX_PAGE_SIZE,
+      })
+      items.push(...result.items)
+      if (
+        result.items.length === 0 ||
+        page * LAW_SEARCH_MAX_PAGE_SIZE >= result.totalCount
+      ) {
+        return items
+      }
+    }
+  }
+}

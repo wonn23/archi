@@ -1,7 +1,7 @@
 ---
 paths:
-  - "apps/api/src/**/*.controller.ts"
-  - "apps/api/src/**/*.dto.ts"
+  - 'apps/api/src/**/*.controller.ts'
+  - 'apps/api/src/**/*.dto.ts'
 ---
 
 ## Swagger 문서 규칙
@@ -14,7 +14,7 @@ paths:
 - 요청·응답 DTO 클래스는 `*.dto.ts` 파일에 둔다. 다른 파일에 두면 플러그인이 타입을 읽지 않는다.
 - form-urlencoded·multipart로 받는 엔드포인트에는 `@ApiConsumes`를, JSON이 아닌 응답(HTML 등)에는 `@ApiProduces`를 붙인다.
 - `@archi/types`의 interface는 런타임에 남지 않아 문서에 나오지 않는다. 응답마다 그 interface를 `implements`하는 응답 DTO 클래스를 `src/<도메인>/dto/`에 두고 `@ApiOkResponse({type: <응답 DTO>})`로 연결한다. 메서드 반환 타입은 그대로 `@archi/types`의 interface로 둔다.
-- 엔드포인트가 던질 수 있는 오류의 statusCode마다 `@Api<상태>Response({description})`를 붙인다. description에는 오류 클래스의 기본 메시지를 쓴다.
+- 컨트롤러의 응답 데코레이터는 `@ApiOkResponse`까지만 붙인다.
 
 ```ts
 // dto/juso-popup-result.dto.ts
@@ -23,7 +23,11 @@ export class JusoPopupResultDto implements JusoPopupResult {
   @Matches(/^\d{10}$/)
   admCd: string
 
-  @ApiProperty({description: '산 여부(0 대지, 1 산)', enum: ['0', '1'], example: '0'})
+  @ApiProperty({
+    description: '산 여부(0 대지, 1 산)',
+    enum: ['0', '1'],
+    example: '0',
+  })
   @Matches(/^[01]$/)
   mtYn: string
   // ...
@@ -40,7 +44,6 @@ export class JusoController {
   })
   @ApiProduces('text/html')
   @ApiOkResponse({description: 'juso.go.kr 주소 검색 화면으로 넘어가는 HTML'})
-  @ApiInternalServerErrorResponse({description: 'JUSO_GO_KR_POPUP_KEY가 설정되지 않았습니다'})
   popupOpen(): string {
     // ...
   }

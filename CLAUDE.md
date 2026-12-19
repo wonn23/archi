@@ -15,7 +15,7 @@ ARCHI는 건축사가 클라이언트로부터 건축 의뢰를 받았을 때 �
 ## 기술 스택
 
 - 공통: TypeScript, pnpm + Turborepo
-- api: NestJS(Fastify), class-validator, fejl, Swagger, lodash, fast-xml-parser(공공데이터포털 XML 응답)
+- api: NestJS(Fastify), class-validator, fejl, Swagger, lodash, fast-xml-parser(공공데이터포털 XML 응답), decimal.js(건폐율·용적률 등 법규 수치 10진 계산)
   - DB: MariaDB, TypeORM(`@nestjs/typeorm`, 드라이버 `mysql2`)
 - web: React, Vite, antd, lodash, write-excel-file(Excel 내려받기)
   - 스타일: 컴포넌트는 antd, 레이아웃·간격은 tailwindcss
@@ -30,6 +30,8 @@ ARCHI는 건축사가 클라이언트로부터 건축 의뢰를 받았을 때 �
 
 - `packages/types`(`@archi/types`)에는 api·web이 주고받는 타입만 둔다. 빌드 없이 소스를 직접 가져가므로 런타임 코드를 넣지 않는다.
 - 앱 안의 다른 폴더 파일은 `@/`(각 앱의 `src/`)로 가져온다. 같은 폴더 파일만 `./`로 가져오고 `../`는 쓰지 않는다. 별칭은 각 앱 `tsconfig.json`의 `paths`에만 정의한다(Vite·vitest는 `resolve.tsconfigPaths`로, `nest build`는 Nest CLI가 읽는다).
+- 함수는 화살표 함수로 작성한다. `function` 선언문·표현식은 쓰지 않는다. 클래스 메서드는 메서드 문법 그대로 둔다.
+- 객체 인자(`params`·`dto`)의 속성은 한 번만 써도 `params.keyword`처럼 접근하지 않고 맨 위에서 `const {keyword, statuses, pageSize} = params`로 구조 분해해서 쓴다.
 
 ## 명령어
 

@@ -8,7 +8,7 @@ interface LandUseRegulationPanelProps {
 }
 
 /** 가능여부에 따라 태그 색을 고른다. 조건부 가능 등은 주의 색으로 둔다. */
-function regColor(regNm: string): string {
+const regColor = (regNm: string): string => {
   if (regNm === '가능') return 'success'
   if (regNm.includes('금지') || regNm.includes('불가')) return 'error'
   return 'warning'

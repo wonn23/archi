@@ -5,12 +5,12 @@ import {fetchJson} from './fetch-json'
 const KEY = 'SECRET-KEY-1234'
 const URL_WITH_KEY = `https://example.com/api?confmKey=${KEY}`
 
-function stubFetch(impl: () => Promise<unknown>) {
+const stubFetch = (impl: () => Promise<unknown>) => {
   vi.stubGlobal('fetch', vi.fn(impl))
 }
 
 /** fetch가 던지는 모양의 예외. message와 cause에 키가 든 URL이 담긴다. */
-function networkFailure(): Error {
+const networkFailure = (): Error => {
   const cause = Object.assign(
     new Error(`connect ECONNREFUSED ${URL_WITH_KEY}`),
     {
@@ -21,7 +21,7 @@ function networkFailure(): Error {
 }
 
 /** 던져진 오류를 잡아 돌려준다. 던지지 않으면 테스트가 실패한다. */
-async function catchError(promise: Promise<unknown>): Promise<Error> {
+const catchError = async (promise: Promise<unknown>): Promise<Error> => {
   try {
     await promise
   } catch (error) {
@@ -36,7 +36,7 @@ afterEach(() => {
 
 describe('fetchJson', () => {
   it('정상 응답이면 JSON 본문을 돌려준다', async () => {
-    stubFetch(async () => ({ok: true, status: 200, json: async () => ({a: 1})}))
+    stubFetch(async () => ({ok: true, status: 200, text: async () => '{"a":1}'}))
 
     await expect(fetchJson(URL_WITH_KEY, JusoConnectionError)).resolves.toEqual(
       {a: 1},
@@ -74,7 +74,7 @@ describe('fetchJson', () => {
     const fetchMock = vi.fn(async () => ({
       ok: true,
       status: 200,
-      json: async () => ({}),
+      text: async () => '{}',
     }))
     vi.stubGlobal('fetch', fetchMock)
 
@@ -106,17 +106,15 @@ describe('fetchJson', () => {
     expect(error.stack).not.toContain(KEY)
   })
 
-  it('본문이 JSON이 아니면 null을 돌려준다', async () => {
+  it('본문이 JSON이 아니면 원문 문자열을 돌려준다', async () => {
     stubFetch(async () => ({
       ok: true,
       status: 200,
-      json: async () => {
-        throw new SyntaxError('Unexpected token')
-      },
+      text: async () => '<html><h2>미신청된 접근입니다.</h2></html>',
     }))
 
-    await expect(
-      fetchJson(URL_WITH_KEY, JusoConnectionError),
-    ).resolves.toBeNull()
+    await expect(fetchJson(URL_WITH_KEY, JusoConnectionError)).resolves.toBe(
+      '<html><h2>미신청된 접근입니다.</h2></html>',
+    )
   })
 })

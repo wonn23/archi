@@ -7,6 +7,10 @@ import {
   useLandUseRegulationsQuery,
   useRegulationTarget,
 } from '@/land/land.queries'
+import RegulationReviewTable, {
+  RegulationStatusTag,
+} from '@/regulation-limits/components/RegulationReviewTable'
+import {useRegulationLimitsQuery} from '@/regulation-limits/regulationLimits.queries'
 import LandCharacteristicPanel from './LandCharacteristicPanel'
 import LandUseLawPanel from './LandUseLawPanel'
 import LandUsePlanPanel from './LandUsePlanPanel'
@@ -31,6 +35,7 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
   const {plans, areaCd, ucodeList} = useRegulationTarget(pnu)
   const laws = useLandUseLawsQuery(areaCd, ucodeList)
   const regulations = useLandUseRegulationsQuery(areaCd, ucodeList, landUseNm)
+  const limits = useRegulationLimitsQuery(pnu)
 
   // 걸린 지역지구가 없으면 규제 조회를 하지 않는다.
   const noPlans = plans.data?.length === 0
@@ -58,6 +63,20 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
           children: (
             <QueryState query={plans} isEmpty={(data) => data.length === 0}>
               {(data) => <LandUsePlanPanel data={data} />}
+            </QueryState>
+          ),
+        },
+        {
+          key: 'limits',
+          label: '법정 한도(건폐율·용적률)',
+          extra: limits.data ? (
+            <RegulationStatusTag status={limits.data.status} />
+          ) : (
+            <QueryStatusTag query={limits} />
+          ),
+          children: (
+            <QueryState query={limits}>
+              {(data) => <RegulationReviewTable data={data} />}
             </QueryState>
           ),
         },

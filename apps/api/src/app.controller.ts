@@ -8,7 +8,7 @@ export class AppController {
   @ApiOperation({
     summary: '서버 동작 확인',
     description:
-      '서버 주소(/)로 들어오면 동작 중 문구를 돌려준다. /api 접두사를 붙이지 않는다(main.ts의 setGlobalPrefix exclude). 배포 플랫폼(Render)의 Health Check Path로도 쓴다.',
+      '서버 주소(/)로 들어오면 동작 중 문구를 돌려준다. /api 접두사를 붙이지 않는다(main.ts의 setGlobalPrefix exclude). 배포 스크립트의 상태 확인에도 쓴다.',
   })
   @ApiOkResponse({description: '서버가 동작 중입니다.'})
   health(): string {

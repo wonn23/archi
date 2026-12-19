@@ -15,7 +15,10 @@ interface LandUseActivitiesItems {
 }
 
 /** 요청 URL. 인증키가 들어가므로 로그·오류 메시지에 남기지 않는다. */
-export function landUseActivitiesUrl(query: LandUseActivitiesQuery, key: string): string {
+export const landUseActivitiesUrl = (
+  query: LandUseActivitiesQuery,
+  key: string,
+): string => {
   const params = new URLSearchParams({
     serviceKey: key,
     landUseNm: query.landUseNm,
@@ -26,7 +29,7 @@ export function landUseActivitiesUrl(query: LandUseActivitiesQuery, key: string)
 }
 
 /** 검색 결과. 찾은 행위가 없으면(NODATA_ERROR) 빈 배열. */
-export function parseLandUseActivities(doc: unknown): LandUseActivity[] {
+export const parseLandUseActivities = (doc: unknown): LandUseActivity[] => {
   const items = dataGoItems<LandUseActivitiesItems>(doc)?.item ?? []
   return items.map((item) => ({lunNm: item.LUN_NM ?? '', lunCd: item.LUN_CD ?? ''}))
 }

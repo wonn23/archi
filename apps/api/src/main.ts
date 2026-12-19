@@ -1,13 +1,13 @@
 import {AppModule} from '@/app.module'
-import {FejlExceptionFilter} from '@/common/errors/fejl-exception.filter'
-import multipart, {ajvFilePlugin, type MultipartFile} from '@fastify/multipart'
+import helmet from '@fastify/helmet'
+import multipart, {type MultipartFile} from '@fastify/multipart'
 import {
   ClassSerializerInterceptor,
   RequestMethod,
   ValidationPipe,
 } from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
-import {HttpAdapterHost, NestFactory, Reflector} from '@nestjs/core'
+import {NestFactory, Reflector} from '@nestjs/core'
 import {
   FastifyAdapter,
   type NestFastifyApplication,
@@ -18,15 +18,10 @@ import path from 'node:path'
 
 const FILE_SIZE_LIMIT = 50 * 1024 * 1024 // 50MB
 
-async function bootstrap() {
+const bootstrap = async () => {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    new FastifyAdapter({
-      bodyLimit: FILE_SIZE_LIMIT, // multipart가 아닌 요청의 최대 크기
-      ajv: {
-        plugins: [ajvFilePlugin],
-      },
-    }),
+    new FastifyAdapter(),
     {bufferLogs: true},
   )
 
@@ -35,17 +30,18 @@ async function bootstrap() {
 
   const configService = app.get(ConfigService)
 
-  // 필드와 파일을 req.body의 일반 객체로 넣어 @Body()와 DTO 검증으로 받는다.
-  // 필드 값은 모두 문자열이므로 숫자는 DTO에서 @Type(() => Number)로 변환한다.
+  app.enableCors({
+    origin: '*',
+  })
+
+  // 필드와 파일을 @Body() DTO로 받을 수 있게하는 설정
   await app.register(multipart, {
     attachFieldsToBody: 'keyValues',
     limits: {fileSize: FILE_SIZE_LIMIT},
     async onFile(part: MultipartFile & {value?: unknown}) {
-      // keyValues 모드에서는 part.value가 body[필드 이름]이 된다.
-      // 스트림을 끝까지 읽어야 요청 처리가 이어진다.
       part.value = {
         filename: part.filename,
-        mimetype: part.mimetype,
+        ext: path.extname(part.filename).slice(1).toLowerCase(),
         buffer: await part.toBuffer(),
       }
     },
@@ -55,13 +51,24 @@ async function bootstrap() {
     root: path.join(__dirname, '../public'),
   })
 
-  // 서버 주소(/)로 들어오면 동작 중 문구를 보여 주도록 루트 경로는 /api 접두사에서 뺀다.
+  if (process.env.NODE_ENV !== 'development') {
+    await app.register(helmet, {
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: [`'self'`],
+          styleSrc: [`'self'`, `'unsafe-inline'`],
+          imgSrc: [`'self'`, 'data:', 'validator.swagger.io'],
+          scriptSrc: [`'self'`, `https: 'unsafe-inline'`],
+        },
+      },
+    })
+  }
+
   app.setGlobalPrefix('api', {
     exclude: [{path: '/', method: RequestMethod.GET}],
   })
   app.useGlobalPipes(new ValidationPipe({transform: true, whitelist: true}))
   app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)))
-  app.useGlobalFilters(new FejlExceptionFilter(app.get(HttpAdapterHost)))
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('ARCHI API')
@@ -94,7 +101,7 @@ async function bootstrap() {
   })
 
   const port = Number(configService.get('PORT')) || 8000
-  await app.listen(port ?? 8000, '0.0.0.0')
+  await app.listen(port, '0.0.0.0')
   logger.log(`Swagger API 문서 주소: http://localhost:${port}/document`)
 }
 

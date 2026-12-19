@@ -7,23 +7,20 @@ export interface Address {
   pnu: string | null
 }
 
-/** 주소 검색 팝업 결과 페이지(POST /api/addresses/popup)가 연 창에 postMessage로 보내는 값. */
 export interface JusoPopupMessage {
   type: 'archi:juso-popup'
   address: Address
 }
 
-/** juso.go.kr 주소 검색 API 요청(POST /api/addresses). */
 export interface JusoSearchRequest {
   keyword: string
-  currentPage?: number
-  countPerPage?: number
+  currentPage: number
+  countPerPage: number
   hstryYn?: 'Y' | 'N'
   firstSort?: 'none' | 'road' | 'location'
   addInfoYn?: 'Y' | 'N'
 }
 
-/** juso.go.kr 주소 검색 결과의 주소 하나. */
 export interface JusoSearchItem {
   /** 전체 도로명주소(참고항목 포함). */
   roadAddr: string
@@ -81,7 +78,6 @@ export interface JusoSearchItem {
   pnu: string
 }
 
-/** juso.go.kr 주소 검색 API 응답(POST /api/addresses). */
 export interface JusoSearchResult {
   totalCount: number
   currentPage: number

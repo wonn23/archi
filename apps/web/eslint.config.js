@@ -15,7 +15,11 @@ export default defineConfig(globalIgnores(['dist']), {
     reactRefresh.configs.vite(),
     pluginQuery.configs['flat/recommended'],
   ],
-  languageOptions: {globals: globals.browser},
+  languageOptions: {
+    globals: globals.browser,
+    // 모노레포에서 tsconfig를 찾는 기준을 이 앱 폴더로 고정한다.
+    parserOptions: {tsconfigRootDir: import.meta.dirname},
+  },
   rules: {
     // any를 허용한다.
     '@typescript-eslint/no-explicit-any': 'off',

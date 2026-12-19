@@ -21,8 +21,7 @@ const ARRAY_PATHS = new Set([
 ])
 
 const parser = new XMLParser({
-  // 코드('03651' 등)의 앞자리 0이 사라지지 않도록 값을 모두 문자열로 둔다.
-  parseTagValue: false,
+  parseTagValue: false, // 코드('03651' 등)의 앞자리 0이 사라지지 않도록 값을 모두 문자열로 둔다.
   isArray: (_name, jpath) => ARRAY_PATHS.has(String(jpath)),
 })
 
@@ -45,7 +44,10 @@ interface DataGoDocument {
  * 응답 본문을 문자열로 바꾼다. 데이터는 EUC-KR로, 게이트웨이 오류는 UTF-8로 오므로
  * Content-Type의 charset을 따르고, 없거나 모르는 charset이면 UTF-8로 읽는다.
  */
-export function decodeBody(bytes: ArrayBuffer, contentType: string | null): string {
+export const decodeBody = (
+  bytes: ArrayBuffer,
+  contentType: string | null,
+): string => {
   const charset = contentType?.match(/charset=([^;\s]+)/i)?.[1] ?? 'utf-8'
   try {
     return new TextDecoder(charset).decode(bytes)
@@ -54,7 +56,7 @@ export function decodeBody(bytes: ArrayBuffer, contentType: string | null): stri
   }
 }
 
-export function parseXml(text: string): unknown {
+export const parseXml = (text: string): unknown => {
   try {
     return parser.parse(text)
   } catch {
@@ -63,11 +65,13 @@ export function parseXml(text: string): unknown {
 }
 
 /** 포털 게이트웨이 오류(인증키 미등록 등)면 포털이 보낸 사유와 코드를 담아 던진다. HTTP 403과 함께 온다. */
-export function assertNoGatewayError(doc: unknown): void {
-  const header = (doc as DataGoDocument | null)?.OpenAPI_ServiceResponse?.cmmMsgHeader
+export const assertNoGatewayError = (doc: unknown): void => {
+  const header = (doc as DataGoDocument | null)?.OpenAPI_ServiceResponse
+    ?.cmmMsgHeader
   DataGoResultError.assert(
     !header,
-    () => `${header?.returnAuthMsg || '공공데이터포털이 오류로 응답했습니다'} (${header?.errMsg || 'UNKNOWN_ERROR'})`,
+    () =>
+      `${header?.returnAuthMsg || '공공데이터포털이 오류로 응답했습니다'} (${header?.errMsg || 'UNKNOWN_ERROR'})`,
   )
 }
 
@@ -75,7 +79,7 @@ export function assertNoGatewayError(doc: unknown): void {
  * 정상 응답의 body.items. 데이터 없음이면 undefined.
  * 서비스 오류면 포털이 보낸 메시지와 코드를 담아 던진다.
  */
-export function dataGoItems<T>(doc: unknown): T | undefined {
+export const dataGoItems = <T>(doc: unknown): T | undefined => {
   const response = (doc as DataGoDocument | null)?.response
   DataGoResponseError.assert(response)
   DataGoResultError.assert(

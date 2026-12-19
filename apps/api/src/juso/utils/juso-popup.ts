@@ -11,7 +11,7 @@ export interface JusoPopupResult extends Omit<JusoItem, 'roadAddr'> {
   roadAddrPart2: string
 }
 
-export function fromPopup(result: JusoPopupResult): Address {
+export const fromPopup = (result: JusoPopupResult): Address => {
   // 검색 API의 roadAddr는 "도로명주소 (참고항목)"이므로 같은 모양으로 합친다.
   const roadAddr = [result.roadAddrPart1, result.roadAddrPart2]
     .filter(Boolean)
@@ -20,11 +20,11 @@ export function fromPopup(result: JusoPopupResult): Address {
 }
 
 /** `<script>` 안에 넣어도 태그가 닫히지 않도록 `<`를 이스케이프한 JSON. */
-function scriptJson(value: unknown): string {
+const scriptJson = (value: unknown): string => {
   return JSON.stringify(value).replace(/</g, '\\u003c')
 }
 
-function page(script: string): string {
+const page = (script: string): string => {
   return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>주소 검색</title></head><body><script>${script}</script></body></html>`
 }
 
@@ -36,7 +36,7 @@ export const JUSO_POPUP_URL =
  * web이 팝업 창으로 여는 페이지. 승인키를 담은 폼을 juso.go.kr에 바로 제출한다.
  * returnUrl은 브라우저가 이 페이지를 연 origin(web 개발 서버 프록시 포함)으로 만든다.
  */
-export function popupOpenPage(confmKey: string, returnPath: string): string {
+export const popupOpenPage = (confmKey: string, returnPath: string): string => {
   const fields = {confmKey, resultType: '4', useDetailAddr: 'N'}
   return page(`
 const form = document.createElement('form')
@@ -57,7 +57,7 @@ form.submit()
 }
 
 /** juso.go.kr이 선택 결과를 POST하면 돌려주는 페이지. 결과를 팝업을 연 web 창에 보내고 닫는다. */
-export function popupResultPage(address: Address): string {
+export const popupResultPage = (address: Address): string => {
   const message: JusoPopupMessage = {type: 'archi:juso-popup', address}
   return page(`
 window.opener?.postMessage(${scriptJson(message)}, location.origin)

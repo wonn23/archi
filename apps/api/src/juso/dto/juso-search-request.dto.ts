@@ -11,9 +11,6 @@ import {
 import type {JusoSearchRequest} from '@archi/types'
 import {Type} from 'class-transformer'
 
-/**
- * juso.go.kr 주소 검색 API 요청. 승인키(confmKey)와 응답 형식(resultType)은 서버가 정하므로 받지 않는다.
- */
 export class JusoSearchRequestDto implements JusoSearchRequest {
   @ApiProperty({description: '주소 검색어', example: '세종대로 209'})
   @IsString()
