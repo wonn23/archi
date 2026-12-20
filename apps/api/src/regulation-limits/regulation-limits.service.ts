@@ -1,8 +1,13 @@
-import type {RegulationLimits, RegulationLimitsQuery} from '@archi/types'
+import type {
+  RegulationLimitRuleRow,
+  RegulationLimits,
+  RegulationLimitsQuery,
+} from '@archi/types'
 import {Injectable} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
 import {NotFound} from 'fejl'
-import {In, Repository} from 'typeorm'
+import {omit} from 'lodash'
+import {In, Not, Repository} from 'typeorm'
 import {VworldService} from '@/vworld/vworld.service'
 import {RegulationLimitRule} from './entities/regulation-limit-rule.entity'
 import {computeRegulationLimits} from './utils/compute-regulation-limits'
@@ -86,5 +91,22 @@ export class RegulationLimitsService {
       },
     })
     return computeRegulationLimits(site, rules.map(toRuleData))
+  }
+
+  /** 규칙 테이블 전체(폐기 제외). 관할·지역·항목 순으로 정렬한다. */
+  async getRegulationLimitRules(): Promise<RegulationLimitRuleRow[]> {
+    const rules = await this.rules.find({
+      where: {verificationStatus: Not('REJECTED')},
+      order: {
+        jurisdiction: 'ASC',
+        zoningDistrict: 'ASC',
+        metric: 'ASC',
+        effectiveFrom: 'DESC',
+      },
+    })
+    return rules.map((rule) => {
+      const data = toRuleData(rule)
+      return omit(data, 'conditionFlag')
+    })
   }
 }

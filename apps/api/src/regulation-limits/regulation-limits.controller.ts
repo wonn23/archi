@@ -1,4 +1,4 @@
-import type {RegulationLimits} from '@archi/types'
+import type {RegulationLimitRuleRow, RegulationLimits} from '@archi/types'
 import {Controller, Get, Query} from '@nestjs/common'
 import {ApiOkResponse, ApiOperation, ApiTags} from '@nestjs/swagger'
 import {RegulationLimitsDto} from './dto/regulation-limits.dto'
@@ -23,5 +23,15 @@ export class RegulationLimitsController {
     @Query() dto: RegulationLimitsQueryDto,
   ): Promise<RegulationLimits> {
     return this.regulationLimitsService.getRegulationLimits(dto)
+  }
+
+  @Get('/regulation-limit-rules')
+  @ApiOperation({
+    summary: '건폐율·용적률 규칙 테이블 조회',
+    description:
+      '법정 한도 산출에 쓰는 규칙(시행령·조례)을 폐기된 것을 빼고 모두 돌려준다.',
+  })
+  async getRegulationLimitRules(): Promise<RegulationLimitRuleRow[]> {
+    return this.regulationLimitsService.getRegulationLimitRules()
   }
 }

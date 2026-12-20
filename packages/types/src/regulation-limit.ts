@@ -79,3 +79,22 @@ export interface RegulationLimits {
   siteReasons: string[]
   engineVersion: string
 }
+
+/** 규칙 테이블의 한 행(GET /api/regulation-limit-rules). 산출에 쓰는 규칙 원본이다. */
+export interface RegulationLimitRuleRow {
+  id: string
+  metric: RegulationLimitMetric
+  zoningDistrict: string
+  authorityLevel: RegulationAuthorityLevel
+  jurisdiction: string // 조례를 정한 지자체. 시행령은 '전국'
+  maxPercent: string
+  minPercent: string | null
+  conditionNote: string | null // 적용 조건 설명. null이면 조건 없음
+  sourceTitle: string
+  sourceArticle: string
+  sourceUrl: string
+  sourceText: string
+  effectiveFrom: string
+  effectiveTo: string | null // null이면 현행
+  verificationStatus: RegulationRuleVerificationStatus
+}

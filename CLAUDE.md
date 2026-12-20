@@ -17,7 +17,7 @@ ARCHI는 건축사가 클라이언트로부터 건축 의뢰를 받았을 때 �
 - 공통: TypeScript, pnpm + Turborepo
 - api: NestJS(Fastify), class-validator, fejl, Swagger, lodash, fast-xml-parser(공공데이터포털 XML 응답), decimal.js(건폐율·용적률 등 법규 수치 10진 계산)
   - DB: MariaDB, TypeORM(`@nestjs/typeorm`, 드라이버 `mysql2`)
-- web: React, Vite, antd, lodash, write-excel-file(Excel 내려받기)
+- web: React, React Router, Vite, antd, lodash, write-excel-file(Excel 내려받기)
   - 스타일: 컴포넌트는 antd, 레이아웃·간격은 tailwindcss
   - 상태: 서버 데이터는 tanstack query, 클라이언트 UI 상태만 zustand
   - lint: ESLint(typescript-eslint, react-hooks, react-refresh, tanstack query).
