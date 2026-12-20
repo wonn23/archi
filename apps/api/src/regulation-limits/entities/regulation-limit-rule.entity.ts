@@ -14,8 +14,6 @@ import type {RuleConditionFlag} from '../utils/rules'
 
 @Entity({
   name: 'regulation_limit_rule',
-  comment:
-    '법정 한도 규칙. 한 행 = 한 법령(조례) 버전의 한 조문이 한 용도지역에 정한 수치. 규칙은 오프라인으로 원문에서 추출·검증해 넣는다. 검토할 때마다 AI가 값을 판단하지 않는다',
 })
 @Index(
   'regulation_limit_rule_version_uq',

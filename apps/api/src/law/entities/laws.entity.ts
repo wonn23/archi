@@ -10,8 +10,6 @@ import {
 
 @Entity({
   name: 'laws',
-  comment:
-    '법제처 현행법령(시행일) 목록 조회 결과. 한 행 = 한 법령 버전의 한 시행일. 한 버전(법령일련번호)에 시행일이 여러 개일 수 있어 둘을 묶어 고유 키로 둔다',
 })
 @Index('laws_version_uq', ['lawSerialNo', 'effectiveDate'], {unique: true})
 export class Law {
