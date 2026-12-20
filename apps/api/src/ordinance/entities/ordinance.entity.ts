@@ -10,8 +10,6 @@ import {
 
 @Entity({
   name: 'ordinances',
-  comment:
-    '법제처 자치법규 목록 조회 결과. 한 행 = 한 자치법규 버전. 자치법규일련번호는 버전마다 달라 고유 키로 둔다',
 })
 export class Ordinance {
   @PrimaryGeneratedColumn({type: 'bigint'})

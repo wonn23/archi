@@ -3,9 +3,9 @@
 - 기능(도메인) 단위로 `src/<도메인>/` 폴더를 만들고, 그 안에 module·controller·service·DTO를 둔다.
 - 외부 API 응답 해석·변환 같은 순수 로직은 NestJS에 의존하지 않는 파일로 분리하고 vitest로 단위 테스트한다. 서비스는 HTTP 호출과 설정 조회만 맡는다.
 - 입력은 class-validator DTO로 검증한다. 컨트롤러에서 직접 검사하지 않는다.
-- TypeORM 엔티티의 설명은 코드 주석(`//`, `/** */`)이 아니라 `@Entity`·`@Column`의 `comment` 옵션에 쓴다. 설명이 DB 테이블·컬럼 주석으로 남아 DB에서도 바로 보이게 하기 위함이다.
+- TypeORM 엔티티의 설명은 코드 주석(`//`, `/** */`)이 아니라 `@Column`의 `comment` 옵션에 쓴다. 설명이 DB 컬럼 주석으로 남아 DB에서도 바로 보이게 하기 위함이다. `@Entity`에는 `comment`를 쓰지 않는다. TypeORM이 테이블 주석을 `COMMENT="..."`(큰따옴표)로 내보내는데, 운영 DB가 이 구문을 거부해 api가 시작하지 못한다.
   ```ts
-  @Entity({name: 'laws', comment: '법제처 현행법령(시행일) 목록 조회 결과'})
+  @Entity({name: 'laws'})
   export class Law {
     @Column({length: 16, comment: '법령일련번호(MST). 버전마다 다르다'})
     lawSerialNo: string
