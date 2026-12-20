@@ -28,6 +28,7 @@ export type {ApiErrorResponse} from './error.ts'
 export type {
   RegulationAuthorityLevel,
   RegulationLimitBasis,
+  RegulationLimitRuleRow,
   RegulationLimitMetric,
   RegulationLimits,
   RegulationLimitsQuery,
