@@ -7,8 +7,14 @@
     "start": "node dist/main.js",
     "test": "vitest run",
     "check-types": "tsc --noEmit",
+    "lint": "eslint .",
     "seed:regulation-limits": "nest build && node dist/regulation-limits/seed/seed-regulation-limits.js",
-    "lint": "eslint ."
+    "typeorm": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js -d src/database/data-source.ts",
+    "migration:create": "typeorm migration:create ./src/database/migrations/${MIGRATION_NAME}",
+    "migration:generate": "cross-env NODE_ENV=development npm run typeorm -- migration:generate -p src/database/migrations/ModifyFileNameAfterGeneration",
+    "migration:run": "npm run typeorm -- migration:run",
+    "migration:revert": "npm run typeorm -- migration:revert",
+    "migration:show": "npm run typeorm -- migration:show"
   },
   "dependencies": {
     "@archi/types": "workspace:*",
