@@ -1,0 +1,59 @@
+/** 층수·높이 관련 조문 조회 요청(GET /api/height-regulations). */
+export interface HeightRegulationsQuery {
+  /** 필지고유번호(19자리) */
+  pnu: string
+}
+
+/**
+ * 조문이 다루는 내용.
+ * STREET_BLOCK 가로구역별 높이 제한, SUNLIGHT 일조·채광·인동 등 확보를 위한 높이 제한,
+ * HEIGHT_FLOOR 그 밖의 높이·층수 제한, RELAXATION 높이 제한 완화, SPECIAL 높이 제한 특례,
+ * RELATED 제목에는 없지만 본문이 높이 제한 조문을 인용한 조
+ */
+export type HeightArticleTopic =
+  | 'STREET_BLOCK'
+  | 'SUNLIGHT'
+  | 'HEIGHT_FLOOR'
+  | 'RELAXATION'
+  | 'SPECIAL'
+  | 'RELATED'
+
+/** 조문을 정한 단계. 법률 LAW, 시행령 DECREE, 조례 ORDINANCE */
+export type HeightArticleSource = 'LAW' | 'DECREE' | 'ORDINANCE'
+
+/** 층수·높이와 관련해 찾은 조문 하나. */
+export interface HeightRegulationArticle {
+  source: HeightArticleSource
+  /** 법령명·조례명 */
+  title: string
+  /** 조 번호(예: '제33조', '제59조의2') */
+  article: string
+  /** 조 제목(예: '가로구역별 건축물 높이 제한') */
+  articleTitle: string
+  /** 조문 본문(항·호 포함). 원문 그대로 둔다. */
+  text: string
+  topic: HeightArticleTopic
+  /** 이 조문을 찾은 이유(예: '조 제목에 "높이" 포함') */
+  matchedBy: string[]
+}
+
+/** 대지에 관련된 층수·높이 조문 조회 응답. 조문을 찾아 보여 줄 뿐 적용 여부와 적합 판정은 하지 않는다. */
+export interface HeightRegulations {
+  pnu: string
+  /** 법정동명. 못 가져오면 null */
+  address: string | null
+  /** 조례를 찾은 지자체. 찾지 못하면 null */
+  jurisdiction: string | null
+  /** 찾은 건축 조례의 이름·시행일(YYYY-MM-DD)·공포번호. 찾지 못하면 null */
+  ordinance: {
+    title: string
+    effectiveFrom: string
+    promulgationNo: string
+  } | null
+  /** 건축법·시행령에서 찾은 층수·높이 조문 */
+  laws: HeightRegulationArticle[]
+  /** 건축 조례에서 찾은 층수·높이 조문(조 번호 순) */
+  ordinanceArticles: HeightRegulationArticle[]
+  /** 찾지 못한 것·확인이 필요한 것 */
+  notes: string[]
+}

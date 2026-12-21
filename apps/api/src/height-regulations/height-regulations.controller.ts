@@ -1,0 +1,27 @@
+import type {HeightRegulations} from '@archi/types'
+import {Controller, Get, Query} from '@nestjs/common'
+import {ApiOkResponse, ApiOperation, ApiTags} from '@nestjs/swagger'
+import {HeightRegulationsDto} from './dto/height-regulations.dto'
+import {HeightRegulationsQueryDto} from './dto/height-regulations-query.dto'
+import {HeightRegulationsService} from './height-regulations.service'
+
+@ApiTags('층수·높이')
+@Controller()
+export class HeightRegulationsController {
+  constructor(
+    private readonly heightRegulationsService: HeightRegulationsService,
+  ) {}
+
+  @Get('/height-regulations')
+  @ApiOperation({
+    summary: '대지의 층수·높이 관련 조문 조회',
+    description:
+      '브이월드로 대지의 법정동명을 읽고, 그 지자체의 현행 건축 조례를 법제처에서 찾아 층수·높이를 제한하는 조문(가로구역별 높이, 일조 높이, 완화·특례 등)을 골라 돌려준다. 건축법·시행령의 높이 제한 조문(법 제60조·제61조, 영 제82조·제86조)도 함께 돌려준다. 조문을 찾아 보여 줄 뿐 적용 여부와 적합 판정은 하지 않는다.',
+  })
+  @ApiOkResponse({type: HeightRegulationsDto})
+  async getHeightRegulations(
+    @Query() dto: HeightRegulationsQueryDto,
+  ): Promise<HeightRegulations> {
+    return this.heightRegulationsService.getHeightRegulations(dto)
+  }
+}

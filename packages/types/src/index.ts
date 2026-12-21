@@ -48,3 +48,10 @@ export type {
   NorthSunlightReviewQuery,
   NorthSunlightVerdict,
 } from './north-sunlight-review.ts'
+export type {
+  HeightArticleSource,
+  HeightArticleTopic,
+  HeightRegulationArticle,
+  HeightRegulations,
+  HeightRegulationsQuery,
+} from './height-regulation.ts'
