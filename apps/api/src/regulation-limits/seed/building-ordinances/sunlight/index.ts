@@ -95,6 +95,7 @@ import 부산광역시 from './부산광역시'
 import 서울특별시 from './서울특별시'
 import 세종특별자치시 from './세종특별자치시'
 import 울산광역시 from './울산광역시'
+import 인천광역시 from './인천광역시'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -192,4 +193,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   서울특별시,
   세종특별자치시,
   울산광역시,
+  인천광역시,
 ]
