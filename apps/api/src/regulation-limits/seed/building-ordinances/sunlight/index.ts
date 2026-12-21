@@ -133,6 +133,7 @@ import 전북특별자치도장수군 from './전북특별자치도-장수군'
 import 전북특별자치도전주시 from './전북특별자치도-전주시'
 import 전북특별자치도정읍시 from './전북특별자치도-정읍시'
 import 전북특별자치도진안군 from './전북특별자치도-진안군'
+import 제주특별자치도 from './제주특별자치도'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -268,4 +269,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   전북특별자치도전주시,
   전북특별자치도정읍시,
   전북특별자치도진안군,
+  제주특별자치도,
 ]
