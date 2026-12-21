@@ -12,6 +12,7 @@ import {RegulationLimitsModule} from '@/regulation-limits/regulation-limits.modu
 import {VworldModule} from '@/vworld/vworld.module'
 import {AppController} from './app.controller'
 import {LawModule} from '@/law/law.module'
+import {NorthSunlightReviewModule} from '@/north-sunlight-review/north-sunlight-review.module'
 import {OrdinanceModule} from './ordinance/ordinance.module'
 
 @Module({
@@ -43,6 +44,7 @@ import {OrdinanceModule} from './ordinance/ordinance.module'
     VworldModule,
     DataGoModule,
     RegulationLimitsModule,
+    NorthSunlightReviewModule,
     LawModule,
     OrdinanceModule,
   ],
