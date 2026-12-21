@@ -19,6 +19,7 @@ import 강원특별자치도홍천군 from './강원특별자치도-홍천군'
 import 강원특별자치도화천군 from './강원특별자치도-화천군'
 import 강원특별자치도횡성군 from './강원특별자치도-횡성군'
 import 경기도가평군 from './경기도-가평군'
+import 경기도고양시 from './경기도-고양시'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -40,4 +41,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도화천군,
   강원특별자치도횡성군,
   경기도가평군,
+  경기도고양시,
 ]
