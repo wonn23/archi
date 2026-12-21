@@ -103,6 +103,7 @@ import 전남광주통합특별시광양시 from './전남광주통합특별시-
 import 전남광주통합특별시구례군 from './전남광주통합특별시-구례군'
 import 전남광주통합특별시나주시 from './전남광주통합특별시-나주시'
 import 전남광주통합특별시담양군 from './전남광주통합특별시-담양군'
+import 전남광주통합특별시목포시 from './전남광주통합특별시-목포시'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -208,4 +209,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   전남광주통합특별시구례군,
   전남광주통합특별시나주시,
   전남광주통합특별시담양군,
+  전남광주통합특별시목포시,
 ]
