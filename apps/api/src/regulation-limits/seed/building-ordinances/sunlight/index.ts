@@ -65,6 +65,7 @@ import 경상남도창원시 from './경상남도-창원시'
 import 경상남도통영시 from './경상남도-통영시'
 import 경상남도하동군 from './경상남도-하동군'
 import 경상남도함안군 from './경상남도-함안군'
+import 경상남도함양군 from './경상남도-함양군'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -132,4 +133,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   경상남도통영시,
   경상남도하동군,
   경상남도함안군,
+  경상남도함양군,
 ]
