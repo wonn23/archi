@@ -32,6 +32,7 @@ import 경기도부천시 from './경기도-부천시'
 import 경기도성남시 from './경기도-성남시'
 import 경기도수원시 from './경기도-수원시'
 import 경기도시흥시 from './경기도-시흥시'
+import 경기도안산시 from './경기도-안산시'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -66,4 +67,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   경기도성남시,
   경기도수원시,
   경기도시흥시,
+  경기도안산시,
 ]
