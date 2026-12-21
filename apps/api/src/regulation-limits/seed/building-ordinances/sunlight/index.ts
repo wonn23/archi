@@ -156,6 +156,7 @@ import 충청북도영동군 from './충청북도-영동군'
 import 충청북도옥천군 from './충청북도-옥천군'
 import 충청북도음성군 from './충청북도-음성군'
 import 충청북도제천시 from './충청북도-제천시'
+import 충청북도증평군 from './충청북도-증평군'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -314,4 +315,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   충청북도옥천군,
   충청북도음성군,
   충청북도제천시,
+  충청북도증평군,
 ]
