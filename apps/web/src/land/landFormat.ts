@@ -26,16 +26,36 @@ export const characteristicItems = (data: LandCharacteristic) => {
     {key: 'ldCode', label: '법정동', value: orDash(data.ldCodeNm)},
     {key: 'regstrSe', label: '대장구분', value: orDash(data.regstrSeCodeNm)},
     {key: 'mnnmSlno', label: '지번', value: orDash(data.mnnmSlno)},
-    {key: 'stdr', label: '기준연월', value: `${data.stdrYear}년 ${data.stdrMt}월`},
+    {
+      key: 'stdr',
+      label: '기준연월',
+      value: `${data.stdrYear}년 ${data.stdrMt}월`,
+    },
     {key: 'lndcgr', label: '지목', value: orDash(data.lndcgrCodeNm)},
-    {key: 'lndpclAr', label: '토지면적', value: formatNumber(data.lndpclAr, '㎡')},
+    {
+      key: 'lndpclAr',
+      label: '토지면적',
+      value: formatNumber(data.lndpclAr, '㎡'),
+    },
     {key: 'prposArea1', label: '용도지역1', value: orDash(data.prposArea1Nm)},
     {key: 'prposArea2', label: '용도지역2', value: orDash(data.prposArea2Nm)},
-    {key: 'ladUseSittn', label: '토지이용상황', value: orDash(data.ladUseSittnNm)},
+    {
+      key: 'ladUseSittn',
+      label: '토지이용상황',
+      value: orDash(data.ladUseSittnNm),
+    },
     {key: 'tpgrphHg', label: '지형높이', value: orDash(data.tpgrphHgCodeNm)},
     {key: 'tpgrphFrm', label: '지형형상', value: orDash(data.tpgrphFrmCodeNm)},
     {key: 'roadSide', label: '도로접면', value: orDash(data.roadSideCodeNm)},
-    {key: 'pblntfPclnd', label: '공시지가', value: formatNumber(data.pblntfPclnd, '원/㎡')},
-    {key: 'lastUpdtDt', label: '데이터기준일자', value: orDash(data.lastUpdtDt)},
+    {
+      key: 'pblntfPclnd',
+      label: '공시지가',
+      value: formatNumber(data.pblntfPclnd, '원/㎡'),
+    },
+    {
+      key: 'lastUpdtDt',
+      label: '데이터기준일자',
+      value: orDash(data.lastUpdtDt),
+    },
   ]
 }

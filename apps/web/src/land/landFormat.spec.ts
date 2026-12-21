@@ -32,7 +32,9 @@ const characteristic: LandCharacteristic = {
 }
 
 const valuesOf = (data: LandCharacteristic): Record<string, string> => {
-  return Object.fromEntries(characteristicItems(data).map(({label, value}) => [label, value]))
+  return Object.fromEntries(
+    characteristicItems(data).map(({label, value}) => [label, value]),
+  )
 }
 
 describe('characteristicItems', () => {
