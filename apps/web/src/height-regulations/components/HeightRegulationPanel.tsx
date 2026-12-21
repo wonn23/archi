@@ -3,8 +3,9 @@ import type {
   HeightRegulationArticle,
   HeightRegulations,
 } from '@archi/types'
-import {Alert, Descriptions, Tag, Typography} from 'antd'
+import {Alert, Descriptions, Tag} from 'antd'
 import type {FunctionComponent} from 'react'
+import ArticleText from '@/regulation-limits/components/ArticleText'
 import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
 
 interface HeightRegulationPanelProps {
@@ -46,16 +47,9 @@ const ArticleCard: FunctionComponent<{article: HeightRegulationArticle}> = ({
         />
         <span className='text-gray-500'>{articleTitle}</span>
       </div>
-      <Typography.Paragraph
-        className='mb-1 mt-2 whitespace-pre-wrap text-sm text-gray-700'
-        ellipsis={{
-          rows: 4,
-          expandable: 'collapsible',
-          symbol: (expanded) => (expanded ? '접기' : '전문 보기'),
-        }}
-      >
-        {text}
-      </Typography.Paragraph>
+      <div className='mb-1 mt-2'>
+        <ArticleText text={text} collapsedLines={6} />
+      </div>
       <div className='text-xs text-gray-400'>
         찾은 이유: {matchedBy.join(', ')}
       </div>

@@ -124,8 +124,12 @@ interface LawParagraph {
   항내용?: string | string[]
   호?: LawItem | LawItem[]
 }
+interface LawSubItem {
+  목내용?: string | string[]
+}
 interface LawItem {
   호내용?: string | string[]
+  목?: LawSubItem | LawSubItem[]
 }
 export interface LawArticleUnit {
   조문번호?: string
@@ -142,11 +146,14 @@ const asArray = <T>(value: T | T[] | undefined): T[] =>
 const asText = (value: string | string[] | undefined): string =>
   asArray(value).join('\n').trim()
 
-/** 법제처 법령 조문 하나를 항·호까지 이어 붙인 본문으로 바꾼다. 항이 없으면 조문내용(제목 머리말 제외)을 쓴다. */
+/** 법제처 법령 조문 하나를 항·호·목까지 이어 붙인 본문으로 바꾼다. 항이 없으면 조문내용(제목 머리말 제외)을 쓴다. */
 export const lawArticleText = (unit: LawArticleUnit): string => {
   const lines = asArray(unit.항).flatMap((paragraph) => [
     asText(paragraph.항내용),
-    ...asArray(paragraph.호).map((item) => asText(item.호내용)),
+    ...asArray(paragraph.호).flatMap((item) => [
+      asText(item.호내용),
+      ...asArray(item.목).map((subItem) => asText(subItem.목내용)),
+    ]),
   ])
   const joined = lines.filter(Boolean).join('\n')
   if (joined) return joined

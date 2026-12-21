@@ -7,6 +7,7 @@ import {Table, Tag} from 'antd'
 import type {ColumnsType} from 'antd/es/table'
 import {uniq} from 'lodash'
 import type {FunctionComponent} from 'react'
+import ArticleText from '@/regulation-limits/components/ArticleText'
 import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
 import {splitProvision} from '@/regulation-limits/lawLink'
 import {compareArticles} from '@/regulation-limits/articleOrder'
@@ -128,7 +129,7 @@ const BuildingOrdinanceClausesTable: FunctionComponent<
       expandable={{
         expandedRowRender: (clause) => (
           <div className='space-y-3 text-sm text-gray-700'>
-            <div className='whitespace-pre-wrap'>{clause.sourceText}</div>
+            <ArticleText text={clause.sourceText} />
             <div className='grid grid-cols-3 gap-3'>
               {(
                 [

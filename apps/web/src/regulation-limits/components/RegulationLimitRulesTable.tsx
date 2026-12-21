@@ -7,6 +7,7 @@ import {Table} from 'antd'
 import type {ColumnsType} from 'antd/es/table'
 import {uniq} from 'lodash'
 import type {FunctionComponent} from 'react'
+import ArticleText from '@/regulation-limits/components/ArticleText'
 import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
 import {compareArticles} from '@/regulation-limits/articleOrder'
 
@@ -99,11 +100,7 @@ const RegulationLimitRulesTable: FunctionComponent<
       scroll={{x: 'max-content'}}
       bordered
       expandable={{
-        expandedRowRender: (rule) => (
-          <div className='whitespace-pre-wrap text-sm text-gray-700'>
-            {rule.sourceText}
-          </div>
-        ),
+        expandedRowRender: (rule) => <ArticleText text={rule.sourceText} />,
       }}
       pagination={{
         defaultPageSize: 50,
