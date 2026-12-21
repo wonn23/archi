@@ -75,6 +75,7 @@ import 경상북도김천시 from './경상북도-김천시'
 import 경상북도문경시 from './경상북도-문경시'
 import 경상북도봉화군 from './경상북도-봉화군'
 import 경상북도상주시 from './경상북도-상주시'
+import 경상북도성주군 from './경상북도-성주군'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -152,4 +153,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   경상북도문경시,
   경상북도봉화군,
   경상북도상주시,
+  경상북도성주군,
 ]
