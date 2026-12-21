@@ -93,10 +93,15 @@ export const pickBuildingOrdinance = (
   }
 }
 
-/** 개정·신설 표시를 뺀다(예: '<개정 2023.12.26.>', '(2023.12.27.)', '[본조신설 2010.1.1]') */
+/**
+ * 개정·신설 표시를 뺀다(예: '<개정 2023.12.26.>', '(2023.12.27.)', '[본조신설 2010.1.1]').
+ * 삭제 표시('<삭제 2013.7.5.>', '〈삭제 …〉', '(삭 제)')는 호가 삭제된 것을 알 수 있게 '삭제'로 남긴다
+ */
 export const stripAnnotations = (text: string) =>
   text
+    .replace(/[<〈(]\s*삭\s*제[^>〉)]*[>〉)]/g, ' 삭제 ')
     .replace(/<[^>]*>/g, ' ')
+    .replace(/〈[^〉]*〉/g, ' ')
     .replace(/\[[^\]]*\]/g, ' ')
     .replace(
       /\((?:개정|신설|본조신설|조전부개정|전문개정|조신설)?\s*\d{4}\.\s*\d{1,2}\.\s*\d{1,2}\.?\)/g,
@@ -155,18 +160,19 @@ const NUMBER = String.raw`(\d+(?:\.\d+)?)`
 
 /** 호 하나('높이 10미터 이하인 부분: … 1.5미터 이상')를 구간으로 읽는다. 읽을 수 없으면 사유 문자열 */
 export const parseTier = (item: string): SunlightTier | string => {
-  const colon = item.search(/[:：]/)
-  if (colon < 0) return `호에 ':'가 없다: ${item}`
-  const heightPart = item.slice(0, colon)
-  const distancePart = item.slice(colon + 1)
+  // '높이 10미터 이하인 부분: …', '… 부분은 …', '… 건축물은 …'(오산시)을 함께 읽는다
+  const separator = /[:：]|부분은|건축물은/.exec(item)
+  if (!separator) return `호에 ':'·'부분은'·'건축물은'이 없다: ${item}`
+  const heightPart = item.slice(0, separator.index)
+  const distancePart = item.slice(separator.index + separator[0].length)
   if (!heightPart.includes('높이')) return `호의 앞부분이 높이 구간이 아니다: ${item}`
-  const over = new RegExp(`${NUMBER}\\s*미터\\s*(?:를|을)?\\s*초과`).exec(heightPart)
+  const over = new RegExp(`${NUMBER}\\s*미터\\s*(?:를|을)?\\s*(?:초과|넘는)`).exec(heightPart)
   const upTo = new RegExp(`${NUMBER}\\s*미터\\s*이하`).exec(heightPart)
   if (!over && !upTo) return `높이 구간을 읽지 못했다: ${item}`
   if (/배|이상으로서|다만/.test(distancePart)) {
     return `거리에 조건이 붙어 있다: ${item}`
   }
-  const ratio = /높이(?:의)?\s*(\d+)\s*분의\s*(\d+)/.exec(distancePart)
+  const ratio = /높이\s*(?:의)?\s*(\d+)\s*분의\s*(\d+)/.exec(distancePart)
   const fixed = new RegExp(`${NUMBER}\\s*미터`).exec(distancePart)
   if (ratio && fixed) return `거리에 고정값과 비율이 함께 있다: ${item}`
   const distance: SunlightDistance | null = ratio
@@ -192,11 +198,14 @@ export const citedProvisions = (text: string) => [
   ),
 ]
 
-const isDeleted = (text: string) => /^삭제/.test(text)
+/** 높이 구간 호의 첫머리('높이 10미터 …', '건축물 중 높이 10미터 …') */
+const TIER_ITEM = /^(?:건축물\s*중\s*)?높이/
+
+const isDeleted = (text: string) => /^\(?삭\s*제/.test(text)
 
 const isExemption = (text: string) =>
   text.includes('제61조제4항') ||
-  (/\d+\s*층\s*이하/.test(text) && /적용하지/.test(text))
+  (/\d+\s*층\s*(?:이하|이내)/.test(text) && /적용하지/.test(text))
 
 const isMultiFamily = (text: string) => /다세대|공동주택|마주보/.test(text)
 
@@ -245,11 +254,23 @@ export const toSunlightRule = (
   const article = label[0]
   const foundArticle = {...found, article}
   const paragraphs = splitParagraphs(content)
-  const first = paragraphs.get(1)
-  if (!first) {
+  if (paragraphs.size === 0) {
     return unresolved(jurisdiction, '항 번호(①)가 없어 구간 항을 정하지 못했다', foundArticle)
   }
+  // 구간 항은 대개 ①항이지만 면제 항이 먼저 오는 조례(예산군)가 있어 '높이'로 시작하는 호가 있는 첫 항을 고른다
+  const tierEntry = [...paragraphs].find(([, text]) => {
+    const {lead, items} = splitItems(stripAnnotations(text))
+    return !isExemption(lead) && items.some((item) => TIER_ITEM.test(item))
+  })
+  if (!tierEntry) {
+    return unresolved(jurisdiction, "'높이'로 시작하는 호가 있는 구간 항을 찾지 못했다", foundArticle)
+  }
+  const [tierNo, first] = tierEntry
   const {items} = splitItems(stripAnnotations(first))
+  // 삭제된 호 뒤에 같은 번호를 다시 쓴 조례(울산)는 호를 차례로 나눌 수 없다
+  if (items.some((item) => isDeleted(item) && /높이.*미터/.test(item))) {
+    return unresolved(jurisdiction, '삭제된 호와 같은 번호의 호가 다시 나와 호를 나누지 못했다', foundArticle)
+  }
   const live = items.filter((item) => !isDeleted(item))
   const tiers: SunlightTier[] = []
   for (const item of live) {
@@ -270,7 +291,7 @@ export const toSunlightRule = (
     return unresolved(jurisdiction, '두 구간이 한 높이에서 이어지지 않는다', foundArticle)
   }
 
-  const others = [...paragraphs].filter(([no]) => no !== 1)
+  const others = [...paragraphs].filter(([no]) => no !== tierNo)
   const exemptionEntry = others.find(([, text]) => isExemption(stripAnnotations(text)))
   const exemption: SunlightExemption | null = exemptionEntry
     ? (() => {
@@ -278,9 +299,9 @@ export const toSunlightRule = (
         const {lead, items: conditions} = splitItems(stripAnnotations(text))
         return {
           article: `${article}제${no}항`,
-          maxFloors: /(\d+)\s*층\s*이하/.exec(lead)?.[1] ?? null,
+          maxFloors: /(\d+)\s*층\s*(?:이하|이내)/.exec(lead)?.[1] ?? null,
           maxHeightM:
-            new RegExp(`높이(?:가|는)?\\s*${NUMBER}\\s*미터\\s*이하`).exec(lead)?.[1] ??
+            new RegExp(`높이(?:가|는)?\\s*${NUMBER}\\s*미터\\s*(?:이하|이내)`).exec(lead)?.[1] ??
             null,
           conditions: conditions.filter((condition) => !isDeleted(condition)),
         }
@@ -295,6 +316,10 @@ export const toSunlightRule = (
     pickNote,
     picked.note,
     live.length !== items.length ? '삭제된 호는 건너뛰었다' : null,
+    tierNo !== 1 ? `구간이 제${tierNo}항에 있다` : null,
+    live.some((item) => /^[^:：]*건축물은/.test(item))
+      ? "호의 높이 구간이 '부분'이 아니라 '건축물은'으로 쓰여 있다"
+      : null,
     exemption && (exemption.maxFloors === null || exemption.maxHeightM === null)
       ? '면제 항의 층수·높이를 읽지 못했다'
       : null,
@@ -309,7 +334,7 @@ export const toSunlightRule = (
       officialId: 자치법규일련번호,
       promulgationNo: 공포번호,
       effectiveFrom,
-      article: `${article}제1항`,
+      article: `${article}제${tierNo}항`,
       tiers,
       exemption,
       multiFamily,

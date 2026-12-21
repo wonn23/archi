@@ -80,6 +80,17 @@ describe('parseTier', () => {
     })
   })
 
+  it("':' 대신 '부분은'으로 이어진 호와 '넘는'을 읽는다", () => {
+    expect(parseTier('높이 10미터 이하인 부분은 인접 대지 경계선으로부터 1.5미터 이상')).toMatchObject({
+      heightToM: '10',
+      distance: {kind: 'FIXED_M', valueM: '1.5'},
+    })
+    expect(parseTier('높이 10미터를 넘는 부분: 해당 건축물 각 부분의 높이 의 2분의 1')).toMatchObject({
+      heightFromM: '10',
+      distance: {kind: 'HEIGHT_RATIO', ratio: '1/2'},
+    })
+  })
+
   it('높이 구간이 아니면 사유를 돌려준다', () => {
     expect(typeof parseTier('채광창이 있는 벽면: 2미터 이상')).toBe('string')
   })
@@ -97,6 +108,24 @@ describe('구간이 둘이 아니면 미해결로 남긴다', () => {
       LawService: {...body.LawService, 조문: {조: [article]}},
     })
     expect(entry).toMatchObject({status: 'UNRESOLVED', unresolved: {reason: '높이 구간이 3개다(2개만 읽는다)'}})
+  })
+})
+
+describe('구간 항 고르기', () => {
+  it('면제 항이 ①항이고 구간이 ②항이면 ②항을 읽고, 삭제 표시만 남은 호는 건너뛴다', () => {
+    const body = SUNLIGHT_FIXTURES['경상북도 김천시']
+    const article = {
+      조제목: '일조 등의 확보를 위한 건축물의 높이제한',
+      조내용:
+        '제43조(일조 등의 확보를 위한 건축물의 높이제한)① 법 제61조제4항에 따라 2층 이하로서 높이가 8미터 이하인 건축물에는 다음 각 호의 어느 하나에 해당하는 경우에는 적용하지 아니한다.1. 정북방향으로 도로에 접하는 대지인 경우② 영 제86조제1항에 따라 정북방향의 인접대지경계선으로부터 띄어야 하는 거리는 다음 각 호와 같다.1. <삭제 2013.7.5.>2. 높이 10미터 이하인 부분 : 1.5미터 이상3. 높이 10미터를 초과하는 부분 : 높이의 2분의 1 이상',
+    }
+    const entry = toSunlightRule('경상북도 김천시', {
+      LawService: {...body.LawService, 조문: {조: [article]}},
+    })
+    expect(entry).toMatchObject({
+      status: 'RESOLVED',
+      rule: {article: '제43조제2항', tiers: STANDARD_TIERS, exemption: {article: '제43조제1항', maxFloors: '2', maxHeightM: '8'}},
+    })
   })
 })
 
