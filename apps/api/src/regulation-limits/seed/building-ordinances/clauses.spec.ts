@@ -6,7 +6,10 @@ import {
   HUMAN_CHECKED_JURISDICTIONS,
   obligationOf,
 } from './clause'
-import {BUILDING_ORDINANCE_CLAUSE_SEEDS, UNRESOLVED_JURISDICTIONS} from './clauses'
+import {
+  BUILDING_ORDINANCE_CLAUSE_SEEDS,
+  UNRESOLVED_JURISDICTIONS,
+} from './clauses'
 import {isContinuous} from './parse-sunlight-article'
 import type {SunlightTier} from './sunlight-rule'
 
@@ -25,30 +28,47 @@ const DECIMAL = /^\d+(\.\d+)?$/
 const FRACTION = /^\d+\/\d+$/
 
 // 조건식이 all·any·not·fact·manual 중 하나의 모양인지 재귀로 본다. 어긋난 곳의 경로를 돌려준다
-const invalidConditionPath = (condition: ClauseCondition, path = '$'): string | null => {
+const invalidConditionPath = (
+  condition: ClauseCondition,
+  path = '$',
+): string | null => {
   const keys = Object.keys(condition).sort().join(',')
   if ('all' in condition || 'any' in condition) {
     const children = 'all' in condition ? condition.all : condition.any
     if (keys !== 'all' && keys !== 'any') return path
     if (children.length === 0) return path
-    return children.map((child, index) => invalidConditionPath(child, `${path}[${index}]`)).find(Boolean) ?? null
+    return (
+      children
+        .map((child, index) => invalidConditionPath(child, `${path}[${index}]`))
+        .find(Boolean) ?? null
+    )
   }
-  if ('not' in condition) return keys === 'not' ? invalidConditionPath(condition.not, `${path}.not`) : path
-  if ('manual' in condition) return keys === 'manual' && condition.manual.trim() !== '' ? null : path
+  if ('not' in condition)
+    return keys === 'not'
+      ? invalidConditionPath(condition.not, `${path}.not`)
+      : path
+  if ('manual' in condition)
+    return keys === 'manual' && condition.manual.trim() !== '' ? null : path
   const {fact, op, value} = condition
   const valid =
     keys === 'fact,op,value' &&
     FACTS.includes(fact) &&
     OPS.includes(op) &&
-    (op === 'IN' ? Array.isArray(value) && value.length > 0 : typeof value === 'string')
+    (op === 'IN'
+      ? Array.isArray(value) && value.length > 0
+      : typeof value === 'string')
   return valid ? null : path
 }
 
 const tierValuesValid = (tiers: SunlightTier[]) =>
   tiers.every(
     ({heightFromM, heightToM, distance}) =>
-      [heightFromM, heightToM].every((value) => value === null || DECIMAL.test(value)) &&
-      (distance.kind === 'FIXED_M' ? DECIMAL.test(distance.valueM) : FRACTION.test(distance.ratio)),
+      [heightFromM, heightToM].every(
+        (value) => value === null || DECIMAL.test(value),
+      ) &&
+      (distance.kind === 'FIXED_M'
+        ? DECIMAL.test(distance.valueM)
+        : FRACTION.test(distance.ratio)),
   )
 
 describe('building_ordinance_clause 시드', () => {
@@ -61,57 +81,95 @@ describe('building_ordinance_clause 시드', () => {
   })
 
   it('관할마다 정북 이격 LIMIT가 하나 있고 구간이 빈틈·겹침 없이 이어진다', () => {
-    const jurisdictions = uniq(BUILDING_ORDINANCE_CLAUSE_SEEDS.map(({jurisdiction}) => jurisdiction))
+    const jurisdictions = uniq(
+      BUILDING_ORDINANCE_CLAUSE_SEEDS.map(({jurisdiction}) => jurisdiction),
+    )
     for (const jurisdiction of jurisdictions) {
       const limits = BUILDING_ORDINANCE_CLAUSE_SEEDS.filter(
         (clause) =>
-          clause.jurisdiction === jurisdiction && clause.metric === 'NORTH_SETBACK' && clause.kind === 'LIMIT',
+          clause.jurisdiction === jurisdiction &&
+          clause.metric === 'NORTH_SETBACK' &&
+          clause.kind === 'LIMIT',
       )
       expect(limits, jurisdiction).toHaveLength(1)
     }
     for (const clause of BUILDING_ORDINANCE_CLAUSE_SEEDS.filter(
-      ({metric, kind}) => metric === 'NORTH_SETBACK' && (kind === 'LIMIT' || kind === 'ALT_LIMIT'),
+      ({metric, kind}) =>
+        metric === 'NORTH_SETBACK' &&
+        (kind === 'LIMIT' || kind === 'ALT_LIMIT'),
     )) {
       const {tiers} = clause.effect as {tiers: SunlightTier[]}
-      expect(isContinuous(tiers), `${clause.jurisdiction} ${clause.article}`).toBe(true)
-      expect(tierValuesValid(tiers), `${clause.jurisdiction} ${clause.article}`).toBe(true)
+      expect(
+        isContinuous(tiers),
+        `${clause.jurisdiction} ${clause.article}`,
+      ).toBe(true)
+      expect(
+        tierValuesValid(tiers),
+        `${clause.jurisdiction} ${clause.article}`,
+      ).toBe(true)
     }
   })
 
   it('조건식이 정해진 JSON 모양을 따른다', () => {
-    for (const clause of BUILDING_ORDINANCE_CLAUSE_SEEDS.filter(({condition}) => condition !== null)) {
-      expect(invalidConditionPath(clause.condition as ClauseCondition), `${clause.jurisdiction} ${clause.article}`).toBeNull()
+    for (const clause of BUILDING_ORDINANCE_CLAUSE_SEEDS.filter(
+      ({condition}) => condition !== null,
+    )) {
+      expect(
+        invalidConditionPath(clause.condition as ClauseCondition),
+        `${clause.jurisdiction} ${clause.article}`,
+      ).toBeNull()
     }
   })
 
   it('ALT_LIMIT·EXEMPT에는 조건식이 있다', () => {
     const missing = BUILDING_ORDINANCE_CLAUSE_SEEDS.filter(
-      ({kind, condition}) => (kind === 'ALT_LIMIT' || kind === 'EXEMPT') && condition === null,
+      ({kind, condition}) =>
+        (kind === 'ALT_LIMIT' || kind === 'EXEMPT') && condition === null,
     )
-    expect(missing.map(({jurisdiction, article}) => `${jurisdiction} ${article}`)).toEqual([])
+    expect(
+      missing.map(({jurisdiction, article}) => `${jurisdiction} ${article}`),
+    ).toEqual([])
   })
 
   it('사람이 대조한 관할과 수동 입력만 SOURCE_CHECKED이고 나머지 자동 추출은 DRAFT다', () => {
-    for (const {jurisdiction, verificationStatus, extractedBy} of BUILDING_ORDINANCE_CLAUSE_SEEDS) {
+    for (const {
+      jurisdiction,
+      verificationStatus,
+      extractedBy,
+    } of BUILDING_ORDINANCE_CLAUSE_SEEDS) {
       const expected =
-        extractedBy === 'MANUAL' || HUMAN_CHECKED_JURISDICTIONS.includes(jurisdiction) ? 'SOURCE_CHECKED' : 'DRAFT'
+        extractedBy === 'MANUAL' ||
+        HUMAN_CHECKED_JURISDICTIONS.includes(jurisdiction)
+          ? 'SOURCE_CHECKED'
+          : 'DRAFT'
       expect(verificationStatus, jurisdiction).toBe(expected)
     }
   })
 
   it('원문과 위임 조문이 비어 있지 않다', () => {
-    for (const {jurisdiction, article, sourceText, delegatedBy} of BUILDING_ORDINANCE_CLAUSE_SEEDS) {
+    for (const {
+      jurisdiction,
+      article,
+      sourceText,
+      delegatedBy,
+    } of BUILDING_ORDINANCE_CLAUSE_SEEDS) {
       expect(sourceText.trim(), `${jurisdiction} ${article}`).not.toBe('')
-      expect(delegatedBy.length, `${jurisdiction} ${article}`).toBeGreaterThan(0)
+      expect(delegatedBy.length, `${jurisdiction} ${article}`).toBeGreaterThan(
+        0,
+      )
     }
   })
 
   it('레코드를 만들지 못한 관할은 전남광주통합특별시뿐이다', () => {
-    expect(UNRESOLVED_JURISDICTIONS.map(({jurisdiction}) => jurisdiction)).toEqual(['전남광주통합특별시'])
+    expect(
+      UNRESOLVED_JURISDICTIONS.map(({jurisdiction}) => jurisdiction),
+    ).toEqual(['전남광주통합특별시'])
   })
 
   it('김천시는 제36조제1항 LIMIT 하나만 있고 SOURCE_CHECKED다', () => {
-    const clauses = BUILDING_ORDINANCE_CLAUSE_SEEDS.filter(({jurisdiction}) => jurisdiction === '경상북도 김천시')
+    const clauses = BUILDING_ORDINANCE_CLAUSE_SEEDS.filter(
+      ({jurisdiction}) => jurisdiction === '경상북도 김천시',
+    )
     expect(clauses).toMatchObject([
       {
         article: '제36조제1항',
@@ -125,7 +183,8 @@ describe('building_ordinance_clause 시드', () => {
 
   it('가평군 면제 제31조제4항은 2층·8m 이하와 각 호 중 하나를 조건으로 둔다', () => {
     const exemption = BUILDING_ORDINANCE_CLAUSE_SEEDS.find(
-      ({jurisdiction, kind}) => jurisdiction === '경기도 가평군' && kind === 'EXEMPT',
+      ({jurisdiction, kind}) =>
+        jurisdiction === '경기도 가평군' && kind === 'EXEMPT',
     )
     expect(exemption).toMatchObject({
       article: '제31조제4항',

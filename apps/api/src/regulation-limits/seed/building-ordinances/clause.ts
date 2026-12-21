@@ -3,7 +3,10 @@
  * 수치는 10진 문자열, 비율은 분수 문자열('1/2')로 두고 이 파일에서는 계산하지 않는다.
  */
 import type {RegulationRuleVerificationStatus} from '@archi/types'
-import {citedProvisions as citedIn, stripAnnotations} from './parse-sunlight-article'
+import {
+  citedProvisions as citedIn,
+  stripAnnotations,
+} from './parse-sunlight-article'
 import type {SunlightRule, SunlightTier} from './sunlight-rule'
 
 /**
@@ -210,8 +213,16 @@ export const sunlightClauses = (
   const facts: ClauseCondition[] = [
     ...(sized
       ? [
-          {fact: 'BUILDING_FLOORS' as const, op: 'LTE' as const, value: maxFloors},
-          {fact: 'BUILDING_HEIGHT_M' as const, op: 'LTE' as const, value: maxHeightM},
+          {
+            fact: 'BUILDING_FLOORS' as const,
+            op: 'LTE' as const,
+            value: maxFloors,
+          },
+          {
+            fact: 'BUILDING_HEIGHT_M' as const,
+            op: 'LTE' as const,
+            value: maxHeightM,
+          },
         ]
       : [{manual: text}]),
     ...(sized && conditions.length > 0
@@ -241,7 +252,8 @@ export const sunlightClauses = (
       article: exemption.article,
       kind: 'EXEMPT',
       delegatedBy,
-      citesRepealedProvision: exemptionCited.includes('건축법 시행령 제86조제1항'),
+      citesRepealedProvision:
+        exemptionCited.includes('건축법 시행령 제86조제1항'),
       scope: null,
       condition: facts.length > 0 ? {all: facts} : null,
       effect: {notApplied: ['NORTH_SETBACK']},

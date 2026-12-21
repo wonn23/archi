@@ -41,7 +41,8 @@ export default defineManualClauses(
       condition: {manual: '담장과 부속건축물로서 연면적 10제곱미터 미만'},
       effect: {notApplied: ['NORTH_SETBACK']},
       obligation: 'MUST',
-      sourceText: '다만, 담장과 부속건축물로서 연면적 10제곱미터 미만이면 예외로 한다.',
+      sourceText:
+        '다만, 담장과 부속건축물로서 연면적 10제곱미터 미만이면 예외로 한다.',
     },
     {
       article: '제34조제1항제4호',
@@ -57,7 +58,11 @@ export default defineManualClauses(
       },
       effect: {
         tiers: [
-          {heightFromM: null, heightToM: null, distance: {kind: 'HEIGHT_RATIO', ratio: '1/1'}},
+          {
+            heightFromM: null,
+            heightToM: null,
+            distance: {kind: 'HEIGHT_RATIO', ratio: '1/1'},
+          },
         ],
       },
       obligation: 'MUST',
@@ -83,7 +88,11 @@ export default defineManualClauses(
       },
       effect: {
         tiers: [
-          {heightFromM: null, heightToM: null, distance: {kind: 'HEIGHT_RATIO', ratio: '3/5'}},
+          {
+            heightFromM: null,
+            heightToM: null,
+            distance: {kind: 'HEIGHT_RATIO', ratio: '3/5'},
+          },
         ],
       },
       obligation: 'MUST',
@@ -122,7 +131,10 @@ export default defineManualClauses(
         all: [
           {fact: 'BUILDING_FLOORS', op: 'LTE', value: '2'},
           {fact: 'BUILDING_HEIGHT_M', op: 'LTE', value: '8'},
-          {manual: '대지의 정북방향으로 도로, 공원, 하천 등 건축이 금지된 공지가 접한 경우'},
+          {
+            manual:
+              '대지의 정북방향으로 도로, 공원, 하천 등 건축이 금지된 공지가 접한 경우',
+          },
         ],
       },
       effect: {notApplied: ['NORTH_SETBACK']},

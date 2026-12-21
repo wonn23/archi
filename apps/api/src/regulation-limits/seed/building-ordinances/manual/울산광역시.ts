@@ -12,8 +12,16 @@ const EXCLUSIVE_ITEMS = [
   '3. 주택 외의 용도에 쓰이는 건축물(주택의 용도와 다른 용도가 복합된 건축물을 제외한다)로서 높이가 11미터 이하인 건축물',
 ]
 const EXCLUSIVE_SCOPE = {zones: ['제1종전용주거지역']}
-const FIRST_FLOOR_RAISED = {fact: 'FIRST_FLOOR_LEVEL_M' as const, op: 'GT' as const, value: '0.5'}
-const STEEP_ROOF = {fact: 'ROOF_PITCH' as const, op: 'GTE' as const, value: '3/10'}
+const FIRST_FLOOR_RAISED = {
+  fact: 'FIRST_FLOOR_LEVEL_M' as const,
+  op: 'GT' as const,
+  value: '0.5',
+}
+const STEEP_ROOF = {
+  fact: 'ROOF_PITCH' as const,
+  op: 'GTE' as const,
+  value: '3/10',
+}
 const NON_RESIDENTIAL = {
   all: [
     {not: {fact: 'BUILDING_USE' as const, op: 'IN' as const, value: ['주택']}},
@@ -191,13 +199,19 @@ export default defineManualClauses(
       article: '제55조제1항 단서',
       kind: 'EXEMPT',
       metric: 'NORTH_SETBACK',
-      delegatedBy: ['건축법 시행령 제86조제1항', '건축법 시행령 제119조제1항제5호'],
+      delegatedBy: [
+        '건축법 시행령 제86조제1항',
+        '건축법 시행령 제119조제1항제5호',
+      ],
       scope: null,
       condition: {
         any: [
           {manual: '담장'},
           {manual: '연면적 10제곱미터 이하인 부속건축물'},
-          {manual: '영 제119조제1항제5호다목 및 라목에 따라 높이에 산입하지 아니하는 부분'},
+          {
+            manual:
+              '영 제119조제1항제5호다목 및 라목에 따라 높이에 산입하지 아니하는 부분',
+          },
         ],
       },
       effect: {notApplied: ['NORTH_SETBACK']},
@@ -230,8 +244,14 @@ export default defineManualClauses(
           {fact: 'BUILDING_HEIGHT_M', op: 'LTE', value: '8'},
           {
             any: [
-              {manual: '정북 방향으로 도로, 공원, 하천 등 건축이 금지된 공지에 접하는 대지인 경우'},
-              {manual: '정북 방향으로 접하는 대지의 소유자와 합의하여 공증서를 작성한 경우'},
+              {
+                manual:
+                  '정북 방향으로 도로, 공원, 하천 등 건축이 금지된 공지에 접하는 대지인 경우',
+              },
+              {
+                manual:
+                  '정북 방향으로 접하는 대지의 소유자와 합의하여 공증서를 작성한 경우',
+              },
             ],
           },
         ],
@@ -247,7 +267,12 @@ export default defineManualClauses(
       metric: 'LIGHTING_HEIGHT_RATIO',
       delegatedBy: ['건축법 제61조제2항'],
       scope: {zones: ['일반주거지역'], siteTypes: [MARKET_COMPLEX.value]},
-      condition: {all: [MARKET_COMPLEX, {fact: 'ZONE', op: 'IN', value: ['일반주거지역']}]},
+      condition: {
+        all: [
+          MARKET_COMPLEX,
+          {fact: 'ZONE', op: 'IN', value: ['일반주거지역']},
+        ],
+      },
       effect: {maxHeightToDistanceRatio: '3/1'},
       obligation: 'MUST',
       sourceText: `${MARKET_LEAD}\n1. 일반주거지역: 3배`,
@@ -258,8 +283,16 @@ export default defineManualClauses(
       kind: 'ALT_LIMIT',
       metric: 'LIGHTING_HEIGHT_RATIO',
       delegatedBy: ['건축법 제61조제2항'],
-      scope: {zones: ['준주거지역', '준공업지역'], siteTypes: [MARKET_COMPLEX.value]},
-      condition: {all: [MARKET_COMPLEX, {fact: 'ZONE', op: 'IN', value: ['준주거지역', '준공업지역']}]},
+      scope: {
+        zones: ['준주거지역', '준공업지역'],
+        siteTypes: [MARKET_COMPLEX.value],
+      },
+      condition: {
+        all: [
+          MARKET_COMPLEX,
+          {fact: 'ZONE', op: 'IN', value: ['준주거지역', '준공업지역']},
+        ],
+      },
       effect: {maxHeightToDistanceRatio: '4/1'},
       obligation: 'MUST',
       sourceText: `${MARKET_LEAD}\n2. 준주거지역 및 준공업지역: 4배`,

@@ -46,7 +46,15 @@ export const defineManualClauses = (
 /** 정북 이격 두 구간(10m 이하 고정 거리, 10m 초과 높이 비율) */
 export const twoTiers = (fixedM: string, ratio: string) => ({
   tiers: [
-    {heightFromM: null, heightToM: '10', distance: {kind: 'FIXED_M' as const, valueM: fixedM}},
-    {heightFromM: '10', heightToM: null, distance: {kind: 'HEIGHT_RATIO' as const, ratio}},
+    {
+      heightFromM: null,
+      heightToM: '10',
+      distance: {kind: 'FIXED_M' as const, valueM: fixedM},
+    },
+    {
+      heightFromM: '10',
+      heightToM: null,
+      distance: {kind: 'HEIGHT_RATIO' as const, ratio},
+    },
   ],
 })

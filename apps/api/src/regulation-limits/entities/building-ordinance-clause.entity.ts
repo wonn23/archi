@@ -33,7 +33,10 @@ export class BuildingOrdinanceClause {
   @Column({length: 128, comment: '조례명(예: "김천시 건축 조례")'})
   ordinanceTitle: string
 
-  @Column({length: 32, comment: '자치법규일련번호(법제처 MST). 버전마다 다르다'})
+  @Column({
+    length: 32,
+    comment: '자치법규일련번호(법제처 MST). 버전마다 다르다',
+  })
   officialId: string
 
   @Column({length: 32, comment: '공포번호'})
@@ -84,7 +87,8 @@ export class BuildingOrdinanceClause {
   @Column({
     type: 'json',
     nullable: true,
-    comment: '적용 대상(용도지역·건축물 용도 등). null이면 상위 법령의 대상 그대로',
+    comment:
+      '적용 대상(용도지역·건축물 용도 등). null이면 상위 법령의 대상 그대로',
   })
   scope: ClauseScope | null
 

@@ -102,15 +102,28 @@ export default defineManualClauses(
           {fact: 'BUILDING_HEIGHT_M', op: 'LTE', value: '8'},
           {
             any: [
-              {manual: '담장과 높이 4미터 이하이고 연면적 10제곱미터 이하인 부속건축물'},
-              {manual: '대지의 정북방향(正北方向)으로 건축이 금지된 공지가 접한 경우'},
-              {manual: '정북방향으로 접하는 대지 및 건축물의 소유자와 합의한 경우'},
+              {
+                manual:
+                  '담장과 높이 4미터 이하이고 연면적 10제곱미터 이하인 부속건축물',
+              },
+              {
+                manual:
+                  '대지의 정북방향(正北方向)으로 건축이 금지된 공지가 접한 경우',
+              },
+              {
+                manual:
+                  '정북방향으로 접하는 대지 및 건축물의 소유자와 합의한 경우',
+              },
             ],
           },
         ],
       },
       effect: {
-        notApplied: ['NORTH_SETBACK', 'ADJACENT_WINDOW_DISTANCE', 'APARTMENT_SPACING'],
+        notApplied: [
+          'NORTH_SETBACK',
+          'ADJACENT_WINDOW_DISTANCE',
+          'APARTMENT_SPACING',
+        ],
       },
       obligation: 'MAY',
       sourceText:
