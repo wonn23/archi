@@ -79,6 +79,7 @@ import 경상북도성주군 from './경상북도-성주군'
 import 경상북도안동시 from './경상북도-안동시'
 import 경상북도영덕군 from './경상북도-영덕군'
 import 경상북도영양군 from './경상북도-영양군'
+import 경상북도영주시 from './경상북도-영주시'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -160,4 +161,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   경상북도안동시,
   경상북도영덕군,
   경상북도영양군,
+  경상북도영주시,
 ]
