@@ -50,6 +50,7 @@ import 경기도포천시 from './경기도-포천시'
 import 경기도하남시 from './경기도-하남시'
 import 경기도화성시 from './경기도-화성시'
 import 경상남도거제시 from './경상남도-거제시'
+import 경상남도거창군 from './경상남도-거창군'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -102,4 +103,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   경기도하남시,
   경기도화성시,
   경상남도거제시,
+  경상남도거창군,
 ]
