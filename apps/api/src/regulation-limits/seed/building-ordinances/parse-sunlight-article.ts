@@ -197,9 +197,13 @@ export const parseTier = (item: string): SunlightTier | string => {
 /** 구간 항이 인용한 상위 조문. '시행령'은 '영'으로 맞춘다 */
 export const citedProvisions = (text: string) => [
   ...new Set(
-    [...text.matchAll(/(법|영|시행령)\s*제(\d+)조(의\d+)?(제\d+항)?/g)].map(
+    [
+      ...text.matchAll(
+        /(「건축법 시행령」|「건축법」|법|영|시행령)\s*제(\d+)조(의\d+)?(제\d+항)?/g,
+      ),
+    ].map(
       ([, law, article, branch, paragraph]) =>
-        `${law === '법' ? '법' : '영'} 제${article}조${branch ?? ''}${paragraph ?? ''}`,
+        `${law === '법' || law === '「건축법」' ? '법' : '영'} 제${article}조${branch ?? ''}${paragraph ?? ''}`,
     ),
   ),
 ]
