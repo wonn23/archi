@@ -125,6 +125,7 @@ import 전북특별자치도김제시 from './전북특별자치도-김제시'
 import 전북특별자치도남원시 from './전북특별자치도-남원시'
 import 전북특별자치도무주군 from './전북특별자치도-무주군'
 import 전북특별자치도부안군 from './전북특별자치도-부안군'
+import 전북특별자치도순창군 from './전북특별자치도-순창군'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -252,4 +253,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   전북특별자치도남원시,
   전북특별자치도무주군,
   전북특별자치도부안군,
+  전북특별자치도순창군,
 ]
