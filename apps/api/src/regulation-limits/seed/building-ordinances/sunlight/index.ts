@@ -12,6 +12,7 @@ import 강원특별자치도원주시 from './강원특별자치도-원주시'
 import 강원특별자치도인제군 from './강원특별자치도-인제군'
 import 강원특별자치도정선군 from './강원특별자치도-정선군'
 import 강원특별자치도철원군 from './강원특별자치도-철원군'
+import 강원특별자치도춘천시 from './강원특별자치도-춘천시'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -26,4 +27,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도인제군,
   강원특별자치도정선군,
   강원특별자치도철원군,
+  강원특별자치도춘천시,
 ]
