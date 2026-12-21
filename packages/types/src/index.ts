@@ -39,3 +39,10 @@ export type {
 } from './regulation-limit.ts'
 export type {LawDetail, LawSyncResult} from './law.ts'
 export type {OrdinanceSyncResult} from './ordinance.ts'
+export type {
+  NorthSunlightApplicability,
+  NorthSunlightEvidence,
+  NorthSunlightReview,
+  NorthSunlightReviewQuery,
+  NorthSunlightVerdict,
+} from './north-sunlight-review.ts'
