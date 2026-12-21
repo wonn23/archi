@@ -6,3 +6,10 @@ export class DatabaseConfigError extends MakeErrorClass(
     statusCode: 500,
   },
 ) {}
+
+export class DatabaseMigrationError extends MakeErrorClass(
+  '마이그레이션 결과가 예상과 다릅니다',
+  {
+    statusCode: 500,
+  },
+) {}

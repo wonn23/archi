@@ -1,4 +1,5 @@
 import type {MigrationInterface, QueryRunner} from 'typeorm'
+import {DatabaseMigrationError} from '@/common/errors/database.error'
 
 /** 컬럼별 영문 저장값 → 한글 저장값. 영문과 한글이 1:1이라 유일 인덱스와 충돌하지 않는다. */
 const STATUS_OF_LAW = {HISTORY: '연혁', SCHEDULED: '시행예정', CURRENT: '현행'}
@@ -16,6 +17,7 @@ const CLAUSE_METRIC = {
   APARTMENT_SPACING: '인동거리',
   MAX_FLOORS: '최고층수',
   MAX_HEIGHT_M: '최고높이',
+  STREET_BLOCK_MAX_HEIGHT: '가로구역최고높이',
   LIGHTING_HEIGHT_RATIO: '채광높이비율',
 }
 
@@ -119,6 +121,28 @@ const convertEffect = async (queryRunner: QueryRunner, reverse: boolean) => {
   }
 }
 
+/** 영문 대문자 코드(약어 'AI'는 그대로 둔다)로 보이는 값 */
+const ENGLISH_CODE = '^[A-Z][A-Z_0-9]+$'
+
+/**
+ * 변환표에 없어 영어로 남은 값이 있는지 본다. 있으면 오류를 던져 트랜잭션을 되돌린다.
+ * CASE의 ELSE가 모르는 값을 그대로 두므로, 확인하지 않으면 값이 어긋난 채 성공으로 끝난다.
+ */
+const assertNoEnglishLeft = async (queryRunner: QueryRunner) => {
+  const left: string[] = []
+  for (const {table, column} of COLUMNS) {
+    const rows: Array<Record<string, string>> = await queryRunner.query(
+      `SELECT DISTINCT \`${column}\` AS value FROM \`${table}\` WHERE \`${column}\` REGEXP ? AND \`${column}\` <> 'AI'`,
+      [ENGLISH_CODE],
+    )
+    left.push(...rows.map(({value}) => `${table}.${column}=${value}`))
+  }
+  DatabaseMigrationError.assert(
+    left.length === 0,
+    `변환표에 없는 영문 값이 남았습니다: ${left.join(', ')}`,
+  )
+}
+
 /**
  * DB에 영어로 저장하던 enum성 값(status, metric, kind 등)을 한글로 바꾼다.
  * 이 마이그레이션을 먼저 실행한 뒤 새 코드를 배포해야 한다. 순서가 바뀌면 새 코드가 한글 값으로 조회해 규칙을 하나도 찾지 못한다.
@@ -130,6 +154,8 @@ export class KoreanEnumValues1797880195000 implements MigrationInterface {
     for (const column of COLUMNS)
       await convertColumn(queryRunner, column, false)
     await convertEffect(queryRunner, false)
+    // ALTER는 암묵적으로 커밋되므로 되돌릴 수 있는 UPDATE 단계에서 먼저 확인한다.
+    await assertNoEnglishLeft(queryRunner)
     await queryRunner.query(
       "ALTER TABLE `building_ordinance_clause` ALTER COLUMN `verificationStatus` SET DEFAULT '초안'",
     )

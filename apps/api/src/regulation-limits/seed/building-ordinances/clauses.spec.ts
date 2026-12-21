@@ -72,6 +72,20 @@ const tierValuesValid = (tiers: SunlightTier[]) =>
   )
 
 describe('building_ordinance_clause 시드', () => {
+  it('DB에 저장하는 값(종류·제한 항목·의무·검증 상태·추출 주체)에 영문 코드가 없다', () => {
+    // 저장값은 한글이다. 'AI'는 약어라 그대로 둔다. 영문 코드가 남으면 마이그레이션이 바꾸지 못한다.
+    const english = BUILDING_ORDINANCE_CLAUSE_SEEDS.flatMap((seed) =>
+      [
+        seed.kind,
+        seed.metric,
+        seed.obligation,
+        seed.verificationStatus,
+        seed.extractedBy,
+      ].filter((value) => /^[A-Z][A-Z_0-9]+$/.test(value) && value !== 'AI'),
+    )
+    expect(uniq(english)).toEqual([])
+  })
+
   it('유니크 키(관할·시행일·조항·항목·종류)가 겹치지 않는다', () => {
     const keys = BUILDING_ORDINANCE_CLAUSE_SEEDS.map(
       ({jurisdiction, effectiveFrom, article, metric, kind}) =>
@@ -95,8 +109,7 @@ describe('building_ordinance_clause 시드', () => {
     }
     for (const clause of BUILDING_ORDINANCE_CLAUSE_SEEDS.filter(
       ({metric, kind}) =>
-        metric === '정북일조이격' &&
-        (kind === '한도' || kind === '조건부한도'),
+        metric === '정북일조이격' && (kind === '한도' || kind === '조건부한도'),
     )) {
       const {tiers} = clause.effect as {tiers: SunlightTier[]}
       expect(

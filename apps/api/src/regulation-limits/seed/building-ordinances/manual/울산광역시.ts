@@ -3,7 +3,7 @@ import {
   twoTiers,
 } from '@/regulation-limits/seed/building-ordinances/manual/manual-clause'
 
-const STREET_BLOCK = 'STREET_BLOCK_MAX_HEIGHT'
+const STREET_BLOCK = '가로구역최고높이'
 const EXCLUSIVE_LEAD =
   '② 법 제60조제2항에 따라 제1종전용주거지역 안에서의 건축물은 2층 이하로서 최고높이는 8미터 이하로 한다. 다만, 다음 각 호의 어느 하나에 해당하는 경우에는 그러하지 아니하다. <개정 2007.6.14., 2009.3.5., 2015.12.31., 2016.12.29.>'
 const EXCLUSIVE_ITEMS = [

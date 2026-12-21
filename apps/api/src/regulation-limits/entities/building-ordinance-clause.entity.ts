@@ -68,7 +68,7 @@ export class BuildingOrdinanceClause {
   @Column({
     length: 48,
     comment:
-      '제한 항목(정북일조이격, 채광창이격, 인동거리, 최고층수, 최고높이, 채광높이비율)',
+      '제한 항목(정북일조이격, 채광창이격, 인동거리, 최고층수, 최고높이, 가로구역최고높이, 채광높이비율)',
   })
   metric: string
 
