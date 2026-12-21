@@ -66,7 +66,9 @@ const NorthSunlightReviewPanel: FunctionComponent<{pnu: string | null}> = ({
         </Form.Item>
         <Form.Item name='buildingUse' label='용도'>
           <Select
-            className='w-36'
+            className='w-52'
+            // 목록은 선택창보다 넓어도 용도 이름이 잘리지 않게 글자 길이에 맞춘다.
+            popupMatchSelectWidth={false}
             allowClear
             placeholder='선택'
             options={BUILDING_USES}
