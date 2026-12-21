@@ -140,6 +140,7 @@ import 충청남도금산군 from './충청남도-금산군'
 import 충청남도논산시 from './충청남도-논산시'
 import 충청남도당진시 from './충청남도-당진시'
 import 충청남도보령시 from './충청남도-보령시'
+import 충청남도부여군 from './충청남도-부여군'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -282,4 +283,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   충청남도논산시,
   충청남도당진시,
   충청남도보령시,
+  충청남도부여군,
 ]
