@@ -1,6 +1,6 @@
 /**
  * 도시계획 조례 시드(ordinances/)의 관할마다 법제처에서 현행 건축조례를 찾아 일조 높이 제한 조를 읽고
- * sunlight/<관할>.ts로 쓴다. 이미 파일이 있는 관할은 건너뛴다(다시 받으려면 파일을 지운다).
+ * sunlight/<관할>.ts로 쓴다. 이미 파일이 있는 관할은 건너뛰고, 인자로 준 관할만 다시 받는다.
  * 실행(apps/api에서): pnpm exec nest build && node dist/regulation-limits/seed/building-ordinances/collect-sunlight-rules.js
  */
 import {existsSync, mkdirSync, writeFileSync} from 'node:fs'
@@ -60,13 +60,19 @@ const searchAll = async (keyword: string, key: string) => {
       ),
     )
     items.push(...pageItems)
-    if (pageItems.length === 0 || page * ORDINANCE_SEARCH_MAX_PAGE_SIZE >= totalCount) {
+    if (
+      pageItems.length === 0 ||
+      page * ORDINANCE_SEARCH_MAX_PAGE_SIZE >= totalCount
+    ) {
       return items
     }
   }
 }
 
-const collect = async (jurisdiction: string, key: string): Promise<SunlightRuleEntry> => {
+const collect = async (
+  jurisdiction: string,
+  key: string,
+): Promise<SunlightRuleEntry> => {
   const pick = pickBuildingOrdinance(
     jurisdiction,
     await searchAll(`${localName(jurisdiction)} 건축`, key),
@@ -74,13 +80,22 @@ const collect = async (jurisdiction: string, key: string): Promise<SunlightRuleE
   if (!pick.ok) {
     return {
       status: 'UNRESOLVED',
-      unresolved: {jurisdiction, reason: pick.reason, ordinanceTitle: null, officialId: null, article: null},
+      unresolved: {
+        jurisdiction,
+        reason: pick.reason,
+        ordinanceTitle: null,
+        officialId: null,
+        article: null,
+      },
     }
   }
   await pause()
   const body = toOrdinanceDetail(
     await fetchJson(
-      toOrdinanceDetailUrl({ordinanceSerialNo: pick.item.자치법규일련번호}, key),
+      toOrdinanceDetailUrl(
+        {ordinanceSerialNo: pick.item.자치법규일련번호},
+        key,
+      ),
       LawConnectionError,
     ),
   ) as unknown as OrdinanceDetailBody
@@ -97,14 +112,21 @@ const toSource = (entry: SunlightRuleEntry) =>
   ].join('\n')
 
 const main = async () => {
-  config({path: resolve(process.cwd(), `.env.${process.env.NODE_ENV || 'development'}`)})
+  config({
+    path: resolve(
+      process.cwd(),
+      `.env.${process.env.NODE_ENV || 'development'}`,
+    ),
+  })
   const key = process.env.OPEN_LAW_GO_KR_KEY
   LawConfigError.assert(key, undefined, {env: 'OPEN_LAW_GO_KR_KEY'})
   mkdirSync(OUTPUT_DIR, {recursive: true})
   const jurisdictions = uniq(ORDINANCES.map(({jurisdiction}) => jurisdiction))
+  // 인자로 준 관할(예: '경기도 과천시')은 파일이 있어도 다시 받는다
+  const refresh = process.argv.slice(2)
   for (const jurisdiction of jurisdictions) {
     const path = resolve(OUTPUT_DIR, toFileName(jurisdiction))
-    if (existsSync(path)) continue
+    if (existsSync(path) && !refresh.includes(jurisdiction)) continue
     // 조회 오류는 사유로 남기고 다음 관할로 넘어간다. 오류 메시지에는 인증키가 들어가지 않는다
     const entry = await collect(jurisdiction, key).catch(
       (error: Error): SunlightRuleEntry => ({
