@@ -85,7 +85,10 @@ export const pickBuildingOrdinance = (
     }
   }
   if (exact.length === 0) {
-    return {ok: false, reason: `'${name} 건축 조례'와 이름이 같은 현행 조례가 없다`}
+    return {
+      ok: false,
+      reason: `'${name} 건축 조례'와 이름이 같은 현행 조례가 없다`,
+    }
   }
   return {
     ok: false,
@@ -165,8 +168,11 @@ export const parseTier = (item: string): SunlightTier | string => {
   if (!separator) return `호에 ':'·'부분은'·'건축물은'이 없다: ${item}`
   const heightPart = item.slice(0, separator.index)
   const distancePart = item.slice(separator.index + separator[0].length)
-  if (!heightPart.includes('높이')) return `호의 앞부분이 높이 구간이 아니다: ${item}`
-  const over = new RegExp(`${NUMBER}\\s*미터\\s*(?:를|을)?\\s*(?:초과|넘는)`).exec(heightPart)
+  if (!heightPart.includes('높이'))
+    return `호의 앞부분이 높이 구간이 아니다: ${item}`
+  const over = new RegExp(
+    `${NUMBER}\\s*미터\\s*(?:를|을)?\\s*(?:초과|넘는)`,
+  ).exec(heightPart)
   const upTo = new RegExp(`${NUMBER}\\s*미터\\s*이하`).exec(heightPart)
   if (!over && !upTo) return `높이 구간을 읽지 못했다: ${item}`
   if (/배|이상으로서|다만/.test(distancePart)) {
@@ -222,7 +228,8 @@ export const findSunlightArticle = (
   )
   const north = candidates.filter(({조내용}) => 조내용?.includes('정북'))
   if (north.length === 1) return {article: north[0], note: null}
-  if (north.length > 1) return `정북방향 문구가 있는 일조 조가 ${north.length}개다`
+  if (north.length > 1)
+    return `정북방향 문구가 있는 일조 조가 ${north.length}개다`
   const citing = candidates.filter(({조내용}) =>
     /제86조\s*제1항|제61조\s*제1항/.test(조내용 ?? ''),
   )
@@ -236,6 +243,21 @@ export const findSunlightArticle = (
     ? '제목에 일조가 들어간 조가 없다'
     : `일조 조 후보 ${candidates.length}개 중 정북방향 문구나 위임 조문 인용으로 하나를 고르지 못했다`
 }
+
+/**
+ * 구간이 빈틈·겹침 없이 이어지는지 본다. 첫 구간은 아래 끝이 없고, 각 구간의 시작은 앞 구간의 끝과 같고,
+ * 마지막 구간은 위 끝이 없어야 한다(법 제61조 개정 뒤의 10m·17m 세 구간도 같은 규칙으로 본다)
+ */
+export const isContinuous = (tiers: readonly SunlightTier[]) =>
+  tiers.length > 0 &&
+  tiers[0].heightFromM === null &&
+  tiers.at(-1)?.heightToM === null &&
+  tiers.every(
+    (tier, index) =>
+      index === 0 ||
+      (tiers[index - 1].heightToM !== null &&
+        tier.heightFromM === tiers[index - 1].heightToM),
+  )
 
 export const toSunlightRule = (
   jurisdiction: string,
@@ -255,7 +277,11 @@ export const toSunlightRule = (
   const foundArticle = {...found, article}
   const paragraphs = splitParagraphs(content)
   if (paragraphs.size === 0) {
-    return unresolved(jurisdiction, '항 번호(①)가 없어 구간 항을 정하지 못했다', foundArticle)
+    return unresolved(
+      jurisdiction,
+      '항 번호(①)가 없어 구간 항을 정하지 못했다',
+      foundArticle,
+    )
   }
   // 구간 항은 대개 ①항이지만 면제 항이 먼저 오는 조례(예산군)가 있어 '높이'로 시작하는 호가 있는 첫 항을 고른다
   const tierEntry = [...paragraphs].find(([, text]) => {
@@ -263,36 +289,50 @@ export const toSunlightRule = (
     return !isExemption(lead) && items.some((item) => TIER_ITEM.test(item))
   })
   if (!tierEntry) {
-    return unresolved(jurisdiction, "'높이'로 시작하는 호가 있는 구간 항을 찾지 못했다", foundArticle)
+    return unresolved(
+      jurisdiction,
+      "'높이'로 시작하는 호가 있는 구간 항을 찾지 못했다",
+      foundArticle,
+    )
   }
   const [tierNo, first] = tierEntry
   const {items} = splitItems(stripAnnotations(first))
   // 삭제된 호 뒤에 같은 번호를 다시 쓴 조례(울산)는 호를 차례로 나눌 수 없다
   if (items.some((item) => isDeleted(item) && /높이.*미터/.test(item))) {
-    return unresolved(jurisdiction, '삭제된 호와 같은 번호의 호가 다시 나와 호를 나누지 못했다', foundArticle)
+    return unresolved(
+      jurisdiction,
+      '삭제된 호와 같은 번호의 호가 다시 나와 호를 나누지 못했다',
+      foundArticle,
+    )
   }
   const live = items.filter((item) => !isDeleted(item))
   const tiers: SunlightTier[] = []
   for (const item of live) {
     const tier = parseTier(item)
-    if (typeof tier === 'string') return unresolved(jurisdiction, tier, foundArticle)
+    if (typeof tier === 'string')
+      return unresolved(jurisdiction, tier, foundArticle)
     tiers.push(tier)
   }
-  if (tiers.length !== 2) {
-    return unresolved(jurisdiction, `높이 구간이 ${tiers.length}개다(2개만 읽는다)`, foundArticle)
+  if (tiers.length < 2) {
+    return unresolved(
+      jurisdiction,
+      `높이 구간이 ${tiers.length}개다(2개 이상이어야 한다)`,
+      foundArticle,
+    )
   }
-  const [lower, upper] = tiers
-  const continuous =
-    lower.heightFromM === null &&
-    lower.heightToM !== null &&
-    upper.heightFromM === lower.heightToM &&
-    upper.heightToM === null
+  const continuous = isContinuous(tiers)
   if (!continuous) {
-    return unresolved(jurisdiction, '두 구간이 한 높이에서 이어지지 않는다', foundArticle)
+    return unresolved(
+      jurisdiction,
+      '구간이 빈틈이나 겹침 없이 이어지지 않는다',
+      foundArticle,
+    )
   }
 
   const others = [...paragraphs].filter(([no]) => no !== tierNo)
-  const exemptionEntry = others.find(([, text]) => isExemption(stripAnnotations(text)))
+  const exemptionEntry = others.find(([, text]) =>
+    isExemption(stripAnnotations(text)),
+  )
   const exemption: SunlightExemption | null = exemptionEntry
     ? (() => {
         const [no, text] = exemptionEntry
@@ -301,8 +341,9 @@ export const toSunlightRule = (
           article: `${article}제${no}항`,
           maxFloors: /(\d+)\s*층\s*(?:이하|이내)/.exec(lead)?.[1] ?? null,
           maxHeightM:
-            new RegExp(`높이(?:가|는)?\\s*${NUMBER}\\s*미터\\s*(?:이하|이내)`).exec(lead)?.[1] ??
-            null,
+            new RegExp(
+              `높이(?:가|는)?\\s*${NUMBER}\\s*미터\\s*(?:이하|이내)`,
+            ).exec(lead)?.[1] ?? null,
           conditions: conditions.filter((condition) => !isDeleted(condition)),
         }
       })()
