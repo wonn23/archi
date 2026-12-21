@@ -150,6 +150,7 @@ import 충청남도청양군 from './충청남도-청양군'
 import 충청남도태안군 from './충청남도-태안군'
 import 충청남도홍성군 from './충청남도-홍성군'
 import 충청북도괴산군 from './충청북도-괴산군'
+import 충청북도단양군 from './충청북도-단양군'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -302,4 +303,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   충청남도태안군,
   충청남도홍성군,
   충청북도괴산군,
+  충청북도단양군,
 ]
