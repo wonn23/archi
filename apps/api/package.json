@@ -9,6 +9,7 @@
     "check-types": "tsc --noEmit",
     "lint": "eslint .",
     "seed:regulation-limits": "nest build && node dist/regulation-limits/seed/seed-regulation-limits.js",
+    "seed:building-ordinance-clauses": "nest build && node dist/regulation-limits/seed/seed-building-ordinance-clauses.js",
     "typeorm": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js -d src/database/data-source.ts",
     "migration:create": "typeorm migration:create ./src/database/migrations/${MIGRATION_NAME}",
     "migration:generate": "cross-env NODE_ENV=development npm run typeorm -- migration:generate -p src/database/migrations/ModifyFileNameAfterGeneration",
