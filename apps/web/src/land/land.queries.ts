@@ -1,8 +1,6 @@
 import type {
   LandCharacteristic,
   LandCharacteristicsQuery,
-  LandUseActivitiesQuery,
-  LandUseActivity,
   LandUseLaw,
   LandUseLawsQuery,
   LandUsePlan,
@@ -113,17 +111,4 @@ export const useLandDetail = (pnu: string | null, landUseNm: string) => {
     laws: laws.data,
     regulations: regulations.data,
   }
-}
-
-export const useLandUseActivitiesQuery = (landUseNm: string) => {
-  return useQuery({
-    queryKey: ['land-use-activities', landUseNm],
-    queryFn: () =>
-      getApi<LandUseActivity[]>('/api/land-use-activities', {
-        landUseNm,
-      } satisfies LandUseActivitiesQuery),
-    enabled: !!landUseNm,
-    staleTime: Infinity,
-    retry: RETRY,
-  })
 }
