@@ -1,0 +1,7 @@
+/** 관할별 건축조례 일조 높이 제한 규칙. collect-sunlight-rules가 관할 하나를 더할 때마다 한 줄씩 늘어난다. */
+import type {SunlightRuleEntry} from '@/regulation-limits/seed/building-ordinances/sunlight-rule'
+import 강원특별자치도강릉시 from './강원특별자치도-강릉시'
+
+export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
+  강원특별자치도강릉시,
+]
