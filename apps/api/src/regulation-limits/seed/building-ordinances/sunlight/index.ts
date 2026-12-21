@@ -23,6 +23,7 @@ import 경기도고양시 from './경기도-고양시'
 import 경기도과천시 from './경기도-과천시'
 import 경기도광명시 from './경기도-광명시'
 import 경기도광주시 from './경기도-광주시'
+import 경기도구리시 from './경기도-구리시'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -48,4 +49,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   경기도과천시,
   경기도광명시,
   경기도광주시,
+  경기도구리시,
 ]
