@@ -6,6 +6,7 @@ import 강원특별자치도동해시 from './강원특별자치도-동해시'
 import 강원특별자치도삼척시 from './강원특별자치도-삼척시'
 import 강원특별자치도속초시 from './강원특별자치도-속초시'
 import 강원특별자치도양구군 from './강원특별자치도-양구군'
+import 강원특별자치도양양군 from './강원특별자치도-양양군'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -14,4 +15,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도삼척시,
   강원특별자치도속초시,
   강원특별자치도양구군,
+  강원특별자치도양양군,
 ]
