@@ -117,6 +117,7 @@ import 전남광주통합특별시장흥군 from './전남광주통합특별시-
 import 전남광주통합특별시진도군 from './전남광주통합특별시-진도군'
 import 전남광주통합특별시함평군 from './전남광주통합특별시-함평군'
 import 전남광주통합특별시해남군 from './전남광주통합특별시-해남군'
+import 전남광주통합특별시화순군 from './전남광주통합특별시-화순군'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -236,4 +237,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   전남광주통합특별시진도군,
   전남광주통합특별시함평군,
   전남광주통합특별시해남군,
+  전남광주통합특별시화순군,
 ]
