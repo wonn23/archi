@@ -42,6 +42,7 @@ import 경기도연천군 from './경기도-연천군'
 import 경기도오산시 from './경기도-오산시'
 import 경기도용인시 from './경기도-용인시'
 import 경기도의왕시 from './경기도-의왕시'
+import 경기도의정부시 from './경기도-의정부시'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -86,4 +87,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   경기도오산시,
   경기도용인시,
   경기도의왕시,
+  경기도의정부시,
 ]
