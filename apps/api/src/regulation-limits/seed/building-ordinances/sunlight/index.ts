@@ -136,6 +136,7 @@ import 전북특별자치도진안군 from './전북특별자치도-진안군'
 import 제주특별자치도 from './제주특별자치도'
 import 충청남도계룡시 from './충청남도-계룡시'
 import 충청남도공주시 from './충청남도-공주시'
+import 충청남도금산군 from './충청남도-금산군'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -274,4 +275,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   제주특별자치도,
   충청남도계룡시,
   충청남도공주시,
+  충청남도금산군,
 ]
