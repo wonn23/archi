@@ -60,6 +60,7 @@ import 경상남도산청군 from './경상남도-산청군'
 import 경상남도양산시 from './경상남도-양산시'
 import 경상남도의령군 from './경상남도-의령군'
 import 경상남도진주시 from './경상남도-진주시'
+import 경상남도창녕군 from './경상남도-창녕군'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -122,4 +123,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   경상남도양산시,
   경상남도의령군,
   경상남도진주시,
+  경상남도창녕군,
 ]
