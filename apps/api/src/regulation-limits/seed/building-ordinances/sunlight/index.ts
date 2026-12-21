@@ -71,6 +71,7 @@ import 경상북도경산시 from './경상북도-경산시'
 import 경상북도경주시 from './경상북도-경주시'
 import 경상북도고령군 from './경상북도-고령군'
 import 경상북도구미시 from './경상북도-구미시'
+import 경상북도김천시 from './경상북도-김천시'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -144,4 +145,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   경상북도경주시,
   경상북도고령군,
   경상북도구미시,
+  경상북도김천시,
 ]
