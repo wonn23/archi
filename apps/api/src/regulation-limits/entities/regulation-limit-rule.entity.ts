@@ -32,7 +32,7 @@ export class RegulationLimitRule {
 
   @Column({
     length: 32,
-    comment: '한도 종류(BUILDING_COVERAGE 건폐율, FLOOR_AREA_RATIO 용적률)',
+    comment: '한도 종류(건폐율, 용적률)',
   })
   metric: RegulationLimitMetric
 
@@ -44,7 +44,7 @@ export class RegulationLimitRule {
 
   @Column({
     length: 16,
-    comment: '규칙을 정한 법령 단계(DECREE 시행령, ORDINANCE 도시·군계획조례)',
+    comment: '규칙을 정한 법령 단계(시행령, 조례는 도시·군계획조례)',
   })
   authorityLevel: RegulationAuthorityLevel
 
@@ -132,11 +132,11 @@ export class RegulationLimitRule {
   @Column({
     length: 16,
     comment:
-      '검증 상태(DRAFT 초안, SOURCE_CHECKED 원문 대조, APPROVED 실무자 승인, REJECTED 폐기)',
+      '검증 상태(초안, 원문대조: 원문과 대조함, 승인: 실무자 승인, 폐기)',
   })
   verificationStatus: RegulationRuleVerificationStatus
 
-  @Column({length: 16, comment: '추출 주체(AI·MANUAL)'})
+  @Column({length: 16, comment: '추출 주체(AI·수동)'})
   extractedBy: string
 
   @Column({

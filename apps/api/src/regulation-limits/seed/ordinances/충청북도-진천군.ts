@@ -187,8 +187,8 @@ export default defineOrdinance({
   conditions: [
     {
       zone: '계획관리지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'GROWTH_MANAGEMENT_PLAN_AREA',
+      metric: '용적률',
+      flag: '성장관리계획구역',
       note: '(다만, 성장관리 방안을 수립한 지역은 125퍼센트 이하)',
     },
   ],

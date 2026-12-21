@@ -49,7 +49,7 @@ const searchAll = async (keyword: string, key: string) => {
           {
             keyword,
             searchScope: 'LAW_NAME',
-            status: 'CURRENT',
+            status: '현행',
             sort: 'lasc',
             currentPage: page,
             pageSize: ORDINANCE_SEARCH_MAX_PAGE_SIZE,

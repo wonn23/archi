@@ -187,8 +187,8 @@ export default defineOrdinance({
   conditions: [
     {
       zone: '자연환경보전지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'BUILDING_USE',
+      metric: '용적률',
+      flag: '건축물용도',
       note: '(다만, 「농지법」 제32조에 따라 허용되는 건축물을 건축하고자 하는 경우에는 용적률을 80퍼센트 이하로 한다)',
     },
   ],

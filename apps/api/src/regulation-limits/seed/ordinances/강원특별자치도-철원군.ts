@@ -187,20 +187,20 @@ export default defineOrdinance({
   conditions: [
     {
       zone: '자연녹지지역',
-      metric: 'BUILDING_COVERAGE',
-      flag: 'GROWTH_MANAGEMENT_PLAN_AREA',
+      metric: '건폐율',
+      flag: '성장관리계획구역',
       note: '제54조제12호: 성장관리계획을 수립한 경우 계획관리지역 50퍼센트 이하, 생산관리지역·자연녹지지역 30퍼센트 이하',
     },
     {
       zone: '생산관리지역',
-      metric: 'BUILDING_COVERAGE',
-      flag: 'GROWTH_MANAGEMENT_PLAN_AREA',
+      metric: '건폐율',
+      flag: '성장관리계획구역',
       note: '제54조제12호: 성장관리계획을 수립한 경우 계획관리지역 50퍼센트 이하, 생산관리지역·자연녹지지역 30퍼센트 이하',
     },
     {
       zone: '계획관리지역',
-      metric: 'BUILDING_COVERAGE',
-      flag: 'GROWTH_MANAGEMENT_PLAN_AREA',
+      metric: '건폐율',
+      flag: '성장관리계획구역',
       note: '제54조제12호: 성장관리계획을 수립한 경우 계획관리지역 50퍼센트 이하, 생산관리지역·자연녹지지역 30퍼센트 이하',
     },
   ],

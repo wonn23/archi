@@ -4,6 +4,7 @@ import type {Repository} from 'typeorm'
 import {describe, expect, it, vi} from 'vitest'
 import {VworldConnectionError} from '@/common/errors/vworld.error'
 import type {VworldService} from '@/vworld/vworld.service'
+import type {BuildingOrdinanceClause} from './entities/building-ordinance-clause.entity'
 import type {RegulationLimitRule} from './entities/regulation-limit-rule.entity'
 import {RegulationLimitsService} from './regulation-limits.service'
 
@@ -13,28 +14,28 @@ const PNU = '4715010500102980003'
 const DB_RULES = [
   {
     id: '1',
-    metric: 'BUILDING_COVERAGE',
+    metric: '건폐율',
     zoningDistrict: '제2종일반주거지역',
-    authorityLevel: 'DECREE',
+    authorityLevel: '시행령',
     jurisdiction: '전국',
     maxPercent: '60.000',
     minPercent: null,
     effectiveFrom: '2026-12-03',
     effectiveTo: null,
-    verificationStatus: 'SOURCE_CHECKED',
+    verificationStatus: '원문대조',
     sourceArticle: '제84조제1항제4호',
   },
   {
     id: '2',
-    metric: 'BUILDING_COVERAGE',
+    metric: '건폐율',
     zoningDistrict: '제2종일반주거지역',
-    authorityLevel: 'ORDINANCE',
+    authorityLevel: '조례',
     jurisdiction: '경상북도 김천시',
     maxPercent: '60.000',
     minPercent: null,
     effectiveFrom: '2026-02-26',
     effectiveTo: null,
-    verificationStatus: 'SOURCE_CHECKED',
+    verificationStatus: '원문대조',
     sourceArticle: '제59조제4호',
   },
 ] as unknown as RegulationLimitRule[]
@@ -64,6 +65,9 @@ const setup = (
   const service = new RegulationLimitsService(
     vworld as unknown as VworldService,
     repository as unknown as Repository<RegulationLimitRule>,
+    {
+      find: vi.fn(async () => []),
+    } as unknown as Repository<BuildingOrdinanceClause>,
   )
   return {service, vworld, repository}
 }

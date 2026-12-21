@@ -26,6 +26,8 @@ export type {
 } from './land-use-regulation.ts'
 export type {ApiErrorResponse} from './error.ts'
 export type {
+  BuildingOrdinanceClauseKind,
+  BuildingOrdinanceClauseRow,
   RegulationAuthorityLevel,
   RegulationLimitBasis,
   RegulationLimitRuleRow,

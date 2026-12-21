@@ -80,7 +80,7 @@ describe('building_ordinance_clause 시드', () => {
     expect(keys.length - uniq(keys).length).toBe(0)
   })
 
-  it('관할마다 정북 이격 LIMIT가 하나 있고 구간이 빈틈·겹침 없이 이어진다', () => {
+  it('관할마다 정북 이격 한도가 하나 있고 구간이 빈틈·겹침 없이 이어진다', () => {
     const jurisdictions = uniq(
       BUILDING_ORDINANCE_CLAUSE_SEEDS.map(({jurisdiction}) => jurisdiction),
     )
@@ -88,15 +88,15 @@ describe('building_ordinance_clause 시드', () => {
       const limits = BUILDING_ORDINANCE_CLAUSE_SEEDS.filter(
         (clause) =>
           clause.jurisdiction === jurisdiction &&
-          clause.metric === 'NORTH_SETBACK' &&
-          clause.kind === 'LIMIT',
+          clause.metric === '정북일조이격' &&
+          clause.kind === '한도',
       )
       expect(limits, jurisdiction).toHaveLength(1)
     }
     for (const clause of BUILDING_ORDINANCE_CLAUSE_SEEDS.filter(
       ({metric, kind}) =>
-        metric === 'NORTH_SETBACK' &&
-        (kind === 'LIMIT' || kind === 'ALT_LIMIT'),
+        metric === '정북일조이격' &&
+        (kind === '한도' || kind === '조건부한도'),
     )) {
       const {tiers} = clause.effect as {tiers: SunlightTier[]}
       expect(
@@ -121,27 +121,27 @@ describe('building_ordinance_clause 시드', () => {
     }
   })
 
-  it('ALT_LIMIT·EXEMPT에는 조건식이 있다', () => {
+  it('조건부한도·적용제외에는 조건식이 있다', () => {
     const missing = BUILDING_ORDINANCE_CLAUSE_SEEDS.filter(
       ({kind, condition}) =>
-        (kind === 'ALT_LIMIT' || kind === 'EXEMPT') && condition === null,
+        (kind === '조건부한도' || kind === '적용제외') && condition === null,
     )
     expect(
       missing.map(({jurisdiction, article}) => `${jurisdiction} ${article}`),
     ).toEqual([])
   })
 
-  it('사람이 대조한 관할과 수동 입력만 SOURCE_CHECKED이고 나머지 자동 추출은 DRAFT다', () => {
+  it('사람이 대조한 관할과 수동 입력만 원문대조이고 나머지 자동 추출은 초안다', () => {
     for (const {
       jurisdiction,
       verificationStatus,
       extractedBy,
     } of BUILDING_ORDINANCE_CLAUSE_SEEDS) {
       const expected =
-        extractedBy === 'MANUAL' ||
+        extractedBy === '수동' ||
         HUMAN_CHECKED_JURISDICTIONS.includes(jurisdiction)
-          ? 'SOURCE_CHECKED'
-          : 'DRAFT'
+          ? '원문대조'
+          : '초안'
       expect(verificationStatus, jurisdiction).toBe(expected)
     }
   })
@@ -166,17 +166,17 @@ describe('building_ordinance_clause 시드', () => {
     ).toEqual(['전남광주통합특별시'])
   })
 
-  it('김천시는 제36조제1항 LIMIT 하나만 있고 SOURCE_CHECKED다', () => {
+  it('김천시는 제36조제1항 한도 하나만 있고 원문대조다', () => {
     const clauses = BUILDING_ORDINANCE_CLAUSE_SEEDS.filter(
       ({jurisdiction}) => jurisdiction === '경상북도 김천시',
     )
     expect(clauses).toMatchObject([
       {
         article: '제36조제1항',
-        kind: 'LIMIT',
+        kind: '한도',
         delegatedBy: ['건축법 제61조제1항', '건축법 시행령 제86조제1항'],
         citesRepealedProvision: true,
-        verificationStatus: 'SOURCE_CHECKED',
+        verificationStatus: '원문대조',
       },
     ])
   })
@@ -184,12 +184,12 @@ describe('building_ordinance_clause 시드', () => {
   it('가평군 면제 제31조제4항은 2층·8m 이하와 각 호 중 하나를 조건으로 둔다', () => {
     const exemption = BUILDING_ORDINANCE_CLAUSE_SEEDS.find(
       ({jurisdiction, kind}) =>
-        jurisdiction === '경기도 가평군' && kind === 'EXEMPT',
+        jurisdiction === '경기도 가평군' && kind === '적용제외',
     )
     expect(exemption).toMatchObject({
       article: '제31조제4항',
       delegatedBy: ['건축법 제61조제4항'],
-      obligation: 'MUST',
+      obligation: '필수',
       condition: {
         all: [
           {fact: 'BUILDING_FLOORS', op: 'LTE', value: '2'},
@@ -202,10 +202,10 @@ describe('building_ordinance_clause 시드', () => {
 })
 
 describe('obligationOf', () => {
-  it("'적용하지 아니할 수 있다'는 MAY, '적용하지 아니한다'는 MUST", () => {
-    expect(obligationOf('제1항을 적용하지 아니할 수 있다.')).toBe('MAY')
-    expect(obligationOf('규정을 적용하지 않을 수 있다.')).toBe('MAY')
-    expect(obligationOf('제1항을 적용하지 아니한다.')).toBe('MUST')
+  it("'적용하지 아니할 수 있다'는 재량, '적용하지 아니한다'는 필수", () => {
+    expect(obligationOf('제1항을 적용하지 아니할 수 있다.')).toBe('재량')
+    expect(obligationOf('규정을 적용하지 않을 수 있다.')).toBe('재량')
+    expect(obligationOf('제1항을 적용하지 아니한다.')).toBe('필수')
   })
 })
 

@@ -187,8 +187,8 @@ export default defineOrdinance({
   conditions: [
     {
       zone: '자연환경보전지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'BUILDING_USE',
+      metric: '용적률',
+      flag: '건축물용도',
       note: '(제45조에 따라 건폐율이 완화되는 경우는 60퍼센트 이하)',
     },
   ],

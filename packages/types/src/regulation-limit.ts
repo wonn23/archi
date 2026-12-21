@@ -6,18 +6,18 @@ export interface RegulationLimitsQuery {
   referenceDate?: string
 }
 
-/** 건폐율 BUILDING_COVERAGE, 용적률 FLOOR_AREA_RATIO */
-export type RegulationLimitMetric = 'BUILDING_COVERAGE' | 'FLOOR_AREA_RATIO'
+/** 건폐율, 용적률 */
+export type RegulationLimitMetric = '건폐율' | '용적률'
 
-/** 규칙을 정한 법령 단계. 시행령 DECREE, 도시·군계획조례 ORDINANCE */
-export type RegulationAuthorityLevel = 'DECREE' | 'ORDINANCE'
+/** 규칙을 정한 법령 단계. 시행령, 조례(도시·군계획조례) */
+export type RegulationAuthorityLevel = '시행령' | '조례'
 
-/** 규칙 검증 상태. 초안 DRAFT, 원문 대조 SOURCE_CHECKED, 실무자 승인 APPROVED, 폐기 REJECTED */
+/** 규칙 검증 상태. 초안 초안, 원문 대조 원문대조, 실무자 승인 승인, 폐기 폐기 */
 export type RegulationRuleVerificationStatus =
-  | 'DRAFT'
-  | 'SOURCE_CHECKED'
-  | 'APPROVED'
-  | 'REJECTED'
+  | '초안'
+  | '원문대조'
+  | '승인'
+  | '폐기'
 
 /**
  * 산출 상태.
@@ -97,4 +97,38 @@ export interface RegulationLimitRuleRow {
   effectiveFrom: string
   effectiveTo: string | null // null이면 현행
   verificationStatus: RegulationRuleVerificationStatus
+}
+
+/** 건축조례 조문의 종류. 한도, 조건부한도(조건부 다른 한도), 적용제외, 적용대상, 위임(다른 계획에 맡김), 절차, 미구조화(값을 읽지 못함) */
+export type BuildingOrdinanceClauseKind =
+  | '한도'
+  | '조건부한도'
+  | '적용제외'
+  | '적용대상'
+  | '위임'
+  | '절차'
+  | '미구조화'
+
+/** 건축조례 조문 테이블의 한 행(GET /api/building-ordinance-clauses). */
+export interface BuildingOrdinanceClauseRow {
+  id: string
+  jurisdiction: string
+  ordinanceTitle: string
+  promulgationNo: string
+  effectiveFrom: string
+  effectiveTo: string | null // null이면 현행
+  article: string
+  kind: BuildingOrdinanceClauseKind
+  metric: string
+  delegatedBy: string[]
+  citesRepealedProvision: boolean
+  scope: object | null
+  condition: object | null
+  effect: object | null
+  obligation: '필수' | '재량'
+  sourceText: string
+  sourceUrl: string
+  verificationStatus: RegulationRuleVerificationStatus
+  extractedBy: string
+  note: string | null
 }

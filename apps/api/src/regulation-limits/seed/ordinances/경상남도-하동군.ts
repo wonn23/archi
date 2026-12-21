@@ -186,20 +186,20 @@ export default defineOrdinance({
   conditions: [
     {
       zone: '자연녹지지역',
-      metric: 'BUILDING_COVERAGE',
-      flag: 'GROWTH_MANAGEMENT_PLAN_AREA',
+      metric: '건폐율',
+      flag: '성장관리계획구역',
       note: '단, 성장관리방안을 수립한 경우 30퍼센트 이하',
     },
     {
       zone: '생산관리지역',
-      metric: 'BUILDING_COVERAGE',
-      flag: 'GROWTH_MANAGEMENT_PLAN_AREA',
+      metric: '건폐율',
+      flag: '성장관리계획구역',
       note: '단, 성장관리방안을 수립한 경우 30퍼센트 이하',
     },
     {
       zone: '계획관리지역',
-      metric: 'BUILDING_COVERAGE',
-      flag: 'GROWTH_MANAGEMENT_PLAN_AREA',
+      metric: '건폐율',
+      flag: '성장관리계획구역',
       note: '단, 성장관리방안을 수립한 경우 50퍼센트 이하',
     },
   ],

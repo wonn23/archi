@@ -187,14 +187,14 @@ export default defineOrdinance({
   conditions: [
     {
       zone: '계획관리지역',
-      metric: 'BUILDING_COVERAGE',
-      flag: 'GROWTH_MANAGEMENT_PLAN_AREA',
+      metric: '건폐율',
+      flag: '성장관리계획구역',
       note: '다만, 성장관리계획구역은 50퍼센트 이하로 한다',
     },
     {
       zone: '계획관리지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'GROWTH_MANAGEMENT_PLAN_AREA',
+      metric: '용적률',
+      flag: '성장관리계획구역',
       note: '다만, 성장관리계획구역은 125퍼센트 이하로 한다',
     },
   ],

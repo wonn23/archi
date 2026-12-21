@@ -21,7 +21,7 @@ const SEED_RULES: RegulationLimitRuleData[] = REGULATION_LIMIT_RULE_SEEDS.map(
     ...rule,
     id: String(index + 1),
     effectiveTo: null,
-    verificationStatus: 'SOURCE_CHECKED',
+    verificationStatus: '원문대조',
   }),
 )
 
@@ -55,7 +55,7 @@ describe('시드 규칙', () => {
       SEED_RULES.filter((r) => r.jurisdiction === NATIONAL_JURISDICTION),
     ).toHaveLength(42)
     const decreeZones = new Set(
-      SEED_RULES.filter((r) => r.authorityLevel === 'DECREE').map(
+      SEED_RULES.filter((r) => r.authorityLevel === '시행령').map(
         (r) => r.zoningDistrict,
       ),
     )
@@ -66,7 +66,7 @@ describe('시드 규칙', () => {
           .filter((r) => r.metric === metric)
           .map((r) => r.zoningDistrict)
           .sort()
-      expect(zonesOf('BUILDING_COVERAGE')).toEqual(zonesOf('FLOOR_AREA_RATIO'))
+      expect(zonesOf('건폐율')).toEqual(zonesOf('용적률'))
       rules.forEach((r) => expect(decreeZones.has(r.zoningDistrict)).toBe(true))
     })
     const keys = SEED_RULES.map((r) =>
@@ -85,12 +85,12 @@ describe('시드 규칙', () => {
     const decree = (r: RegulationLimitRuleData) =>
       SEED_RULES.find(
         (d) =>
-          d.authorityLevel === 'DECREE' &&
+          d.authorityLevel === '시행령' &&
           d.metric === r.metric &&
           d.zoningDistrict === r.zoningDistrict,
       )!
     for (const r of SEED_RULES.filter(
-      (x) => x.authorityLevel === 'ORDINANCE',
+      (x) => x.authorityLevel === '조례',
     )) {
       const d = decree(r)
       expect(Number(r.maxPercent)).toBeLessThanOrEqual(Number(d.maxPercent))
@@ -142,7 +142,7 @@ describe('computeRegulationLimits', () => {
     // 조례를 쌓아 가도 깨지지 않게 시행령 규칙만 준다.
     const result = computeRegulationLimits(
       site(),
-      SEED_RULES.filter((r) => r.authorityLevel === 'DECREE'),
+      SEED_RULES.filter((r) => r.authorityLevel === '시행령'),
     )
     expect(coverage(result)).toMatchObject({
       status: 'NEEDS_REVIEW',
@@ -200,7 +200,7 @@ describe('computeRegulationLimits', () => {
       rule({}),
       rule({
         id: 'o',
-        authorityLevel: 'ORDINANCE',
+        authorityLevel: '조례',
         jurisdiction: '경상북도 김천시',
         maxPercent: '70',
       }),
@@ -220,7 +220,7 @@ describe('computeRegulationLimits', () => {
       {
         ...decree,
         id: 'o',
-        authorityLevel: 'ORDINANCE' as const,
+        authorityLevel: '조례' as const,
         jurisdiction: '경상북도 김천시',
         minPercent: null,
         maxPercent: '90',
@@ -236,7 +236,7 @@ describe('computeRegulationLimits', () => {
       ...SEED_RULES,
       rule({
         id: 'dup',
-        authorityLevel: 'ORDINANCE',
+        authorityLevel: '조례',
         jurisdiction: '경상북도 김천시',
         effectiveFrom: '2026-03-01',
         maxPercent: '55',
@@ -252,13 +252,13 @@ describe('computeRegulationLimits', () => {
       rule({}),
       rule({
         id: 'draft',
-        authorityLevel: 'ORDINANCE',
+        authorityLevel: '조례',
         jurisdiction: '경상북도 김천시',
-        verificationStatus: 'DRAFT',
+        verificationStatus: '초안',
       }),
       rule({
         id: 'other',
-        authorityLevel: 'ORDINANCE',
+        authorityLevel: '조례',
         jurisdiction: '서울특별시',
       }),
     ]
@@ -340,7 +340,7 @@ describe('computeRegulationLimits', () => {
 
   it('시행령 규칙은 전국 관할로 둔다', () => {
     expect(
-      SEED_RULES.filter((r) => r.authorityLevel === 'DECREE').every(
+      SEED_RULES.filter((r) => r.authorityLevel === '시행령').every(
         (r) => r.jurisdiction === NATIONAL_JURISDICTION,
       ),
     ).toBe(true)
@@ -364,7 +364,7 @@ describe('computeRegulationLimits', () => {
   it('광역시 조례는 자치구 주소에도 적용된다', () => {
     const seoul = rule({
       id: 'seoul',
-      authorityLevel: 'ORDINANCE',
+      authorityLevel: '조례',
       jurisdiction: '서울특별시',
       maxPercent: '50',
     })
@@ -381,13 +381,13 @@ describe('computeRegulationLimits', () => {
   it('관할이 겹치면 가장 좁은 관할의 조례를 쓴다', () => {
     const province = rule({
       id: 'province',
-      authorityLevel: 'ORDINANCE',
+      authorityLevel: '조례',
       jurisdiction: '경상북도',
       maxPercent: '50',
     })
     const city = rule({
       id: 'city',
-      authorityLevel: 'ORDINANCE',
+      authorityLevel: '조례',
       jurisdiction: '경상북도 김천시',
       maxPercent: '55',
     })

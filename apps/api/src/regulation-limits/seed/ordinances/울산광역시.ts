@@ -187,20 +187,20 @@ export default defineOrdinance({
   conditions: [
     {
       zone: '전용공업지역',
-      metric: 'BUILDING_COVERAGE',
-      flag: 'BUILDING_USE',
+      metric: '건폐율',
+      flag: '건축물용도',
       note: '산업단지(국가·일반지방·도시첨단, 공업지역 안)는 건폐율 80퍼센트(별표 24 제1호 연번 28)',
     },
     {
       zone: '일반공업지역',
-      metric: 'BUILDING_COVERAGE',
-      flag: 'BUILDING_USE',
+      metric: '건폐율',
+      flag: '건축물용도',
       note: '산업단지(국가·일반지방·도시첨단, 공업지역 안)는 건폐율 80퍼센트(별표 24 제1호 연번 28)',
     },
     {
       zone: '준공업지역',
-      metric: 'BUILDING_COVERAGE',
-      flag: 'BUILDING_USE',
+      metric: '건폐율',
+      flag: '건축물용도',
       note: '산업단지(국가·일반지방·도시첨단, 공업지역 안)는 건폐율 80퍼센트(별표 24 제1호 연번 28)',
     },
   ],

@@ -187,8 +187,8 @@ export default defineOrdinance({
   conditions: [
     {
       zone: '계획관리지역',
-      metric: 'BUILDING_COVERAGE',
-      flag: 'GROWTH_MANAGEMENT_PLAN_AREA',
+      metric: '건폐율',
+      flag: '성장관리계획구역',
       note: '제43조제4항제1호: 성장관리계획구역 계획관리지역 건폐율 50퍼센트 이하',
     },
   ],

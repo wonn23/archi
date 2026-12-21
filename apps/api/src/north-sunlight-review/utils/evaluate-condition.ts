@@ -65,8 +65,14 @@ const evaluateFact = (
   const expected = Array.isArray(value) ? value : [value]
   if (op === 'IN' || op === 'EQ') {
     const match =
-      fact === 'BUILDING_USE' ? matchesUse : fact === 'ZONE' ? matchesZone : exact
-    return actuals.some((item) => expected.some((target) => match(item, target)))
+      fact === 'BUILDING_USE'
+        ? matchesUse
+        : fact === 'ZONE'
+          ? matchesZone
+          : exact
+    return actuals.some((item) =>
+      expected.some((target) => match(item, target)),
+    )
       ? 'TRUE'
       : 'FALSE'
   }
@@ -81,12 +87,16 @@ export const evaluateCondition = (
 ): Truth => {
   if (condition === null) return 'TRUE'
   if ('all' in condition) {
-    const results = condition.all.map((child) => evaluateCondition(child, facts))
+    const results = condition.all.map((child) =>
+      evaluateCondition(child, facts),
+    )
     if (results.includes('FALSE')) return 'FALSE'
     return results.includes('UNKNOWN') ? 'UNKNOWN' : 'TRUE'
   }
   if ('any' in condition) {
-    const results = condition.any.map((child) => evaluateCondition(child, facts))
+    const results = condition.any.map((child) =>
+      evaluateCondition(child, facts),
+    )
     if (results.includes('TRUE')) return 'TRUE'
     return results.includes('UNKNOWN') ? 'UNKNOWN' : 'FALSE'
   }
@@ -96,7 +106,9 @@ export const evaluateCondition = (
 }
 
 /** 사람이 확인해야 하는 조건의 문장을 모은다(검토 사유로 보여 준다) */
-export const manualConditions = (condition: ClauseCondition | null): string[] => {
+export const manualConditions = (
+  condition: ClauseCondition | null,
+): string[] => {
   if (condition === null) return []
   if ('all' in condition) return condition.all.flatMap(manualConditions)
   if ('any' in condition) return condition.any.flatMap(manualConditions)

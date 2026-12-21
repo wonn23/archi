@@ -131,14 +131,14 @@ export default defineOrdinance({
   conditions: [
     {
       zone: '일반공업지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'BUILDING_USE',
+      metric: '용적률',
+      flag: '건축물용도',
       note: '(관계 법령에 따라 지정된 산업단지 및 농공단지 등의 경우 350퍼센트 이하)',
     },
     {
       zone: '계획관리지역',
-      metric: 'BUILDING_COVERAGE',
-      flag: 'BUILDING_USE',
+      metric: '건폐율',
+      flag: '건축물용도',
       note: '제44조제7항: 계획관리지역의 기존 공장·창고시설·연구소(2003년 1월 1일 전 준공, 기존 부지 증축, 위원회 심의) 건폐율 50퍼센트 이하',
     },
   ],

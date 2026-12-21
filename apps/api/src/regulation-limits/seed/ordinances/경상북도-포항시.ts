@@ -187,20 +187,20 @@ export default defineOrdinance({
   conditions: [
     {
       zone: '계획관리지역',
-      metric: 'BUILDING_COVERAGE',
-      flag: 'GROWTH_MANAGEMENT_PLAN_AREA',
+      metric: '건폐율',
+      flag: '성장관리계획구역',
       note: '(다만, 성장관리계획을 수립한 지역은 50퍼센트 이하로 한다)',
     },
     {
       zone: '계획관리지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'GROWTH_MANAGEMENT_PLAN_AREA',
+      metric: '용적률',
+      flag: '성장관리계획구역',
       note: '다만, 성장관리계획을 수립한 지역의 경우 해당 용도지역 용적률에 125퍼센트를 곱한 비율 이하로 한다',
     },
     {
       zone: '계획관리지역',
-      metric: 'BUILDING_COVERAGE',
-      flag: 'BUILDING_USE',
+      metric: '건폐율',
+      flag: '건축물용도',
       note: '제25조제5항: 계획관리지역의 기존 공장·창고시설·연구소(2003년 1월 1일 전 준공, 기존 부지 증축, 도시계획위원회 심의) 건폐율 50퍼센트 이하',
     },
   ],

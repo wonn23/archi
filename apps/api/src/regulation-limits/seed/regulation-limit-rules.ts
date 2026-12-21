@@ -1,7 +1,7 @@
 /**
  * 건폐율·용적률 규칙 시드: 시행령(전국) + 지자체 조례.
- * AI(Claude)가 법제처 API로 받은 원문에서 추출하고 원문과 대조했다(SOURCE_CHECKED).
- * 실무자가 원문과 다시 대조해 승인하면 DB에서 verificationStatus를 APPROVED로 바꾼다.
+ * AI(Claude)가 법제처 API로 받은 원문에서 추출하고 원문과 대조했다(원문대조).
+ * 실무자가 원문과 다시 대조해 승인하면 DB에서 verificationStatus를 승인로 바꾼다.
  */
 import {DECREE_RULES} from './decree'
 import {ordinanceRules} from './ordinance'

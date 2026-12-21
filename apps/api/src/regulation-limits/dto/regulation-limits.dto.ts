@@ -25,9 +25,9 @@ export class RegulationLimitBasisDto implements RegulationLimitBasis {
   ruleId: string
 
   @ApiProperty({
-    description: '법령 단계(DECREE 시행령, ORDINANCE 조례)',
-    enum: ['DECREE', 'ORDINANCE'],
-    example: 'ORDINANCE',
+    description: '법령 단계(시행령, 조례)',
+    enum: ['시행령', '조례'],
+    example: '조례',
   })
   authorityLevel: RegulationAuthorityLevel
 
@@ -64,9 +64,9 @@ export class RegulationLimitBasisDto implements RegulationLimitBasis {
   minPercent: string | null
 
   @ApiProperty({
-    description: '검증 상태(SOURCE_CHECKED 원문 대조, APPROVED 실무자 승인)',
-    enum: ['DRAFT', 'SOURCE_CHECKED', 'APPROVED', 'REJECTED'],
-    example: 'SOURCE_CHECKED',
+    description: '검증 상태(원문대조: 원문과 대조함, 승인: 실무자 승인)',
+    enum: ['초안', '원문대조', '승인', '폐기'],
+    example: '원문대조',
   })
   verificationStatus: RegulationRuleVerificationStatus
 }
@@ -104,9 +104,9 @@ export class RegulationZoneLimitDto implements RegulationZoneLimit {
 /** 건폐율 또는 용적률 하나의 결과. */
 export class RegulationMetricLimitDto implements RegulationMetricLimit {
   @ApiProperty({
-    description: '항목(BUILDING_COVERAGE 건폐율, FLOOR_AREA_RATIO 용적률)',
-    enum: ['BUILDING_COVERAGE', 'FLOOR_AREA_RATIO'],
-    example: 'BUILDING_COVERAGE',
+    description: '항목(건폐율, 용적률)',
+    enum: ['건폐율', '용적률'],
+    example: '건폐율',
   })
   metric: RegulationLimitMetric
 

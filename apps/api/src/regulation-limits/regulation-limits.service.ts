@@ -1,4 +1,6 @@
+import {VworldService} from '@/vworld/vworld.service'
 import type {
+  BuildingOrdinanceClauseRow,
   RegulationLimitRuleRow,
   RegulationLimits,
   RegulationLimitsQuery,
@@ -8,7 +10,7 @@ import {InjectRepository} from '@nestjs/typeorm'
 import {NotFound} from 'fejl'
 import {omit} from 'lodash'
 import {In, Not, Repository} from 'typeorm'
-import {VworldService} from '@/vworld/vworld.service'
+import {BuildingOrdinanceClause} from './entities/building-ordinance-clause.entity'
 import {RegulationLimitRule} from './entities/regulation-limit-rule.entity'
 import {computeRegulationLimits} from './utils/compute-regulation-limits'
 import {
@@ -55,6 +57,8 @@ export class RegulationLimitsService {
     private readonly vworldService: VworldService,
     @InjectRepository(RegulationLimitRule)
     private readonly rules: Repository<RegulationLimitRule>,
+    @InjectRepository(BuildingOrdinanceClause)
+    private readonly clauses: Repository<BuildingOrdinanceClause>,
   ) {}
 
   /** 브이월드 토지이용계획·토지특성·토지대장으로 대지를 읽고, 규칙 테이블로 건폐율·용적률 법정 한도를 산출한다. */
@@ -96,7 +100,7 @@ export class RegulationLimitsService {
   /** 규칙 테이블 전체(폐기 제외). 관할·지역·항목 순으로 정렬한다. */
   async getRegulationLimitRules(): Promise<RegulationLimitRuleRow[]> {
     const rules = await this.rules.find({
-      where: {verificationStatus: Not('REJECTED')},
+      where: {verificationStatus: Not('폐기')},
       order: {
         jurisdiction: 'ASC',
         zoningDistrict: 'ASC',
@@ -108,5 +112,17 @@ export class RegulationLimitsService {
       const data = toRuleData(rule)
       return omit(data, 'conditionFlag')
     })
+  }
+
+  /** 건축조례 조문 테이블 전체. 폐기된 것은 뺀다. */
+  async getBuildingOrdinanceClauses(): Promise<BuildingOrdinanceClauseRow[]> {
+    const clauses = await this.clauses.find({
+      where: {verificationStatus: Not('폐기')},
+      order: {jurisdiction: 'ASC', effectiveFrom: 'DESC', id: 'ASC'},
+    })
+    return clauses.map((clause) => ({
+      ...omit(clause, ['officialId', 'createdAt']),
+      id: String(clause.id),
+    }))
   }
 }

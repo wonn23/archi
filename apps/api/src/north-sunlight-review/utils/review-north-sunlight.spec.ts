@@ -9,10 +9,12 @@ import {
 } from './review-north-sunlight'
 
 // 시드 레코드를 DB에서 읽은 것처럼 쓴다
-const CLAUSES: ClauseData[] = BUILDING_ORDINANCE_CLAUSE_SEEDS.map((seed, index) => ({
-  ...seed,
-  id: String(index + 1),
-}))
+const CLAUSES: ClauseData[] = BUILDING_ORDINANCE_CLAUSE_SEEDS.map(
+  (seed, index) => ({
+    ...seed,
+    id: String(index + 1),
+  }),
+)
 
 const review = (overrides: Partial<NorthSunlightInput>) =>
   reviewNorthSunlight({
@@ -28,13 +30,33 @@ const review = (overrides: Partial<NorthSunlightInput>) =>
   })
 
 const TWO_TIERS = [
-  {heightFromM: null, heightToM: '10', distance: {kind: 'FIXED_M' as const, valueM: '1.5'}},
-  {heightFromM: '10', heightToM: null, distance: {kind: 'HEIGHT_RATIO' as const, ratio: '1/2'}},
+  {
+    heightFromM: null,
+    heightToM: '10',
+    distance: {kind: 'FIXED_M' as const, valueM: '1.5'},
+  },
+  {
+    heightFromM: '10',
+    heightToM: null,
+    distance: {kind: 'HEIGHT_RATIO' as const, ratio: '1/2'},
+  },
 ]
 const THREE_TIERS = [
-  {heightFromM: null, heightToM: '10', distance: {kind: 'FIXED_M' as const, valueM: '1.5'}},
-  {heightFromM: '10', heightToM: '17', distance: {kind: 'FIXED_M' as const, valueM: '5'}},
-  {heightFromM: '17', heightToM: null, distance: {kind: 'HEIGHT_RATIO' as const, ratio: '1/2'}},
+  {
+    heightFromM: null,
+    heightToM: '10',
+    distance: {kind: 'FIXED_M' as const, valueM: '1.5'},
+  },
+  {
+    heightFromM: '10',
+    heightToM: '17',
+    distance: {kind: 'FIXED_M' as const, valueM: '5'},
+  },
+  {
+    heightFromM: '17',
+    heightToM: null,
+    distance: {kind: 'HEIGHT_RATIO' as const, ratio: '1/2'},
+  },
 ]
 
 describe('requiredDistance·maxHeightAt', () => {
@@ -76,32 +98,59 @@ describe('reviewNorthSunlight', () => {
   })
 
   it('상업지역이면 해당없음', () => {
-    expect(review({zoningDistricts: ['일반상업지역']}).verdict).toBe('NOT_APPLICABLE')
+    expect(review({zoningDistricts: ['일반상업지역']}).verdict).toBe(
+      'NOT_APPLICABLE',
+    )
   })
 
-  it('원주 아파트는 3분의 2 단서(ALT_LIMIT)를 쓴다: 높이 15m → 필요 10m', () => {
-    const base = {address: '강원특별자치도 원주시 단계동', buildingHeightM: '15', northBoundaryDistanceM: '9'}
-    expect(review({...base, buildingUse: '단독주택'})).toMatchObject({verdict: 'COMPLIANT', requiredDistanceM: '7.5'})
-    expect(review({...base, buildingUse: '아파트'})).toMatchObject({verdict: 'NON_COMPLIANT', requiredDistanceM: '10'})
+  it('원주 아파트는 3분의 2 단서(조건부한도)를 쓴다: 높이 15m → 필요 10m', () => {
+    const base = {
+      address: '강원특별자치도 원주시 단계동',
+      buildingHeightM: '15',
+      northBoundaryDistanceM: '9',
+    }
+    expect(review({...base, buildingUse: '단독주택'})).toMatchObject({
+      verdict: 'COMPLIANT',
+      requiredDistanceM: '7.5',
+    })
+    expect(review({...base, buildingUse: '아파트'})).toMatchObject({
+      verdict: 'NON_COMPLIANT',
+      requiredDistanceM: '10',
+    })
   })
 
   it('원주 용도를 모르면 아파트 단서 여부에 따라 결과가 갈려 검토필요', () => {
-    const result = review({address: '강원특별자치도 원주시 단계동', buildingHeightM: '15', northBoundaryDistanceM: '9'})
+    const result = review({
+      address: '강원특별자치도 원주시 단계동',
+      buildingHeightM: '15',
+      northBoundaryDistanceM: '9',
+    })
     expect(result.verdict).toBe('NEEDS_REVIEW')
     expect(result.reasons.join()).toContain('제38조제1항제3호')
   })
 
   it('충주 높이 20m 이상 공동주택은 높이의 1배, 기존 공동주택 단서(0.6배)는 사실 확인이 필요', () => {
-    const base = {address: '충청북도 충주시 연수동', buildingHeightM: '30', buildingUse: '아파트'}
+    const base = {
+      address: '충청북도 충주시 연수동',
+      buildingHeightM: '30',
+      buildingUse: '아파트',
+    }
     // 1배(30m)도 0.6배(18m)도 못 맞추면 부적합
-    expect(review({...base, northBoundaryDistanceM: '15'}).verdict).toBe('NON_COMPLIANT')
+    expect(review({...base, northBoundaryDistanceM: '15'}).verdict).toBe(
+      'NON_COMPLIANT',
+    )
     // 1배를 맞추면 적합
-    expect(review({...base, northBoundaryDistanceM: '30'})).toMatchObject({verdict: 'COMPLIANT', requiredDistanceM: '30'})
+    expect(review({...base, northBoundaryDistanceM: '30'})).toMatchObject({
+      verdict: 'COMPLIANT',
+      requiredDistanceM: '30',
+    })
     // 0.6배만 맞추면 단서 해당 여부에 따라 갈림
-    expect(review({...base, northBoundaryDistanceM: '20'}).verdict).toBe('NEEDS_REVIEW')
+    expect(review({...base, northBoundaryDistanceM: '20'}).verdict).toBe(
+      'NEEDS_REVIEW',
+    )
   })
 
-  it('울산 2층·8m 이하 부적합은 재량 면제(MAY) 가능성이 있어 검토필요', () => {
+  it('울산 2층·8m 이하 부적합은 재량 면제(재량) 가능성이 있어 검토필요', () => {
     const result = review({
       address: '울산광역시 중구 성안동',
       buildingHeightM: '8',
@@ -112,12 +161,17 @@ describe('reviewNorthSunlight', () => {
     expect(result.reasons.join()).toContain('제55조제4항')
   })
 
-  it('원문 대조 전(DRAFT) 근거면 잠정 판정만 내고 검토필요', () => {
+  it('원문 대조 전(초안) 근거면 잠정 판정만 내고 검토필요', () => {
     const result = review({address: '경상북도 구미시 원평동'})
-    expect(result).toMatchObject({verdict: 'NEEDS_REVIEW', provisionalVerdict: 'NON_COMPLIANT'})
+    expect(result).toMatchObject({
+      verdict: 'NEEDS_REVIEW',
+      provisionalVerdict: 'NON_COMPLIANT',
+    })
   })
 
   it('규칙이 없는 관할이면 검토필요', () => {
-    expect(review({address: '전남광주통합특별시 동구 충장로'}).verdict).toBe('NEEDS_REVIEW')
+    expect(review({address: '전남광주통합특별시 동구 충장로'}).verdict).toBe(
+      'NEEDS_REVIEW',
+    )
   })
 })

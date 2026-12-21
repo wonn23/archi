@@ -17,18 +17,16 @@ export interface NorthSunlightReviewQuery {
 
 /** COMPLIANT 적합, NON_COMPLIANT 부적합, NEEDS_REVIEW 검토필요, NOT_APPLICABLE 해당없음 */
 export type NorthSunlightVerdict =
-  | 'COMPLIANT'
-  | 'NON_COMPLIANT'
-  | 'NEEDS_REVIEW'
-  | 'NOT_APPLICABLE'
+  'COMPLIANT' | 'NON_COMPLIANT' | 'NEEDS_REVIEW' | 'NOT_APPLICABLE'
 
 /** APPLIES 적용, NOT_APPLICABLE 미적용, UNKNOWN 사실 확인 필요 */
-export type NorthSunlightApplicability = 'APPLIES' | 'NOT_APPLICABLE' | 'UNKNOWN'
+export type NorthSunlightApplicability =
+  'APPLIES' | 'NOT_APPLICABLE' | 'UNKNOWN'
 
 /** 판정에 쓴 조문 하나(법규검토서의 근거 카드 하나) */
 export interface NorthSunlightEvidence {
   clauseId: string
-  /** LIMIT 한도, ALT_LIMIT 조건부 다른 한도, EXEMPT 적용 제외 */
+  /** 한도, 조건부한도(조건부 다른 한도), 적용제외 */
   kind: string
   jurisdiction: string
   ordinanceTitle: string
@@ -37,7 +35,7 @@ export interface NorthSunlightEvidence {
   sourceText: string
   sourceUrl: string
   verificationStatus: RegulationRuleVerificationStatus
-  /** MUST 하여야 한다, MAY 할 수 있다 */
+  /** 필수(하여야 한다), 재량(할 수 있다) */
   obligation: string
   applicability: NorthSunlightApplicability
   /** 적용·미적용·확인 필요의 사유 */
@@ -50,7 +48,7 @@ export interface NorthSunlightEvidence {
 
 export interface NorthSunlightReview {
   verdict: NorthSunlightVerdict
-  /** 근거가 원문 대조 전(DRAFT)이라 검토필요로 둘 때, 그 근거로 계산한 잠정 판정. 아니면 null */
+  /** 근거가 원문 대조 전(초안)이라 검토필요로 둘 때, 그 근거로 계산한 잠정 판정. 아니면 null */
   provisionalVerdict: NorthSunlightVerdict | null
   referenceDate: string
   /** 조문을 고른 관할(예: '경상북도 김천시'). 못 고르면 null */

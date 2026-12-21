@@ -10,20 +10,20 @@ import {
 import type {SunlightRule, SunlightTier} from './sunlight-rule'
 
 /**
- * LIMIT 한도, ALT_LIMIT 조건이 맞을 때 LIMIT 대신 쓰는 한도, EXEMPT 적용 제외, SCOPE 적용 대상,
- * DEFER 다른 계획(지구단위계획 등)에 맡김, PROCEDURE 절차, UNSTRUCTURED 값을 읽지 못한 조문
+ * 한도, 조건부한도(조건이 맞을 때 한도 대신 쓰는 한도), 적용제외, 적용대상,
+ * 위임(다른 계획(지구단위계획 등)에 맡김), 절차, 미구조화(값을 읽지 못한 조문)
  */
 export type ClauseKind =
-  | 'LIMIT'
-  | 'ALT_LIMIT'
-  | 'EXEMPT'
-  | 'SCOPE'
-  | 'DEFER'
-  | 'PROCEDURE'
-  | 'UNSTRUCTURED'
+  | '한도'
+  | '조건부한도'
+  | '적용제외'
+  | '적용대상'
+  | '위임'
+  | '절차'
+  | '미구조화'
 
-/** MUST 하여야 한다·적용하지 아니한다, MAY 할 수 있다·적용하지 아니할 수 있다 */
-export type ClauseObligation = 'MUST' | 'MAY'
+/** 필수(하여야 한다·적용하지 아니한다), 재량(할 수 있다·적용하지 아니할 수 있다) */
+export type ClauseObligation = '필수' | '재량'
 
 /** 조건식이 묻는 사실. 엔진이 입력에서 값을 찾지 못하면 미정으로 평가한다 */
 export type ClauseFact =
@@ -93,11 +93,11 @@ export interface BuildingOrdinanceClauseSeed {
   sourceText: string
   sourceUrl: string
   verificationStatus: RegulationRuleVerificationStatus
-  extractedBy: 'AI' | 'MANUAL'
+  extractedBy: 'AI' | '수동'
   note: string | null
 }
 
-/** 사람이 원문과 대조한 관할(자동 추출값을 SOURCE_CHECKED로 둔다) */
+/** 사람이 원문과 대조한 관할(자동 추출값을 원문대조로 둔다) */
 export const HUMAN_CHECKED_JURISDICTIONS = [
   '경상북도 김천시',
   '경기도 가평군',
@@ -116,9 +116,9 @@ export const zonesIn = (text: string) => [
   ...new Set([...text.matchAll(ZONE_PATTERN)].map(([zone]) => zone)),
 ]
 
-/** '할 수 있다', '아니할 수 있다', '않을 수 있다'는 재량(MAY) */
+/** '할 수 있다', '아니할 수 있다', '않을 수 있다'는 재량 */
 export const obligationOf = (text: string): ClauseObligation =>
-  /(?:아니할|않을|할)\s*수\s*있다/.test(text) ? 'MAY' : 'MUST'
+  /(?:아니할|않을|할)\s*수\s*있다/.test(text) ? '재량' : '필수'
 
 const gcd = (a: bigint, b: bigint): bigint => (b === 0n ? a : gcd(b, a % b))
 
@@ -147,7 +147,7 @@ const splitExemptionText = (rule: SunlightRule) => {
       }
 }
 
-/** 수집한 일조 규칙 하나를 LIMIT(정북 구간)·EXEMPT(법 제61조제4항 면제) 레코드로 바꾼다 */
+/** 수집한 일조 규칙 하나를 한도(정북 구간)·적용제외(법 제61조제4항 면제) 레코드로 바꾼다 */
 export const sunlightClauses = (
   rule: SunlightRule,
 ): BuildingOrdinanceClauseSeed[] => {
@@ -171,11 +171,11 @@ export const sunlightClauses = (
     promulgationNo,
     effectiveFrom,
     effectiveTo: null,
-    metric: 'NORTH_SETBACK',
+    metric: '정북일조이격',
     sourceUrl,
     verificationStatus: HUMAN_CHECKED_JURISDICTIONS.includes(jurisdiction)
-      ? ('SOURCE_CHECKED' as const)
-      : ('DRAFT' as const),
+      ? ('원문대조' as const)
+      : ('초안' as const),
     extractedBy: 'AI' as const,
   }
   const zones = zonesIn(limitText)
@@ -184,7 +184,7 @@ export const sunlightClauses = (
   const limit: BuildingOrdinanceClauseSeed = {
     ...common,
     article,
-    kind: 'LIMIT',
+    kind: '한도',
     // 위임 조문을 적지 않은 구간 항(전주시)은 정북 이격의 근거인 법 제61조제1항으로 본다
     delegatedBy:
       cited.length > 0 ? cited.map(toFullProvision) : ['건축법 제61조제1항'],
@@ -192,7 +192,7 @@ export const sunlightClauses = (
     scope: zones.length > 0 ? {zones} : null,
     condition: null,
     effect: {tiers},
-    obligation: 'MUST',
+    obligation: '필수',
     sourceText: limitText,
     note:
       [
@@ -250,13 +250,13 @@ export const sunlightClauses = (
     {
       ...common,
       article: exemption.article,
-      kind: 'EXEMPT',
+      kind: '적용제외',
       delegatedBy,
       citesRepealedProvision:
         exemptionCited.includes('건축법 시행령 제86조제1항'),
       scope: null,
       condition: facts.length > 0 ? {all: facts} : null,
-      effect: {notApplied: ['NORTH_SETBACK']},
+      effect: {notApplied: ['정북일조이격']},
       obligation: obligationOf(text),
       sourceText: text,
       note: notes.length > 0 ? notes.join(' / ') : null,

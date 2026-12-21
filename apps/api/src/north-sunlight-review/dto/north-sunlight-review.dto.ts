@@ -16,9 +16,9 @@ export class NorthSunlightEvidenceDto implements NorthSunlightEvidence {
   clauseId: string
 
   @ApiProperty({
-    description: 'LIMIT 한도, ALT_LIMIT 조건부 다른 한도, EXEMPT 적용 제외',
-    enum: ['LIMIT', 'ALT_LIMIT', 'EXEMPT'],
-    example: 'LIMIT',
+    description: '한도, 조건부한도(조건부 다른 한도), 적용제외',
+    enum: ['한도', '조건부한도', '적용제외'],
+    example: '한도',
   })
   kind: string
 
@@ -44,13 +44,13 @@ export class NorthSunlightEvidenceDto implements NorthSunlightEvidence {
   sourceUrl: string
 
   @ApiProperty({
-    description: '검증 상태(DRAFT 자동 추출, SOURCE_CHECKED 원문 대조, APPROVED 실무자 승인)',
-    enum: ['DRAFT', 'SOURCE_CHECKED', 'APPROVED', 'REJECTED'],
-    example: 'SOURCE_CHECKED',
+    description: '검증 상태(초안: 자동 추출, 원문대조: 원문과 대조함, 승인: 실무자 승인, 폐기)',
+    enum: ['초안', '원문대조', '승인', '폐기'],
+    example: '원문대조',
   })
   verificationStatus: RegulationRuleVerificationStatus
 
-  @ApiProperty({description: 'MUST 하여야 한다, MAY 할 수 있다', enum: ['MUST', 'MAY'], example: 'MUST'})
+  @ApiProperty({description: '필수(하여야 한다), 재량(할 수 있다)', enum: ['필수', '재량'], example: '필수'})
   obligation: string
 
   @ApiProperty({

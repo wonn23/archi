@@ -187,20 +187,20 @@ export default defineOrdinance({
   conditions: [
     {
       zone: '제2종일반주거지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'BUILDING_USE',
+      metric: '용적률',
+      flag: '건축물용도',
       note: '(「주택법」 제2조에 따른 리모델링을 하는 경우에는 250퍼센트 이하로 한다)',
     },
     {
       zone: '제3종일반주거지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'BUILDING_USE',
+      metric: '용적률',
+      flag: '건축물용도',
       note: '(「주택법」 제2조에 따른 리모델링을 하는 경우에는 300퍼센트 이하로 한다)',
     },
     {
       zone: '준주거지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'BUILDING_USE',
+      metric: '용적률',
+      flag: '건축물용도',
       note: '(「주택법」 제2조에 따른 리모델링을 하는 경우에는 400퍼센트 이하로 한다)',
     },
   ],

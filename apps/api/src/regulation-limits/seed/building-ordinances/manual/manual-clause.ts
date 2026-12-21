@@ -37,8 +37,8 @@ export const defineManualClauses = (
       citesRepealedProvision ??
       clause.delegatedBy.includes('건축법 시행령 제86조제1항'),
     sourceUrl: `https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=${common.officialId}`,
-    verificationStatus: 'SOURCE_CHECKED',
-    extractedBy: 'MANUAL',
+    verificationStatus: '원문대조',
+    extractedBy: '수동',
     note: [`${checkedAgainst}와 대조함`, note].filter(Boolean).join(' / '),
   }))
 }

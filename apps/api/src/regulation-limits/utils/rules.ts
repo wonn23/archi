@@ -7,26 +7,26 @@ import type {
 
 /**
  * 규칙의 단서 조건. 대지가 이 조건에 해당하거나 해당 여부를 모르면 본문 수치를 확정하지 않는다.
- * - GROWTH_MANAGEMENT_PLAN_AREA: 성장관리계획구역. 토지이용계획으로 판별한다.
- * - SEOUL_DOWNTOWN: 서울특별시 도시계획 조례의 서울도심. 대지 정보로 판별하지 못하므로 늘 확인을 요구한다.
- * - BUILDING_USE: 건축물 용도에 따라 수치가 달라지는 단서. 설계안 전이므로 늘 확인을 요구한다.
- * - SITE_AREA: 대지면적에 따라 수치가 달라지는 단서. 기준 면적은 conditionNote에 있고 늘 확인을 요구한다.
- * - SEJONG_RELEASED_AREA: 세종특별자치시 도시계획 조례의 해제지역(행복도시 예정지역에서 해제된 지역). 대지 정보로 판별하지 못하므로 늘 확인을 요구한다.
+ * - 성장관리계획구역: 토지이용계획으로 판별한다.
+ * - 서울도심: 서울특별시 도시계획 조례의 서울도심 구역. 대지 정보로 판별하지 못하므로 늘 확인을 요구한다.
+ * - 건축물용도: 건축물 용도에 따라 수치가 달라지는 단서. 설계안 전이므로 늘 확인을 요구한다.
+ * - 대지면적: 대지면적에 따라 수치가 달라지는 단서. 기준 면적은 conditionNote에 있고 늘 확인을 요구한다.
+ * - 세종해제지역: 세종특별자치시 도시계획 조례의 해제지역(행복도시 예정지역에서 해제된 지역). 대지 정보로 판별하지 못하므로 늘 확인을 요구한다.
  */
 export type RuleConditionFlag =
-  | 'GROWTH_MANAGEMENT_PLAN_AREA'
-  | 'SEOUL_DOWNTOWN'
-  | 'BUILDING_USE'
-  | 'SITE_AREA'
-  | 'SEJONG_RELEASED_AREA'
+  | '성장관리계획구역'
+  | '서울도심'
+  | '건축물용도'
+  | '대지면적'
+  | '세종해제지역'
 
 /** 시행령 규칙의 jurisdiction. 전국에 적용된다. DB 유일 인덱스에 NULL을 쓰지 않으려고 값으로 둔다. */
 export const NATIONAL_JURISDICTION = '전국'
 
 /** 산출에 쓰는 검증 상태. 초안·폐기 규칙은 쓰지 않는다. */
 export const USABLE_STATUSES: RegulationRuleVerificationStatus[] = [
-  'SOURCE_CHECKED',
-  'APPROVED',
+  '원문대조',
+  '승인',
 ]
 
 /** 엔진이 받는 규칙. 수치는 10진 문자열이다(부동소수점 금지). */
@@ -90,12 +90,12 @@ export const applicableRules = (
   )
   const decrees = candidates.filter(
     (rule) =>
-      rule.authorityLevel === 'DECREE' &&
+      rule.authorityLevel === '시행령' &&
       rule.jurisdiction === NATIONAL_JURISDICTION,
   )
   const ordinances = candidates.filter(
     (rule) =>
-      rule.authorityLevel === 'ORDINANCE' &&
+      rule.authorityLevel === '조례' &&
       query.address !== null &&
       governs(rule.jurisdiction, query.address),
   )

@@ -61,14 +61,14 @@ export class BuildingOrdinanceClause {
   @Column({
     length: 16,
     comment:
-      '레코드 종류(LIMIT 한도, ALT_LIMIT 조건부 다른 한도, EXEMPT 적용 제외, SCOPE 적용 대상, DEFER 다른 계획에 위임, PROCEDURE 절차, UNSTRUCTURED 값을 읽지 못한 조문)',
+      '레코드 종류(한도, 조건부한도: 조건이 맞을 때 한도 대신 쓰는 다른 한도, 적용제외, 적용대상, 위임: 다른 계획에 맡김, 절차, 미구조화: 값을 읽지 못한 조문)',
   })
   kind: ClauseKind
 
   @Column({
     length: 48,
     comment:
-      '제한 항목(예: NORTH_SETBACK 정북 일조 이격, ADJACENT_WINDOW_DISTANCE 채광창 이격, APARTMENT_SPACING 인동거리, MAX_FLOORS, MAX_HEIGHT_M)',
+      '제한 항목(정북일조이격, 채광창이격, 인동거리, 최고층수, 최고높이, 채광높이비율)',
   })
   metric: string
 
@@ -111,7 +111,7 @@ export class BuildingOrdinanceClause {
   @Column({
     length: 8,
     comment:
-      '의무 정도(MUST 하여야 한다·적용하지 아니한다, MAY 할 수 있다·적용하지 아니할 수 있다). MAY 면제는 자동으로 적용하지 않고 검토필요로 둔다',
+      '의무 정도(필수: 하여야 한다·적용하지 아니한다, 재량: 할 수 있다·적용하지 아니할 수 있다). 재량 면제는 자동으로 적용하지 않고 검토필요로 둔다',
   })
   obligation: ClauseObligation
 
@@ -123,13 +123,13 @@ export class BuildingOrdinanceClause {
 
   @Column({
     length: 16,
-    default: 'DRAFT',
+    default: '초안',
     comment:
-      '검증 상태(DRAFT 자동 추출, SOURCE_CHECKED 사람이 원문 대조, APPROVED 실무자 승인, REJECTED 폐기)',
+      '검증 상태(초안: 자동 추출, 원문대조: 사람이 원문과 대조함, 승인: 실무자 승인, 폐기)',
   })
   verificationStatus: RegulationRuleVerificationStatus
 
-  @Column({length: 16, comment: '추출 주체(AI·MANUAL)'})
+  @Column({length: 16, comment: '추출 주체(AI·수동)'})
   extractedBy: string
 
   @Column({type: 'text', nullable: true, comment: '비고(읽을 때 남긴 말)'})

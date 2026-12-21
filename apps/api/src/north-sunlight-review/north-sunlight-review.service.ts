@@ -40,9 +40,9 @@ export class NorthSunlightReviewService {
     const clauses = site.address
       ? await this.clauses.find({
           where: {
-            metric: 'NORTH_SETBACK',
+            metric: '정북일조이격',
             jurisdiction: In(jurisdictionCandidates(site.address)),
-            verificationStatus: Not('REJECTED'),
+            verificationStatus: Not('폐기'),
           },
         })
       : []

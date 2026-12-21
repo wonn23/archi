@@ -187,8 +187,8 @@ export default defineOrdinance({
   conditions: [
     {
       zone: '계획관리지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'GROWTH_MANAGEMENT_PLAN_AREA',
+      metric: '용적률',
+      flag: '성장관리계획구역',
       note: '제60조제2항: 성장관리계획구역 내 계획관리지역은 성장관리계획이 정하는 바에 따라 용적률을 125퍼센트 이하로 할 수 있다',
     },
   ],

@@ -1,6 +1,11 @@
-import type {RegulationLimitRuleRow, RegulationLimits} from '@archi/types'
+import type {
+  BuildingOrdinanceClauseRow,
+  RegulationLimitRuleRow,
+  RegulationLimits,
+} from '@archi/types'
 import {Controller, Get, Query} from '@nestjs/common'
 import {ApiOkResponse, ApiOperation, ApiTags} from '@nestjs/swagger'
+import {BuildingOrdinanceClauseRowDto} from './dto/building-ordinance-clause-row.dto'
 import {RegulationLimitsDto} from './dto/regulation-limits.dto'
 import {RegulationLimitsQueryDto} from './dto/regulation-limits-query.dto'
 import {RegulationLimitsService} from './regulation-limits.service'
@@ -33,5 +38,16 @@ export class RegulationLimitsController {
   })
   async getRegulationLimitRules(): Promise<RegulationLimitRuleRow[]> {
     return this.regulationLimitsService.getRegulationLimitRules()
+  }
+
+  @Get('/building-ordinance-clauses')
+  @ApiOperation({
+    summary: '건축조례 조문 테이블 조회',
+    description:
+      '지자체 건축조례에서 읽은 일조·높이·층수 등의 조문 레코드를 폐기된 것을 빼고 모두 돌려준다.',
+  })
+  @ApiOkResponse({type: [BuildingOrdinanceClauseRowDto]})
+  async getBuildingOrdinanceClauses(): Promise<BuildingOrdinanceClauseRow[]> {
+    return this.regulationLimitsService.getBuildingOrdinanceClauses()
   }
 }

@@ -12,6 +12,13 @@
   }
   ```
 - `string` 속성의 `@Column`에는 `type: 'varchar'`를 쓰지 않는다. TypeORM이 기본으로 varchar로 만든다. `string | null`처럼 null을 허용하는 속성은 타입 정보가 `Object`로 남아 추론되지 않으므로 `type`을 적는다.
+- DTO·엔티티 속성의 type에 쓰는 enum성 값(리터럴 유니온, `enum`, `@IsIn` 목록, `@ApiProperty`의 `enum`·`example`)은 영문 대문자 코드(`CURRENT`)가 아니라 한글(`현행`)로 쓴다. 값에는 띄어쓰기를 넣지 않는다(`원문대조`). DB에서 저장값을 바로 읽을 수 있고 값과 표시 문구를 따로 매핑하지 않아도 되기 위함이다. 이미 저장된 값을 바꿀 때는 마이그레이션(`src/database/migrations/`)으로 기존 행을 UPDATE한다. JSON 컬럼 안의 조건식 식별자(`fact`·`op`)는 평가 엔진이 코드로 읽는 값이라 예외다.
+  ```ts
+  export type LawStatus = '연혁' | '시행예정' | '현행'
+
+  @Column({length: 16, comment: '현행연혁코드(연혁, 시행예정, 현행)'})
+  status: LawStatus
+  ```
 - 오류 검사는 fejl의 `assert`·`makeAssert`로 한 줄에 쓴다. `if (!x) throw`를 쓰지 않는다. HTTP 상태는 오류 클래스의 `statusCode`에 두고, 전역 예외 필터가 응답으로 바꾼다. 컨트롤러에서는 오류를 잡아 변환하지 않는다.
 - Promise의 실패를 처리할 때는 `try/catch` 대신 `.catch()` 체인으로 쓴다. 조건 없이 다른 오류로 바꿔 던질 때는 `assert(false, …)`가 아니라 `throw new <오류 클래스>(…)`로 쓴다.
   ```ts

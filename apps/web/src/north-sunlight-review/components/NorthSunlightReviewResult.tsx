@@ -8,9 +8,9 @@ import type {FunctionComponent} from 'react'
 import NorthSunlightVerdictTag from './NorthSunlightVerdictTag'
 
 const KIND_LABEL: Record<string, string> = {
-  LIMIT: '이격 기준',
-  ALT_LIMIT: '조건부 기준',
-  EXEMPT: '적용 제외',
+  한도: '이격 기준',
+  조건부한도: '조건부 기준',
+  적용제외: '적용 제외',
 }
 
 const APPLICABILITY: Record<
@@ -23,9 +23,9 @@ const APPLICABILITY: Record<
 }
 
 const STATUS_LABEL: Record<string, string> = {
-  DRAFT: '원문 대조 전',
-  SOURCE_CHECKED: '원문 대조',
-  APPROVED: '실무자 승인',
+  초안: '원문 대조 전',
+  원문대조: '원문 대조',
+  승인: '실무자 승인',
 }
 
 const meters = (value: string | null): string =>
@@ -68,7 +68,7 @@ const EvidenceCard: FunctionComponent<{evidence: NorthSunlightEvidence}> = ({
           <Tag color={APPLICABILITY[applicability].color}>
             {APPLICABILITY[applicability].label}
           </Tag>
-          {obligation === 'MAY' && <Tag>재량</Tag>}
+          {obligation === '재량' && <Tag>재량</Tag>}
           <Tag>{STATUS_LABEL[verificationStatus] ?? verificationStatus}</Tag>
         </div>
       }

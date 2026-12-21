@@ -11,11 +11,11 @@ const basis = (
   authorityLevel: RegulationLimitBasis['authorityLevel'],
   sourceArticle: string,
   maxPercent: string,
-  verificationStatus: RegulationLimitBasis['verificationStatus'] = 'SOURCE_CHECKED',
+  verificationStatus: RegulationLimitBasis['verificationStatus'] = '원문대조',
 ): RegulationLimitBasis => ({
   ruleId: `${authorityLevel}-${sourceArticle}`,
   authorityLevel,
-  sourceTitle: authorityLevel === 'DECREE' ? '시행령' : '김천시 도시계획 조례',
+  sourceTitle: authorityLevel === '시행령' ? '시행령' : '김천시 도시계획 조례',
   sourceArticle,
   sourceUrl: 'https://example.test',
   sourceText: `원문 ${sourceArticle}`,
@@ -51,14 +51,8 @@ const mixed: RegulationLimits = {
   engineVersion: 'test',
   metrics: (
     [
-      ['BUILDING_COVERAGE', '60', '70', '제84조제1항제4호', '제59조제4호'],
-      [
-        'FLOOR_AREA_RATIO',
-        '250',
-        '500',
-        '제85조제1항제4호',
-        '제64조제1항제4호',
-      ],
+      ['건폐율', '60', '70', '제84조제1항제4호', '제59조제4호'],
+      ['용적률', '250', '500', '제85조제1항제4호', '제64조제1항제4호'],
     ] as Array<[RegulationLimitMetric, string, string, string, string]>
   ).map(([metric, second, semi, decree, ordinance]) => ({
     metric,
@@ -67,12 +61,12 @@ const mixed: RegulationLimits = {
     maxAreaSqm: null,
     zones: [
       zone('제2종일반주거지역', second, [
-        basis('DECREE', decree, second),
-        basis('ORDINANCE', ordinance, second),
+        basis('시행령', decree, second),
+        basis('조례', ordinance, second),
       ]),
       zone('준주거지역', semi, [
-        basis('DECREE', decree, semi),
-        basis('ORDINANCE', ordinance, semi),
+        basis('시행령', decree, semi),
+        basis('조례', ordinance, semi),
       ]),
     ],
   })),
@@ -120,12 +114,12 @@ describe('toReviewRows', () => {
       ...mixed,
       metrics: [
         {
-          metric: 'BUILDING_COVERAGE',
+          metric: '건폐율',
           status: 'NEEDS_REVIEW',
           limitPercent: null,
           maxAreaSqm: null,
           zones: [
-            zone('제2종일반주거지역', '60', [basis('DECREE', '제84조', '60')], {
+            zone('제2종일반주거지역', '60', [basis('시행령', '제84조', '60')], {
               status: 'NEEDS_REVIEW',
               isReferenceOnly: true,
             }),
@@ -139,7 +133,7 @@ describe('toReviewRows', () => {
     expect(row!.summary).toBe('제2종일반주거지역 : 60% 이하(참고)')
   })
 
-  it('실무자 승인(APPROVED)이 아닌 규칙이 있으면 승인 전으로 표시한다', () => {
+  it('실무자 승인(승인)이 아닌 규칙이 있으면 승인 전으로 표시한다', () => {
     const [row] = toReviewRows({
       ...mixed,
       metrics: [
@@ -147,11 +141,9 @@ describe('toReviewRows', () => {
           ...mixed.metrics[0]!,
           zones: [
             zone('준주거지역', '70', [
-              basis('ORDINANCE', '제59조제6호', '70', 'APPROVED'),
+              basis('조례', '제59조제6호', '70', '승인'),
             ]),
-            zone('중심상업지역', '90', [
-              basis('ORDINANCE', '제59조제7호', '90'),
-            ]),
+            zone('중심상업지역', '90', [basis('조례', '제59조제7호', '90')]),
           ],
         },
       ],

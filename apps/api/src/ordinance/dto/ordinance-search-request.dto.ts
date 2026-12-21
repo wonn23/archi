@@ -18,8 +18,8 @@ import {
 import type {OrdinanceSearchParams} from '@/ordinance/utils/ordinance'
 
 export const ORDINANCE_SEARCH_SCOPES = ['LAW_NAME', 'BODY'] as const
-export const ORDINANCE_STATUSES = ['CURRENT', 'HISTORY'] as const
-export const DEFAULT_ORDINANCE_STATUS = 'CURRENT'
+export const ORDINANCE_STATUSES = ['현행', '연혁'] as const
+export const DEFAULT_ORDINANCE_STATUS = '현행'
 const ORDINANCE_KIND_CODES = Object.keys(ORDINANCE_KINDS) as OrdinanceKindCode[]
 
 export type OrdinanceSearchScope = (typeof ORDINANCE_SEARCH_SCOPES)[number]
@@ -50,16 +50,16 @@ export class OrdinanceSearchRequestDto implements OrdinanceSearchParams {
 
   @ApiPropertyOptional({
     description: `자치법규 상태(법제처 nw)
-    CURRENT: 현행(nw=1)
-    HISTORY: 연혁(nw=2)
-    입력하지 않으면 CURRENT(nw=1)로 조회한다`,
+    현행: 현행(nw=1)
+    연혁: 연혁(nw=2)
+    입력하지 않으면 현행(nw=1)로 조회한다`,
     enum: ORDINANCE_STATUSES,
     default: DEFAULT_ORDINANCE_STATUS,
-    example: 'CURRENT',
+    example: '현행',
   })
   @IsOptional()
   @IsIn(ORDINANCE_STATUSES)
-  status: OrdinanceStatus = 'CURRENT'
+  status: OrdinanceStatus = '현행'
 
   @ApiProperty({description: '검색 결과 페이지', default: 1, example: 1})
   @Type(() => Number)

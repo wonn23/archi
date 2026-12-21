@@ -146,20 +146,20 @@ export default defineOrdinance({
   conditions: [
     {
       zone: '전용공업지역',
-      metric: 'BUILDING_COVERAGE',
-      flag: 'BUILDING_USE',
+      metric: '건폐율',
+      flag: '건축물용도',
       note: '(「산업입지 및 개발에 관한 법률」제2조제8호에 따른 산업단지의 경우에는 80퍼센트 이하를 말한다)',
     },
     {
       zone: '일반공업지역',
-      metric: 'BUILDING_COVERAGE',
-      flag: 'BUILDING_USE',
+      metric: '건폐율',
+      flag: '건축물용도',
       note: '(「산업입지 및 개발에 관한 법률」제2조제8호에 따른 산업단지의 경우는 80퍼센트 이하를 말한다)',
     },
     {
       zone: '준공업지역',
-      metric: 'BUILDING_COVERAGE',
-      flag: 'BUILDING_USE',
+      metric: '건폐율',
+      flag: '건축물용도',
       note: '(공장의 경우에는 70퍼센트 이하, 「산업입지 및 개발에 관한 법률」제2조제8호에 따른 산업단지의 경우는 80퍼센트 이하를 말한다)',
     },
   ],

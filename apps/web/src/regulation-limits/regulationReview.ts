@@ -27,7 +27,7 @@ export interface ReviewRow {
   summary: string
   status: RegulationLimitStatus
   isReferenceOnly: boolean
-  /** 근거 규칙 중 실무자 승인(APPROVED) 전인 것이 있는지 */
+  /** 근거 규칙 중 실무자 승인(승인) 전인 것이 있는지 */
   unapproved: boolean
   reasons: string[]
 }
@@ -41,12 +41,12 @@ export const METRIC: Record<
   RegulationLimitMetric,
   {label: string; area: string; law: ReviewArticle}
 > = {
-  BUILDING_COVERAGE: {
+  건폐율: {
     label: '건폐율',
     area: '건축면적 상한',
     law: {title: LAW_TITLE, article: '제77조', url: lawUrl(77)},
   },
-  FLOOR_AREA_RATIO: {
+  용적률: {
     label: '용적률',
     area: '연면적 상한(용적률 산정용)',
     law: {title: LAW_TITLE, article: '제78조', url: lawUrl(78)},
@@ -68,12 +68,12 @@ const toRow = (
     metric,
     item: `${zoningDistrictName}에서의 ${METRIC[metric].label}`,
     law: METRIC[metric].law,
-    decree: basis.filter((item) => item.authorityLevel === 'DECREE'),
-    ordinance: basis.filter((item) => item.authorityLevel === 'ORDINANCE'),
+    decree: basis.filter((item) => item.authorityLevel === '시행령'),
+    ordinance: basis.filter((item) => item.authorityLevel === '조례'),
     summary: `${zoningDistrictName} : ${zonePercent(zone)}`,
     status,
     isReferenceOnly,
-    unapproved: basis.some((item) => item.verificationStatus !== 'APPROVED'),
+    unapproved: basis.some((item) => item.verificationStatus !== '승인'),
     reasons,
   }
 }

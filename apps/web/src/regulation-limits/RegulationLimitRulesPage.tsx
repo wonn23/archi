@@ -22,6 +22,14 @@ const RegulationLimitRulesPage = () => {
             </div>
           </Link>
           <div className='text-sm text-gray-500'>건폐율·용적률 규칙 테이블</div>
+          <nav className='ml-auto flex gap-4'>
+            <Link
+              to='/building-ordinance-clauses'
+              className='text-sm text-gray-600 hover:text-blue-600'
+            >
+              건축조례 조문
+            </Link>
+          </nav>
         </div>
       </header>
       <main className='mx-auto max-w-7xl px-6 py-8'>

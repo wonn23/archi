@@ -3,25 +3,20 @@ import type {
   RegulationLimitMetric,
   RegulationLimitRuleRow,
 } from '@archi/types'
-import {Table, Typography} from 'antd'
+import {Table} from 'antd'
 import type {ColumnsType} from 'antd/es/table'
 import {uniq} from 'lodash'
 import type {FunctionComponent} from 'react'
+import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
 import {compareArticles} from '@/regulation-limits/articleOrder'
 
 interface RegulationLimitRulesTableProps {
   rules: RegulationLimitRuleRow[]
 }
 
-const METRIC: Record<RegulationLimitMetric, string> = {
-  BUILDING_COVERAGE: '건폐율',
-  FLOOR_AREA_RATIO: '용적률',
-}
-
-const AUTHORITY: Record<RegulationAuthorityLevel, string> = {
-  DECREE: '시행령',
-  ORDINANCE: '조례',
-}
+// DB 저장값이 한글이라 그대로 보여 준다. 필터 목록만 둔다.
+const METRICS: RegulationLimitMetric[] = ['건폐율', '용적률']
+const AUTHORITIES: RegulationAuthorityLevel[] = ['시행령', '조례']
 
 const toFilters = (values: string[]) =>
   uniq(values).map((value) => ({text: value, value}))
@@ -42,8 +37,7 @@ const RegulationLimitRulesTable: FunctionComponent<
       title: '항목',
       dataIndex: 'metric',
       width: 90,
-      render: (metric: RegulationLimitMetric) => METRIC[metric],
-      filters: Object.entries(METRIC).map(([value, text]) => ({text, value})),
+      filters: METRICS.map((value) => ({text: value, value})),
       onFilter: (value, rule) => rule.metric === value,
     },
     {
@@ -58,11 +52,7 @@ const RegulationLimitRulesTable: FunctionComponent<
       title: '구분',
       dataIndex: 'authorityLevel',
       width: 80,
-      render: (level: RegulationAuthorityLevel) => AUTHORITY[level],
-      filters: Object.entries(AUTHORITY).map(([value, text]) => ({
-        text,
-        value,
-      })),
+      filters: AUTHORITIES.map((value) => ({text: value, value})),
       onFilter: (value, rule) => rule.authorityLevel === value,
     },
     {
@@ -90,16 +80,12 @@ const RegulationLimitRulesTable: FunctionComponent<
       width: 240,
       sorter: (a, b) => compareArticles(a.sourceArticle, b.sourceArticle),
       render: (_, rule) => (
-        <div>
-          <Typography.Link
-            href={rule.sourceUrl}
-            target='_blank'
-            rel='noreferrer'
-          >
-            {rule.sourceArticle}
-          </Typography.Link>
-          <div className='text-xs text-gray-500'>{rule.sourceTitle}</div>
-        </div>
+        <LawArticleLink
+          title={rule.sourceTitle}
+          article={rule.sourceArticle}
+          isOrdinance={rule.authorityLevel === '조례'}
+          fallbackUrl={rule.sourceUrl}
+        />
       ),
     },
   ]

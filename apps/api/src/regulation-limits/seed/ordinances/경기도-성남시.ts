@@ -146,14 +146,14 @@ export default defineOrdinance({
   conditions: [
     {
       zone: '제2종일반주거지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'BUILDING_USE',
+      metric: '용적률',
+      flag: '건축물용도',
       note: '(「도시 및 주거환경정비법」 제2조제2호의 정비사업 및 「빈집 및 소규모주택 정비에 관한 특별법」제2조제3호의 소규모주택정비사업으로 건설하고자 하는 「건축법 시행령」별표 1 제2호의 공동주택 중 아파트는 250퍼센트)',
     },
     {
       zone: '제3종일반주거지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'BUILDING_USE',
+      metric: '용적률',
+      flag: '건축물용도',
       note: '(「도시 및 주거환경정비법」제2조제2호의 정비사업으로 건설하고자 하는 「건축법 시행령」별표1 제2호의 공동주택 중 아파트는 300퍼센트)',
     },
   ],
