@@ -147,6 +147,7 @@ import 충청남도아산시 from './충청남도-아산시'
 import 충청남도예산군 from './충청남도-예산군'
 import 충청남도천안시 from './충청남도-천안시'
 import 충청남도청양군 from './충청남도-청양군'
+import 충청남도태안군 from './충청남도-태안군'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -296,4 +297,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   충청남도예산군,
   충청남도천안시,
   충청남도청양군,
+  충청남도태안군,
 ]
