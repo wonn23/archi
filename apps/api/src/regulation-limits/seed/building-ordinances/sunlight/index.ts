@@ -85,6 +85,7 @@ import 경상북도예천군 from './경상북도-예천군'
 import 경상북도울릉군 from './경상북도-울릉군'
 import 경상북도울진군 from './경상북도-울진군'
 import 경상북도의성군 from './경상북도-의성군'
+import 경상북도청도군 from './경상북도-청도군'
 
 export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   강원특별자치도강릉시,
@@ -172,4 +173,5 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   경상북도울릉군,
   경상북도울진군,
   경상북도의성군,
+  경상북도청도군,
 ]
