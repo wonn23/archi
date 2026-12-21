@@ -14,7 +14,7 @@ import {TypeOrmModule} from '@nestjs/typeorm'
           ?.replace(/\\n/g, '\n')
 
         return {
-          type: 'mariadb' as const,
+          type: 'mariadb',
           host: configService.get<string>('DB_HOSTNAME'),
           port: Number(configService.get<string>('DB_PORT')),
           username: configService.get<string>('DB_USERNAME'),
@@ -22,7 +22,7 @@ import {TypeOrmModule} from '@nestjs/typeorm'
           database: configService.get<string>('DB_DATABASE'),
           entities: [__dirname + '/../**/*.entity.{js,ts}'],
           migrations: [__dirname + '/migrations/*.{js,ts}'],
-          synchronize: configService.get<boolean>('DB_SYNC'),
+          synchronize: configService.get<string>('DB_SYNC') === 'true',
           retryAttempts: 5,
           retryDelay: 2000,
           ssl: sslCa ? {ca: sslCa, rejectUnauthorized: true} : undefined,
