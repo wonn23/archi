@@ -10,6 +10,7 @@ import {
 import RegulationReviewTable, {
   RegulationStatusTag,
 } from '@/regulation-limits/components/RegulationReviewTable'
+import NorthSunlightReviewPanel from '@/north-sunlight-review/components/NorthSunlightReviewPanel'
 import {useRegulationLimitsQuery} from '@/regulation-limits/regulationLimits.queries'
 import LandCharacteristicPanel from './LandCharacteristicPanel'
 import LandUseLawPanel from './LandUseLawPanel'
@@ -79,6 +80,12 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
               {(data) => <RegulationReviewTable data={data} />}
             </QueryState>
           ),
+        },
+        {
+          key: 'north-sunlight',
+          label: '정북 일조 높이제한(설계값 판정)',
+          // 주소를 바꾸면 이전 대지의 설계값·판정을 지운다.
+          children: <NorthSunlightReviewPanel key={pnu} pnu={pnu} />,
         },
         {
           key: 'laws',
