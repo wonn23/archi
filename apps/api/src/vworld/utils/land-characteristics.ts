@@ -5,9 +5,7 @@ import {
   VworldResultError,
 } from '@/common/errors/vworld.error'
 import {maxBy} from 'lodash'
-
-export const LAND_CHARACTERISTICS_URL =
-  'https://api.vworld.kr/ned/data/getLandCharacteristics'
+import {LAND_CHARACTERISTICS_URL} from '@/vworld/constants/vworld-url'
 
 /** 한 필지의 연도별 기록과 같은 연도의 갱신 이력을 한 번에 받기 위한 검색건수(API 최대값). */
 const MAX_ROWS = 1000
@@ -19,6 +17,8 @@ interface LandCharacteristicsResponse {
     resultCode?: string
     resultMsg?: string
   }
+  /** 조회 결과가 없으면 landCharacteristicss 대신 이 키로 totalCount: '0'만 온다. */
+  response?: {totalCount?: string}
 }
 
 /** 요청 URL. 인증키가 들어가므로 로그·오류 메시지에 남기지 않는다. */
@@ -27,6 +27,7 @@ export const landCharacteristicsUrl = (
   key: string,
   domain?: string,
 ): string => {
+  const url = LAND_CHARACTERISTICS_URL
   const params = new URLSearchParams({
     key,
     pnu: query.pnu,
@@ -36,14 +37,15 @@ export const landCharacteristicsUrl = (
   })
   if (query.stdrYear) params.set('stdrYear', query.stdrYear)
   if (domain) params.set('domain', domain)
-  return `${LAND_CHARACTERISTICS_URL}?${params}`
+  return `${url}?${params}`
 }
 
 export const parseLandCharacteristics = (
   body: unknown,
 ): LandCharacteristic[] => {
-  const result = (body as LandCharacteristicsResponse | null)
-    ?.landCharacteristicss
+  const response = body as LandCharacteristicsResponse | null
+  if (response?.response?.totalCount === '0') return []
+  const result = response?.landCharacteristicss
   VworldResponseError.assert(result)
   // 오류 응답은 field 없이 resultCode(INCORRECT_KEY 등)·resultMsg만 온다. 조회 결과가 없으면 totalCount가 0이다.
   VworldResultError.assert(

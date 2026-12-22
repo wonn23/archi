@@ -1,4 +1,10 @@
-import type {LandCharacteristic, LandRegister, LandUsePlan} from '@archi/types'
+import type {
+  LandCharacteristic,
+  LandRegister,
+  LandUsePlan,
+  Parcel,
+  ParcelZonings,
+} from '@archi/types'
 import {Controller, Get, Query} from '@nestjs/common'
 import {ApiOkResponse, ApiOperation, ApiTags} from '@nestjs/swagger'
 import {LandCharacteristicDto} from './dto/land-characteristic.dto'
@@ -7,6 +13,8 @@ import {LandRegisterDto} from './dto/land-register.dto'
 import {LandRegistersQueryDto} from './dto/land-registers-query.dto'
 import {LandUsePlanDto} from './dto/land-use-plan.dto'
 import {LandUsePlansQueryDto} from './dto/land-use-plans-query.dto'
+import {ParcelQueryDto} from './dto/parcel-query.dto'
+import {ParcelDto, ParcelZoningsDto} from './dto/parcel-zonings.dto'
 import {VworldService} from './vworld.service'
 
 @ApiTags('토지')
@@ -51,5 +59,29 @@ export class VworldController {
     @Query() dto: LandRegistersQueryDto,
   ): Promise<LandRegister> {
     return this.vworldService.getLandRegister(dto)
+  }
+
+  @Get('/continuous-cadastral-map')
+  @ApiOperation({
+    summary: '필지 경계 조회',
+    description:
+      '브이월드 연속지적도(LP_PA_CBND_BUBUN)에서 PNU로 필지의 지번·주소·지가와 경계(GeoJSON, EPSG:5179 m 좌표)를 가져온다.',
+  })
+  @ApiOkResponse({type: ParcelDto})
+  async getContinuousCadastralMap(
+    @Query() dto: ParcelQueryDto,
+  ): Promise<Parcel> {
+    return this.vworldService.getParcel(dto)
+  }
+
+  @Get('/parcel-zonings')
+  @ApiOperation({
+    summary: '필지·용도지역 경계 조회',
+    description:
+      '필지 경계와, 그 경계 상자에 걸친 도시지역·관리지역·농림지역·자연환경보전지역 구역(브이월드 LT_C_UQ111~114)을 함께 가져온다. 복수용도지역의 면적 비율로 건폐율·용적률을 계산하는 입력이다.',
+  })
+  @ApiOkResponse({type: ParcelZoningsDto})
+  async getParcelZonings(@Query() dto: ParcelQueryDto): Promise<ParcelZonings> {
+    return this.vworldService.getParcelZonings(dto)
   }
 }

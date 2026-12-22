@@ -6,6 +6,24 @@ export type {
   JusoPopupMessage,
 } from './address.ts'
 export type {
+  MixedZoning,
+  MixedZoningBasis,
+  MixedZoningLimit,
+  MixedZoningMethod,
+  MixedZoningPart,
+  ZoningSliver,
+} from './regulation-limit.ts'
+export type {
+  AreaGeometry,
+  Bbox,
+  Parcel,
+  ParcelQuery,
+  ParcelZonings,
+  Position,
+  ZoningArea,
+  ZoningLayer,
+} from './land-geometry.ts'
+export type {
   LandCharacteristic,
   LandCharacteristicsQuery,
   LandRegister,

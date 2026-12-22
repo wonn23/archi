@@ -5,7 +5,9 @@ import type {
 } from '@archi/types'
 import {Alert, Descriptions, Table, Tag, Typography} from 'antd'
 import type {FunctionComponent} from 'react'
+import {roundNumber} from '@/lib/roundNumber'
 import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
+import MixedZoningSection from '@/regulation-limits/components/MixedZoningSection'
 import {
   METRIC,
   metricLimitText,
@@ -95,7 +97,14 @@ const RemarkCell: FunctionComponent<{row: ReviewRow}> = ({row}) => {
 const RegulationReviewTable: FunctionComponent<RegulationReviewTableProps> = ({
   data,
 }) => {
-  const {address, siteAreaSqm, referenceDate, metrics, siteReasons} = data
+  const {
+    address,
+    siteAreaSqm,
+    referenceDate,
+    metrics,
+    siteReasons,
+    mixedZoning,
+  } = data
   const zones = zoneNames(data)
   return (
     <div className='flex flex-col gap-4'>
@@ -123,7 +132,7 @@ const RegulationReviewTable: FunctionComponent<RegulationReviewTableProps> = ({
               ? [
                   {
                     label: METRIC[metric.metric].area,
-                    children: `${metric.maxAreaSqm}㎡`,
+                    children: `${roundNumber(metric.maxAreaSqm)}㎡`,
                   },
                 ]
               : []),
@@ -131,6 +140,7 @@ const RegulationReviewTable: FunctionComponent<RegulationReviewTableProps> = ({
           {label: '법규 기준일', children: referenceDate},
         ]}
       />
+      {mixedZoning && <MixedZoningSection data={mixedZoning} />}
       <Table<ReviewRow>
         size='small'
         bordered

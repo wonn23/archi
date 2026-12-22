@@ -5,9 +5,7 @@ import {
   VworldResponseError,
   VworldResultError,
 } from '@/common/errors/vworld.error'
-
-export const LAND_USE_PLANS_URL =
-  'https://api.vworld.kr/ned/data/getLandUseAttr'
+import {LAND_USE_PLANS_URL} from '@/vworld/constants/vworld-url'
 
 /** 한 필지에 걸린 계획을 한 번에 받기 위한 검색건수(API 최대값). */
 const MAX_ROWS = 1000
@@ -31,6 +29,7 @@ export const landUsePlansUrl = (
   key: string,
   domain?: string,
 ): string => {
+  const url = LAND_USE_PLANS_URL
   const params = new URLSearchParams({
     key,
     pnu: query.pnu,
@@ -40,7 +39,7 @@ export const landUsePlansUrl = (
   })
   if (query.cnflcAt) params.set('cnflcAt', query.cnflcAt)
   if (domain) params.set('domain', domain)
-  return `${LAND_USE_PLANS_URL}?${params}`
+  return `${url}?${params}`
 }
 
 export const parseLandUsePlans = (body: unknown): LandUsePlan[] => {
@@ -56,6 +55,10 @@ export const parseLandUsePlans = (body: unknown): LandUsePlan[] => {
   // 결과가 한 건이면 배열이 아닌 객체로 올 수 있다.
   // 저촉여부(포함 1·저촉 2·접합 3), 지역지구코드, 도면번호 순으로 정렬해 같은 지역지구가 모여 보이게 한다.
   return result.field
-    ? sortBy([result.field].flat(), ['cnflcAt', 'prposAreaDstrcCode', 'manageNo'])
+    ? sortBy([result.field].flat(), [
+        'cnflcAt',
+        'prposAreaDstrcCode',
+        'manageNo',
+      ])
     : []
 }

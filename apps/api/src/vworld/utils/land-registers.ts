@@ -5,8 +5,7 @@ import {
   VworldResultError,
 } from '@/common/errors/vworld.error'
 import {maxBy} from 'lodash'
-
-export const LAND_REGISTERS_URL = 'https://api.vworld.kr/ned/data/ladfrlList'
+import {LAND_REGISTERS_URL} from '@/vworld/constants/vworld-url'
 
 /** 같은 필지의 기록을 한 번에 받기 위한 검색건수(API 최대값). */
 const MAX_ROWS = 1000
@@ -32,6 +31,7 @@ export const landRegistersUrl = (
   key: string,
   domain?: string,
 ): string => {
+  const url = LAND_REGISTERS_URL
   const params = new URLSearchParams({
     key,
     pnu: query.pnu,
@@ -40,7 +40,7 @@ export const landRegistersUrl = (
     pageNo: '1',
   })
   if (domain) params.set('domain', domain)
-  return `${LAND_REGISTERS_URL}?${params}`
+  return `${url}?${params}`
 }
 
 export const parseLandRegisters = (body: unknown): LandRegister[] => {

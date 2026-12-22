@@ -64,6 +64,12 @@ const LIMIT_AFFECTING_PLANS: Array<{pattern: RegExp; reason: string}> = [
  */
 const URBAN_FACILITY_CODE = /^UQ[S-Y]/
 
+/**
+ * 국토계획법 지역지구코드. 이 법의 "…지역"은 용도지역뿐이다.
+ * 도시교통정비지역(UII100)·역사문화환경보존지역(UOC800)처럼 다른 법의 "…지역"은 용도지역이 아니다.
+ */
+const LAND_ACT_CODE = /^UQ/
+
 const GROWTH_MANAGEMENT = /성장관리계획구역/
 
 /** 세분 용도지역의 상위 구분. 세분 용도지역과 함께 오므로 따로 해석하지 않는다. */
@@ -110,9 +116,12 @@ export const toSiteContext = (
   referenceDate: string,
 ): SiteContext => {
   const onSite = plans.filter((plan) => plan.cnflcAt !== '3')
-  const names = uniq([
+  const characteristicZones = [
     characteristic?.prposArea1Nm ?? '',
     characteristic?.prposArea2Nm ?? '',
+  ]
+  const names = uniq([
+    ...characteristicZones,
     ...onSite.map((plan) => plan.prposAreaDstrcCodeNm),
   ]).filter((name) => name.trim() !== '')
   const zoningDistricts = uniq(
@@ -120,7 +129,12 @@ export const toSiteContext = (
   )
 
   const siteReasons: string[] = []
-  const unknownZones = names.filter(
+  const unknownZones = uniq([
+    ...characteristicZones,
+    ...onSite
+      .filter((plan) => LAND_ACT_CODE.test(plan.prposAreaDstrcCode))
+      .map((plan) => plan.prposAreaDstrcCodeNm),
+  ]).filter(
     (name) =>
       /지역$/.test(name) && !toZoningDistrict(name) && !PARENT_ZONES.has(name),
   )
@@ -155,7 +169,8 @@ export const toSiteContext = (
       [plans[0]?.ldCodeNm, characteristic?.ldCodeNm, register?.ldCodeNm]
         .map((name) => name?.trim())
         .find((name) => !!name) ?? null,
-    siteAreaSqm: DECIMAL.test(area) ? area : null,
+    // 대장에 면적이 0으로 적힌 필지는 면적을 모르는 것으로 본다.
+    siteAreaSqm: DECIMAL.test(area) && Number(area) > 0 ? area : null,
     zoningDistricts,
     inGrowthManagementPlanArea: names.some((name) =>
       GROWTH_MANAGEMENT.test(name),
