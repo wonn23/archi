@@ -3,7 +3,7 @@ import {uniq} from 'lodash'
 import {
   type ClauseCondition,
   decimalToFraction,
-  HUMAN_CHECKED_JURISDICTIONS,
+  HUMAN_CHECKED_VERSIONS,
   obligationOf,
 } from './clause'
 import {
@@ -144,18 +144,23 @@ describe('building_ordinance_clause 시드', () => {
     ).toEqual([])
   })
 
-  it('사람이 대조한 관할과 수동 입력만 원문대조이고 나머지 자동 추출은 초안다', () => {
+  it('수동 입력과, 사람이 대조한 버전의 정북 구간·면제만 원문대조다', () => {
     for (const {
       jurisdiction,
+      article,
+      metric,
+      kind,
+      officialId,
       verificationStatus,
       extractedBy,
     } of BUILDING_ORDINANCE_CLAUSE_SEEDS) {
-      const expected =
-        extractedBy === '수동' ||
-        HUMAN_CHECKED_JURISDICTIONS.includes(jurisdiction)
-          ? '원문대조'
-          : '초안'
-      expect(verificationStatus, jurisdiction).toBe(expected)
+      if (extractedBy === '수동') {
+        expect(verificationStatus, jurisdiction).toBe('원문대조')
+      } else if (verificationStatus !== '초안') {
+        expect(HUMAN_CHECKED_VERSIONS[jurisdiction], article).toBe(officialId)
+        expect(metric).toBe('정북일조이격')
+        expect(['한도', '적용제외']).toContain(kind)
+      }
     }
   })
 
@@ -173,15 +178,16 @@ describe('building_ordinance_clause 시드', () => {
     }
   })
 
-  it('레코드를 만들지 못한 관할은 전남광주통합특별시뿐이다', () => {
+  it('모든 관할에 레코드가 있다', () => {
     expect(
       UNRESOLVED_JURISDICTIONS.map(({jurisdiction}) => jurisdiction),
-    ).toEqual(['전남광주통합특별시'])
+    ).toEqual([])
   })
 
-  it('김천시는 제36조제1항 한도 하나만 있고 원문대조다', () => {
+  it('김천시 정북 이격은 제36조제1항 한도 하나만 있고 원문대조다', () => {
     const clauses = BUILDING_ORDINANCE_CLAUSE_SEEDS.filter(
-      ({jurisdiction}) => jurisdiction === '경상북도 김천시',
+      ({jurisdiction, metric}) =>
+        jurisdiction === '경상북도 김천시' && metric === '정북일조이격',
     )
     expect(clauses).toMatchObject([
       {
@@ -210,6 +216,24 @@ describe('building_ordinance_clause 시드', () => {
           {any: [{manual: expect.any(String)}, {manual: expect.any(String)}]},
         ],
       },
+    })
+  })
+})
+
+describe('인접 대지 소유자 합의가 문장 안에 적힌 면제 항', () => {
+  it('층수·높이만으로 면제하지 않고 합의를 사람 확인 조건으로 둔다', () => {
+    const exemption = BUILDING_ORDINANCE_CLAUSE_SEEDS.find(
+      ({jurisdiction, kind, article}) =>
+        jurisdiction === '경기도 수원시' &&
+        kind === '적용제외' &&
+        article === '제41조제5항',
+    )
+    expect(exemption?.condition).toEqual({
+      all: [
+        {fact: 'BUILDING_FLOORS', op: 'LTE', value: '2'},
+        {fact: 'BUILDING_HEIGHT_M', op: 'LTE', value: '8'},
+        {manual: expect.stringContaining('합의한 경우')},
+      ],
     })
   })
 })

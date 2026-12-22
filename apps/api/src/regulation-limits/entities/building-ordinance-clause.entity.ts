@@ -17,7 +17,7 @@ import type {
 @Entity({name: 'building_ordinance_clause'})
 @Index(
   'building_ordinance_clause_version_uq',
-  ['jurisdiction', 'effectiveFrom', 'article', 'metric', 'kind'],
+  ['jurisdiction', 'officialId', 'effectiveFrom', 'article', 'metric', 'kind'],
   {unique: true},
 )
 export class BuildingOrdinanceClause {

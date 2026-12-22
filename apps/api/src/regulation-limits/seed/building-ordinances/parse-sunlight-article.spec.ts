@@ -48,8 +48,7 @@ describe('기준 4곳의 일조 조를 사람이 대조한 값대로 읽는다',
   })
 
   it('가평군 건축 조례 제31조제1항(삭제된 제1호를 건너뜀)과 면제 제31조제4항', () => {
-    const {article, officialId, tiers, exemption, multiFamily} =
-      resolved('경기도 가평군')
+    const {article, officialId, tiers, exemption} = resolved('경기도 가평군')
     expect(officialId).toBe('2124589')
     expect(article).toBe('제31조제1항')
     expect(tiers).toEqual(STANDARD_TIERS)
@@ -59,7 +58,6 @@ describe('기준 4곳의 일조 조를 사람이 대조한 값대로 읽는다',
       maxHeightM: '8',
     })
     expect(exemption?.conditions).toHaveLength(2)
-    expect(multiFamily).toHaveLength(2)
   })
 
   it('강릉시 건축 조례 제39조제1항과 면제 제39조제4항', () => {

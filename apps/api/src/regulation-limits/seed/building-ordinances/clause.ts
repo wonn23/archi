@@ -14,13 +14,7 @@ import type {SunlightRule, SunlightTier} from './sunlight-rule'
  * 위임(다른 계획(지구단위계획 등)에 맡김), 절차, 미구조화(값을 읽지 못한 조문)
  */
 export type ClauseKind =
-  | '한도'
-  | '조건부한도'
-  | '적용제외'
-  | '적용대상'
-  | '위임'
-  | '절차'
-  | '미구조화'
+  '한도' | '조건부한도' | '적용제외' | '적용대상' | '위임' | '절차' | '미구조화'
 
 /** 필수(하여야 한다·적용하지 아니한다), 재량(할 수 있다·적용하지 아니할 수 있다) */
 export type ClauseObligation = '필수' | '재량'
@@ -97,13 +91,31 @@ export interface BuildingOrdinanceClauseSeed {
   note: string | null
 }
 
-/** 사람이 원문과 대조한 관할(자동 추출값을 원문대조로 둔다) */
-export const HUMAN_CHECKED_JURISDICTIONS = [
-  '경상북도 김천시',
-  '경기도 가평군',
-  '강원특별자치도 강릉시',
-  '경상남도 거창군',
-]
+/** 조례 하나에서 읽은 조문 한 건. 관할·조례명·시행일은 조례 단위로 따로 둔다 */
+export type CollectedClause = Pick<
+  BuildingOrdinanceClauseSeed,
+  | 'article'
+  | 'kind'
+  | 'metric'
+  | 'delegatedBy'
+  | 'scope'
+  | 'condition'
+  | 'effect'
+  | 'obligation'
+  | 'sourceText'
+  | 'note'
+>
+
+/**
+ * 사람이 정북 구간·면제 항을 원문과 대조한 조례 버전(자동 추출값을 원문대조로 둔다). 값은 자치법규일련번호다.
+ * 조례가 개정되어 버전이 바뀌면 다시 대조할 때까지 초안이 된다
+ */
+export const HUMAN_CHECKED_VERSIONS: Record<string, string> = {
+  '경상북도 김천시': '2098025',
+  '경기도 가평군': '2124589',
+  '강원특별자치도 강릉시': '2071113',
+  '경상남도 거창군': '2069885',
+}
 
 /** '법 제61조제1항' → '건축법 제61조제1항', '영 제86조제1항' → '건축법 시행령 제86조제1항' */
 export const toFullProvision = (provision: string) =>
@@ -131,6 +143,9 @@ export const decimalToFraction = (decimal: string) => {
   return `${numerator / divisor}/${denominator / divisor}`
 }
 
+/** 면제 항 문장 안에 적힌, 사람이 확인할 조건 */
+const INLINE_CONDITION = /합의|동의|접하|접한|맞벽|부속건축물/
+
 const CIRCLED_ONE = '①'.charCodeAt(0)
 
 /** 일조 규칙 원문(구간 항 + 면제 항)에서 면제 항 원문을 떼어 낸다 */
@@ -147,7 +162,7 @@ const splitExemptionText = (rule: SunlightRule) => {
       }
 }
 
-/** 수집한 일조 규칙 하나를 한도(정북 구간)·적용제외(법 제61조제4항 면제) 레코드로 바꾼다 */
+/** 수집한 일조 규칙 하나를 한도(정북 구간)·적용제외(법 제61조제4항 면제)와 나머지 항의 레코드로 바꾼다 */
 export const sunlightClauses = (
   rule: SunlightRule,
 ): BuildingOrdinanceClauseSeed[] => {
@@ -173,9 +188,10 @@ export const sunlightClauses = (
     effectiveTo: null,
     metric: '정북일조이격',
     sourceUrl,
-    verificationStatus: HUMAN_CHECKED_JURISDICTIONS.includes(jurisdiction)
-      ? ('원문대조' as const)
-      : ('초안' as const),
+    verificationStatus:
+      HUMAN_CHECKED_VERSIONS[jurisdiction] === officialId
+        ? ('원문대조' as const)
+        : ('초안' as const),
     extractedBy: 'AI' as const,
   }
   const zones = zonesIn(limitText)
@@ -204,7 +220,13 @@ export const sunlightClauses = (
         .filter(Boolean)
         .join(' / ') || null,
   }
-  if (!exemption) return [limit]
+  const others = rule.clauses.map((clause): BuildingOrdinanceClauseSeed => ({
+    ...common,
+    ...clause,
+    citesRepealedProvision:
+      clause.delegatedBy.includes('건축법 시행령 제86조제1항'),
+  }))
+  if (!exemption) return [limit, ...others]
   const {maxFloors, maxHeightM, conditions} = exemption
   const text = exemptionText ?? ''
   // 'N층 이하로서 높이가 N미터 이하'를 함께 읽은 경우만 사실 조건으로 쓴다.
@@ -231,6 +253,10 @@ export const sunlightClauses = (
             ? {all: conditions.map((manual) => ({manual}))}
             : {any: conditions.map((manual) => ({manual}))},
         ]
+      : []),
+    // '… 소유자와 합의한 경우'가 호가 아니라 문장 안에 있는 곳(수원 등)은 층수·높이만으로 면제하지 않는다
+    ...(sized && conditions.length === 0 && INLINE_CONDITION.test(text)
+      ? [{manual: text}]
       : []),
   ]
   const exemptionCited = citedIn(stripAnnotations(text)).map(toFullProvision)
@@ -261,5 +287,6 @@ export const sunlightClauses = (
       sourceText: text,
       note: notes.length > 0 ? notes.join(' / ') : null,
     },
+    ...others,
   ]
 }

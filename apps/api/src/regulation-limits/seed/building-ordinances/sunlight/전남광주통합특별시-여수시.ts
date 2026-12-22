@@ -37,7 +37,7 @@ export default defineSunlightRule({
         "단층 부속건축물로서 연면적의 합계가 10제곱미터 이하인 것(높이 3미터 이하인 것으로 한정한다)"
       ]
     },
-    "multiFamily": [],
+    "clauses": [],
     "citedProvisions": [
       "영 제86조제1항"
     ],

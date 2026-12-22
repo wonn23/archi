@@ -29,7 +29,7 @@ export default defineSunlightRule({
       }
     ],
     "exemption": null,
-    "multiFamily": [],
+    "clauses": [],
     "citedProvisions": [
       "영 제86조제1항"
     ],

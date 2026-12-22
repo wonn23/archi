@@ -38,7 +38,7 @@ export default defineSunlightRule({
         "담장과 연면적 10제곱미터 이하의 부속건축물"
       ]
     },
-    "multiFamily": [],
+    "clauses": [],
     "citedProvisions": [
       "영 제86조제1항"
     ],

@@ -34,9 +34,7 @@ export default defineSunlightRule({
       "maxHeightM": "8",
       "conditions": []
     },
-    "multiFamily": [
-      "② 영 제86조제3항 각 호 외의 부분 단서에 따른 다세대주택의 경우 영 제86조제3항제1호에도 불구하고 채광을 위한 창문 등이 있는 벽면에서 직각방향으로 인접대지 경계선까지의 수평거리는 1미터 이상으로 한다."
-    ],
+    "clauses": [],
     "citedProvisions": [
       "법 제61조제1항"
     ],
