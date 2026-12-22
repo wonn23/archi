@@ -3,8 +3,8 @@ import {type FunctionComponent, useState} from 'react'
 import {findLandUsePath, LAND_USE_OPTIONS} from '@/land/landUseCategories'
 
 interface LandUseActivitySelectProps {
-  value: string
-  onChange: (landUseNm: string) => void
+  value?: string
+  onChange?: (landUseNm: string) => void
   disabled?: boolean
 }
 
@@ -16,12 +16,12 @@ const LandUseActivitySelect: FunctionComponent<LandUseActivitySelectProps> = ({
 }) => {
   // 같은 이름이 여러 분류에 있어(휴게음식점 등) 고른 위치를 따로 기억한다.
   const [path, setPath] = useState<string[] | undefined>(
-    () => findLandUsePath(value) ?? undefined,
+    () => findLandUsePath(value ?? '') ?? undefined,
   )
 
   return (
     <Cascader
-      className='w-full'
+      style={{width: '100%'}}
       size='large'
       disabled={disabled}
       options={LAND_USE_OPTIONS}
@@ -35,7 +35,7 @@ const LandUseActivitySelect: FunctionComponent<LandUseActivitySelectProps> = ({
       onChange={(selected) => {
         const next = selected as string[]
         setPath(next)
-        onChange(next[next.length - 1])
+        onChange?.(next[next.length - 1])
       }}
       placeholder='용도 선택(예: 공동주택 > 아파트)'
     />
