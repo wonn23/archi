@@ -1,23 +1,14 @@
 import type {NorthSunlightReview, NorthSunlightReviewQuery} from '@archi/types'
 import {Injectable} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
-import {NotFound} from 'fejl'
 import {In, Not, Repository} from 'typeorm'
+import {nullIfNotFound} from '@/common/utils/null-if-not-found'
+import {seoulToday} from '@/common/utils/seoul-today'
 import {BuildingOrdinanceClause} from '@/regulation-limits/entities/building-ordinance-clause.entity'
 import {jurisdictionCandidates} from '@/regulation-limits/utils/rules'
 import {toSiteContext} from '@/regulation-limits/utils/site-context'
 import {VworldService} from '@/vworld/vworld.service'
 import {reviewNorthSunlight} from './utils/review-north-sunlight'
-
-/** 오늘 날짜(한국 시간, YYYY-MM-DD) */
-const seoulToday = (): string =>
-  new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Seoul'}).format(new Date())
-
-/** 찾는 기록이 없으면 null. 연결 오류 등 다른 오류는 그대로 던진다. */
-const nullIfNotFound = (error: unknown): null => {
-  if (error instanceof NotFound) return null
-  throw error
-}
 
 @Injectable()
 export class NorthSunlightReviewService {
