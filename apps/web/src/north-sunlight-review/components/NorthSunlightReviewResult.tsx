@@ -118,7 +118,7 @@ const NorthSunlightReviewResult: FunctionComponent<{
     notices,
   } = data
   return (
-    <div className='flex flex-col gap-3'>
+    <div className='flex flex-col gap-3 mt-4'>
       <Descriptions
         size='small'
         bordered

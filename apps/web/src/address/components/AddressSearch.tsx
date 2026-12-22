@@ -5,7 +5,7 @@ import {FunctionComponent, useRef, useState} from 'react'
 interface AddressSearchProps {
   /** 입력 중인 검색어 또는 고른 주소. */
   value?: string
-  onChange: (keyword: string) => void
+  onChange?: (keyword: string) => void
   onSearch: (keyword: string) => void
   recentKeywords: string[]
   onRemoveKeyword: (keyword: string) => void
