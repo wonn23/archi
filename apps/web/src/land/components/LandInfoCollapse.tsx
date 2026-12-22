@@ -49,8 +49,6 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
 
   return (
     <Collapse
-      // 주소를 고르면 층수·높이 관련 조문을 바로 보여 준다.
-      defaultActiveKey={['height']}
       items={[
         {
           key: 'characteristic',
@@ -69,6 +67,44 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
           children: (
             <QueryState query={plans} isEmpty={(data) => data.length === 0}>
               {(data) => <LandUsePlanPanel data={data} />}
+            </QueryState>
+          ),
+        },
+        {
+          key: 'laws',
+          label: '토지이용규제 법령정보',
+          extra: <QueryStatusTag query={laws} count={laws.data?.length} />,
+          children: (
+            <QueryState
+              query={laws}
+              waiting={regulationWaiting}
+              isEmpty={(data) => data.length === 0}
+            >
+              {(data) => <LandUseLawPanel data={data} />}
+            </QueryState>
+          ),
+        },
+        {
+          key: 'regulations',
+          label: '토지이용규제 행위제한정보',
+          extra: (
+            <QueryStatusTag
+              query={regulations}
+              // 카드로 보이는 지역지구 수와 맞춘다.
+              count={
+                regulations.data?.filter((item) => item.acts.length > 0).length
+              }
+            />
+          ),
+          children: (
+            <QueryState
+              query={regulations}
+              waiting={
+                landUseNm ? regulationWaiting : '용도를 선택하면 조회합니다'
+              }
+              isEmpty={(data) => data.length === 0}
+            >
+              {(data) => <LandUseRegulationPanel data={data} />}
             </QueryState>
           ),
         },
@@ -109,44 +145,6 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
           label: '정북 일조 높이제한(설계값 판정)',
           // 주소를 바꾸면 이전 대지의 설계값·판정을 지운다.
           children: <NorthSunlightReviewPanel key={pnu} pnu={pnu} />,
-        },
-        {
-          key: 'laws',
-          label: '토지이용규제 법령정보',
-          extra: <QueryStatusTag query={laws} count={laws.data?.length} />,
-          children: (
-            <QueryState
-              query={laws}
-              waiting={regulationWaiting}
-              isEmpty={(data) => data.length === 0}
-            >
-              {(data) => <LandUseLawPanel data={data} />}
-            </QueryState>
-          ),
-        },
-        {
-          key: 'regulations',
-          label: '토지이용규제 행위제한정보',
-          extra: (
-            <QueryStatusTag
-              query={regulations}
-              // 카드로 보이는 지역지구 수와 맞춘다.
-              count={
-                regulations.data?.filter((item) => item.acts.length > 0).length
-              }
-            />
-          ),
-          children: (
-            <QueryState
-              query={regulations}
-              waiting={
-                landUseNm ? regulationWaiting : '용도를 선택하면 조회합니다'
-              }
-              isEmpty={(data) => data.length === 0}
-            >
-              {(data) => <LandUseRegulationPanel data={data} />}
-            </QueryState>
-          ),
         },
       ]}
     />
