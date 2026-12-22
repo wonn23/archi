@@ -20,6 +20,8 @@ import {
   toDate,
   toDetailPath,
 } from '@/common/utils/open-law-response'
+import {ordinanceSourceUrl} from '@/common/utils/law-source-url'
+import type {OrdinanceSummary} from '@archi/types'
 import type {Ordinance} from '@/ordinance/entities/ordinance.entity'
 import {isNil, isPlainObject, omitBy} from 'lodash'
 
@@ -143,13 +145,14 @@ export interface OrdinanceDetailParams {
 export const toOrdinanceDetailUrl = (
   params: OrdinanceDetailParams,
   key: string,
+  type: 'JSON' | 'XML' = 'JSON',
 ) => {
   const {ordinanceId, ordinanceSerialNo} = params
   const query = omitBy(
     {
       OC: key,
       target: 'ordin',
-      type: 'JSON',
+      type,
       ID: ordinanceId,
       MST: ordinanceSerialNo,
     },
@@ -236,4 +239,19 @@ export const toOrdinanceEntity = (
   promulgationDate: toDate(item.공포일자),
   effectiveDate: toDate(item.시행일자),
   detailPath: toDetailPath(item.자치법규상세링크),
+})
+
+// 응답 한 건을 검색 결과로 바꾼다. 상세링크에는 인증키(OC)가 들어 있어 싣지 않는다
+export const toOrdinanceSummary = (
+  item: OrdinanceSearchItem,
+): OrdinanceSummary => ({
+  ordinanceSerialNo: item.자치법규일련번호,
+  name: item.자치법규명,
+  kindName: item.자치법규종류,
+  localGovernmentName: item.지자체기관명,
+  promulgationNo: item.공포번호,
+  revisionType: item.제개정구분명,
+  promulgationDate: toDate(item.공포일자),
+  effectiveDate: toDate(item.시행일자),
+  sourceUrl: ordinanceSourceUrl(item.자치법규일련번호),
 })

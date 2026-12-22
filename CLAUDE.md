@@ -15,7 +15,7 @@ ARCHI는 건축사가 클라이언트로부터 건축 의뢰를 받았을 때 �
 ## 기술 스택
 
 - 공통: TypeScript, pnpm + Turborepo
-- api: NestJS(Fastify), class-validator, fejl, Swagger, lodash, fast-xml-parser(공공데이터포털 XML 응답), decimal.js(건폐율·용적률 등 법규 수치 10진 계산), polygon-clipping(필지·용도지역 도형 교차 면적)
+- api: NestJS(Fastify), class-validator, fejl, Swagger, lodash, fast-xml-parser(공공데이터포털·법제처 XML 응답), decimal.js(건폐율·용적률 등 법규 수치 10진 계산), polygon-clipping(필지·용도지역 도형 교차 면적)
   - DB: MariaDB, TypeORM(`@nestjs/typeorm`, 드라이버 `mysql2`)
 - web: React, React Router, Vite, antd, lodash, write-excel-file(Excel 내려받기)
   - 스타일: 컴포넌트는 antd, 레이아웃·간격은 tailwindcss

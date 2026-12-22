@@ -2,6 +2,7 @@ import type {FunctionComponent} from 'react'
 import {NavLink} from 'react-router'
 
 const MENUS = [
+  {to: '/legal-search', label: '법규 검색'},
   {to: '/regulation-limit-rules', label: '건폐율·용적률 조례'},
   {to: '/building-ordinance-clauses', label: '일조권 조례'},
   {to: '/parking-requirement-rules', label: '주차장 조례'},

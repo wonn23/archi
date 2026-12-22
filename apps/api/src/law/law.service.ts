@@ -1,4 +1,4 @@
-import type {LawDetail, LawSyncResult} from '@archi/types'
+import type {LawDetail, LawSyncResult, LegalDocument} from '@archi/types'
 import {LawConfigError, LawConnectionError} from '@/common/errors/law.error'
 import {fetchJson} from '@/common/http/fetch-json'
 import {Law} from '@/law/entities/laws.entity'
@@ -14,6 +14,7 @@ import {
   toLawEntity,
   toLawSearchPage,
 } from '@/law/utils/law'
+import {toLawDocument} from '@/law/utils/law-document'
 import {LAW_SYNC_TARGETS} from '@/law/utils/law-sync-targets'
 import {Injectable} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
@@ -39,6 +40,15 @@ export class LawService {
     return toLawDetail(
       await fetchJson(lawDetailUrl(params, this.authKey()), LawConnectionError),
     )
+  }
+
+  // 화면에 보여 줄 수 있게 정리한 법령 본문
+  async getDocument(
+    lawSerialNo: string,
+    effectiveDate: string,
+  ): Promise<LegalDocument> {
+    const detail = await this.getDetail({lawSerialNo, effectiveDate})
+    return toLawDocument(detail, lawSerialNo)
   }
 
   private authKey(): string {

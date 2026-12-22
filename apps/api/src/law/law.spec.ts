@@ -13,6 +13,7 @@ import {
   toLawEntity,
   toLawSearchPage,
   toLawStatusParam,
+  toLawSummary,
 } from './utils/law'
 
 describe('toLawStatusParam', () => {
@@ -126,6 +127,29 @@ describe('lawSearchUrl', () => {
       display: '100',
       nw: '2,3',
     })
+  })
+})
+
+describe('법령 검색 범위와 결과', () => {
+  it('본문 검색이면 search=2로 조회한다', () => {
+    const {searchParams} = new URL(
+      lawSearchUrl(
+        {keyword: '일조', searchScope: 'BODY', currentPage: 1, pageSize: 20},
+        'KEY',
+      ),
+    )
+    expect(searchParams.get('search')).toBe('2')
+  })
+
+  it('검색 결과에 인증키가 든 상세링크를 싣지 않는다', () => {
+    const summary = toLawSummary(ITEM)
+    expect(summary).toMatchObject({
+      lawSerialNo: '286805',
+      effectiveDate: '2027-06-17',
+      sourceUrl:
+        'https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=286805&efYd=20270617',
+    })
+    expect(JSON.stringify(summary)).not.toContain('KEY')
   })
 })
 

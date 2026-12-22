@@ -1,10 +1,19 @@
-import type {LawDetail, LawSyncResult} from '@archi/types'
+import type {
+  LawDetail,
+  LawSummary,
+  LawSyncResult,
+  LegalDocument,
+  LegalSearchResult,
+} from '@archi/types'
 import {Controller, Get, Post, Query} from '@nestjs/common'
 import {ApiOkResponse, ApiOperation, ApiTags} from '@nestjs/swagger'
 import {LawSearchRequestDto} from '@/law/dto/law-search-request.dto'
 import {LawDetailDto} from '@/law/dto/law-detail.dto'
+import {LegalDocumentDto} from '@/common/dto/legal-document.dto'
+import {LawDocumentRequestDto} from '@/law/dto/law-document-request.dto'
+import {LawSearchResultDto} from '@/law/dto/law-search-result.dto'
 import {LawSyncResultDto} from '@/law/dto/law-sync-result.dto'
-import {type LawSearchItem} from '@/law/utils/law'
+import {toLawSummary} from '@/law/utils/law'
 import {LawService} from './law.service'
 
 @ApiTags('법령')
@@ -16,13 +25,26 @@ export class LawController {
   @ApiOperation({
     summary: '현행법령(시행일) 목록 조회',
     description:
-      '법제처 현행법령(시행일) 목록을 검색어로 조회한다. 법령 시점(statuses)을 주지 않으면 시행예정·현행 버전을 조회하며, 같은 법령도 버전(법령일련번호·시행일자)마다 한 건씩 나온다. 본문은 GET /laws/detail로 조회한다.',
+      '법제처 현행법령(시행일) 목록을 법령명이나 본문(searchScope)에서 검색어로 조회한다. 법령 시점(statuses)을 주지 않으면 시행예정·현행 버전을 조회하며, 같은 법령도 버전(법령일련번호·시행일자)마다 한 건씩 나온다. 본문은 GET /laws/document로 조회한다.',
   })
+  @ApiOkResponse({type: LawSearchResultDto})
   async getLawList(
     @Query() dto: LawSearchRequestDto,
-  ): Promise<LawSearchItem[]> {
-    const {items} = await this.lawService.search(dto)
-    return items
+  ): Promise<LegalSearchResult<LawSummary>> {
+    const {totalCount, items} = await this.lawService.search(dto)
+    return {totalCount, items: items.map(toLawSummary)}
+  }
+
+  @Get('document')
+  @ApiOperation({
+    summary: '화면용 법령 본문 조회',
+    description:
+      '법령 본문을 조문·별표·부칙으로 정리해 돌려준다. 법령 목록(GET /laws)의 법령일련번호와 시행일자를 그대로 넣는다.',
+  })
+  @ApiOkResponse({type: LegalDocumentDto})
+  getLawDocument(@Query() dto: LawDocumentRequestDto): Promise<LegalDocument> {
+    const {lawSerialNo, effectiveDate} = dto
+    return this.lawService.getDocument(lawSerialNo, effectiveDate)
   }
 
   @Get('detail')

@@ -11,6 +11,7 @@ import {
   toOrdinanceEntity,
   toOrdinanceSearchPage,
   toOrdinanceSearchUrl,
+  toOrdinanceSummary,
 } from '@/ordinance/utils/ordinance'
 
 const item = (
@@ -168,6 +169,18 @@ describe('toOrdinanceDetail', () => {
     expect(() => toOrdinanceDetail({result: '실패', msg: '확인'})).toThrow(
       LawResultError,
     )
+  })
+})
+
+describe('toOrdinanceSummary', () => {
+  it('검색 결과에 인증키가 든 상세링크를 싣지 않는다', () => {
+    const summary = toOrdinanceSummary(item())
+    expect(summary).toMatchObject({
+      ordinanceSerialNo: '1817427',
+      effectiveDate: '2023-06-08',
+      sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1817427',
+    })
+    expect(JSON.stringify(summary)).not.toContain('KEY')
   })
 })
 
