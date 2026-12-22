@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "seed:regulation-limits": "nest build && node dist/regulation-limits/seed/seed-regulation-limits.js",
     "seed:building-ordinance-clauses": "nest build && node dist/regulation-limits/seed/seed-building-ordinance-clauses.js",
+    "seed:parking-requirements": "nest build && node dist/parking-requirements/seed/seed-parking-requirements.js",
     "typeorm": "typeorm -d dist/database/typeorm-cli.config.js",
     "migration:create": "typeorm migration:create ./src/database/migrations/${NAME}",
     "migration:generate": "nest build && npm run typeorm -- migration:generate -p ./src/database/migrations/${NAME}",
@@ -39,6 +40,7 @@
     "mysql2": "^3.26.6",
     "nestjs-pino": "^5.3.2",
     "pino-http": "^11.0.0",
+    "polygon-clipping": "^0.15.7",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "typeorm": "^1.1.4"

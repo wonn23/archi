@@ -7,12 +7,14 @@ import {
 import {
   DEFAULT_LAW_STATUSES,
   LAW_STATUSES,
+  type LawSearchScope,
   type LawStatus,
 } from '@/law/dto/law-search-request.dto'
 import {
   LAW_OPEN_DATA_SEARCH_URL,
   LAW_OPEN_DATA_SERVICE_URL,
 } from '@/common/constants/law-api-urls'
+import {lawSourceUrl} from '@/common/utils/law-source-url'
 import {toDateRange} from '@/common/utils/date-range'
 import {
   assertNotHtml,
@@ -22,7 +24,7 @@ import {
 } from '@/common/utils/open-law-response'
 import type {LawSort} from '@/common/constants/law-sorts'
 import type {Law} from '@/law/entities/laws.entity'
-import type {LawDetail} from '@archi/types'
+import type {LawDetail, LawSummary} from '@archi/types'
 
 // 목록 조회 한 번에 받을 수 있는 최대 건수
 export const LAW_SEARCH_MAX_PAGE_SIZE = 100
@@ -32,6 +34,12 @@ export const LAW_STATUS_CODES: Record<LawStatus, string> = {
   연혁: '1',
   시행예정: '2',
   현행: '3',
+}
+
+// 법제처 목록 조회 API의 search 코드
+export const LAW_SEARCH_SCOPE_CODES: Record<LawSearchScope, string> = {
+  LAW_NAME: '1',
+  BODY: '2',
 }
 
 // 법령 시점을 nw 값("2,3")으로 바꾼다. 비어 있으면 시행예정·현행으로 조회한다
@@ -88,8 +96,37 @@ export const toLawEntity = (
   }
 }
 
+// 응답 한 건을 검색 결과로 바꾼다. 상세링크에는 인증키(OC)가 들어 있어 싣지 않는다
+export const toLawSummary = (item: LawSearchItem): LawSummary => {
+  const {
+    lawSerialNo,
+    name,
+    status,
+    kindName,
+    ministryName,
+    promulgationNo,
+    revisionType,
+    promulgationDate,
+    effectiveDate,
+  } = toLawEntity(item)
+  return {
+    lawSerialNo,
+    name,
+    status,
+    kindName,
+    ministryName,
+    promulgationNo,
+    revisionType,
+    promulgationDate,
+    effectiveDate,
+    sourceUrl: lawSourceUrl(lawSerialNo, item.시행일자),
+  }
+}
+
 export interface LawSearchParams {
   keyword: string
+  // 없으면 법령명으로 찾는다
+  searchScope?: LawSearchScope
   currentPage: number
   pageSize: number
   statuses?: LawStatus[]
@@ -110,6 +147,7 @@ export interface LawSearchPage {
 export const lawSearchUrl = (params: LawSearchParams, key: string) => {
   const {
     keyword,
+    searchScope = 'LAW_NAME',
     statuses,
     lawId,
     pageSize,
@@ -125,7 +163,7 @@ export const lawSearchUrl = (params: LawSearchParams, key: string) => {
       OC: key,
       target: 'eflaw',
       type: 'JSON',
-      search: '1',
+      search: LAW_SEARCH_SCOPE_CODES[searchScope],
       query: keyword,
       nw: toLawStatusParam(statuses),
       LID: lawId,

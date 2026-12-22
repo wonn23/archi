@@ -4,7 +4,7 @@ import {parseDevPermits} from './utils/dev-permits'
 import {eumUrl, toEumDocument} from './utils/eum'
 import {parseLandUseNames} from './utils/land-use-names'
 import {parseLaws} from './utils/laws'
-import {parseNotices} from './utils/notices'
+import {noticesParams, parseNotices} from './utils/notices'
 import {parseRegulations, regulationsParams} from './utils/regulations'
 import {parseZones} from './utils/zones'
 
@@ -178,6 +178,18 @@ describe('regulationsParams', () => {
       ucodeList: 'UQA122,UOA110',
       lunCds: '02035,1',
     })
+  })
+})
+
+describe('noticesParams', () => {
+  const base = {areaCd: '26290', startDt: '20240101', endDt: '20241231'}
+
+  it('쪽 번호를 pageNo로 보낸다', () => {
+    expect(noticesParams({...base, pageNo: 2})).toEqual({...base, pageNo: '2'})
+  })
+
+  it('쪽 번호가 없으면 1쪽을 조회한다', () => {
+    expect(noticesParams(base)).toEqual({...base, pageNo: '1'})
   })
 })
 

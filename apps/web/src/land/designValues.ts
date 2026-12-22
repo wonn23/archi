@@ -1,0 +1,87 @@
+/** 주소 검색 카드에서 넣는 설계값과, 그 값으로 만드는 조회 요청. */
+import type {
+  NorthSunlightReviewQuery,
+  ParkingRequirementQuery,
+} from '@archi/types'
+import {round} from 'lodash'
+
+export interface DesignValues {
+  /** 토지이용행위명이자 건축물 용도 */
+  landUseNm: string
+  groundFloors?: number | null
+  basementFloors?: number | null
+  grossFloorArea?: number | null
+  /** 연면적 가운데 주차를 위한 시설의 바닥면적. 비우면 0으로 본다. */
+  parkingFloorArea?: number | null
+  farExcludedGroundArea?: number | null
+  siteArea?: number | null
+  buildingHeight?: number | null
+  northBoundaryDistance?: number | null
+}
+
+/** 시설면적 = 연면적 − 주차장 면적(주차장법 시행령 별표 1 비고). 연면적이 없으면 null */
+export const facilityArea = (values: DesignValues): number | null => {
+  const {grossFloorArea, parkingFloorArea} = values
+  if (!grossFloorArea) return null
+  // 소수 뺄셈의 오차를 api가 받는 넷째 자리에서 없앤다.
+  return round(grossFloorArea - (parkingFloorArea ?? 0), 4)
+}
+
+/** 행위제한정보를 조회하려면 더 필요한 입력값 */
+export const regulationMissing = ({landUseNm}: DesignValues): string[] =>
+  landUseNm ? [] : ['용도']
+
+/** 주차대수를 산정하려면 더 필요한 입력값 */
+export const parkingMissing = (values: DesignValues): string[] => {
+  const area = facilityArea(values)
+  return [
+    values.landUseNm ? null : '용도',
+    area === null ? '연면적' : null,
+    area !== null && area <= 0 ? '연면적보다 작은 주차장 면적' : null,
+  ].filter((name) => name !== null)
+}
+
+export const toParkingQuery = (
+  pnu: string | null,
+  values: DesignValues,
+): ParkingRequirementQuery | null =>
+  pnu && parkingMissing(values).length === 0
+    ? {
+        pnu,
+        buildingUse: values.landUseNm,
+        facilityAreaSqm: String(facilityArea(values)),
+      }
+    : null
+
+/** 정북 일조를 판정하려면 더 필요한 입력값 */
+export const northSunlightMissing = (values: DesignValues): string[] => {
+  const {buildingHeight, northBoundaryDistance} = values
+  return [
+    buildingHeight ? null : '건물 높이',
+    // 0m(경계에 붙임)도 유효한 값이다.
+    northBoundaryDistance == null ? '정북 경계까지 거리' : null,
+  ].filter((name) => name !== null)
+}
+
+/** 더 필요한 입력값을 알리는 문장. 모두 있으면 undefined */
+export const missingText = (missing: string[]): string | undefined =>
+  missing.length > 0
+    ? `위 카드에 다음 값을 입력하세요: ${missing.join(', ')}`
+    : undefined
+
+export const toNorthSunlightQuery = (
+  pnu: string | null,
+  values: DesignValues,
+): NorthSunlightReviewQuery | null => {
+  if (!pnu || northSunlightMissing(values).length > 0) return null
+  const {buildingHeight, northBoundaryDistance, groundFloors, landUseNm} =
+    values
+  return {
+    pnu,
+    buildingHeightM: String(buildingHeight),
+    northBoundaryDistanceM: String(northBoundaryDistance),
+    ...(groundFloors ? {floors: String(groundFloors)} : {}),
+    // '공동주택'만으로는 아파트인지 알 수 없어 용도 단서를 따지지 않게 넘기지 않는다.
+    ...(landUseNm && landUseNm !== '공동주택' ? {buildingUse: landUseNm} : {}),
+  }
+}

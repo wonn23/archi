@@ -2,7 +2,7 @@ import type {NorthSunlightReview, NorthSunlightReviewQuery} from '@archi/types'
 import {useQuery} from '@tanstack/react-query'
 import {getApi} from '@/lib/api'
 
-/** 설계값으로 정북 일조 높이제한 적합 여부를 판정한다. 설계값을 넣고 판정을 누른 뒤에만 조회한다. */
+/** 설계값으로 정북 일조 높이제한 적합 여부를 판정한다. 입력 카드에 높이와 거리가 있을 때만 조회한다. */
 export const useNorthSunlightReviewQuery = (
   query: NorthSunlightReviewQuery | null,
 ) => {

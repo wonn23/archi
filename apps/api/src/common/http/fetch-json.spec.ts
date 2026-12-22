@@ -36,7 +36,7 @@ afterEach(() => {
 
 describe('fetchJson', () => {
   it('정상 응답이면 JSON 본문을 돌려준다', async () => {
-    stubFetch(async () => ({ok: true, status: 200, text: async () => '{"a":1}'}))
+    stubFetch(async () => new Response('{"a":1}'))
 
     await expect(fetchJson(URL_WITH_KEY, JusoConnectionError)).resolves.toEqual(
       {a: 1},
@@ -71,11 +71,7 @@ describe('fetchJson', () => {
   })
 
   it('호출할 때 타임아웃 신호를 함께 넘긴다', async () => {
-    const fetchMock = vi.fn(async () => ({
-      ok: true,
-      status: 200,
-      text: async () => '{}',
-    }))
+    const fetchMock = vi.fn(async () => new Response('{}'))
     vi.stubGlobal('fetch', fetchMock)
 
     await fetchJson(URL_WITH_KEY, JusoConnectionError)
@@ -107,14 +103,42 @@ describe('fetchJson', () => {
   })
 
   it('본문이 JSON이 아니면 원문 문자열을 돌려준다', async () => {
-    stubFetch(async () => ({
-      ok: true,
-      status: 200,
-      text: async () => '<html><h2>미신청된 접근입니다.</h2></html>',
-    }))
+    stubFetch(
+      async () => new Response('<html><h2>미신청된 접근입니다.</h2></html>'),
+    )
 
     await expect(fetchJson(URL_WITH_KEY, JusoConnectionError)).resolves.toBe(
       '<html><h2>미신청된 접근입니다.</h2></html>',
     )
   })
+
+  it('응답 헤더의 charset이 EUC-KR이면 한글을 EUC-KR로 읽는다', async () => {
+    const euckrHangul = new Uint8Array([0xc7, 0xd1, 0xb1, 0xdb]) // '한글'
+    stubFetch(
+      async () =>
+        new Response(euckrHangul, {
+          headers: {'content-type': 'text/xml;charset=euc-kr'},
+        }),
+    )
+
+    await expect(fetchJson(URL_WITH_KEY, JusoConnectionError)).resolves.toBe(
+      '한글',
+    )
+  })
+
+  it.each(['application/json', 'application/json;charset=없는이름'])(
+    'charset이 없거나 모르는 이름이면 UTF-8로 읽는다(%s)',
+    async (contentType) => {
+      stubFetch(async () => ({
+        ok: true,
+        status: 200,
+        headers: {get: () => contentType},
+        arrayBuffer: async () => new TextEncoder().encode('{"a":"한글"}'),
+      }))
+
+      await expect(
+        fetchJson(URL_WITH_KEY, JusoConnectionError),
+      ).resolves.toEqual({a: '한글'})
+    },
+  )
 })

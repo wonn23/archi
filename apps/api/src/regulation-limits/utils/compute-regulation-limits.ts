@@ -9,6 +9,7 @@ import type {
   RegulationLimitStatus,
   RegulationMetricLimit,
   RegulationZoneLimit,
+  ZoningSliver,
 } from '@archi/types'
 import Decimal from 'decimal.js'
 import {
@@ -16,14 +17,24 @@ import {
   type RegulationLimitRuleData,
   type RuleConditionFlag,
 } from './rules'
+import {
+  checkCoverage,
+  toMixedZoning,
+  zoningMismatchReason,
+} from './mixed-zoning'
 import type {SiteContext} from './site-context'
+import {
+  SLIVER_LIMIT_PERCENT,
+  SLIVER_LIMIT_SQM,
+  type ParcelZoningParts,
+} from './zoning-parts'
 
-export const ENGINE_VERSION = 'regulation-limits/1.0.0'
+export const ENGINE_VERSION = 'regulation-limits/1.1.0'
 
-const METRICS: RegulationLimitMetric[] = [
-  '건폐율',
-  '용적률',
-]
+/** 필지·용도지역 도형의 교차 면적, 또는 도형을 가져오지 못한 사유. */
+export type ZoningGeometry = ParcelZoningParts | {failureReason: string}
+
+const METRICS: RegulationLimitMetric[] = ['건폐율', '용적률']
 
 const SEVERITY: Record<RegulationLimitStatus, number> = {
   CONFIRMED: 0,
@@ -167,18 +178,66 @@ const zoneLimit = (
     : result('CONFIRMED', limit, [])
 }
 
+/**
+ * 도형으로 찾은 용도지역이 토지특성·토지이용계획과 다르거나, 하나뿐인 용도지역이 필지를 다 덮지 못하면 그 사유. 대지 전체를 검토필요로 만든다.
+ * 둘 이상이면 비거나 겹친 면적은 mixedZoning이 적는다.
+ */
+const mismatchReasons = (
+  site: SiteContext,
+  geometry: ZoningGeometry | null,
+): string[] => {
+  if (!geometry || 'failureReason' in geometry) return []
+  const mismatch = zoningMismatchReason(
+    geometry.parts.map((part) => part.zoningDistrictName),
+    site.zoningDistricts,
+  )
+  const coverage =
+    geometry.parts.length === 1 ? checkCoverage(geometry).reason : null
+  return [mismatch, coverage].filter((reason) => reason !== null)
+}
+
+const sliversOf = (geometry: ZoningGeometry | null): ZoningSliver[] =>
+  geometry && !('failureReason' in geometry)
+    ? geometry.slivers.map(({zoningDistrictName, geometryAreaSqm}) => ({
+        zoningDistrictName,
+        // 조각은 0.01㎡보다 작을 수 있어 부분 면적보다 자세히 적는다.
+        geometryAreaSqm: geometryAreaSqm.toDecimalPlaces(4).toString(),
+      }))
+    : []
+
+/**
+ * 도형 조회 실패와 판정에서 뺀 조각. 사유로 적기만 하고 상태는 바꾸지 않는다.
+ * 도형 없이 내던 기존 결과를 그대로 주고, 경계 오차 때문에 확정된 한도가 검토필요로 바뀌지 않게 하기 위함이다.
+ * 뺀 용도지역이 토지특성·토지이용계획에는 있으면 mismatchReasons가 검토필요로 만든다.
+ */
+const geometryNotes = (geometry: ZoningGeometry | null): string[] => {
+  if (geometry && 'failureReason' in geometry) return [geometry.failureReason]
+  const slivers = sliversOf(geometry)
+  if (slivers.length === 0) return []
+  const list = slivers
+    .map((part) => `${part.zoningDistrictName} ${part.geometryAreaSqm}㎡`)
+    .join(', ')
+  return [
+    `제외한 조각: ${list}. ${SLIVER_LIMIT_SQM}㎡ 미만이면서 필지의 ${SLIVER_LIMIT_PERCENT}% 미만이라 도형 경계 오차로 보고 용도지역 판정에서 뺐습니다.`,
+  ]
+}
+
+/** geometry가 없으면(null) 복수용도지역 면적을 따지지 않는다. */
 export const computeRegulationLimits = (
   site: SiteContext,
   rules: RegulationLimitRuleData[],
+  geometry: ZoningGeometry | null = null,
 ): RegulationLimits => {
-  const siteReasons =
+  const reasons = [...site.siteReasons, ...mismatchReasons(site, geometry)]
+  const statusReasons =
     site.zoningDistricts.length === 0
-      ? ['대지에 걸린 용도지역을 찾지 못했습니다.', ...site.siteReasons]
-      : site.siteReasons
+      ? ['대지에 걸린 용도지역을 찾지 못했습니다.', ...reasons]
+      : reasons
+  const siteReasons = [...statusReasons, ...geometryNotes(geometry)]
   const siteStatus: RegulationLimitStatus =
     site.zoningDistricts.length === 0
       ? 'UNDETERMINABLE'
-      : siteReasons.length > 0
+      : statusReasons.length > 0
         ? 'NEEDS_REVIEW'
         : 'CONFIRMED'
 
@@ -201,6 +260,16 @@ export const computeRegulationLimits = (
     return {metric, status, limitPercent, maxAreaSqm, zones}
   })
 
+  const mixedZoning =
+    geometry && !('failureReason' in geometry)
+      ? toMixedZoning({
+          geometry,
+          registerAreaSqm: site.siteAreaSqm,
+          limitOf: (metric, zoningDistrictName) =>
+            zoneLimit(metric, zoningDistrictName, site, rules),
+        })
+      : null
+
   return {
     pnu: site.pnu,
     address: site.address,
@@ -209,6 +278,8 @@ export const computeRegulationLimits = (
     siteAreaSqm: site.siteAreaSqm,
     metrics,
     siteReasons,
+    mixedZoning,
+    slivers: sliversOf(geometry),
     engineVersion: ENGINE_VERSION,
   }
 }

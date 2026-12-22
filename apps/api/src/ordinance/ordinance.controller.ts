@@ -1,7 +1,15 @@
+import type {
+  LegalDocument,
+  LegalSearchResult,
+  OrdinanceSummary,
+} from '@archi/types'
+import {LegalDocumentDto} from '@/common/dto/legal-document.dto'
+import {OrdinanceDocumentRequestDto} from '@/ordinance/dto/ordinance-document-request.dto'
+import {OrdinanceSearchResultDto} from '@/ordinance/dto/ordinance-search-result.dto'
 import {OrdinanceSearchRequestDto} from '@/ordinance/dto/ordinance-search-request.dto'
 import {Controller, Get, Query} from '@nestjs/common'
-import {ApiOperation, ApiTags} from '@nestjs/swagger'
-import type {OrdinanceSearchItem} from '@/ordinance/utils/ordinance'
+import {ApiOkResponse, ApiOperation, ApiTags} from '@nestjs/swagger'
+import {toOrdinanceSummary} from '@/ordinance/utils/ordinance'
 import {OrdinanceService} from './ordinance.service'
 import {OrdinanceDetailDto} from '@/ordinance/dto/ordinance-detail.dto'
 
@@ -13,12 +21,29 @@ export class OrdinanceController {
   @Get()
   @ApiOperation({
     summary: '자치 법규 목록 조회',
+    description:
+      '법제처 자치법규 목록을 자치법규명이나 본문(searchScope)에서 검색어로 조회한다. 본문은 GET /ordinances/document로 조회한다.',
   })
+  @ApiOkResponse({type: OrdinanceSearchResultDto})
   async getOrdinanceList(
     @Query() dto: OrdinanceSearchRequestDto,
-  ): Promise<OrdinanceSearchItem[]> {
-    const {items} = await this.ordinance.search(dto)
-    return items
+  ): Promise<LegalSearchResult<OrdinanceSummary>> {
+    const {totalCount, items} = await this.ordinance.search(dto)
+    return {totalCount, items: items.map(toOrdinanceSummary)}
+  }
+
+  @Get('document')
+  @ApiOperation({
+    summary: '화면용 자치법규 본문 조회',
+    description:
+      '자치법규 본문을 조문·별표·부칙으로 정리해 돌려준다. 자치법규 목록(GET /ordinances)의 자치법규일련번호를 그대로 넣는다.',
+  })
+  @ApiOkResponse({type: LegalDocumentDto})
+  getOrdinanceDocument(
+    @Query() dto: OrdinanceDocumentRequestDto,
+  ): Promise<LegalDocument> {
+    const {ordinanceSerialNo} = dto
+    return this.ordinance.getDocument(ordinanceSerialNo)
   }
 
   @Get('detail')

@@ -10,11 +10,13 @@ import {DatabaseModule} from '@/database/database.module'
 import {GlobalExceptionFilter} from '@/common/errors/global-exception.filter'
 import {HeightRegulationsModule} from '@/height-regulations/height-regulations.module'
 import {RegulationLimitsModule} from '@/regulation-limits/regulation-limits.module'
+import {ParkingRequirementsModule} from '@/parking-requirements/parking-requirements.module'
 import {VworldModule} from '@/vworld/vworld.module'
 import {AppController} from './app.controller'
 import {LawModule} from '@/law/law.module'
 import {NorthSunlightReviewModule} from '@/north-sunlight-review/north-sunlight-review.module'
 import {OrdinanceModule} from './ordinance/ordinance.module'
+import {InterpretationModule} from '@/interpretation/interpretation.module'
 import {EumModule} from '@/eum/eum.module'
 
 @Module({
@@ -48,8 +50,10 @@ import {EumModule} from '@/eum/eum.module'
     RegulationLimitsModule,
     HeightRegulationsModule,
     NorthSunlightReviewModule,
+    ParkingRequirementsModule,
     LawModule,
     OrdinanceModule,
+    InterpretationModule,
     EumModule,
   ],
   controllers: [AppController],

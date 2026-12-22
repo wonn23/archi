@@ -551,10 +551,29 @@ describe('toSiteContext', () => {
     ])
   })
 
-  it('면적이 숫자가 아니면 null로 둔다', () => {
-    expect(
-      toSiteContext(KIMCHEON_PNU, [], null, register(''), '2026-12-17')
-        .siteAreaSqm,
-    ).toBeNull()
+  it('다른 법의 "…지역"은 해석하지 못한 용도지역으로 보지 않는다', () => {
+    const context = toSiteContext(
+      KIMCHEON_PNU,
+      [
+        plan('제1종일반주거지역', 'UQA121'),
+        plan('도시교통정비지역', 'UII100'),
+        plan('역사문화환경보존지역', 'UOC800'),
+      ],
+      null,
+      null,
+      '2026-12-17',
+    )
+    expect(context.zoningDistricts).toEqual(['제1종일반주거지역'])
+    expect(context.siteReasons).toEqual([])
   })
+
+  it.each(['', '0', '0.00'])(
+    '토지대장 면적이 %j이면 모르는 것으로 보고 null로 둔다',
+    (area) => {
+      expect(
+        toSiteContext(KIMCHEON_PNU, [], null, register(area), '2026-12-17')
+          .siteAreaSqm,
+      ).toBeNull()
+    },
+  )
 })

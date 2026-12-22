@@ -6,6 +6,24 @@ export type {
   JusoPopupMessage,
 } from './address.ts'
 export type {
+  MixedZoning,
+  MixedZoningBasis,
+  MixedZoningLimit,
+  MixedZoningMethod,
+  MixedZoningPart,
+  ZoningSliver,
+} from './regulation-limit.ts'
+export type {
+  AreaGeometry,
+  Bbox,
+  Parcel,
+  ParcelQuery,
+  ParcelZonings,
+  Position,
+  ZoningArea,
+  ZoningLayer,
+} from './land-geometry.ts'
+export type {
   LandCharacteristic,
   LandCharacteristicsQuery,
   LandRegister,
@@ -72,3 +90,25 @@ export type {
   HeightRegulations,
   HeightRegulationsQuery,
 } from './height-regulation.ts'
+export type {
+  ParkingRequirement,
+  ParkingRequirementEvidence,
+  ParkingRequirementQuery,
+  ParkingRequirementRuleRow,
+  ParkingRequirementRules,
+  ParkingRequirementStatus,
+  UncollectedParkingOrdinance,
+} from './parking-requirement.ts'
+export type {
+  InterpretationDocument,
+  InterpretationSummary,
+  LawSummary,
+  LegalAnnex,
+  LegalAnnexFile,
+  LegalArticle,
+  LegalBlock,
+  LegalDocument,
+  LegalSearchResult,
+  LegalSupplement,
+  OrdinanceSummary,
+} from './legal-document.ts'
