@@ -100,6 +100,7 @@ import 세종특별자치시 from './세종특별자치시'
 import 울산광역시 from './울산광역시'
 import 울산광역시울주군 from './울산광역시-울주군'
 import 인천광역시 from './인천광역시'
+import 인천광역시강화군 from './인천광역시-강화군'
 import 전남광주통합특별시 from './전남광주통합특별시'
 import 전남광주통합특별시강진군 from './전남광주통합특별시-강진군'
 import 전남광주통합특별시고흥군 from './전남광주통합특별시-고흥군'
@@ -266,6 +267,7 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   울산광역시,
   울산광역시울주군,
   인천광역시,
+  인천광역시강화군,
   전남광주통합특별시,
   전남광주통합특별시강진군,
   전남광주통합특별시고흥군,
