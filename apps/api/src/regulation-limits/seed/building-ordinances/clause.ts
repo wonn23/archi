@@ -223,6 +223,8 @@ export const sunlightClauses = (
   const others = rule.clauses.map((clause): BuildingOrdinanceClauseSeed => ({
     ...common,
     ...clause,
+      // 사람이 대조한 것은 정북 구간·면제 항뿐이다
+      verificationStatus: '초안' as const,
     citesRepealedProvision:
       clause.delegatedBy.includes('건축법 시행령 제86조제1항'),
   }))
