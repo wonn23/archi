@@ -37,7 +37,68 @@ export default defineSunlightRule({
         "정북방향으로 접하고 있는 대지의 소유자와 합의한 경우"
       ]
     },
-    "clauses": [],
+    "clauses": [
+      {
+        "article": "제31조제2항",
+        "kind": "한도",
+        "metric": "채광창이격",
+        "delegatedBy": [
+          "건축법 시행령 제86조제3항"
+        ],
+        "scope": {
+          "buildingUses": [
+            "다세대주택"
+          ]
+        },
+        "condition": null,
+        "effect": {
+          "minDistanceM": "2"
+        },
+        "obligation": "필수",
+        "sourceText": "② 영 제86조제3항에 따른 다세대주택의 경우에는 채광을 위한 창문 등이 있는 벽면에서부터 직각 방향으로 인접 대지경계선까지의 수평거리 2미터 이상을 띄어 건축하여야 한다.<개정 2014.4.18.><개정 2017.9.25.>",
+        "note": null
+      },
+      {
+        "article": "제31조제5항제1호",
+        "kind": "한도",
+        "metric": "인동거리",
+        "delegatedBy": [
+          "건축법 시행령 제86조제3항"
+        ],
+        "scope": null,
+        "condition": null,
+        "effect": {
+          "baseBuilding": "SELF",
+          "heightRatio": "7/10",
+          "urbanHousingHeightRatio": "2/5",
+          "minDistanceM": null
+        },
+        "obligation": "필수",
+        "sourceText": "영 제86조제3항제2호에 따라 공동주택은 다음 각 호의 기준에 적합하게 거리 이상을 띄어 건축하여야 한다.\n채광을 위한 창문 등이 있는 벽면으로부터 직각 방향으로 건축물 각 부분 높이의 0.7배(도시형 생활주택의 경우에는 0.4배) 이상",
+        "note": null
+      },
+      {
+        "article": "제31조제5항제2호",
+        "kind": "조건부한도",
+        "metric": "인동거리",
+        "delegatedBy": [
+          "건축법 시행령 제86조제3항"
+        ],
+        "scope": null,
+        "condition": {
+          "manual": "서로 마주보는 건축물 중 높은 건축물(두 동의 축이 시계방향으로 정동에서 정서 방향)의 주된 개구부가 낮은 건축물을 향하는 경우"
+        },
+        "effect": {
+          "baseBuilding": "LOWER",
+          "heightRatio": "7/10",
+          "urbanHousingHeightRatio": "2/5",
+          "minDistanceM": "10"
+        },
+        "obligation": "필수",
+        "sourceText": "영 제86조제3항제2호에 따라 공동주택은 다음 각 호의 기준에 적합하게 거리 이상을 띄어 건축하여야 한다.\n제1호에도 불구하고 서로 마주보는 건축물 중 높은 건축물(높은 건축물을 중심으로 마주보는 두 동의 축이 시계방향으로 정동에서 정서 방향인 경우만 해당한다)의 주된 개구부(거실과 주된 침실이 있는 부분의 개구부를 말한다)의 방향이 낮은 건축물을 향하는 경우에는 10미터 이상으로서 낮은 건축물 각 부분의 높이의 0.7배(도시형 생활주택의 경우에는 0.4배) 이상",
+        "note": null
+      }
+    ],
     "citedProvisions": [
       "영 제86조제1항"
     ],
