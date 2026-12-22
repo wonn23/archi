@@ -187,14 +187,14 @@ export default defineOrdinance({
   conditions: [
     {
       zone: '준공업지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'BUILDING_USE',
+      metric: '용적률',
+      flag: '건축물용도',
       note: '(아파트는 300퍼센트 이하로 한다.)',
     },
     {
       zone: '계획관리지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'GROWTH_MANAGEMENT_PLAN_AREA',
+      metric: '용적률',
+      flag: '성장관리계획구역',
       note: '(성장관리계획 수립지역은 125퍼센트 이하)',
     },
   ],

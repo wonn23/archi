@@ -16,8 +16,8 @@ import {LAW_SORTS, LawSort} from '@/common/constants/law-sorts'
 import type {LawSearchParams} from '@/law/utils/law'
 
 export const LAW_SEARCH_SCOPES = ['LAW_NAME', 'BODY'] as const
-export const LAW_STATUSES = ['HISTORY', 'SCHEDULED', 'CURRENT'] as const
-export const DEFAULT_LAW_STATUSES: LawStatus[] = ['SCHEDULED', 'CURRENT']
+export const LAW_STATUSES = ['연혁', '시행예정', '현행'] as const
+export const DEFAULT_LAW_STATUSES: LawStatus[] = ['시행예정', '현행']
 
 export type LawSearchScope = (typeof LAW_SEARCH_SCOPES)[number]
 export type LawStatus = (typeof LAW_STATUSES)[number]
@@ -54,14 +54,14 @@ export class LawSearchRequestDto implements LawSearchParams {
 
   @ApiPropertyOptional({
     description: `법령 시점(법제처 nw, 여러 개 가능, 쉼표로 구분)
-    HISTORY: 연혁(nw=1)
-    SCHEDULED: 시행예정(nw=2)
-    CURRENT: 현행(nw=3)
-    입력하지 않으면 SCHEDULED, CURRENT(nw=2,3)로 조회한다`,
+    연혁: 연혁(nw=1)
+    시행예정: 시행예정(nw=2)
+    현행: 현행(nw=3)
+    입력하지 않으면 시행예정, 현행(nw=2,3)로 조회한다`,
     enum: LAW_STATUSES,
     isArray: true,
     default: DEFAULT_LAW_STATUSES,
-    example: ['SCHEDULED', 'CURRENT'],
+    example: ['시행예정', '현행'],
   })
   @IsOptional()
   @Transform(toArray)

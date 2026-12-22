@@ -21,8 +21,8 @@ import type {SiteContext} from './site-context'
 export const ENGINE_VERSION = 'regulation-limits/1.0.0'
 
 const METRICS: RegulationLimitMetric[] = [
-  'BUILDING_COVERAGE',
-  'FLOOR_AREA_RATIO',
+  '건폐율',
+  '용적률',
 ]
 
 const SEVERITY: Record<RegulationLimitStatus, number> = {
@@ -62,27 +62,27 @@ const CONDITIONS: Record<
     reason: (rule: RegulationLimitRuleData) => string
   }
 > = {
-  GROWTH_MANAGEMENT_PLAN_AREA: {
+  성장관리계획구역: {
     applies: (site) => site.inGrowthManagementPlanArea,
     reason: (rule) =>
       `성장관리계획구역에 해당합니다. ${rule.sourceArticle} 단서(${rule.conditionNote})와 성장관리계획을 확인해야 합니다.`,
   },
-  SEOUL_DOWNTOWN: {
+  서울도심: {
     applies: () => null,
     reason: (rule) =>
       `서울도심 여부를 대지 정보로 판별하지 못했습니다. ${rule.sourceArticle} 단서(${rule.conditionNote})에 해당하는지 확인해야 합니다.`,
   },
-  BUILDING_USE: {
+  건축물용도: {
     applies: () => null,
     reason: (rule) =>
       `건축물 용도에 따라 수치가 달라집니다. ${rule.sourceArticle} 단서(${rule.conditionNote})를 설계안 용도로 확인해야 합니다.`,
   },
-  SITE_AREA: {
+  대지면적: {
     applies: () => null,
     reason: (rule) =>
       `대지면적에 따라 수치가 달라집니다. ${rule.sourceArticle} 단서(${rule.conditionNote})를 확인해야 합니다.`,
   },
-  SEJONG_RELEASED_AREA: {
+  세종해제지역: {
     applies: () => null,
     reason: (rule) =>
       `행정중심복합도시 해제지역 여부를 대지 정보로 판별하지 못했습니다. ${rule.sourceArticle} 단서(${rule.conditionNote})에 해당하는지 확인해야 합니다.`,
@@ -102,8 +102,8 @@ const zoneLimit = (
     address: site.address,
     referenceDate: site.referenceDate,
   })
-  const decrees = found.filter((rule) => rule.authorityLevel === 'DECREE')
-  const ordinances = found.filter((rule) => rule.authorityLevel === 'ORDINANCE')
+  const decrees = found.filter((rule) => rule.authorityLevel === '시행령')
+  const ordinances = found.filter((rule) => rule.authorityLevel === '조례')
   const basis = [...decrees, ...ordinances].map(toBasis)
   const result = (
     status: RegulationLimitStatus,

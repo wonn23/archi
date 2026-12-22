@@ -1,4 +1,5 @@
 import type {
+  BuildingOrdinanceClauseRow,
   RegulationLimitRuleRow,
   RegulationLimits,
   RegulationLimitsQuery,
@@ -27,6 +28,17 @@ export const useRegulationLimitRulesQuery = () => {
     queryKey: ['regulation-limit-rules'],
     queryFn: () =>
       getApi<RegulationLimitRuleRow[]>('/api/regulation-limit-rules'),
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+  })
+}
+
+/** 일조권 조례 테이블 전체. 화면에서 걸러 보므로 한 번에 받는다. */
+export const useBuildingOrdinanceClausesQuery = () => {
+  return useQuery({
+    queryKey: ['building-ordinance-clauses'],
+    queryFn: () =>
+      getApi<BuildingOrdinanceClauseRow[]>('/api/building-ordinance-clauses'),
     staleTime: 5 * 60 * 1000,
     retry: false,
   })

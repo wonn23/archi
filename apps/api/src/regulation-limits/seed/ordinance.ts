@@ -41,7 +41,7 @@ export const ordinanceRules = (
       (item) => item.zone === zone && item.metric === metric,
     )
   const common = {
-    authorityLevel: 'ORDINANCE' as const,
+    authorityLevel: '조례' as const,
     jurisdiction: ordinance.jurisdiction,
     minPercent: null,
     sourceTitle: ordinance.title,
@@ -56,13 +56,13 @@ export const ordinanceRules = (
       (
         [
           [
-            'BUILDING_COVERAGE',
+            '건폐율',
             coverage,
             coverageText,
             ordinance.coverageArticle,
           ],
           [
-            'FLOOR_AREA_RATIO',
+            '용적률',
             floorArea,
             floorAreaText,
             ordinance.floorAreaArticle,

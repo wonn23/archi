@@ -187,14 +187,14 @@ export default defineOrdinance({
   conditions: [
     {
       zone: '계획관리지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'GROWTH_MANAGEMENT_PLAN_AREA',
+      metric: '용적률',
+      flag: '성장관리계획구역',
       note: '(다만 법제75조의3제3항에 따라 성장관리계획구역 내 계획관리지역에서는 125퍼센트 이하)',
     },
     {
       zone: '계획관리지역',
-      metric: 'BUILDING_COVERAGE',
-      flag: 'BUILDING_USE',
+      metric: '건폐율',
+      flag: '건축물용도',
       note: '제55조제4항: 계획관리지역의 기존 공장·창고시설·연구소(2003년 1월 1일 이전 준공, 기존 부지 증축, 군계획위원회 심의) 건폐율 50퍼센트 이하',
     },
   ],

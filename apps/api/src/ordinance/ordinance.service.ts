@@ -60,7 +60,7 @@ export class OrdinanceService {
     // 법제처 서버에 부담을 주지 않도록 한 대상씩 차례로 조회한다
     for (const target of targets) {
       const entities = (await this.searchAll(target)).map((item) =>
-        toOrdinanceEntity(item, 'CURRENT'),
+        toOrdinanceEntity(item, '현행'),
       )
       if (entities.length > 0) {
         // 같은 자치법규일련번호가 이미 있으면 갱신하고, 새 버전은 새 행으로 넣는다
@@ -79,7 +79,7 @@ export class OrdinanceService {
     for (let page = 1; ; page++) {
       const result = await this.search({
         searchScope: 'LAW_NAME',
-        status: 'CURRENT',
+        status: '현행',
         sort: 'lasc',
         ...target,
         currentPage: page,

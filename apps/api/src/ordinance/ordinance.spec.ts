@@ -37,7 +37,7 @@ describe('toOrdinanceSearchUrl', () => {
   const base = {
     keyword: '도시',
     searchScope: 'LAW_NAME',
-    status: 'CURRENT',
+    status: '현행',
     currentPage: 2,
     pageSize: 100,
     sort: 'lasc',
@@ -173,10 +173,10 @@ describe('toOrdinanceDetail', () => {
 
 describe('toOrdinanceEntity', () => {
   it('응답 한 건을 엔티티 값으로 바꾼다', () => {
-    expect(toOrdinanceEntity(item(), 'CURRENT')).toEqual({
+    expect(toOrdinanceEntity(item(), '현행')).toEqual({
       ordinanceId: '2063275',
       ordinanceSerialNo: '1817427',
-      status: 'CURRENT',
+      status: '현행',
       name: '부산광역시 사상구 도시계획 조례',
       fieldName: '제5장 맑은도시',
       kindName: '조례',
@@ -193,10 +193,10 @@ describe('toOrdinanceEntity', () => {
 
   it('빈 분야명은 null로 저장한다', () => {
     expect(
-      toOrdinanceEntity(item({자치법규분야명: ' '}), 'HISTORY'),
+      toOrdinanceEntity(item({자치법규분야명: ' '}), '연혁'),
     ).toMatchObject({
       fieldName: null,
-      status: 'HISTORY',
+      status: '연혁',
     })
   })
 })

@@ -115,20 +115,20 @@ export default defineOrdinance({
   conditions: [
     {
       zone: '일반공업지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'BUILDING_USE',
+      metric: '용적률',
+      flag: '건축물용도',
       note: '(「건축법 시행령」 별표 1 제17호의 공장 및 「산업집적활성화 및 공장설립에 관한 법률」 제2조제13호에 따른 지식산업센터의 경우에는 350퍼센트 이하로 한다)',
     },
     {
       zone: '준공업지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'BUILDING_USE',
+      metric: '용적률',
+      flag: '건축물용도',
       note: '(「건축법 시행령」 별표 1 제17호의 공장 및 「산업집적활성화 및 공장설립에 관한 법률」 제2조제13호에 따른 지식산업센터의 경우에는 400퍼센트 이하, 「건축법 시행령」별표 1 제2호가목의 아파트의 경우에는 250퍼센트 이하로 한다)',
     },
     {
       zone: '자연녹지지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'BUILDING_USE',
+      metric: '용적률',
+      flag: '건축물용도',
       note: '(학교는 100퍼센트 이하로 한다)',
     },
   ],

@@ -8,5 +8,6 @@ import {OrdinanceService} from './ordinance.service'
   imports: [TypeOrmModule.forFeature([Ordinance])],
   controllers: [OrdinanceController],
   providers: [OrdinanceService],
+  exports: [OrdinanceService],
 })
 export class OrdinanceModule {}

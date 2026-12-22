@@ -73,12 +73,20 @@ const LandReviewPage = () => {
             </div>
             <div className='text-xs text-gray-500'>대지·건축 법규 검토</div>
           </div>
-          <Link
-            to='/regulation-limit-rules'
-            className='ml-auto text-sm text-gray-600 hover:text-blue-600'
-          >
-            건폐율·용적률 규칙
-          </Link>
+          <nav className='ml-auto flex gap-4'>
+            <Link
+              to='/regulation-limit-rules'
+              className='text-sm text-gray-600 hover:text-blue-600'
+            >
+              건폐율·용적률 조례
+            </Link>
+            <Link
+              to='/building-ordinance-clauses'
+              className='text-sm text-gray-600 hover:text-blue-600'
+            >
+              일조권 조례
+            </Link>
+          </nav>
         </div>
       </header>
 
@@ -106,14 +114,13 @@ const LandReviewPage = () => {
               <Flex vertical>
                 <div>
                   <div className='text-base font-semibold text-gray-900'>
-                    용도 검색
+                    용도 선택
                   </div>
                   <div className='text-sm text-gray-500'>
                     <p className='text-red-500'>
                       주소를 선택한 후 검색할 수 있습니다.
                     </p>
-                    토지이용규제 행위제한대지 용도에 맞는 값을 입력해주세요.
-                    정확한 토지이용행위명을 검색합니다.
+                    토지이용규제 행위제한을 조회할 용도를 목록에서 선택해주세요.
                   </div>
                 </div>
                 <LandUseActivitySelect

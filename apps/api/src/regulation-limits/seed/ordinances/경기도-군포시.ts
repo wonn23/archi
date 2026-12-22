@@ -148,14 +148,14 @@ export default defineOrdinance({
   conditions: [
     {
       zone: '제2종일반주거지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'BUILDING_USE',
+      metric: '용적률',
+      flag: '건축물용도',
       note: '다만, 「도시 및 주거환경정비법」의 주택재건축사업은 250퍼센트 이하',
     },
     {
       zone: '준공업지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'BUILDING_USE',
+      metric: '용적률',
+      flag: '건축물용도',
       note: '다만, 지구단위계획을 수립하는 경우 또는 「산업입지 및 개발에 관한 법률」 제2조제8호에 따른 산업단지로 지정된 구역 안에서 지식산업센터를 설치(전체 연면적 중 지식산업센터 면적이 70퍼센트 이상의 경우를 말한다)하는 경우에는 400퍼센트 이하로 한다',
     },
   ],

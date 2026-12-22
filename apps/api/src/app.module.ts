@@ -8,11 +8,14 @@ import {JusoModule} from '@/juso/juso.module'
 import {DataGoModule} from '@/data-go/data-go.module'
 import {DatabaseModule} from '@/database/database.module'
 import {GlobalExceptionFilter} from '@/common/errors/global-exception.filter'
+import {HeightRegulationsModule} from '@/height-regulations/height-regulations.module'
 import {RegulationLimitsModule} from '@/regulation-limits/regulation-limits.module'
 import {VworldModule} from '@/vworld/vworld.module'
 import {AppController} from './app.controller'
 import {LawModule} from '@/law/law.module'
+import {NorthSunlightReviewModule} from '@/north-sunlight-review/north-sunlight-review.module'
 import {OrdinanceModule} from './ordinance/ordinance.module'
+import {EumModule} from '@/eum/eum.module'
 
 @Module({
   imports: [
@@ -43,8 +46,11 @@ import {OrdinanceModule} from './ordinance/ordinance.module'
     VworldModule,
     DataGoModule,
     RegulationLimitsModule,
+    HeightRegulationsModule,
+    NorthSunlightReviewModule,
     LawModule,
     OrdinanceModule,
+    EumModule,
   ],
   controllers: [AppController],
   providers: [{provide: APP_FILTER, useClass: GlobalExceptionFilter}],

@@ -5,6 +5,7 @@ import type {
 } from '@archi/types'
 import {Alert, Descriptions, Table, Tag, Typography} from 'antd'
 import type {FunctionComponent} from 'react'
+import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
 import {
   METRIC,
   metricLimitText,
@@ -39,14 +40,12 @@ const ArticleCell: FunctionComponent<{basis: RegulationLimitBasis[]}> = ({
     <div className='flex flex-col gap-1'>
       {basis.map((item) => (
         <div key={item.ruleId}>
-          <Typography.Link
-            href={item.sourceUrl}
-            target='_blank'
-            rel='noreferrer'
-          >
-            {item.sourceArticle}
-          </Typography.Link>
-          <div className='text-xs text-gray-500'>{item.sourceTitle}</div>
+          <LawArticleLink
+            title={item.sourceTitle}
+            article={item.sourceArticle}
+            isOrdinance={item.authorityLevel === '조례'}
+            fallbackUrl={item.sourceUrl}
+          />
         </div>
       ))}
     </div>
@@ -61,7 +60,7 @@ const ContentCell: FunctionComponent<{row: ReviewRow}> = ({row}) => {
       <span className='font-semibold'>∙ {summary}</span>
       {[...decree, ...ordinance].map((item) => (
         <Typography.Text key={item.ruleId} type='secondary' className='text-xs'>
-          [{item.authorityLevel === 'DECREE' ? '시행령' : '조례'}]{' '}
+          [{item.authorityLevel === '시행령' ? '시행령' : '조례'}]{' '}
           {item.sourceText} ({item.effectiveFrom} 시행)
         </Typography.Text>
       ))}
@@ -142,16 +141,9 @@ const RegulationReviewTable: FunctionComponent<RegulationReviewTableProps> = ({
           {title: '항목', dataIndex: 'item', width: 160},
           {
             title: '법',
-            width: 80,
+            width: 160,
             render: (_, {law}) => (
-              <Typography.Link
-                href={law.url}
-                target='_blank'
-                rel='noreferrer'
-                className='whitespace-nowrap'
-              >
-                {law.article}
-              </Typography.Link>
+              <LawArticleLink title={law.title} article={law.article} />
             ),
           },
           {

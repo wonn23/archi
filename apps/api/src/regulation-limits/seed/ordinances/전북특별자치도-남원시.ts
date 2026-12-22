@@ -187,8 +187,8 @@ export default defineOrdinance({
   conditions: [
     {
       zone: '계획관리지역',
-      metric: 'BUILDING_COVERAGE',
-      flag: 'BUILDING_USE',
+      metric: '건폐율',
+      flag: '건축물용도',
       note: '제57조제4항: 계획관리지역의 기존 공장·창고시설·연구소(2003년 1월 1일 전 준공, 기존 부지 증축, 위원회 심의) 건폐율 50퍼센트 이하',
     },
   ],

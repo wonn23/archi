@@ -17,13 +17,13 @@ import {
 
 describe('toLawStatusParam', () => {
   it('법령 시점을 법제처 nw 코드로 바꾼다', () => {
-    expect(toLawStatusParam(['HISTORY'])).toBe('1')
-    expect(toLawStatusParam(['SCHEDULED'])).toBe('2')
-    expect(toLawStatusParam(['CURRENT'])).toBe('3')
+    expect(toLawStatusParam(['연혁'])).toBe('1')
+    expect(toLawStatusParam(['시행예정'])).toBe('2')
+    expect(toLawStatusParam(['현행'])).toBe('3')
   })
 
   it('여러 시점을 코드 순서대로 쉼표로 묶는다', () => {
-    expect(toLawStatusParam(['CURRENT', 'HISTORY', 'SCHEDULED'])).toBe('1,2,3')
+    expect(toLawStatusParam(['현행', '연혁', '시행예정'])).toBe('1,2,3')
   })
 
   it('입력하지 않거나 비어 있으면 시행예정·현행(2,3)으로 조회한다', () => {
@@ -58,7 +58,7 @@ describe('toLawEntity', () => {
     expect(toLawEntity(ITEM)).toEqual({
       lawId: '009294',
       lawSerialNo: '286805',
-      status: 'SCHEDULED',
+      status: '시행예정',
       name: '국토의 계획 및 이용에 관한 법률',
       abbreviation: '국토계획법',
       kindName: '법률',
@@ -75,9 +75,9 @@ describe('toLawEntity', () => {
     })
   })
 
-  it('현행연혁코드 현행·연혁을 CURRENT·HISTORY로 바꾼다', () => {
-    expect(toLawEntity({...ITEM, 현행연혁코드: '현행'}).status).toBe('CURRENT')
-    expect(toLawEntity({...ITEM, 현행연혁코드: '연혁'}).status).toBe('HISTORY')
+  it('현행연혁코드 현행·연혁을 그대로 저장한다', () => {
+    expect(toLawEntity({...ITEM, 현행연혁코드: '현행'}).status).toBe('현행')
+    expect(toLawEntity({...ITEM, 현행연혁코드: '연혁'}).status).toBe('연혁')
   })
 
   it('공포번호의 앞자리 0을 지킨다', () => {

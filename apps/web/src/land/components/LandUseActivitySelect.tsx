@@ -1,6 +1,6 @@
-import {Select} from 'antd'
-import {type FunctionComponent, useEffect, useState} from 'react'
-import {useLandUseActivitiesQuery} from '@/land/land.queries'
+import {Cascader} from 'antd'
+import {type FunctionComponent, useState} from 'react'
+import {findLandUsePath, LAND_USE_OPTIONS} from '@/land/landUseCategories'
 
 interface LandUseActivitySelectProps {
   value: string
@@ -8,43 +8,36 @@ interface LandUseActivitySelectProps {
   disabled?: boolean
 }
 
-// 글자를 칠 때마다 공공데이터포털을 부르지 않도록 입력이 멈춘 뒤 검색한다.
-const SEARCH_DELAY_MS = 300
-
-/** 행위제한정보 조회에 넘길 토지이용행위명을 고른다. 행위명은 정확히 같아야 결과가 와서 검색 결과 중에서만 고르게 한다. */
+/** 행위제한정보 조회에 넘길 토지이용행위명(용도)을 목록에서 고른다. 분류에 마우스를 올리면 세부 시설이 열린다. */
 const LandUseActivitySelect: FunctionComponent<LandUseActivitySelectProps> = ({
   value,
   onChange,
   disabled,
 }) => {
-  const [input, setInput] = useState('')
-  const [keyword, setKeyword] = useState(value)
-  const activities = useLandUseActivitiesQuery(keyword)
-
-  useEffect(() => {
-    if (!input) return
-    const timer = window.setTimeout(() => setKeyword(input), SEARCH_DELAY_MS)
-    return () => window.clearTimeout(timer)
-  }, [input])
+  // 같은 이름이 여러 분류에 있어(휴게음식점 등) 고른 위치를 따로 기억한다.
+  const [path, setPath] = useState<string[] | undefined>(
+    () => findLandUsePath(value) ?? undefined,
+  )
 
   return (
-    <Select
+    <Cascader
       className='w-full'
       size='large'
       disabled={disabled}
-      showSearch={{filterOption: false, onSearch: setInput}}
-      // 빈 문자열은 고른 값으로 보여 placeholder가 가려지므로 undefined로 넘긴다.
-      value={value || undefined}
-      onChange={onChange}
-      loading={activities.isFetching}
-      notFoundContent={
-        activities.isFetching ? '검색 중' : '찾은 행위가 없습니다'
-      }
-      options={activities.data?.map((activity) => ({
-        value: activity.lunNm,
-        label: activity.lunNm,
-      }))}
-      placeholder='토지이용행위명 검색(예: 주택)'
+      options={LAND_USE_OPTIONS}
+      expandTrigger='hover'
+      // 분류만 골라도 그 이름으로 조회할 수 있다.
+      changeOnSelect
+      showSearch
+      allowClear={false}
+      value={path}
+      displayRender={(labels) => labels[labels.length - 1]}
+      onChange={(selected) => {
+        const next = selected as string[]
+        setPath(next)
+        onChange(next[next.length - 1])
+      }}
+      placeholder='용도 선택(예: 공동주택 > 아파트)'
     />
   )
 }

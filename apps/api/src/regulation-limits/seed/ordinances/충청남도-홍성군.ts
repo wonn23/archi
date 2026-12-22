@@ -187,14 +187,14 @@ export default defineOrdinance({
   conditions: [
     {
       zone: '계획관리지역',
-      metric: 'BUILDING_COVERAGE',
-      flag: 'BUILDING_USE',
+      metric: '건폐율',
+      flag: '건축물용도',
       note: '다만, 영 제84조제6항제4호에 따라 기존 공장, 창고시설 또는 연구소(2003년 1월 1일 전에 이미 준공된 것으로서 기존 부지에서 증축하는 것에 한정한다)로서 군계획위원회의 심의를 통하여 도로ㆍ상수도ㆍ하수도 등 기반시설이 충분히 확보되었다고 인정되는 경우에는 50퍼센트 이하로 한다',
     },
     {
       zone: '계획관리지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'GROWTH_MANAGEMENT_PLAN_AREA',
+      metric: '용적률',
+      flag: '성장관리계획구역',
       note: '(다만, 법 제78조에 따라 성장관리계획을 수립한 지역의 경우 125퍼센트 이하로 한다)',
     },
   ],

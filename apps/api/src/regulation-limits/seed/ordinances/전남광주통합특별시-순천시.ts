@@ -186,8 +186,8 @@ export default defineOrdinance({
   conditions: [
     {
       zone: '제2종일반주거지역',
-      metric: 'FLOOR_AREA_RATIO',
-      flag: 'BUILDING_USE',
+      metric: '용적률',
+      flag: '건축물용도',
       note: '(다만, 공동주택과 공동주택 용도가 복합된 건축물은 220퍼센트 이하로',
     },
   ],

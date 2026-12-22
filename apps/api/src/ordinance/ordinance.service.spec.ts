@@ -69,7 +69,7 @@ describe('OrdinanceService.syncOrdinances', () => {
       string[],
     ]
     expect(entities.map((e) => e.ordinanceSerialNo)).toEqual(['1', '2'])
-    expect(entities[0].status).toBe('CURRENT')
+    expect(entities[0].status).toBe('현행')
     expect(conflictPaths).toEqual(['ordinanceSerialNo'])
   })
 

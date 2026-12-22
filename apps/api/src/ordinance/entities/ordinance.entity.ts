@@ -32,7 +32,7 @@ export class Ordinance {
   @Column({
     length: 16,
     comment:
-      '현행연혁코드(CURRENT 현행, HISTORY 연혁). 조회 시점 기준이라 개정되면 CURRENT가 HISTORY로 바뀐다',
+      '현행연혁코드(현행, 연혁). 조회 시점 기준이라 개정되면 현행이 연혁으로 바뀐다',
   })
   status: OrdinanceStatus
 

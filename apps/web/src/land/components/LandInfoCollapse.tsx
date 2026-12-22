@@ -10,6 +10,9 @@ import {
 import RegulationReviewTable, {
   RegulationStatusTag,
 } from '@/regulation-limits/components/RegulationReviewTable'
+import NorthSunlightReviewPanel from '@/north-sunlight-review/components/NorthSunlightReviewPanel'
+import HeightRegulationPanel from '@/height-regulations/components/HeightRegulationPanel'
+import {useHeightRegulationsQuery} from '@/height-regulations/heightRegulations.queries'
 import {useRegulationLimitsQuery} from '@/regulation-limits/regulationLimits.queries'
 import LandCharacteristicPanel from './LandCharacteristicPanel'
 import LandUseLawPanel from './LandUseLawPanel'
@@ -36,6 +39,7 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
   const laws = useLandUseLawsQuery(areaCd, ucodeList)
   const regulations = useLandUseRegulationsQuery(areaCd, ucodeList, landUseNm)
   const limits = useRegulationLimitsQuery(pnu)
+  const height = useHeightRegulationsQuery(pnu)
 
   // 걸린 지역지구가 없으면 규제 조회를 하지 않는다.
   const noPlans = plans.data?.length === 0
@@ -45,6 +49,8 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
 
   return (
     <Collapse
+      // 주소를 고르면 층수·높이 관련 조문을 바로 보여 준다.
+      defaultActiveKey={['height']}
       items={[
         {
           key: 'characteristic',
@@ -67,6 +73,24 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
           ),
         },
         {
+          key: 'height',
+          label: '층수·높이 관련 조문',
+          extra: (
+            <QueryStatusTag
+              query={height}
+              count={
+                height.data &&
+                height.data.laws.length + height.data.ordinanceArticles.length
+              }
+            />
+          ),
+          children: (
+            <QueryState query={height}>
+              {(data) => <HeightRegulationPanel data={data} />}
+            </QueryState>
+          ),
+        },
+        {
           key: 'limits',
           label: '법정 한도(건폐율·용적률)',
           extra: limits.data ? (
@@ -79,6 +103,12 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
               {(data) => <RegulationReviewTable data={data} />}
             </QueryState>
           ),
+        },
+        {
+          key: 'north-sunlight',
+          label: '정북 일조 높이제한(설계값 판정)',
+          // 주소를 바꾸면 이전 대지의 설계값·판정을 지운다.
+          children: <NorthSunlightReviewPanel key={pnu} pnu={pnu} />,
         },
         {
           key: 'laws',

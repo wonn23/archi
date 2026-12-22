@@ -24,8 +24,27 @@ export type {
   LandUseRegulation,
   LandUseRegulationsQuery,
 } from './land-use-regulation.ts'
+export type {
+  EumDevPermit,
+  EumDevPermitsQuery,
+  EumLandUseName,
+  EumLandUseNamesQuery,
+  EumLaw,
+  EumLawsQuery,
+  EumList,
+  EumNotice,
+  EumNoticesQuery,
+  EumRegulation,
+  EumRegulationAct,
+  EumRegulationLandUse,
+  EumRegulationsQuery,
+  EumZone,
+  EumZonesQuery,
+} from './eum.ts'
 export type {ApiErrorResponse} from './error.ts'
 export type {
+  BuildingOrdinanceClauseKind,
+  BuildingOrdinanceClauseRow,
   RegulationAuthorityLevel,
   RegulationLimitBasis,
   RegulationLimitRuleRow,
@@ -39,3 +58,17 @@ export type {
 } from './regulation-limit.ts'
 export type {LawDetail, LawSyncResult} from './law.ts'
 export type {OrdinanceSyncResult} from './ordinance.ts'
+export type {
+  NorthSunlightApplicability,
+  NorthSunlightEvidence,
+  NorthSunlightReview,
+  NorthSunlightReviewQuery,
+  NorthSunlightVerdict,
+} from './north-sunlight-review.ts'
+export type {
+  HeightArticleSource,
+  HeightArticleTopic,
+  HeightRegulationArticle,
+  HeightRegulations,
+  HeightRegulationsQuery,
+} from './height-regulation.ts'

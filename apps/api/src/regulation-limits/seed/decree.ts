@@ -1,6 +1,6 @@
 /**
  * 시행령 규칙: 영 제84조제1항(건폐율)·제85조제1항(용적률) 각 호. 호 번호 = 용도지역 순서.
- * 2026-12-17 법제처 API 원문(2026.12.3. 시행본)에서 추출·대조했다(SOURCE_CHECKED).
+ * 2026-12-17 법제처 API 원문(2026.12.3. 시행본)에서 추출·대조했다(원문대조).
  * 그 전 시행본은 확인하지 않았으므로 기준일이 2026.12.3.보다 앞이면 규칙 없음(검토필요)이 된다.
  * 완화·특례 항(영 제84조제4항 이하, 제85조제3항 이하)은 아직 규칙으로 만들지 않았다.
  */
@@ -185,7 +185,7 @@ const ITEMS: Array<[string, string, string, string, string, string]> = [
 ]
 
 const common = {
-  authorityLevel: 'DECREE' as const,
+  authorityLevel: '시행령' as const,
   jurisdiction: NATIONAL_JURISDICTION,
   conditionFlag: null,
   conditionNote: null,
@@ -199,7 +199,7 @@ export const DECREE_RULES: RegulationLimitRuleSeed[] = ITEMS.flatMap(
   ([zone, coverage, coverageText, floorMin, floorMax, floorText], index) => [
     {
       ...common,
-      metric: 'BUILDING_COVERAGE' as const,
+      metric: '건폐율' as const,
       zoningDistrict: zone,
       maxPercent: coverage,
       minPercent: null,
@@ -209,7 +209,7 @@ export const DECREE_RULES: RegulationLimitRuleSeed[] = ITEMS.flatMap(
     },
     {
       ...common,
-      metric: 'FLOOR_AREA_RATIO' as const,
+      metric: '용적률' as const,
       zoningDistrict: zone,
       maxPercent: floorMax,
       minPercent: floorMin,

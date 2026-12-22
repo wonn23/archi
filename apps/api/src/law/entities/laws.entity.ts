@@ -32,7 +32,7 @@ export class Law {
   @Column({
     length: 16,
     comment:
-      '현행연혁코드(HISTORY 연혁, SCHEDULED 시행예정, CURRENT 현행). 조회 시점 기준이라 시행일이 지나면 SCHEDULED가 CURRENT로 바뀐다',
+      '현행연혁코드(연혁, 시행예정, 현행). 조회 시점 기준이라 시행일이 지나면 시행예정이 현행으로 바뀐다',
   })
   status: LawStatus
 

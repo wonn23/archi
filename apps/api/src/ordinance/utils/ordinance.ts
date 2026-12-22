@@ -27,8 +27,8 @@ import {isNil, isPlainObject, omitBy} from 'lodash'
 export const ORDINANCE_SEARCH_MAX_PAGE_SIZE = 100
 
 export const ORDINANCE_STATUS_CODES: Record<OrdinanceStatus, string> = {
-  CURRENT: '1',
-  HISTORY: '2',
+  현행: '1',
+  연혁: '2',
 }
 
 export const ORDINANCE_SEARCH_SCOPES_CODES: Record<

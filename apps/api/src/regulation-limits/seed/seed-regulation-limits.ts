@@ -1,6 +1,6 @@
 /**
  * 규칙 시드를 DB에 넣는다. 이미 있는 규칙(같은 항목·용도지역·단계·지자체·시행일)은 건드리지 않는다.
- * DB에서 바꾼 검증 상태(APPROVED 등)를 시드가 되돌리지 않게 하기 위함이다. 다만 시행 종료일이 비어 있는 규칙에는 시드의 종료일을 채운다.
+ * DB에서 바꾼 검증 상태(승인 등)를 시드가 되돌리지 않게 하기 위함이다. 다만 시행 종료일이 비어 있는 규칙에는 시드의 종료일을 채운다.
  * 실행: pnpm --filter @archi/api seed:regulation-limits
  */
 import {resolve} from 'node:path'
@@ -43,7 +43,7 @@ const seed = async () => {
     .values(
       REGULATION_LIMIT_RULE_SEEDS.map((rule) => ({
         ...rule,
-        verificationStatus: 'SOURCE_CHECKED' as const,
+        verificationStatus: '원문대조' as const,
         extractedBy: 'AI',
       })),
     )
