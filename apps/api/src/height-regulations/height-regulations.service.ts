@@ -4,7 +4,7 @@ import type {
   HeightRegulationsQuery,
 } from '@archi/types'
 import {Injectable} from '@nestjs/common'
-import {NotFound} from 'fejl'
+import {nullIfNotFound} from '@/common/utils/null-if-not-found'
 import {createTtlCache} from '@/common/utils/ttl-cache'
 import {LawService} from '@/law/law.service'
 import {OrdinanceService} from '@/ordinance/ordinance.service'
@@ -34,11 +34,6 @@ const SCOPE_NOTE =
   '조 제목의 낱말과 본문의 높이 제한 조문(건축법 제60조·제61조, 시행령 제82조·제86조) 인용으로 찾은 조문입니다. 제목에 낱말이 없고 인용도 없는 조문은 빠졌을 수 있습니다.'
 const PLAN_NOTE =
   '지구단위계획·경관지구·고도지구 등 도시관리계획과 개별 고시의 높이 기준, 도시·군계획 조례의 용도지역별 층수 제한은 포함하지 않습니다.'
-
-const nullIfNotFound = (error: unknown): null => {
-  if (error instanceof NotFound) return null
-  throw error
-}
 
 /** 법제처 시행일자(YYYYMMDD)를 YYYY-MM-DD로 바꾼다 */
 const toIsoDate = (yyyymmdd: string): string =>
