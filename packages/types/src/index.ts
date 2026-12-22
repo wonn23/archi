@@ -99,3 +99,16 @@ export type {
   ParkingRequirementStatus,
   UncollectedParkingOrdinance,
 } from './parking-requirement.ts'
+export type {
+  InterpretationDocument,
+  InterpretationSummary,
+  LawSummary,
+  LegalAnnex,
+  LegalAnnexFile,
+  LegalArticle,
+  LegalBlock,
+  LegalDocument,
+  LegalSearchResult,
+  LegalSupplement,
+  OrdinanceSummary,
+} from './legal-document.ts'

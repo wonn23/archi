@@ -16,6 +16,7 @@ import {AppController} from './app.controller'
 import {LawModule} from '@/law/law.module'
 import {NorthSunlightReviewModule} from '@/north-sunlight-review/north-sunlight-review.module'
 import {OrdinanceModule} from './ordinance/ordinance.module'
+import {InterpretationModule} from '@/interpretation/interpretation.module'
 import {EumModule} from '@/eum/eum.module'
 
 @Module({
@@ -52,6 +53,7 @@ import {EumModule} from '@/eum/eum.module'
     ParkingRequirementsModule,
     LawModule,
     OrdinanceModule,
+    InterpretationModule,
     EumModule,
   ],
   controllers: [AppController],

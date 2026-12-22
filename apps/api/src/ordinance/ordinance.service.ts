@@ -1,4 +1,4 @@
-import type {OrdinanceSyncResult} from '@archi/types'
+import type {LegalDocument, OrdinanceSyncResult} from '@archi/types'
 import {LawConfigError, LawConnectionError} from '@/common/errors/law.error'
 import {fetchJson} from '@/common/http/fetch-json'
 import {Ordinance} from '@/ordinance/entities/ordinance.entity'
@@ -15,6 +15,7 @@ import {
   toOrdinanceSearchPage,
   toOrdinanceSearchUrl,
 } from '@/ordinance/utils/ordinance'
+import {toOrdinanceDocument} from '@/ordinance/utils/ordinance-document'
 import {Injectable} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
 import {InjectRepository} from '@nestjs/typeorm'
@@ -41,6 +42,16 @@ export class OrdinanceService {
     return toOrdinanceDetail(
       await fetchJson(
         toOrdinanceDetailUrl(params, this.authKey()),
+        LawConnectionError,
+      ),
+    )
+  }
+
+  // 화면에 보여 줄 수 있게 정리한 자치법규 본문. 줄바꿈이 남아 있는 XML로 받는다
+  async getDocument(ordinanceSerialNo: string): Promise<LegalDocument> {
+    return toOrdinanceDocument(
+      await fetchJson(
+        toOrdinanceDetailUrl({ordinanceSerialNo}, this.authKey(), 'XML'),
         LawConnectionError,
       ),
     )
