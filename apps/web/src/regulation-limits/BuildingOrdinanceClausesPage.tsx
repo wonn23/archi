@@ -1,3 +1,4 @@
+import MainNav from '@/components/MainNav'
 import {QueryState} from '@/land/components/QueryState'
 import {useBuildingOrdinanceClausesQuery} from '@/regulation-limits/regulationLimits.queries'
 import BuildingOrdinanceClausesTable from '@/regulation-limits/components/BuildingOrdinanceClausesTable'
@@ -22,14 +23,7 @@ const BuildingOrdinanceClausesPage = () => {
             </div>
           </Link>
           <div className='text-sm text-gray-500'>일조권 조례 테이블</div>
-          <nav className='ml-auto flex gap-4'>
-            <Link
-              to='/regulation-limit-rules'
-              className='text-sm text-gray-600 hover:text-blue-600'
-            >
-              건폐율·용적률 조례
-            </Link>
-          </nav>
+          <MainNav />
         </div>
       </header>
       <main className='mx-auto max-w-7xl px-6 py-8'>

@@ -94,5 +94,8 @@ export type {
   ParkingRequirement,
   ParkingRequirementEvidence,
   ParkingRequirementQuery,
+  ParkingRequirementRuleRow,
+  ParkingRequirementRules,
   ParkingRequirementStatus,
+  UncollectedParkingOrdinance,
 } from './parking-requirement.ts'

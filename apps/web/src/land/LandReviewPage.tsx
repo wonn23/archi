@@ -1,3 +1,4 @@
+import MainNav from '@/components/MainNav'
 import AddressSearch from '@/address/components/AddressSearch'
 import AddressTable from '@/address/components/AddressTable'
 import {useSearchJusoQuery} from '@/address/juso.queries'
@@ -26,7 +27,6 @@ import {
   Form,
 } from 'antd'
 import {useState} from 'react'
-import {Link} from 'react-router'
 
 /** 주소 검색 카드에서 Form이 관리하는 값. */
 interface LandReviewFormValues extends DesignValues {
@@ -105,20 +105,7 @@ const LandReviewPage = () => {
             </div>
             <div className='text-xs text-gray-500'>대지·건축 법규 검토</div>
           </div>
-          <nav className='ml-auto flex gap-4'>
-            <Link
-              to='/regulation-limit-rules'
-              className='text-sm text-gray-600 hover:text-blue-600'
-            >
-              건폐율·용적률 조례
-            </Link>
-            <Link
-              to='/building-ordinance-clauses'
-              className='text-sm text-gray-600 hover:text-blue-600'
-            >
-              일조권 조례
-            </Link>
-          </nav>
+          <MainNav />
         </div>
       </header>
 

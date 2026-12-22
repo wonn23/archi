@@ -63,3 +63,41 @@ export interface ParkingRequirement {
   /** 상태를 바꾸지 않는 참고 안내 */
   notices: string[]
 }
+
+/** 규칙 테이블(시행령 별표 1·지자체 주차장 조례)의 한 행 */
+export interface ParkingRequirementRuleRow {
+  id: string
+  authorityLevel: RegulationAuthorityLevel
+  /** 조례를 정한 지자체(예: '경상북도 김천시'). 시행령은 '전국' */
+  jurisdiction: string
+  /** 조례가 기준을 나누는 구역(예: '동지역', '관리지역'). 나누지 않으면 '전체' */
+  region: string
+  /** 건축법 시행령 별표 1의 용도 이름 */
+  uses: string[]
+  /** uses 가운데 이 호에서 빼는 용도 */
+  excludedUses: string[]
+  /** 별표의 시설물 칸 원문 */
+  facilityText: string
+  /** 별표의 설치기준 칸 원문 */
+  criteriaText: string
+  sourceTitle: string
+  sourceArticle: string
+  sourceUrl: string
+  promulgationNo: string
+  effectiveFrom: string
+  effectiveTo: string | null
+  verificationStatus: RegulationRuleVerificationStatus
+}
+
+/** 설치기준을 규칙으로 옮기지 못한 주차장 조례 */
+export interface UncollectedParkingOrdinance {
+  jurisdiction: string
+  title: string
+  sourceUrl: string
+  reason: string
+}
+
+export interface ParkingRequirementRules {
+  rules: ParkingRequirementRuleRow[]
+  uncollected: UncollectedParkingOrdinance[]
+}

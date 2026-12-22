@@ -1,7 +1,8 @@
-import type {ParkingRequirement} from '@archi/types'
+import type {ParkingRequirement, ParkingRequirementRules} from '@archi/types'
 import {Controller, Get, Query} from '@nestjs/common'
 import {ApiOkResponse, ApiOperation, ApiTags} from '@nestjs/swagger'
 import {ParkingRequirementQueryDto} from './dto/parking-requirement-query.dto'
+import {ParkingRequirementRulesDto} from './dto/parking-requirement-rules.dto'
 import {ParkingRequirementDto} from './dto/parking-requirement.dto'
 import {ParkingRequirementsService} from './parking-requirements.service'
 
@@ -23,5 +24,16 @@ export class ParkingRequirementsController {
     @Query() dto: ParkingRequirementQueryDto,
   ): Promise<ParkingRequirement> {
     return this.parkingRequirementsService.getParkingRequirement(dto)
+  }
+
+  @Get('/parking-requirement-rules')
+  @ApiOperation({
+    summary: '부설주차장 설치기준 규칙 테이블 조회',
+    description:
+      '최소 대수 산출에 쓰는 규칙(주차장법 시행령 별표 1·지자체 주차장 조례)을 폐기된 것을 빼고 모두 돌려준다. 설치기준을 규칙으로 옮기지 못한 조례는 uncollected에 사유와 함께 담는다.',
+  })
+  @ApiOkResponse({type: ParkingRequirementRulesDto})
+  async getParkingRequirementRules(): Promise<ParkingRequirementRules> {
+    return this.parkingRequirementsService.getParkingRequirementRules()
   }
 }

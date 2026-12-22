@@ -13,10 +13,10 @@ import {
   neighborhoodReason,
   type UsePath,
 } from './building-uses'
+import {appliesToRegion} from './parking-region'
 import {
   OTHER_USES,
   type AreaBand,
-  type ParkingRegion,
   type ParkingRuleData,
   type ReviewCondition,
 } from './rules'
@@ -56,8 +56,32 @@ const bandExpression = (area: Decimal, band: AreaBand): string => {
   return `${base} + (${area}㎡ − ${overSqm}㎡) ÷ ${sqmPerSpace}㎡`
 }
 
+const inBand = (area: Decimal, {overSqm, inclusive}: AreaBand): boolean =>
+  inclusive ? area.gte(overSqm) : area.gt(overSqm)
+
+/** 정수 대수와 끝수를 처리한 방법 */
+const roundSpaces = (
+  raw: Decimal,
+  roundUp: boolean,
+): {spaces: number; rounding: string} => {
+  if (roundUp) {
+    return {
+      spaces: raw.ceil().toNumber(),
+      rounding: raw.isInteger() ? '' : ' (소수점 이하는 1대로 봄)',
+    }
+  }
+  if (raw.lt(1)) return {spaces: 0, rounding: ' (총 1대 미만은 0대)'}
+  return {
+    spaces: raw.toDecimalPlaces(0, Decimal.ROUND_HALF_UP).toNumber(),
+    rounding: raw.isInteger()
+      ? ''
+      : ' (소수점 이하 0.5 이상은 1대, 미만은 버림)',
+  }
+}
+
 /**
  * 소수점 이하가 0.5 이상이면 1대로 보고, 총 대수가 1대 미만이면 0대로 본다(시행령 별표 1 비고 제6호).
+ * 조례가 끝수를 모두 1대로 보면(roundUp) 올린다.
  * 한 용도만 계산하므로 복합용도의 소수점 첫째 자리 합산(비고 제4호)은 다루지 않는다.
  */
 const compute = (rule: ParkingRuleData, areaSqm: string): Computed => {
@@ -73,32 +97,31 @@ const compute = (rule: ParkingRuleData, areaSqm: string): Computed => {
     }
   }
   const area = new Decimal(areaSqm)
-  const band = formula.bands.findLast(({overSqm}) => area.gt(overSqm))
+  const {bands, multiplier, roundUp = false} = formula
+  const band = bands.findLast((item) => inBand(area, item))
   if (!band) {
-    const {overSqm} = formula.bands[0]!
+    const {overSqm, inclusive} = bands[0]!
     return {
       spaces: 0,
       rawSpaces: '0',
-      calculation: `${area}㎡는 설치기준이 시작되는 ${overSqm}㎡를 넘지 않음: 0대`,
+      calculation: `${area}㎡는 설치기준이 시작되는 ${overSqm}㎡${inclusive ? '에 못 미침' : '를 넘지 않음'}: 0대`,
     }
   }
-  const raw = fraction(band.baseSpaces).plus(
-    band.sqmPerSpace === null
-      ? 0
-      : area.minus(band.overSqm).div(band.sqmPerSpace),
-  )
-  const spaces = raw.lt(1)
-    ? 0
-    : raw.toDecimalPlaces(0, Decimal.ROUND_HALF_UP).toNumber()
-  const rounding = raw.lt(1)
-    ? ' (총 1대 미만은 0대)'
-    : raw.isInteger()
-      ? ''
-      : ' (소수점 이하 0.5 이상은 1대, 미만은 버림)'
+  const raw = fraction(band.baseSpaces)
+    .plus(
+      band.sqmPerSpace === null
+        ? 0
+        : area.minus(band.overSqm).div(band.sqmPerSpace),
+    )
+    .times(fraction(multiplier ?? '1'))
+  const expression = multiplier
+    ? `(${bandExpression(area, band)}) × ${multiplier}`
+    : bandExpression(area, band)
+  const {spaces, rounding} = roundSpaces(raw, roundUp)
   return {
     spaces,
     rawSpaces: raw.toString(),
-    calculation: `${bandExpression(area, band)} = ${raw} → ${spaces}대${rounding}`,
+    calculation: `${expression} = ${raw} → ${spaces}대${rounding}`,
   }
 }
 
@@ -107,16 +130,12 @@ const isUsable = (rule: ParkingRuleData, date: string): boolean =>
   rule.effectiveFrom <= date &&
   (rule.effectiveTo === null || date <= rule.effectiveTo)
 
-const regionOf = (address: string): ParkingRegion =>
-  address.split(/\s+/).some((word, index) => index > 0 && /[읍면]$/.test(word))
-    ? '읍면지역'
-    : '동지역'
-
 /** 대지를 관할하는 조례 규칙. 관할이 겹치면 더 좁은 지자체의 것만 남긴다. */
 const ordinanceRules = (
   rules: ParkingRuleData[],
-  address: string | null,
+  input: ParkingRequirementInput,
 ): ParkingRuleData[] => {
+  const {address} = input
   if (address === null) return []
   const governing = rules.filter(
     ({authorityLevel, jurisdiction}) =>
@@ -126,11 +145,10 @@ const ordinanceRules = (
     0,
     ...governing.map((rule) => rule.jurisdiction.length),
   )
-  const region = regionOf(address)
   return governing.filter(
-    (rule) =>
-      rule.jurisdiction.length === narrowest &&
-      (rule.region === '전체' || rule.region === region),
+    ({jurisdiction, region}) =>
+      jurisdiction.length === narrowest &&
+      appliesToRegion(region, {...input, address}),
   )
 }
 
@@ -156,7 +174,8 @@ const matches = (
   path: UsePath,
   input: ParkingRequirementInput,
 ): boolean => {
-  const {uses, exceptUses, addressPrefixes, zones, belowSqm} = condition
+  const {uses, exceptUses, addressPrefixes, zones, belowSqm, fromSqm} =
+    condition
   const {address, zoningDistricts, facilityAreaSqm} = input
   return (
     (!uses || path.some((use) => uses.includes(use))) &&
@@ -164,7 +183,8 @@ const matches = (
     (!addressPrefixes ||
       addressPrefixes.some((prefix) => address?.startsWith(prefix))) &&
     (!zones || zoningDistricts.some((zone) => zones.includes(zone))) &&
-    (!belowSqm || new Decimal(facilityAreaSqm).lt(belowSqm))
+    (!belowSqm || new Decimal(facilityAreaSqm).lt(belowSqm)) &&
+    (!fromSqm || new Decimal(facilityAreaSqm).gte(fromSqm))
   )
 }
 
@@ -211,14 +231,15 @@ interface Selection {
 
 const selectRules = (
   allRules: ParkingRuleData[],
-  {address, referenceDate}: ParkingRequirementInput,
+  input: ParkingRequirementInput,
 ): Selection => {
+  const {referenceDate} = input
   const usable = allRules.filter((rule) => isUsable(rule, referenceDate))
   const decrees = usable.filter(
     ({authorityLevel, jurisdiction}) =>
       authorityLevel === '시행령' && jurisdiction === NATIONAL_JURISDICTION,
   )
-  const ordinances = ordinanceRules(usable, address)
+  const ordinances = ordinanceRules(usable, input)
   return {
     rules: ordinances.length > 0 ? ordinances : decrees,
     decrees,
@@ -250,6 +271,23 @@ const narrowerUseMessage = (
     : null
 }
 
+/** 대지가 두 구역에 걸쳐 같은 용도의 다른 기준도 맞으면 그 안내. 없으면 null */
+const otherRegionMessage = (
+  rule: ParkingRuleData,
+  rules: ParkingRuleData[],
+): string | null => {
+  if (rule.region === '전체') return null
+  const others = rules.filter(
+    ({region, uses}) =>
+      region !== rule.region &&
+      region !== '전체' &&
+      uses.some((use) => rule.uses.includes(use)),
+  )
+  return others.length > 0
+    ? `조례가 구역(${uniq([rule, ...others].map(({region}) => region)).join(', ')})마다 기준을 달리 정하는데 대지가 어느 구역인지 하나로 정하지 못했습니다. ${rule.region} 기준으로 계산했습니다.`
+    : null
+}
+
 /** 고른 규칙을 확정할 수 없는 사유와 참고 안내 */
 const reviewRule = (
   rule: ParkingRuleData,
@@ -265,6 +303,7 @@ const reviewRule = (
     reasons: [
       formula.kind === '별도기준' ? formula.note : null,
       unsure ? narrower : null,
+      otherRegionMessage(rule, rules),
       neighborhoodReason(path, input.facilityAreaSqm),
       ...reviewConditions
         .filter((condition) => matches(condition, path, input))
