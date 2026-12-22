@@ -52,6 +52,18 @@ describe('lawArticleUrl', () => {
     )
   })
 
+  it('조례는 공포번호를 넣어 같은 이름의 다른 지자체 조례와 구분한다', () => {
+    expect(lawArticleUrl('고성군 건축 조례', '제37조제1항', true, '2723')).toBe(
+      `https://www.law.go.kr/자치법규/${encodeURIComponent('고성군 건축 조례')}/(2723)/제37조`,
+    )
+  })
+
+  it('법령에는 공포번호를 넣지 않는다', () => {
+    expect(lawArticleUrl('건축법', '제40조', false, '2723')).not.toContain(
+      '(2723)',
+    )
+  })
+
   it('조 번호를 읽지 못하면 null이다', () => {
     expect(lawArticleUrl('건축법', '별표 1')).toBeNull()
   })

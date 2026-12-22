@@ -22,9 +22,10 @@ const TOPIC: Record<HeightArticleTopic, {label: string; color: string}> = {
 }
 
 /** 조문 하나. 조 번호는 해당 조문으로 바로 가는 링크이고, 본문은 길면 접어 둔다. */
-const ArticleCard: FunctionComponent<{article: HeightRegulationArticle}> = ({
-  article,
-}) => {
+const ArticleCard: FunctionComponent<{
+  article: HeightRegulationArticle
+  promulgationNo?: string
+}> = ({article, promulgationNo}) => {
   const {
     source,
     title,
@@ -44,6 +45,7 @@ const ArticleCard: FunctionComponent<{article: HeightRegulationArticle}> = ({
           title={title}
           article={no}
           isOrdinance={source === 'ORDINANCE'}
+          promulgationNo={promulgationNo}
         />
         <span className='text-gray-500'>{articleTitle}</span>
       </div>
@@ -61,7 +63,8 @@ const ArticleSection: FunctionComponent<{
   title: string
   articles: HeightRegulationArticle[]
   empty: string
-}> = ({title, articles, empty}) => (
+  promulgationNo?: string
+}> = ({title, articles, empty, promulgationNo}) => (
   <section className='flex flex-col gap-2'>
     <div className='font-semibold text-gray-900'>
       {title}{' '}
@@ -74,6 +77,7 @@ const ArticleSection: FunctionComponent<{
         <ArticleCard
           key={`${article.title}-${article.article}`}
           article={article}
+          promulgationNo={promulgationNo}
         />
       ))
     )}
@@ -105,6 +109,7 @@ const HeightRegulationPanel: FunctionComponent<HeightRegulationPanelProps> = ({
         title={ordinance?.title ?? '건축 조례'}
         articles={ordinanceArticles}
         empty='찾은 조문이 없습니다.'
+        promulgationNo={ordinance?.promulgationNo}
       />
       <ArticleSection
         title='건축법령'

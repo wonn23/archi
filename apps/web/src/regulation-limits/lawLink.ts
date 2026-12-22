@@ -18,15 +18,18 @@ export const splitProvision = (
 
 /**
  * 법제처에서 해당 조문으로 바로 가는 주소. 법제처는 항·호 단위 주소가 없어 조까지만 가리킨다.
+ * 조례는 지자체가 달라도 이름이 같은 경우가 있어(강원·경남 '고성군 건축 조례') 공포번호를 함께 적어 가리킨다.
  * 조 번호를 읽지 못하면 null.
  */
 export const lawArticleUrl = (
   title: string,
   article: string,
   isOrdinance = false,
+  promulgationNo?: string,
 ): string | null => {
   const articleNo = ARTICLE_NO.exec(article)?.[0]
   if (!articleNo) return null
   const category = isOrdinance ? '자치법규' : '법령'
-  return `https://www.law.go.kr/${category}/${encodeURIComponent(title)}/${articleNo}`
+  const version = isOrdinance && promulgationNo ? `/(${promulgationNo})` : ''
+  return `https://www.law.go.kr/${category}/${encodeURIComponent(title)}${version}/${articleNo}`
 }

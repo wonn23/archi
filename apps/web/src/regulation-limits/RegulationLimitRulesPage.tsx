@@ -3,7 +3,7 @@ import {useRegulationLimitRulesQuery} from '@/regulation-limits/regulationLimits
 import RegulationLimitRulesTable from '@/regulation-limits/components/RegulationLimitRulesTable'
 import {Link} from 'react-router'
 
-/** 건폐율·용적률 규칙 테이블을 보는 화면. */
+/** 건폐율·용적률 조례 테이블을 보는 화면. */
 const RegulationLimitRulesPage = () => {
   const query = useRegulationLimitRulesQuery()
 
@@ -21,13 +21,13 @@ const RegulationLimitRulesPage = () => {
               ARCHI
             </div>
           </Link>
-          <div className='text-sm text-gray-500'>건폐율·용적률 규칙 테이블</div>
+          <div className='text-sm text-gray-500'>건폐율·용적률 조례 테이블</div>
           <nav className='ml-auto flex gap-4'>
             <Link
               to='/building-ordinance-clauses'
               className='text-sm text-gray-600 hover:text-blue-600'
             >
-              건축조례 조문
+              일조권 조례
             </Link>
           </nav>
         </div>

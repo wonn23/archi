@@ -3,7 +3,7 @@ import {useBuildingOrdinanceClausesQuery} from '@/regulation-limits/regulationLi
 import BuildingOrdinanceClausesTable from '@/regulation-limits/components/BuildingOrdinanceClausesTable'
 import {Link} from 'react-router'
 
-/** 건축조례 조문 테이블을 보는 화면. */
+/** 일조권 조례 테이블을 보는 화면. */
 const BuildingOrdinanceClausesPage = () => {
   const query = useBuildingOrdinanceClausesQuery()
 
@@ -21,13 +21,13 @@ const BuildingOrdinanceClausesPage = () => {
               ARCHI
             </div>
           </Link>
-          <div className='text-sm text-gray-500'>건축조례 조문 테이블</div>
+          <div className='text-sm text-gray-500'>일조권 조례 테이블</div>
           <nav className='ml-auto flex gap-4'>
             <Link
               to='/regulation-limit-rules'
               className='text-sm text-gray-600 hover:text-blue-600'
             >
-              건폐율·용적률 규칙
+              건폐율·용적률 조례
             </Link>
           </nav>
         </div>

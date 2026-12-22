@@ -7,6 +7,7 @@ import {Table, Tag} from 'antd'
 import type {ColumnsType} from 'antd/es/table'
 import {uniq} from 'lodash'
 import type {FunctionComponent} from 'react'
+import ClauseStructure from '@/regulation-limits/components/ClauseStructure'
 import ArticleText from '@/regulation-limits/components/ArticleText'
 import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
 import {splitProvision} from '@/regulation-limits/lawLink'
@@ -39,9 +40,6 @@ const toOptionFilters = (values: string[]) =>
 
 const toFilters = (values: string[]) =>
   uniq(values).map((value) => ({text: value, value}))
-
-const toJson = (value: object | null) =>
-  value === null ? '-' : JSON.stringify(value, null, 2)
 
 const BuildingOrdinanceClausesTable: FunctionComponent<
   BuildingOrdinanceClausesTableProps
@@ -80,6 +78,7 @@ const BuildingOrdinanceClausesTable: FunctionComponent<
           title={clause.ordinanceTitle}
           article={clause.article}
           isOrdinance
+          promulgationNo={clause.promulgationNo}
           fallbackUrl={clause.sourceUrl}
         />
       ),
@@ -130,22 +129,7 @@ const BuildingOrdinanceClausesTable: FunctionComponent<
         expandedRowRender: (clause) => (
           <div className='space-y-3 text-sm text-gray-700'>
             <ArticleText text={clause.sourceText} />
-            <div className='grid grid-cols-3 gap-3'>
-              {(
-                [
-                  ['적용 대상', clause.scope],
-                  ['조건', clause.condition],
-                  ['효과', clause.effect],
-                ] as const
-              ).map(([title, value]) => (
-                <div key={title}>
-                  <div className='font-semibold'>{title}</div>
-                  <pre className='whitespace-pre-wrap text-xs'>
-                    {toJson(value)}
-                  </pre>
-                </div>
-              ))}
-            </div>
+            <ClauseStructure clause={clause} />
             <div className='text-xs text-gray-500'>
               위임:{' '}
               {clause.delegatedBy.length === 0

@@ -8,6 +8,10 @@ interface LawArticleLinkProps {
   /** 조문(예: '제38조제1항제3호'). 띄어 써서 보여 준다. */
   article: string
   isOrdinance?: boolean
+  /** 조례의 공포번호. 같은 이름의 조례가 여러 지자체에 있어 조례 링크를 구분하는 데 쓴다. */
+  promulgationNo?: string
+  /** true면 법령·조례명을 빼고 조문('제54조 제19호')만 보여 준다. 링크 주소에는 그대로 쓴다. */
+  hideTitle?: boolean
   /** 조 번호를 읽지 못할 때 쓰는 주소 */
   fallbackUrl?: string
 }
@@ -17,10 +21,15 @@ const LawArticleLink: FunctionComponent<LawArticleLinkProps> = ({
   title,
   article,
   isOrdinance,
+  promulgationNo,
+  hideTitle,
   fallbackUrl,
 }) => {
-  const href = lawArticleUrl(title, article, isOrdinance) ?? fallbackUrl
-  const text = `${title} ${formatArticle(article)}`
+  const href =
+    lawArticleUrl(title, article, isOrdinance, promulgationNo) ?? fallbackUrl
+  const text = hideTitle
+    ? formatArticle(article)
+    : `${title} ${formatArticle(article)}`
   if (!href) return <>{text}</>
   return (
     <Typography.Link href={href} target='_blank' rel='noreferrer'>

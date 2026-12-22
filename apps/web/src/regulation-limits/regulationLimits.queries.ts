@@ -33,7 +33,7 @@ export const useRegulationLimitRulesQuery = () => {
   })
 }
 
-/** 건축조례 조문 테이블 전체. 화면에서 걸러 보므로 한 번에 받는다. */
+/** 일조권 조례 테이블 전체. 화면에서 걸러 보므로 한 번에 받는다. */
 export const useBuildingOrdinanceClausesQuery = () => {
   return useQuery({
     queryKey: ['building-ordinance-clauses'],

@@ -8,6 +8,7 @@ import type {ColumnsType} from 'antd/es/table'
 import {uniq} from 'lodash'
 import type {FunctionComponent} from 'react'
 import ArticleText from '@/regulation-limits/components/ArticleText'
+import {stripOuterParentheses} from '@/regulation-limits/conditionNote'
 import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
 import {compareArticles} from '@/regulation-limits/articleOrder'
 
@@ -73,7 +74,8 @@ const RegulationLimitRulesTable: FunctionComponent<
       title: '적용 조건',
       dataIndex: 'conditionNote',
       width: 200,
-      render: (note: string | null) => note ?? '-',
+      render: (note: string | null) =>
+        note === null ? '-' : stripOuterParentheses(note),
     },
     {
       title: '근거',
@@ -85,6 +87,7 @@ const RegulationLimitRulesTable: FunctionComponent<
           title={rule.sourceTitle}
           article={rule.sourceArticle}
           isOrdinance={rule.authorityLevel === '조례'}
+          hideTitle
           fallbackUrl={rule.sourceUrl}
         />
       ),
