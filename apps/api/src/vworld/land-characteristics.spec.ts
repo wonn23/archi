@@ -1,5 +1,8 @@
 import {describe, expect, it} from 'vitest'
-import {VworldResponseError, VworldResultError} from '@/common/errors/vworld.error'
+import {
+  VworldResponseError,
+  VworldResultError,
+} from '@/common/errors/vworld.error'
 import type {LandCharacteristic} from '@archi/types'
 import {
   landCharacteristicsUrl,
@@ -29,7 +32,11 @@ describe('landCharacteristicsUrl', () => {
     })
 
     const withYear = new URL(
-      landCharacteristicsUrl({pnu: ITEM.pnu, stdrYear: '2024'}, 'KEY', 'http://localhost'),
+      landCharacteristicsUrl(
+        {pnu: ITEM.pnu, stdrYear: '2024'},
+        'KEY',
+        'http://localhost',
+      ),
     )
     expect(withYear.searchParams.get('stdrYear')).toBe('2024')
     expect(withYear.searchParams.get('domain')).toBe('http://localhost')
@@ -39,23 +46,46 @@ describe('landCharacteristicsUrl', () => {
 describe('parseLandCharacteristics', () => {
   it('field 배열을 항목으로 돌려준다', () => {
     const items = parseLandCharacteristics({
-      landCharacteristicss: {field: [ITEM], totalCount: '1', resultCode: '', resultMsg: ''},
+      landCharacteristicss: {
+        field: [ITEM],
+        totalCount: '1',
+        resultCode: '',
+        resultMsg: '',
+      },
     })
     expect(items).toEqual([ITEM])
   })
 
   it('field가 객체 하나로 와도 배열로 바꾼다', () => {
-    const items = parseLandCharacteristics({landCharacteristicss: {field: ITEM, totalCount: '1'}})
+    const items = parseLandCharacteristics({
+      landCharacteristicss: {field: ITEM, totalCount: '1'},
+    })
     expect(items).toEqual([ITEM])
   })
 
   it('조회 결과가 없으면 빈 배열을 돌려준다', () => {
-    expect(parseLandCharacteristics({landCharacteristicss: {totalCount: '0'}})).toEqual([])
+    // 결과가 없으면 브이월드는 landCharacteristicss가 아닌 response 키로 응답한다.
+    const body = {
+      response: {
+        pageNo: '1',
+        resultCode: '',
+        totalCount: '0',
+        numOfRows: '1000',
+        resultMsg: '',
+      },
+    }
+    expect(parseLandCharacteristics(body)).toEqual([])
+    expect(
+      parseLandCharacteristics({landCharacteristicss: {totalCount: '0'}}),
+    ).toEqual([])
   })
 
   it('오류 응답은 브이월드가 보낸 메시지와 코드를 담아 VworldResultError로 던진다', () => {
     const body = {
-      landCharacteristicss: {resultCode: 'INCORRECT_KEY', resultMsg: '인증키 정보가 올바르지 않습니다.'},
+      landCharacteristicss: {
+        resultCode: 'INCORRECT_KEY',
+        resultMsg: '인증키 정보가 올바르지 않습니다.',
+      },
     }
     expect(() => parseLandCharacteristics(body)).toThrow(VworldResultError)
     expect(() => parseLandCharacteristics(body)).toThrow(
@@ -71,7 +101,9 @@ describe('parseLandCharacteristics', () => {
 
   it('형식이 다른 응답은 VworldResponseError로 던진다', () => {
     expect(() => parseLandCharacteristics(null)).toThrow(VworldResponseError)
-    expect(() => parseLandCharacteristics({response: {}})).toThrow(VworldResponseError)
+    expect(() => parseLandCharacteristics({response: {}})).toThrow(
+      VworldResponseError,
+    )
   })
 })
 

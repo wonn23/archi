@@ -14,10 +14,7 @@ export type RegulationAuthorityLevel = '시행령' | '조례'
 
 /** 규칙 검증 상태. 초안 초안, 원문 대조 원문대조, 실무자 승인 승인, 폐기 폐기 */
 export type RegulationRuleVerificationStatus =
-  | '초안'
-  | '원문대조'
-  | '승인'
-  | '폐기'
+  '초안' | '원문대조' | '승인' | '폐기'
 
 /**
  * 산출 상태.
@@ -25,10 +22,7 @@ export type RegulationRuleVerificationStatus =
  * MANUAL_REVIEW 수동검토(규칙끼리 충돌), UNDETERMINABLE 판단불가(필수 입력 없음).
  */
 export type RegulationLimitStatus =
-  | 'CONFIRMED'
-  | 'NEEDS_REVIEW'
-  | 'MANUAL_REVIEW'
-  | 'UNDETERMINABLE'
+  'CONFIRMED' | 'NEEDS_REVIEW' | 'MANUAL_REVIEW' | 'UNDETERMINABLE'
 
 /** 한도의 근거가 된 규칙 하나. */
 export interface RegulationLimitBasis {
@@ -67,6 +61,79 @@ export interface RegulationMetricLimit {
   zones: RegulationZoneLimit[]
 }
 
+/**
+ * 복수용도지역의 건폐율·용적률 적용 방식.
+ * 가중평균(법 제84조제1항, 같은 조 제3항 괄호), 각각적용(같은 조 제1항·제3항),
+ * 확인필요(영 제94조 단서: 도로변 띠 모양 상업지역인지 사람이 확인, 또는 용도지역이 비거나 겹친 면적이 1%를 넘음)
+ */
+export type MixedZoningMethod = '가중평균' | '각각적용' | '확인필요'
+
+/** 복수용도지역 판정의 근거 조문(법제처 원문). */
+export interface MixedZoningBasis {
+  sourceTitle: string // 법령명
+  sourceArticle: string // 조·항
+  sourceUrl: string
+  sourceText: string // 원문
+}
+
+/** 용도지역 부분 하나 또는 대지 전체의 한도. */
+export interface MixedZoningLimit {
+  metric: RegulationLimitMetric
+  /** 한도(%). 산출하지 못하면 null */
+  limitPercent: string | null
+  /** 면적 × 한도(㎡). 반올림하지 않는다. 면적이나 한도가 없으면 null */
+  maxAreaSqm: string | null
+  /** 참고값(조례 규칙 없음, 단서 조건 등)이 섞였는지 */
+  isReferenceOnly: boolean
+}
+
+/** 대지 안에서 용도지역 하나가 차지하는 부분. */
+export interface MixedZoningPart {
+  zoningDistrictName: string
+  /** 필지 도형과 용도지역 도형의 교차 면적(㎡). 브이월드 도형으로 계산한 값 */
+  geometryAreaSqm: string
+  /** 교차 면적 ÷ 필지 도형 면적 × 100 */
+  ratioPercent: string
+  /** 비율 × 토지대장 면적(㎡, 0.01㎡ 반올림). 대장 면적이 없으면 null */
+  areaSqm: string | null
+  limits: MixedZoningLimit[]
+}
+
+/** 둘 이상의 용도지역에 걸친 대지의 적용 방식과 부분별 면적(법 제84조, 영 제94조). */
+export interface MixedZoning {
+  /** 면적이 브이월드 추정값이라 항상 NEEDS_REVIEW */
+  status: RegulationLimitStatus
+  method: MixedZoningMethod
+  /** 적용 방식을 정한 이유 */
+  methodReason: string
+  /** 검토 사유(추정 면적, 미분류 비율, 대장 면적 차이 등) */
+  reasons: string[]
+  basis: MixedZoningBasis[]
+  /** 가장 작은 부분. 면적은 대장 환산 면적(없으면 도형 면적) */
+  smallestPart: {zoningDistrictName: string; areaSqm: string}
+  /** 넓은 순 */
+  parts: MixedZoningPart[]
+  /** 대지 전체 한도. 각각적용이면 null. 확인필요면 띠 모양 상업지역일 때의 값이고, 비거나 겹친 면적이 1%를 넘으면 값이 비어 있다 */
+  weightedAverage: MixedZoningLimit[] | null
+  /** 필지 도형 면적(㎡) */
+  parcelGeometryAreaSqm: string
+  /** 어느 용도지역 도형에도 속하지 않는 필지 비율(%) */
+  unassignedPercent: string
+  /** 용도지역 도형끼리 겹쳐 두 번 센 면적의 필지 비율(%) */
+  overlapPercent: string
+  /** 토지대장 면적(㎡). 없으면 null */
+  registerAreaSqm: string | null
+  /** (필지 도형 면적 - 토지대장 면적) ÷ 토지대장 면적 × 100. 대장 면적이 없으면 null */
+  areaDiffPercent: string | null
+}
+
+/** 도형 경계 오차로 보고 용도지역 판정에서 뺀 조각. */
+export interface ZoningSliver {
+  zoningDistrictName: string
+  /** 필지 도형과 용도지역 도형의 교차 면적(㎡, 0.0001㎡ 반올림) */
+  geometryAreaSqm: string
+}
+
 /** 법정 한도 조회 응답(GET /api/regulation-limits). 설계안과의 적합 판정은 하지 않는다. */
 export interface RegulationLimits {
   pnu: string
@@ -77,6 +144,10 @@ export interface RegulationLimits {
   metrics: RegulationMetricLimit[]
   /** 대지 전체에 걸친 검토필요 사유 */
   siteReasons: string[]
+  /** 용도지역이 둘 이상일 때의 적용 방식과 부분별 면적. 하나이거나 도형을 가져오지 못하면 null */
+  mixedZoning: MixedZoning | null
+  /** 제외한 조각. 1㎡ 미만이면서 필지의 1% 미만인 부분이다. 없으면 빈 배열 */
+  slivers: ZoningSliver[]
   engineVersion: string
 }
 
@@ -101,13 +172,7 @@ export interface RegulationLimitRuleRow {
 
 /** 건축조례 조문의 종류. 한도, 조건부한도(조건부 다른 한도), 적용제외, 적용대상, 위임(다른 계획에 맡김), 절차, 미구조화(값을 읽지 못함) */
 export type BuildingOrdinanceClauseKind =
-  | '한도'
-  | '조건부한도'
-  | '적용제외'
-  | '적용대상'
-  | '위임'
-  | '절차'
-  | '미구조화'
+  '한도' | '조건부한도' | '적용제외' | '적용대상' | '위임' | '절차' | '미구조화'
 
 /** 건축조례 조문 테이블의 한 행(GET /api/building-ordinance-clauses). */
 export interface BuildingOrdinanceClauseRow {
