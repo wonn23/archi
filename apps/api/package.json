@@ -12,13 +12,10 @@
     "seed:building-ordinance-clauses": "nest build && node dist/regulation-limits/seed/seed-building-ordinance-clauses.js",
     "typeorm": "typeorm -d dist/database/typeorm-cli.config.js",
     "migration:create": "typeorm migration:create ./src/database/migrations/${NAME}",
-    "migration:generate": "nest build && NODE_ENV=development npm run typeorm -- migration:generate -p ./src/database/migrations/${NAME}",
-    "migration:run": "nest build && NODE_ENV=development npm run typeorm -- migration:run",
-    "migration:revert": "nest build && NODE_ENV=development npm run typeorm -- migration:revert",
-    "migration:show": "nest build && NODE_ENV=development npm run typeorm -- migration:show",
-    "migration:run:prod": "nest build && NODE_ENV=production npm run typeorm -- migration:run",
-    "migration:revert:prod": "nest build && NODE_ENV=production npm run typeorm -- migration:revert",
-    "migration:show:prod": "nest build && NODE_ENV=production npm run typeorm -- migration:show"
+    "migration:generate": "nest build && npm run typeorm -- migration:generate -p ./src/database/migrations/${NAME}",
+    "migration:run": "nest build && npm run typeorm -- migration:run",
+    "migration:revert": "nest build && npm run typeorm -- migration:revert",
+    "migration:show": "nest build && npm run typeorm -- migration:show"
   },
   "dependencies": {
     "@archi/types": "workspace:*",
