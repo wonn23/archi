@@ -129,7 +129,7 @@ const LandReviewPage = () => {
             <ConfigProvider
               theme={{
                 components: {
-                  Form: {verticalLabelPadding: '0 0 4px', itemMarginBottom: 0},
+                  Form: {verticalLabelPadding: '0 0 4px'},
                 },
               }}
             >

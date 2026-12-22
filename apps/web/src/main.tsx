@@ -15,7 +15,16 @@ import {queryClient} from '@/lib/queryClient'
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <ConfigProvider locale={koKR}>
+      <ConfigProvider
+        locale={koKR}
+        theme={{
+          components: {
+            Form: {
+              itemMarginBottom: 0,
+            },
+          },
+        }}
+      >
         <AntdApp>
           <ModalProvider>
             <BrowserRouter>
