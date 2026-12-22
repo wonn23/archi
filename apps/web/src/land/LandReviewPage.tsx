@@ -2,23 +2,50 @@ import AddressSearch from '@/address/components/AddressSearch'
 import AddressTable from '@/address/components/AddressTable'
 import {useSearchJusoQuery} from '@/address/juso.queries'
 import {useSearchHistoryStore} from '@/address/searchHistory.store'
+import NumberInput from '@/components/NumberInput'
 import LandInfoCollapse from '@/land/components/LandInfoCollapse'
 import LandSummary from '@/land/components/LandSummary'
 import LandUseActivitySelect from '@/land/components/LandUseActivitySelect'
 import {QueryState} from '@/land/components/QueryState'
 import type {Address} from '@archi/types'
-import {App as AntdApp, Button, Card, Empty, Flex} from 'antd'
+import {
+  App as AntdApp,
+  Button,
+  Card,
+  ConfigProvider,
+  Empty,
+  Flex,
+  Form,
+} from 'antd'
 import {useState} from 'react'
 import {Link} from 'react-router'
 
+/** 주소 검색 카드에서 Form이 관리하는 값. */
+interface LandReviewFormValues {
+  keyword: string
+  landUseNm: string
+  groundFloors?: number
+  basementFloors?: number
+  grossFloorArea?: number
+  farExcludedGroundArea?: number
+  siteArea?: number
+}
+
+const INITIAL_VALUES: LandReviewFormValues = {keyword: '', landUseNm: ''}
+
+/** 입력칸 label. 카드의 소제목(주소 검색·용도 선택)과 같은 글자 모양을 쓴다. */
+const FieldLabel = ({children}: {children: string}) => (
+  <span className='text-sm font-medium text-gray-900'>{children}</span>
+)
+
 const LandReviewPage = () => {
-  const [keyword, setKeyword] = useState('')
+  const [form] = Form.useForm<LandReviewFormValues>()
+  const landUseNm = Form.useWatch('landUseNm', form) ?? ''
   const [searchKeyword, setSearchkeyword] = useState('')
   const [pagination, setPagination] = useState({
     current: 1,
     pageSize: 10,
   })
-  const [landUseNm, setLandUseNm] = useState('')
   const [isAddressSearchOpen, setIsAddressSearchOpen] = useState(false)
   const [address, setAddress] = useState<Address | null>(null)
   const {keywords, addKeyword, removeKeyword, clearKeywords} =
@@ -52,13 +79,9 @@ const LandReviewPage = () => {
     }
   }
 
-  const handleChangeKeyword = (keyword: string) => {
-    setKeyword(keyword)
-  }
-
   const handleSelectAddress = (address: Address) => {
     setIsAddressSearchOpen(false)
-    setKeyword(address.roadAddress)
+    form.setFieldValue('keyword', address.roadAddress)
     setAddress(address)
   }
 
@@ -102,34 +125,88 @@ const LandReviewPage = () => {
                 조회합니다.
               </div>
             </div>
-            <AddressSearch
-              value={keyword}
-              onChange={handleChangeKeyword}
-              onSearch={handleSearchKeyword}
-              recentKeywords={keywords}
-              onRemoveKeyword={removeKeyword}
-              onClearKeywords={clearKeywords}
-            />
-            {data && (
-              <Flex vertical>
-                <div>
-                  <div className='text-base font-semibold text-gray-900'>
-                    용도 선택
-                  </div>
-                  <div className='text-sm text-gray-500'>
-                    <p className='text-red-500'>
-                      주소를 선택한 후 검색할 수 있습니다.
-                    </p>
-                    토지이용규제 행위제한을 조회할 용도를 목록에서 선택해주세요.
-                  </div>
+            {/* label과 입력칸 사이 간격(기본 8px)을 줄인다. */}
+            <ConfigProvider
+              theme={{
+                components: {
+                  Form: {verticalLabelPadding: '0 0 4px'},
+                },
+              }}
+            >
+              <Form
+                form={form}
+                layout='vertical'
+                initialValues={INITIAL_VALUES}
+                className='flex flex-col gap-3'
+              >
+                <Form.Item name='keyword' noStyle>
+                  <AddressSearch
+                    onSearch={handleSearchKeyword}
+                    recentKeywords={keywords}
+                    onRemoveKeyword={removeKeyword}
+                    onClearKeywords={clearKeywords}
+                  />
+                </Form.Item>
+
+                {data && (
+                  <Flex vertical>
+                    <div className='text-base font-semibold text-gray-900'>
+                      용도 선택
+                    </div>
+                    <div className='text-sm text-gray-500'>
+                      <div>
+                        토지이용규제 행위제한을 조회할 용도를 목록에서
+                        선택해주세요.
+                      </div>
+                    </div>
+
+                    <Form.Item
+                      name='landUseNm'
+                      validateStatus={address ? undefined : 'error'}
+                      help={
+                        address
+                          ? undefined
+                          : '주소를 선택한 후 검색할 수 있습니다.'
+                      }
+                    >
+                      <LandUseActivitySelect disabled={!address} />
+                    </Form.Item>
+                  </Flex>
+                )}
+                <div className='grid grid-cols-5 gap-4'>
+                  <Form.Item
+                    name='groundFloors'
+                    label={<FieldLabel>지상 층수</FieldLabel>}
+                  >
+                    <NumberInput />
+                  </Form.Item>
+                  <Form.Item
+                    name='basementFloors'
+                    label={<FieldLabel>지하 층수</FieldLabel>}
+                  >
+                    <NumberInput />
+                  </Form.Item>
+                  <Form.Item
+                    name='grossFloorArea'
+                    label={<FieldLabel>연면적</FieldLabel>}
+                  >
+                    <NumberInput suffix='m²' step={100} />
+                  </Form.Item>
+                  <Form.Item
+                    name='farExcludedGroundArea'
+                    label={<FieldLabel>용적률 산정 제외 지상 면적</FieldLabel>}
+                  >
+                    <NumberInput suffix='m²' step={100} />
+                  </Form.Item>
+                  <Form.Item
+                    name='siteArea'
+                    label={<FieldLabel>대지면적</FieldLabel>}
+                  >
+                    <NumberInput suffix='m²' step={100} />
+                  </Form.Item>
                 </div>
-                <LandUseActivitySelect
-                  value={landUseNm}
-                  onChange={setLandUseNm}
-                  disabled={!address}
-                />
-              </Flex>
-            )}
+              </Form>
+            </ConfigProvider>
           </div>
         </Card>
 
