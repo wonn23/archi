@@ -94,6 +94,7 @@ import 대구광역시군위군 from './대구광역시-군위군'
 import 대구광역시달성군 from './대구광역시-달성군'
 import 대전광역시 from './대전광역시'
 import 부산광역시 from './부산광역시'
+import 부산광역시기장군 from './부산광역시-기장군'
 import 서울특별시 from './서울특별시'
 import 세종특별자치시 from './세종특별자치시'
 import 울산광역시 from './울산광역시'
@@ -258,6 +259,7 @@ export const SUNLIGHT_RULES: SunlightRuleEntry[] = [
   대구광역시달성군,
   대전광역시,
   부산광역시,
+  부산광역시기장군,
   서울특별시,
   세종특별자치시,
   울산광역시,
