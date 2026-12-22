@@ -28,10 +28,9 @@ const page = (law: OrdinanceSearchItem[], totalCnt = law.length) => ({
 
 // 법제처 호출은 fetch를 모의해 응답 본문을 차례로 돌려준다
 const setup = (bodies: unknown[], {hasKey = true} = {}) => {
-  const fetchMock = vi.fn(async (_url: string) => ({
-    ok: true,
-    text: async () => JSON.stringify(bodies.shift()),
-  }))
+  const fetchMock = vi.fn(
+    async (_url: string) => new Response(JSON.stringify(bodies.shift())),
+  )
   vi.stubGlobal('fetch', fetchMock)
   const config = {
     get: vi.fn(() => (hasKey ? 'KEY' : undefined)),
