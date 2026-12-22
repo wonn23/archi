@@ -37,7 +37,88 @@ export default defineSunlightRule({
         "정북방향으로 접하고 있는 대지의 소유자와 합의한 경우"
       ]
     },
-    "clauses": [],
+    "clauses": [
+      {
+        "article": "제29조제5항",
+        "kind": "위임",
+        "metric": "채광창이격",
+        "delegatedBy": [
+          "건축법 제61조제2항",
+          "건축법 시행령 제86조제3항"
+        ],
+        "scope": {
+          "buildingUses": [
+            "다세대주택"
+          ]
+        },
+        "condition": null,
+        "effect": null,
+        "obligation": "필수",
+        "sourceText": "⑤ 법 제61조제2항 및 영 제86조제3항에 따라 공동주택 중 다세대주택인 경우에는 제26조의 규정에 따른다. <신설 2010.4.21 조1981> <개정 2015.10.28.>",
+        "note": "거리를 이 조례의 다른 조·별표로 정함"
+      },
+      {
+        "article": "제29조제6항",
+        "kind": "한도",
+        "metric": "인동거리",
+        "delegatedBy": [
+          "건축법 시행령 제86조제3항"
+        ],
+        "scope": null,
+        "condition": null,
+        "effect": {
+          "baseBuilding": "SELF",
+          "heightRatio": "1/1",
+          "urbanHousingHeightRatio": "1/2",
+          "minDistanceM": null
+        },
+        "obligation": "필수",
+        "sourceText": "영 제86조제3항2호가목에 따라 같은 대지에서 두 동 이상의 건축물이 서로 마주보고 있는 경우에 건축물 각부분 사이의 거리는 채광을 위한 창문등이 있는 벽면으로부터 직각방향으로 건축물 각 부분 높이의 1배 이상 띄어야 한다. 다만, 다세대 주택(도시형생활주택을 포함한다.)은 0.5배 이상으로 한다.",
+        "note": null
+      },
+      {
+        "article": "제29조제6항 예외1",
+        "kind": "조건부한도",
+        "metric": "인동거리",
+        "delegatedBy": [
+          "건축법 시행령 제86조제3항"
+        ],
+        "scope": null,
+        "condition": {
+          "manual": "다세대 주택(도시형생활주택을 포함한다.)"
+        },
+        "effect": {
+          "baseBuilding": "SELF",
+          "heightRatio": "1/2",
+          "urbanHousingHeightRatio": null,
+          "minDistanceM": null
+        },
+        "obligation": "필수",
+        "sourceText": "영 제86조제3항2호가목에 따라 같은 대지에서 두 동 이상의 건축물이 서로 마주보고 있는 경우에 건축물 각부분 사이의 거리는 채광을 위한 창문등이 있는 벽면으로부터 직각방향으로 건축물 각 부분 높이의 1배 이상 띄어야 한다. 다만, 다세대 주택(도시형생활주택을 포함한다.)은 0.5배 이상으로 한다.",
+        "note": null
+      },
+      {
+        "article": "제29조제7항",
+        "kind": "조건부한도",
+        "metric": "인동거리",
+        "delegatedBy": [
+          "건축법 시행령 제86조제3항"
+        ],
+        "scope": null,
+        "condition": {
+          "manual": "서로 마주보는 건축물 중 높은 건축물(두 동의 축이 시계방향으로 정동에서 정서 방향)의 주된 개구부가 낮은 건축물을 향하는 경우"
+        },
+        "effect": {
+          "baseBuilding": "LOWER",
+          "heightRatio": "1/1",
+          "urbanHousingHeightRatio": "1/2",
+          "minDistanceM": "10"
+        },
+        "obligation": "필수",
+        "sourceText": "영 제86조제3항제2호나목의 경우에는 높은 건축물의 주된 개구부의 방향이 낮은 건축물을 향하는 경우에는 10미터 이상으로 낮은 건축물 각 부분의 높이의 1배(도시형 생활주택의 경우에는 0.5배) 이상으로 거리를 띄어 건축할 수 있다.",
+        "note": null
+      }
+    ],
     "citedProvisions": [
       "영 제86조제1항"
     ],
