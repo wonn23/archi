@@ -1,8 +1,13 @@
-import type {ParkingRequirement, ParkingRequirementQuery} from '@archi/types'
+import type {
+  ParkingRequirement,
+  ParkingRequirementQuery,
+  ParkingRequirementRules,
+} from '@archi/types'
 import {Injectable} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
 import {NotFound} from 'fejl'
-import {In, Repository} from 'typeorm'
+import {omit} from 'lodash'
+import {In, Not, Repository} from 'typeorm'
 import {nullIfNotFound} from '@/common/utils/null-if-not-found'
 import {seoulToday} from '@/common/utils/seoul-today'
 import {
@@ -13,6 +18,7 @@ import {
 import {toSiteContext} from '@/regulation-limits/utils/site-context'
 import {VworldService} from '@/vworld/vworld.service'
 import {ParkingRequirementRule} from './entities/parking-requirement-rule.entity'
+import {ORDINANCES_WITHOUT_STANDARD} from './seed/ordinances/without-standard'
 import {computeParkingRequirement} from './utils/compute-parking-requirement'
 import {isUrbanOrPlannedArea} from './utils/urban-area'
 
@@ -67,5 +73,33 @@ export class ParkingRequirementsService {
       },
       rules.map((rule) => ({...rule, id: String(rule.id)})),
     )
+  }
+
+  /** 규칙 테이블 전체. 폐기된 것은 뺀다. 별표의 호 순서는 시드가 넣은 순서(id)를 따른다. */
+  async getParkingRequirementRules(): Promise<ParkingRequirementRules> {
+    const rules = await this.rules.find({
+      where: {verificationStatus: Not('폐기')},
+      order: {
+        authorityLevel: 'ASC',
+        jurisdiction: 'ASC',
+        effectiveFrom: 'DESC',
+        id: 'ASC',
+      },
+    })
+    return {
+      rules: rules.map((rule) => ({
+        ...omit(rule, [
+          'itemKey',
+          'formula',
+          'reviewConditions',
+          'managementZones',
+          'officialId',
+          'extractedBy',
+          'createdAt',
+        ]),
+        id: String(rule.id),
+      })),
+      uncollected: ORDINANCES_WITHOUT_STANDARD,
+    }
   }
 }

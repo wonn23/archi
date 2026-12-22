@@ -1,6 +1,6 @@
 import type {LandUsePlan} from '@archi/types'
 import {NotFound} from 'fejl'
-import type {Repository} from 'typeorm'
+import {Not, type Repository} from 'typeorm'
 import {describe, expect, it, vi} from 'vitest'
 import type {VworldService} from '@/vworld/vworld.service'
 import type {ParkingRequirementRule} from './entities/parking-requirement-rule.entity'
@@ -74,5 +74,29 @@ describe('ParkingRequirementsService', () => {
       statusCode: 404,
       message: '필지를 찾을 수 없습니다. PNU를 확인해 주세요',
     })
+  })
+
+  it('규칙 목록은 폐기된 것을 빼고 화면에 쓰는 값만 돌려준다', async () => {
+    const find = vi.fn(async () => [
+      {
+        ...PARKING_REQUIREMENT_RULE_SEEDS[0],
+        id: 1,
+        verificationStatus: '원문대조',
+      },
+    ])
+    const service = new ParkingRequirementsService(
+      {} as VworldService,
+      {find} as unknown as Repository<ParkingRequirementRule>,
+    )
+    const {rules, uncollected} = await service.getParkingRequirementRules()
+    expect(find).toHaveBeenCalledWith(
+      expect.objectContaining({where: {verificationStatus: Not('폐기')}}),
+    )
+    expect(rules[0]).toMatchObject({id: '1', jurisdiction: '전국'})
+    expect(rules[0]).not.toHaveProperty('formula')
+    expect(uncollected.map(({jurisdiction}) => jurisdiction)).toEqual([
+      '경상북도 문경시',
+      '충청남도 부여군',
+    ])
   })
 })

@@ -10,6 +10,8 @@ import type {
 export interface ParkingStandardItem {
   /** 별표의 호(예: '제2호'). 한 호를 나누면 '제2호-2', 비고면 '비고 제1호' */
   key: string
+  /** 별표 대신 다른 조문·별표가 근거일 때만 적는다(예: '제17조제2항, 영 별표 1') */
+  article?: string
   /** 조례가 구역별로 기준을 나눌 때만 적는다. 없으면 '전체' */
   region?: ParkingRegion
   uses: string[]
@@ -52,15 +54,17 @@ export const toRuleSeeds = (
   definition: ParkingStandardDefinition,
 ): ParkingRequirementRuleSeed[] => {
   const {title, article, items, effectiveTo, ...common} = definition
-  return items.map(({key, region, excludedUses, ...item}) => ({
-    ...common,
-    ...item,
-    itemKey: key,
-    region: region ?? '전체',
-    excludedUses: excludedUses ?? [],
-    effectiveTo: effectiveTo ?? null,
-    sourceTitle: title,
-    // '제2호-2'의 꼬리 번호는 행을 나눈 표시일 뿐이라 조문에는 쓰지 않는다.
-    sourceArticle: `${article} ${key.replace(/-\d+$/, '')}`,
-  }))
+  return items.map(
+    ({key, region, excludedUses, article: itemArticle, ...item}) => ({
+      ...common,
+      ...item,
+      itemKey: key,
+      region: region ?? '전체',
+      excludedUses: excludedUses ?? [],
+      effectiveTo: effectiveTo ?? null,
+      sourceTitle: title,
+      // '제2호-2'의 꼬리 번호는 행을 나눈 표시일 뿐이라 조문에는 쓰지 않는다.
+      sourceArticle: `${itemArticle ?? article} ${key.replace(/-\d+$/, '')}`,
+    }),
+  )
 }

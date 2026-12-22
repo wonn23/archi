@@ -319,4 +319,99 @@ describe('computeParkingRequirement', () => {
       minSpaces: 10,
     })
   })
+
+  describe('전국 조례의 특이한 기준', () => {
+    const MANAGED = {
+      zoningDistricts: ['계획관리지역'],
+      inUrbanOrPlannedArea: false,
+    }
+
+    it("'이상' 구간은 같은 면적부터 시설면적 전체에 적용한다", () => {
+      const address = '전남광주통합특별시 순천시 조례동'
+      const below = run({
+        address,
+        buildingUse: '공장',
+        facilityAreaSqm: '9999',
+      })
+      const at = run({address, buildingUse: '공장', facilityAreaSqm: '10000'})
+      expect(below.minSpaces).toBe(29)
+      expect(at.minSpaces).toBe(22)
+      expect(at.calculation).toContain('10000㎡ ÷ 450㎡')
+    })
+
+    it('끝수를 1대로 보는 조례는 올림한다', () => {
+      const result = run({
+        address: '경상남도 의령군 의령읍 서동리',
+        buildingUse: '공장',
+        facilityAreaSqm: '710',
+      })
+      expect(result.minSpaces).toBe(3)
+      expect(result.calculation).toContain('소수점 이하는 1대로 봄')
+      expect(result.evidence[0]?.sourceArticle).toBe('제14조제3항, 별표 8 공장')
+    })
+
+    it('시행령 대수의 2분의 1로 정한 조례는 비율을 곱하고 확인필요로 둔다', () => {
+      const result = run({
+        address: '충청남도 예산군 예산읍 예산리',
+        facilityAreaSqm: '3000',
+      })
+      expect(result.minSpaces).toBe(10)
+      expect(result.calculation).toContain('× 1/2')
+      expect(result.status).toBe('확인필요')
+    })
+
+    it('시행령을 따르는 조례는 조례 조문과 시행령 별표를 함께 근거로 적는다', () => {
+      const result = run({address: '강원특별자치도 평창군 평창읍 하리'})
+      expect(result.status).toBe('확정')
+      expect(result.basisLevel).toBe('조례')
+      expect(result.evidence[0]?.sourceArticle).toBe(
+        '제12조제2항, 영 별표 1 제2호',
+      )
+    })
+
+    it.each([
+      ['도시지역', {}, 15],
+      ['관리지역', MANAGED, 10],
+    ])('인천은 %s의 기준을 쓴다', (_, site, spaces) => {
+      const result = run({address: '인천광역시 강화군 강화읍', ...site})
+      expect(result.minSpaces).toBe(spaces)
+      expect(result.status).toBe('확정')
+    })
+
+    it('대지가 두 구역에 걸치면 확인필요로 둔다', () => {
+      const result = run({
+        address: '경상남도 거창군 거창읍 상림리',
+        zoningDistricts: ['제2종일반주거지역', '자연녹지지역'],
+      })
+      expect(result.status).toBe('확인필요')
+      expect(result.reasons.join()).toContain('주거상업지역, 주거상업외지역')
+    })
+
+    it('같은 이름의 고성군은 도에 따라 다른 조례를 쓴다', () => {
+      const titles = ['강원특별자치도', '경상남도'].map(
+        (province) => run({address: `${province} 고성군 고성읍`}).evidence[0],
+      )
+      expect(titles.map((evidence) => evidence?.jurisdiction)).toEqual([
+        '강원특별자치도 고성군',
+        '경상남도 고성군',
+      ])
+    })
+
+    it.each([
+      ['2026-12-31', '2026-09-23'],
+      ['2027-01-01', '2027-01-01'],
+    ])('기준일 %s에는 %s 시행본을 쓴다', (referenceDate, effectiveFrom) => {
+      const result = run({
+        address: '충청북도 청주시 상당구 북문로1가',
+        referenceDate,
+      })
+      expect(result.evidence[0]?.effectiveFrom).toBe(effectiveFrom)
+    })
+
+    it('설치기준이 없는 조례의 지역은 시행령 참고값이다', () => {
+      const result = run({address: '경상북도 문경시 모전동'})
+      expect(result.basisLevel).toBe('시행령')
+      expect(result.status).toBe('확인필요')
+    })
+  })
 })
