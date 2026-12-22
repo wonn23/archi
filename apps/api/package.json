@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "seed:regulation-limits": "nest build && node dist/regulation-limits/seed/seed-regulation-limits.js",
     "seed:building-ordinance-clauses": "nest build && node dist/regulation-limits/seed/seed-building-ordinance-clauses.js",
+    "seed:parking-requirements": "nest build && node dist/parking-requirements/seed/seed-parking-requirements.js",
     "typeorm": "typeorm -d dist/database/typeorm-cli.config.js",
     "migration:create": "typeorm migration:create ./src/database/migrations/${NAME}",
     "migration:generate": "nest build && npm run typeorm -- migration:generate -p ./src/database/migrations/${NAME}",
