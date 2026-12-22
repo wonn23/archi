@@ -6,7 +6,15 @@ import NumberInput from '@/components/NumberInput'
 import LandInfoCollapse from '@/land/components/LandInfoCollapse'
 import LandSummary from '@/land/components/LandSummary'
 import LandUseActivitySelect from '@/land/components/LandUseActivitySelect'
+import {
+  type DesignValues,
+  missingText,
+  parkingMissing,
+  toParkingQuery,
+} from '@/land/designValues'
 import {QueryState} from '@/land/components/QueryState'
+import {useDebouncedValue} from '@/lib/useDebouncedValue'
+import ParkingRequirementCard from '@/parking-requirements/components/ParkingRequirementCard'
 import type {Address} from '@archi/types'
 import {
   App as AntdApp,
@@ -21,14 +29,8 @@ import {useState} from 'react'
 import {Link} from 'react-router'
 
 /** 주소 검색 카드에서 Form이 관리하는 값. */
-interface LandReviewFormValues {
+interface LandReviewFormValues extends DesignValues {
   keyword: string
-  landUseNm: string
-  groundFloors?: number
-  basementFloors?: number
-  grossFloorArea?: number
-  farExcludedGroundArea?: number
-  siteArea?: number
 }
 
 const INITIAL_VALUES: LandReviewFormValues = {keyword: '', landUseNm: ''}
@@ -40,7 +42,10 @@ const FieldLabel = ({children}: {children: string}) => (
 
 const LandReviewPage = () => {
   const [form] = Form.useForm<LandReviewFormValues>()
-  const landUseNm = Form.useWatch('landUseNm', form) ?? ''
+  const values = Form.useWatch([], form) ?? INITIAL_VALUES
+  // 용도 칸은 주소를 검색한 뒤에 생기므로, 그 전에는 landUseNm이 없다.
+  const landUseNm = values.landUseNm ?? ''
+  const design = {...useDebouncedValue(values), landUseNm}
   const [searchKeyword, setSearchkeyword] = useState('')
   const [pagination, setPagination] = useState({
     current: 1,
@@ -79,10 +84,14 @@ const LandReviewPage = () => {
     }
   }
 
-  const handleSelectAddress = (address: Address) => {
+  const handleSelectAddress = (selected: Address) => {
     setIsAddressSearchOpen(false)
-    form.setFieldValue('keyword', address.roadAddress)
-    setAddress(address)
+    form.setFieldValue('keyword', selected.roadAddress)
+    // 다른 대지로 바꾸면 이전 대지에서 잰 거리로 판정하지 않게 지운다.
+    if (address && address.pnu !== selected.pnu) {
+      form.setFieldValue('northBoundaryDistance', undefined)
+    }
+    setAddress(selected)
   }
 
   return (
@@ -173,22 +182,28 @@ const LandReviewPage = () => {
                     </Form.Item>
                   </Flex>
                 )}
-                <div className='grid grid-cols-5 gap-4'>
+                <div className='grid grid-cols-2 gap-4 md:grid-cols-4'>
                   <Form.Item
                     name='groundFloors'
                     label={<FieldLabel>지상 층수</FieldLabel>}
                   >
-                    <NumberInput />
+                    <NumberInput precision={0} />
                   </Form.Item>
                   <Form.Item
                     name='basementFloors'
                     label={<FieldLabel>지하 층수</FieldLabel>}
                   >
-                    <NumberInput />
+                    <NumberInput precision={0} />
                   </Form.Item>
                   <Form.Item
                     name='grossFloorArea'
                     label={<FieldLabel>연면적</FieldLabel>}
+                  >
+                    <NumberInput suffix='m²' step={100} />
+                  </Form.Item>
+                  <Form.Item
+                    name='parkingFloorArea'
+                    label={<FieldLabel>연면적 중 주차장 면적</FieldLabel>}
                   >
                     <NumberInput suffix='m²' step={100} />
                   </Form.Item>
@@ -203,6 +218,18 @@ const LandReviewPage = () => {
                     label={<FieldLabel>대지면적</FieldLabel>}
                   >
                     <NumberInput suffix='m²' step={100} />
+                  </Form.Item>
+                  <Form.Item
+                    name='buildingHeight'
+                    label={<FieldLabel>건물 높이</FieldLabel>}
+                  >
+                    <NumberInput suffix='m' step={0.1} />
+                  </Form.Item>
+                  <Form.Item
+                    name='northBoundaryDistance'
+                    label={<FieldLabel>정북 경계까지 거리</FieldLabel>}
+                  >
+                    <NumberInput suffix='m' step={0.1} />
                   </Form.Item>
                 </div>
               </Form>
@@ -239,11 +266,15 @@ const LandReviewPage = () => {
         {address ? (
           <>
             <LandSummary address={address} landUseNm={landUseNm} />
+            <ParkingRequirementCard
+              query={toParkingQuery(address.pnu, design)}
+              waiting={missingText(parkingMissing(design))}
+            />
             <section className='flex flex-col gap-3'>
               <div className='text-base font-semibold text-gray-900'>
                 상세 조회 결과
               </div>
-              <LandInfoCollapse address={address} landUseNm={landUseNm} />
+              <LandInfoCollapse address={address} design={design} />
             </section>
           </>
         ) : (
