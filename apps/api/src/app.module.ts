@@ -10,6 +10,7 @@ import {DatabaseModule} from '@/database/database.module'
 import {GlobalExceptionFilter} from '@/common/errors/global-exception.filter'
 import {HeightRegulationsModule} from '@/height-regulations/height-regulations.module'
 import {RegulationLimitsModule} from '@/regulation-limits/regulation-limits.module'
+import {ParkingRequirementsModule} from '@/parking-requirements/parking-requirements.module'
 import {VworldModule} from '@/vworld/vworld.module'
 import {AppController} from './app.controller'
 import {LawModule} from '@/law/law.module'
@@ -48,6 +49,7 @@ import {EumModule} from '@/eum/eum.module'
     RegulationLimitsModule,
     HeightRegulationsModule,
     NorthSunlightReviewModule,
+    ParkingRequirementsModule,
     LawModule,
     OrdinanceModule,
     EumModule,

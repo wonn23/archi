@@ -90,3 +90,9 @@ export type {
   HeightRegulations,
   HeightRegulationsQuery,
 } from './height-regulation.ts'
+export type {
+  ParkingRequirement,
+  ParkingRequirementEvidence,
+  ParkingRequirementQuery,
+  ParkingRequirementStatus,
+} from './parking-requirement.ts'
