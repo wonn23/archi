@@ -15,6 +15,7 @@ import {AppController} from './app.controller'
 import {LawModule} from '@/law/law.module'
 import {NorthSunlightReviewModule} from '@/north-sunlight-review/north-sunlight-review.module'
 import {OrdinanceModule} from './ordinance/ordinance.module'
+import {EumModule} from '@/eum/eum.module'
 
 @Module({
   imports: [
@@ -49,6 +50,7 @@ import {OrdinanceModule} from './ordinance/ordinance.module'
     NorthSunlightReviewModule,
     LawModule,
     OrdinanceModule,
+    EumModule,
   ],
   controllers: [AppController],
   providers: [{provide: APP_FILTER, useClass: GlobalExceptionFilter}],

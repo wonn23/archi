@@ -24,6 +24,23 @@ export type {
   LandUseRegulation,
   LandUseRegulationsQuery,
 } from './land-use-regulation.ts'
+export type {
+  EumDevPermit,
+  EumDevPermitsQuery,
+  EumLandUseName,
+  EumLandUseNamesQuery,
+  EumLaw,
+  EumLawsQuery,
+  EumList,
+  EumNotice,
+  EumNoticesQuery,
+  EumRegulation,
+  EumRegulationAct,
+  EumRegulationLandUse,
+  EumRegulationsQuery,
+  EumZone,
+  EumZonesQuery,
+} from './eum.ts'
 export type {ApiErrorResponse} from './error.ts'
 export type {
   BuildingOrdinanceClauseKind,
