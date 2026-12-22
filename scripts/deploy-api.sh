@@ -9,9 +9,11 @@
 #   DEPLOY_PORT   서버에서 api가 듣는 포트. 배포 뒤 상태 확인에 쓴다. 기본값 8000
 #   ALLOW_DIRTY=1 커밋하지 않은 변경이 있어도 배포한다
 #   DRY_RUN=1     서버에서 바뀔 파일만 보여 주고, 보내거나 재시작하지 않는다
+#   SKIP_MIGRATION=1  DB 마이그레이션을 건너뛴다. 마이그레이션이 없는 배포나 DB를 따로 손볼 때만 쓴다
 #
 # 서버에는 Node.js와 pm2만 있으면 된다. 환경 변수 파일(<DEPLOY_DIR>/.env.production)은
 # 서버에서 직접 만들어 두고, 이 스크립트는 그 파일을 보내지도 지우지도 않는다.
+# 파일을 보낸 뒤 pm2를 다시 띄우기 전에 서버에서 DB 마이그레이션을 실행한다(이미 실행한 것은 건너뛴다).
 set -euo pipefail
 
 : "${DEPLOY_HOST:?DEPLOY_HOST를 정해 주세요. 예: DEPLOY_HOST=root@223.130.155.227 pnpm deploy:api}"
@@ -78,6 +80,22 @@ ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "
 
 step '파일 보내기'
 "${RSYNC[@]}" "$OUT/" "$DEPLOY_HOST:$DEPLOY_DIR/"
+
+step 'DB 마이그레이션'
+# 새 코드를 띄우기 전에 DB를 먼저 맞춘다. 실패하면 set -e로 여기서 멈춰 pm2를 다시 띄우지 않으므로,
+# 실행 중인 api는 이전 코드 그대로 남는다(서버 폴더의 파일만 새것이다. 원인을 고친 뒤 다시 배포한다).
+# 접속 정보는 <DEPLOY_DIR>/.env.production에서 읽고, 어느 DB에 붙는지는 '[typeorm] NODE_ENV=… → 호스트/DB' 줄로 보인다.
+# 서버에는 빌드 도구가 없으므로 운영 의존성에 든 typeorm을 node로 직접 실행하고, 빌드된 dist의 설정과 마이그레이션을 쓴다.
+if [[ -n "${SKIP_MIGRATION:-}" ]]; then
+  echo 'SKIP_MIGRATION이라 마이그레이션을 건너뜁니다.'
+else
+  ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "
+    set -e
+    cd '$DEPLOY_DIR'
+    export NODE_ENV=production
+    node node_modules/typeorm/cli.js -d dist/database/typeorm-cli.config.js migration:run
+  " || fail '마이그레이션이 실패해 api를 다시 띄우지 않았습니다. 위 오류를 고친 뒤 다시 배포해 주세요. 이미 실행된 마이그레이션은 건너뜁니다.'
+fi
 
 step 'pm2로 다시 띄우기'
 # NODE_ENV=production이어야 .env.production을 읽는다. 처음이면 start, 이미 있으면 새 환경 변수로 restart 한다.
