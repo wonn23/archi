@@ -57,13 +57,22 @@ const toArticle = (article: OrdinanceArticle, index: number): LegalArticle => {
   // 장·절 제목은 조문번호가 모두 000000이라 순서를 key로 쓴다
   const key = String(index)
   if (조문여부 === 'N') {
-    return {key, number: null, title: 조내용.trim(), blocks: []}
+    return {
+      key,
+      number: null,
+      title: 조내용.trim(),
+      effectiveDate: null,
+      reference: null,
+      blocks: [],
+    }
   }
   const number = toArticleNumber(조문번호.slice(0, 4), 조문번호.slice(4))
   return {
     key,
     number,
     title: 조제목,
+    effectiveDate: null,
+    reference: null,
     blocks: toMarkedBlocks(stripArticleHeader(조내용, number, 조제목)),
   }
 }
@@ -74,6 +83,7 @@ const toAnnex = (annex: OrdinanceAnnex, index: number): LegalAnnex => {
   return {
     key: String(index),
     title: 별표제목 || `별표 ${index + 1}`,
+    effectiveDate: null,
     blocks: splitImages(toText(별표내용)),
     files: url
       ? [{format: (별표첨부파일구분 || '파일').toUpperCase(), url}]

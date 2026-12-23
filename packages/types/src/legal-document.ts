@@ -76,6 +76,10 @@ export interface LegalArticle {
   number: string | null
   /** 조 제목, 또는 장·절 제목 전체. 제목이 없는 조는 빈 문자열 */
   title: string
+  /** 조문 시행일자(YYYY-MM-DD). 법제처가 주지 않으면(자치법규 등) null */
+  effectiveDate: string | null
+  /** 조문 참고자료. [전문개정 2008.10.29] 같은 신설·개정·이동 이력. 없으면 null */
+  reference: string | null
   blocks: LegalBlock[]
 }
 
@@ -90,6 +94,8 @@ export interface LegalAnnexFile {
 export interface LegalAnnex {
   key: string
   title: string
+  /** 별표 시행일자(YYYY-MM-DD). 법제처가 주지 않으면(자치법규 등) null */
+  effectiveDate: string | null
   /** 별표 내용. 파일로만 제공되면 비어 있다 */
   blocks: LegalBlock[]
   files: LegalAnnexFile[]

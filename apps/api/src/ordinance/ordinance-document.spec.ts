@@ -48,6 +48,7 @@ describe('toOrdinanceDocument', () => {
       {
         key: '0',
         title: '[별표 1] 주차요금표',
+        effectiveDate: null,
         blocks: [],
         files: [
           {
