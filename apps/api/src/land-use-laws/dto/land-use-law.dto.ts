@@ -10,12 +10,12 @@ export class LandUseLawDto implements LandUseLaw {
   uname: string
 
   @ApiProperty({
-    description: '법령 내용. 조문 제목만 오거나 본문까지 온다. 법률·시행령·시행규칙과 시군구 조례가 섞여 있다.',
+    description: '법령 내용. 조·항·호·목이 한 건씩 온다. 법률·시행령·시행규칙과 시군구 조례가 섞여 있다.',
     example: '제71조(용도지역안에서의 건축제한)',
   })
   lawContents: string
 
-  @ApiProperty({description: '법령 내용 표기 순서(0 조, 1 항, 2 호, 3 목)', example: '1'})
+  @ApiProperty({description: '법령 내용 표기 순서(0 법령명과 조 번호, 1 조·별표 제목, 2 항, 3 호, 4 목, 5 목의 하위)', example: '1'})
   lawLevel: string
 
   @ApiProperty({description: '법령 내용 코드', example: '00000000009419000710000000000000'})

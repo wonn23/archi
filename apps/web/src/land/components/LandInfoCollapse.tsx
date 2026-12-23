@@ -1,5 +1,6 @@
 import type {Address} from '@archi/types'
-import {Collapse, Tag} from 'antd'
+import {Collapse, Flex, Tag} from 'antd'
+import {sumBy} from 'lodash'
 import type {FunctionComponent} from 'react'
 import {
   useLandCharacteristicQuery,
@@ -27,6 +28,7 @@ import {
   toNorthSunlightQuery,
   toParkingQuery,
 } from '@/land/designValues'
+import {groupLandUseLaws} from '@/land/landUseLawGroups'
 import {useRegulationLimitsQuery} from '@/regulation-limits/regulationLimits.queries'
 import LandCharacteristicPanel from './LandCharacteristicPanel'
 import LandUseLawPanel from './LandUseLawPanel'
@@ -92,7 +94,19 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
         {
           key: 'laws',
           label: '토지이용규제 법령정보',
-          extra: <QueryStatusTag query={laws} count={laws.data?.length} />,
+          extra: (
+            <QueryStatusTag
+              query={laws}
+              // 화면에 보이는 조문 수와 맞춘다.
+              count={
+                laws.data &&
+                sumBy(
+                  groupLandUseLaws(laws.data),
+                  ({articles}) => articles.length,
+                )
+              }
+            />
+          ),
           children: (
             <QueryState
               query={laws}
@@ -132,13 +146,22 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
           key: 'height',
           label: '층수·높이 관련 조문',
           extra: (
-            <QueryStatusTag
-              query={height}
-              count={
-                height.data &&
-                height.data.laws.length + height.data.ordinanceArticles.length
-              }
-            />
+            <Flex gap={4}>
+              {!!height.data?.failures.length && (
+                <Tag color='warning' className='m-0'>
+                  일부 받지 못함
+                </Tag>
+              )}
+              <QueryStatusTag
+                query={height}
+                count={
+                  height.data &&
+                  height.data.laws.length +
+                    height.data.ordinanceArticles.length +
+                    height.data.collectedClauses.length
+                }
+              />
+            </Flex>
           ),
           children: (
             <QueryState query={height}>

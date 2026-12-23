@@ -141,4 +141,66 @@ describe('fetchJson', () => {
       ).resolves.toEqual({a: '한글'})
     },
   )
+
+  describe('재시도', () => {
+    const OPTIONS = {timeoutMs: 100, retries: 3}
+    const timeout = () => new DOMException('시간 초과', 'TimeoutError')
+
+    it('응답이 없으면 다시 시도해 받은 본문을 돌려준다', async () => {
+      const fetchMock = vi
+        .fn()
+        .mockRejectedValueOnce(timeout())
+        .mockResolvedValueOnce(new Response('', {status: 404}))
+        .mockResolvedValueOnce(new Response('{"a":1}'))
+      vi.stubGlobal('fetch', fetchMock)
+
+      await expect(
+        fetchJson(URL_WITH_KEY, JusoConnectionError, OPTIONS),
+      ).resolves.toEqual({a: 1})
+      expect(fetchMock).toHaveBeenCalledTimes(3)
+    })
+
+    it('첫 시도 뒤 최대 3회까지만 다시 시도하고 마지막 오류를 던진다', async () => {
+      const fetchMock = vi.fn().mockRejectedValue(timeout())
+      vi.stubGlobal('fetch', fetchMock)
+
+      const error = await catchError(
+        fetchJson(URL_WITH_KEY, JusoConnectionError, OPTIONS),
+      )
+
+      expect(error).toMatchObject({reason: 'TimeoutError'})
+      expect(fetchMock).toHaveBeenCalledTimes(4)
+    })
+
+    it('본문을 읽다가 끊겨도 연결 오류로 보고 다시 시도한다', async () => {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce({
+          ok: true,
+          status: 200,
+          headers: new Headers(),
+          arrayBuffer: async () => {
+            throw timeout()
+          },
+        })
+        .mockResolvedValueOnce(new Response('{"a":1}'))
+      vi.stubGlobal('fetch', fetchMock)
+
+      await expect(
+        fetchJson(URL_WITH_KEY, JusoConnectionError, OPTIONS),
+      ).resolves.toEqual({a: 1})
+    })
+
+    it.each([
+      ['다시 시도해도 같은 결과인 상태(400)', 400, OPTIONS],
+      ['재시도를 정하지 않은 호출', 503, {}],
+    ])('%s는 한 번만 부른다', async (_, status, options) => {
+      const fetchMock = vi.fn(async () => new Response('', {status}))
+      vi.stubGlobal('fetch', fetchMock)
+
+      await catchError(fetchJson(URL_WITH_KEY, JusoConnectionError, options))
+
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+    })
+  })
 })

@@ -3,7 +3,7 @@
 - 기능(도메인) 단위로 `src/<도메인>/` 폴더를 만들고, 그 안에 module·controller·service·DTO를 둔다.
 - 외부 API 응답 해석·변환 같은 순수 로직은 NestJS에 의존하지 않는 파일로 분리하고 vitest로 단위 테스트한다. 서비스는 HTTP 호출과 설정 조회만 맡는다.
 - 입력은 class-validator DTO로 검증한다. 컨트롤러에서 직접 검사하지 않는다.
-- TypeORM 엔티티의 설명은 코드 주석(`//`, `/** */`)이 아니라 `@Column`의 `comment` 옵션에 쓴다. 설명이 DB 컬럼 주석으로 남아 DB에서도 바로 보이게 하기 위함이다. `@Entity`에는 `comment`를 쓰지 않는다. TypeORM이 테이블 주석을 `COMMENT="..."`(큰따옴표)로 내보내는데, 운영 DB가 이 구문을 거부해 api가 시작하지 못한다.
+- TypeORM 엔티티의 설명은 코드 주석(`//`, `/** */`)이 아니라 `@Column`의 `comment` 옵션에 쓴다. 설명이 DB 컬럼 주석으로 남아 DB에서도 바로 보이게 하기 위함이다. `@Entity`에는 `comment`를 쓰지 않는다.
   ```ts
   @Entity({name: 'laws'})
   export class Law {
@@ -12,6 +12,9 @@
   }
   ```
 - `string` 속성의 `@Column`에는 `type: 'varchar'`를 쓰지 않는다. TypeORM이 기본으로 varchar로 만든다. `string | null`처럼 null을 허용하는 속성은 타입 정보가 `Object`로 남아 추론되지 않으므로 `type`을 적는다.
+- 일시 컬럼은 `timestamptz`로 둔다. `@CreateDateColumn`·`@UpdateDateColumn`은 기본이 시간대 없는 `timestamp`라 `type: 'timestamptz'`를 적는다. DB와 api의 시간대가 달라도 시각이 어긋나지 않게 하기 위함이다.
+- JSON 컬럼은 `jsonb`로 둔다.
+- 정렬(`order`)에 쓰는 한글 컬럼에는 `collation: 'C'`를 적는다. PostgreSQL의 기본 콜레이션(en_US.utf8)은 한글을 가나다순으로 정렬하지 못한다.
 - DTO·엔티티 속성의 type에 쓰는 enum성 값(리터럴 유니온, `enum`, `@IsIn` 목록, `@ApiProperty`의 `enum`·`example`)은 영문 대문자 코드(`CURRENT`)가 아니라 한글(`현행`)로 쓴다. 값에는 띄어쓰기를 넣지 않는다(`원문대조`). DB에서 저장값을 바로 읽을 수 있고 값과 표시 문구를 따로 매핑하지 않아도 되기 위함이다. 이미 저장된 값을 바꿀 때는 마이그레이션(`src/database/migrations/`)으로 기존 행을 UPDATE한다. JSON 컬럼 안의 조건식 식별자(`fact`·`op`)는 평가 엔진이 코드로 읽는 값이라 예외다.
   ```ts
   export type LawStatus = '연혁' | '시행예정' | '현행'

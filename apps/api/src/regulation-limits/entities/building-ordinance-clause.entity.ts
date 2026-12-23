@@ -26,6 +26,7 @@ export class BuildingOrdinanceClause {
 
   @Column({
     length: 32,
+    collation: 'C',
     comment: '조례를 정한 지자체(예: "경상북도 김천시", "서울특별시")',
   })
   jurisdiction: string
@@ -74,7 +75,7 @@ export class BuildingOrdinanceClause {
   metric: string
 
   @Column({
-    type: 'json',
+    type: 'jsonb',
     comment:
       '위임한 상위 조문(예: ["건축법 제61조제1항", "건축법 시행령 제86조제1항"]). 조 번호가 시·군마다 달라 이것으로 항의 종류를 가린다',
   })
@@ -86,7 +87,7 @@ export class BuildingOrdinanceClause {
   citesRepealedProvision: boolean
 
   @Column({
-    type: 'json',
+    type: 'jsonb',
     nullable: true,
     comment:
       '적용 대상(용도지역·건축물 용도 등). null이면 상위 법령의 대상 그대로',
@@ -94,7 +95,7 @@ export class BuildingOrdinanceClause {
   scope: ClauseScope | null
 
   @Column({
-    type: 'json',
+    type: 'jsonb',
     nullable: true,
     comment:
       '적용 조건식(all·any·not·fact·manual). 엔진은 참·거짓·미정으로 평가하고 manual은 미정(검토필요)으로 본다. null이면 조건 없음',
@@ -102,7 +103,7 @@ export class BuildingOrdinanceClause {
   condition: ClauseCondition | null
 
   @Column({
-    type: 'json',
+    type: 'jsonb',
     nullable: true,
     comment:
       '효과(예: {"tiers": [...]}, {"minDistanceM": "2"}). 수치는 10진 문자열, 비율은 분수 문자열("1/2")',
@@ -136,6 +137,6 @@ export class BuildingOrdinanceClause {
   @Column({type: 'text', nullable: true, comment: '비고(읽을 때 남긴 말)'})
   note: string | null
 
-  @CreateDateColumn({comment: '저장 일시'})
+  @CreateDateColumn({type: 'timestamptz', comment: '저장 일시'})
   createdAt: Date
 }

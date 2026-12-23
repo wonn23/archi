@@ -12,7 +12,7 @@ export class LandUseLawsQueryDto implements LandUseLawsQuery {
   @Matches(/^\d{5}$/, {message: '시군구코드는 5자리 숫자여야 합니다'})
   areaCd: string
 
-  // 포털에는 쉼표로 이어 보내므로 쉼표가 섞이지 않도록 영문 대문자·숫자만 받는다.
+  // 토지이음에는 쉼표로 이어 보내므로 쉼표가 섞이지 않도록 영문 대문자·숫자만 받는다.
   @ApiProperty({
     description: '지역지구코드 목록. 토지이용계획 조회의 prposAreaDstrcCode.',
     example: ['UQA122', 'UOA110'],

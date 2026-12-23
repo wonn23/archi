@@ -1,3 +1,5 @@
+import type {RegulationRuleVerificationStatus} from './regulation-limit.ts'
+
 /** 층수·높이 관련 조문 조회 요청(GET /api/height-regulations). */
 export interface HeightRegulationsQuery {
   /** 필지고유번호(19자리) */
@@ -35,6 +37,30 @@ export interface HeightRegulationArticle {
   topic: HeightArticleTopic
   /** 이 조문을 찾은 이유(예: '조 제목에 "높이" 포함') */
   matchedBy: string[]
+  /** 법제처에서 지금 받지 못해 저장해 둔 조문을 쓴 경우, 그 조문을 받은 날짜(YYYY-MM-DD). 지금 받은 조문이면 null */
+  storedAt: string | null
+}
+
+/** 미리 모아 둔 조례 조문(building_ordinance_clause) 가운데 대지의 지자체·용도지역·지구에 맞는 것. */
+export interface HeightRegulationClause {
+  id: string
+  /** 조례명 */
+  title: string
+  promulgationNo: string
+  /** 이 조문을 확인한 조례 버전의 시행일(YYYY-MM-DD) */
+  effectiveFrom: string
+  /** 조·항·호 또는 별표(예: '제42조제1호', '별표 3') */
+  article: string
+  /** 제한 항목(예: '최고층수', '최고높이', '높이완화') */
+  metric: string
+  text: string
+  sourceUrl: string
+  /** 검증 상태. '초안'은 사람이 원문과 대조하기 전이다. */
+  verificationStatus: RegulationRuleVerificationStatus
+  /** 이 대지에 맞는다고 본 이유(예: '대지의 용도지역: 제1종일반주거지역') */
+  matchedBy: string[]
+  /** 조문을 모을 때 남긴 말 */
+  note: string | null
 }
 
 /** 대지에 관련된 층수·높이 조문 조회 응답. 조문을 찾아 보여 줄 뿐 적용 여부와 적합 판정은 하지 않는다. */
@@ -54,6 +80,10 @@ export interface HeightRegulations {
   laws: HeightRegulationArticle[]
   /** 건축 조례에서 찾은 층수·높이 조문(조 번호 순) */
   ordinanceArticles: HeightRegulationArticle[]
+  /** 미리 모아 둔 조례 조문 중 대지에 맞는 것. ordinanceArticles에 이미 있는 조는 뺀다. */
+  collectedClauses: HeightRegulationClause[]
+  /** 이번에 받지 못한 것. 비어 있지 않으면 일부 조문이 빠졌거나 저장해 둔 조문이다. */
+  failures: string[]
   /** 찾지 못한 것·확인이 필요한 것 */
   notes: string[]
 }

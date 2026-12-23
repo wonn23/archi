@@ -32,24 +32,28 @@ export class RegulationLimitRule {
 
   @Column({
     length: 32,
+    collation: 'C',
     comment: '한도 종류(건폐율, 용적률)',
   })
   metric: RegulationLimitMetric
 
   @Column({
     length: 32,
+    collation: 'C',
     comment: '용도지역명(브이월드·토지이음 표기)',
   })
   zoningDistrict: string
 
   @Column({
     length: 16,
+    collation: 'C',
     comment: '규칙을 정한 법령 단계(시행령, 조례는 도시·군계획조례)',
   })
   authorityLevel: RegulationAuthorityLevel
 
   @Column({
     length: 32,
+    collation: 'C',
     comment:
       '조례를 정한 지자체(예: "경상북도 김천시", "서울특별시"). 시행령: "전국"',
   })
@@ -147,9 +151,9 @@ export class RegulationLimitRule {
   })
   verifiedBy: string | null
 
-  @Column({type: 'datetime', nullable: true, comment: '검증 일시'})
+  @Column({type: 'timestamptz', nullable: true, comment: '검증 일시'})
   verifiedAt: Date | null
 
-  @CreateDateColumn({comment: '저장 일시'})
+  @CreateDateColumn({type: 'timestamptz', comment: '저장 일시'})
   createdAt: Date
 }

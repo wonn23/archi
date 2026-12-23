@@ -82,6 +82,13 @@ describe('parseLaws', () => {
       ],
     })
   })
+
+  it('두 번 이스케이프된 꺾쇠를 원래 글자로 되돌린다', () => {
+    const doc = xml(
+      '<response><EumLaw><LAW_CONTENTS>제83조 &amp;lt;개정 2014.1.14.&amp;gt;</LAW_CONTENTS></EumLaw></response>',
+    )
+    expect(parseLaws(doc).items[0]?.lawContents).toBe('제83조 <개정 2014.1.14.>')
+  })
 })
 
 describe('parseLandUseNames', () => {
