@@ -161,6 +161,7 @@ import 충청북도보은군 from './충청북도-보은군'
 import 충청북도영동군 from './충청북도-영동군'
 import 충청북도옥천군 from './충청북도-옥천군'
 import 충청북도음성군 from './충청북도-음성군'
+import 충청북도제천시 from './충청북도-제천시'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -324,4 +325,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...충청북도영동군,
   ...충청북도옥천군,
   ...충청북도음성군,
+  ...충청북도제천시,
 ]
