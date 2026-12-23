@@ -151,6 +151,7 @@ import 충청남도_서천군 from './충청남도-서천군'
 import 충청남도_아산시 from './충청남도-아산시'
 import 충청남도_예산군 from './충청남도-예산군'
 import 충청남도_천안시 from './충청남도-천안시'
+import 충청남도_청양군 from './충청남도-청양군'
 
 export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   강원특별자치도_강릉시,
@@ -304,4 +305,5 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   충청남도_아산시,
   충청남도_예산군,
   충청남도_천안시,
+  충청남도_청양군,
 ]
