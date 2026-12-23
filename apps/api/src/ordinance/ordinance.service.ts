@@ -1,5 +1,6 @@
 import type {LegalDocument, OrdinanceSyncResult} from '@archi/types'
 import {LawConfigError, LawConnectionError} from '@/common/errors/law.error'
+import {LAW_FETCH_OPTIONS} from '@/common/constants/law-fetch-options'
 import {fetchJson} from '@/common/http/fetch-json'
 import {Ordinance} from '@/ordinance/entities/ordinance.entity'
 import {
@@ -34,6 +35,7 @@ export class OrdinanceService {
       await fetchJson(
         toOrdinanceSearchUrl(params, this.authKey()),
         LawConnectionError,
+        LAW_FETCH_OPTIONS,
       ),
     )
   }
@@ -43,6 +45,7 @@ export class OrdinanceService {
       await fetchJson(
         toOrdinanceDetailUrl(params, this.authKey()),
         LawConnectionError,
+        LAW_FETCH_OPTIONS,
       ),
     )
   }

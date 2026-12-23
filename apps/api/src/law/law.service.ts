@@ -1,5 +1,6 @@
 import type {LawDetail, LawSyncResult, LegalDocument} from '@archi/types'
 import {LawConfigError, LawConnectionError} from '@/common/errors/law.error'
+import {LAW_FETCH_OPTIONS} from '@/common/constants/law-fetch-options'
 import {fetchJson} from '@/common/http/fetch-json'
 import {Law} from '@/law/entities/laws.entity'
 import {
@@ -31,14 +32,22 @@ export class LawService {
 
   async search(params: LawSearchParams): Promise<LawSearchPage> {
     return toLawSearchPage(
-      await fetchJson(lawSearchUrl(params, this.authKey()), LawConnectionError),
+      await fetchJson(
+        lawSearchUrl(params, this.authKey()),
+        LawConnectionError,
+        LAW_FETCH_OPTIONS,
+      ),
     )
   }
 
   // 법령일련번호·시행일자, 또는 법령ID로 해당 버전의 본문을 조회한다. 조 번호가 있으면 그 조만 받는다
   async getDetail(params: LawDetailParams): Promise<LawDetail> {
     return toLawDetail(
-      await fetchJson(lawDetailUrl(params, this.authKey()), LawConnectionError),
+      await fetchJson(
+        lawDetailUrl(params, this.authKey()),
+        LawConnectionError,
+        LAW_FETCH_OPTIONS,
+      ),
     )
   }
 
