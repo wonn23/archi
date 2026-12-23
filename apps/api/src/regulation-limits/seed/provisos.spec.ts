@@ -11,9 +11,24 @@ const percentsIn = (text: string): string[] =>
   )
 
 describe('단서 안내 시드', () => {
-  it('규칙 63건에 있고, 시드에 적은 단서는 모두 규칙에 붙는다', () => {
-    expect(RULES).toHaveLength(63)
-    expect(RULES.flatMap(({provisos}) => provisos)).toHaveLength(64)
+  it('규칙 64건에 있고, 시드에 적은 단서는 모두 규칙에 붙는다', () => {
+    expect(RULES).toHaveLength(64)
+    expect(RULES.flatMap(({provisos}) => provisos)).toHaveLength(65)
+  })
+
+  it('적용에서 빼는 단서는 계룡시 자연환경보전지역 건폐율뿐이고 한도 20%와 조건 없음은 그대로다', () => {
+    const excluded = RULES.filter(({provisos}) =>
+      provisos.some(({kind}) => kind === '적용제외'),
+    )
+    expect(excluded).toHaveLength(1)
+    expect(excluded[0]).toMatchObject({
+      jurisdiction: '충청남도 계룡시',
+      zoningDistrict: '자연환경보전지역',
+      metric: '건폐율',
+      maxPercent: '20',
+      conditionFlag: null,
+      provisos: [{condition: '자연공원·공원보호구역', maxPercent: null}],
+    })
   })
 
   it('단서 원문은 규칙의 원문 발췌에 그대로 있다', () => {

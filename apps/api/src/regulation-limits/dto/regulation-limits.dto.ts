@@ -11,6 +11,7 @@ import type {
   RegulationLimitBasis,
   RegulationLimitMetric,
   RegulationLimitProviso,
+  RegulationLimitProvisoKind,
   RegulationLimits,
   RegulationLimitStatus,
   RegulationMetricLimit,
@@ -94,6 +95,14 @@ export class ProvisionRevisionDto implements ProvisionRevision {
 
 /** 안내로만 보여 주는 단서 하나. */
 export class RegulationLimitProvisoDto implements RegulationLimitProviso {
+  @ApiProperty({
+    description:
+      '단서 종류(한도변경: 한도를 다른 수치로 정함, 적용제외: 이 한도를 적용하지 않음)',
+    enum: ['한도변경', '적용제외'],
+    example: '한도변경',
+  })
+  kind: RegulationLimitProvisoKind
+
   @ApiProperty({description: '조건', example: '시장정비사업구역'})
   condition: string
 

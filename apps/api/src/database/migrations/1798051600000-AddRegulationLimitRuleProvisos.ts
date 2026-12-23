@@ -10,7 +10,7 @@ export class AddRegulationLimitRuleProvisos1798051600000 implements MigrationInt
             ADD COLUMN IF NOT EXISTS "provisos" jsonb NOT NULL DEFAULT '[]'
         `)
     await queryRunner.query(`
-            COMMENT ON COLUMN "regulation_limit_rule"."provisos" IS '안내로만 보여 주는 단서 목록([{condition: 조건, maxPercent: 그때의 상한(%), sourceText: 단서 원문}]). 한도 계산과 산출 상태에는 쓰지 않는다'
+            COMMENT ON COLUMN "regulation_limit_rule"."provisos" IS '안내로만 보여 주는 단서 목록([{kind: 종류(한도변경, 적용제외), condition: 조건, maxPercent: 그때의 상한(%), sourceText: 단서 원문}]). 한도 계산과 산출 상태에는 쓰지 않는다'
         `)
   }
 

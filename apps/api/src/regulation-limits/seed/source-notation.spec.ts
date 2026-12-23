@@ -59,7 +59,12 @@ describe('findSourceNotationChanges', () => {
   it('단서 안내만 달라도 시드에 맞춘다', () => {
     const {sourceArticle, sourceText} = SEED
     const provisos = [
-      {condition: '취락지구', maxPercent: '1400', sourceText: '단서'},
+      {
+        kind: '한도변경' as const,
+        condition: '취락지구',
+        maxPercent: '1400',
+        sourceText: '단서',
+      },
     ]
     const stored = {...STORED, sourceText}
     expect(

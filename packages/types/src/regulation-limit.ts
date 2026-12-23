@@ -49,8 +49,12 @@ export interface ProvisionRevision {
   changes: ProvisionChange[]
 }
 
-/** 호 안에서 특정 조건일 때 한도를 달리 정한 단서. 안내로만 보여 주고 한도 계산에는 쓰지 않는다. */
+/** 단서가 한도를 다른 수치로 바꾸는지(한도변경), 그 호의 한도를 적용하지 않게 하는지(적용제외) */
+export type RegulationLimitProvisoKind = '한도변경' | '적용제외'
+
+/** 호 안에서 특정 조건일 때 한도를 달리 정하거나 적용에서 빼는 단서. 안내로만 보여 주고 한도 계산에는 쓰지 않는다. */
 export interface RegulationLimitProviso {
+  kind: RegulationLimitProvisoKind
   condition: string // 예: 시장정비사업구역
   maxPercent: string | null // 조건에 해당할 때의 상한(%). 단서에 수치가 없으면 null
   sourceText: string // 단서 원문

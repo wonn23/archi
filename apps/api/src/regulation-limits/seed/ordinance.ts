@@ -1,5 +1,8 @@
 /** 지자체 도시·군계획조례의 건폐율·용적률 조문을 규칙 시드로 바꾼다. 조례 하나 = ordinances/ 파일 하나. */
-import type {RegulationLimitMetric} from '@archi/types'
+import type {
+  RegulationLimitMetric,
+  RegulationLimitProvisoKind,
+} from '@archi/types'
 import type {RuleConditionFlag} from '@/regulation-limits/utils/rules'
 import type {RegulationLimitRuleSeed} from './seed-types'
 
@@ -35,10 +38,12 @@ export interface OrdinanceDefinition {
     flag: RuleConditionFlag
     note: string
   }>
-  /** 안내로만 보여 주는 단서. 조건에 해당하면 한도가 높아지거나 다른 계획으로 정하는 호에 적는다. 한도가 낮아지거나 없어지는 단서는 적지 않는다. */
+  /** 안내로만 보여 주는 단서. 조건에 해당하면 한도가 높아지거나 다른 계획으로 정하는 호에 적는다. 이 한도를 적용하지 않는 단서는 kind를 적용제외로 적는다. 한도가 낮아지는 단서는 적지 않는다. */
   provisos?: Array<{
     zone: string
     metric: RegulationLimitMetric
+    /** 적지 않으면 한도변경 */
+    kind?: RegulationLimitProvisoKind
     condition: string
     /** 조건에 해당할 때의 상한(%). 원문에 수치가 없으면 null */
     maxPercent: string | null
@@ -59,7 +64,8 @@ export const ordinanceRules = (
   const provisos = (zone: string, metric: RegulationLimitMetric) =>
     (ordinance.provisos ?? [])
       .filter((item) => item.zone === zone && item.metric === metric)
-      .map(({condition, maxPercent, text}) => ({
+      .map(({kind = '한도변경', condition, maxPercent, text}) => ({
+        kind,
         condition,
         maxPercent,
         sourceText: text,
