@@ -161,7 +161,6 @@ api는 `apps/api/.env.development`에서 다음 값을 읽습니다. 각 키는 
 | `DATA_GO_KR_KEY` | 공공데이터포털 인증키 |
 | `EUM_GO_KR_ID`, `EUM_GO_KR_KEY` | 토지이음 연계 ID와 key |
 | `DB_HOSTNAME`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` | PostgreSQL 18 접속 정보 |
-| `DB_SSL_CA` | (선택) SSL 접속에 쓸 CA 인증서 |
 | `PORT` | api 포트 |
 
 개발 중에는 Vite가 web의 `/api` 요청을 api(`127.0.0.1:8000`)로 넘기고, Swagger 문서는 api 서버의 `/document`에서 볼 수 있습니다.

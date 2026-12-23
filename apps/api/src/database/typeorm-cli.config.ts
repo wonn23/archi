@@ -12,7 +12,6 @@ const {error} = config({path: envPath, quiet: true})
 DatabaseConfigError.assert(!error, `환경 파일을 읽지 못했습니다: ${envPath}`)
 
 const configService = new ConfigService()
-const sslCa = configService.get<string>('DB_SSL_CA')?.replace(/\\n/g, '\n')
 const host = configService.get<string>('DB_HOSTNAME')
 const database = configService.get<string>('DB_DATABASE')
 
@@ -28,5 +27,6 @@ export default new DataSource({
   database,
   entities: [__dirname + '/../**/*.entity.{js,ts}'],
   migrations: [__dirname + '/migrations/*.{js,ts}'],
-  ssl: sslCa ? {ca: sslCa, rejectUnauthorized: true} : undefined,
+  // database.module과 같다. 운영 DB는 SSL 접속만 받고, 서버 인증서는 검증하지 않는다.
+  ssl: nodeEnv === 'production' ? {rejectUnauthorized: false} : undefined,
 })
