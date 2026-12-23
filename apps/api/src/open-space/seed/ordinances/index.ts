@@ -72,6 +72,7 @@ import 경상북도_경주시 from './경상북도-경주시'
 import 경상북도_고령군 from './경상북도-고령군'
 import 경상북도_구미시 from './경상북도-구미시'
 import 경상북도_김천시 from './경상북도-김천시'
+import 경상북도_문경시 from './경상북도-문경시'
 import 부산광역시 from './부산광역시'
 import 서울특별시 from './서울특별시'
 
@@ -148,6 +149,7 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   경상북도_고령군,
   경상북도_구미시,
   경상북도_김천시,
+  경상북도_문경시,
   부산광역시,
   서울특별시,
 ]
