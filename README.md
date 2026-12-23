@@ -158,6 +158,7 @@ api는 `apps/api/.env.development`에서 다음 값을 읽습니다. 각 키는 
 | `JUSO_GO_KR_ROAD_SEARCH_KEY` | 도로명주소 검색 API 승인키 |
 | `VWORLD_KR_KEY`, `VWORLD_KR_DOMAIN` | 브이월드 인증키와 키에 등록한 도메인 |
 | `DATA_GO_KR_KEY` | 공공데이터포털 인증키 |
+| `EUM_GO_KR_ID`, `EUM_GO_KR_KEY` | 토지이음 연계 ID와 key |
 | `DB_HOSTNAME`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` | MySQL 8.4 접속 정보 |
 | `DB_SSL_CA` | (선택) SSL 접속에 쓸 CA 인증서 |
 | `PORT` | api 포트 |
