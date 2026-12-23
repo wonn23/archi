@@ -31,6 +31,7 @@ import 경기도동두천시 from './경기도-동두천시'
 import 경기도부천시 from './경기도-부천시'
 import 경기도성남시 from './경기도-성남시'
 import 경기도수원시 from './경기도-수원시'
+import 경기도시흥시 from './경기도-시흥시'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -64,4 +65,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...경기도부천시,
   ...경기도성남시,
   ...경기도수원시,
+  ...경기도시흥시,
 ]
