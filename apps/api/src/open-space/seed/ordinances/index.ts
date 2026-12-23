@@ -164,6 +164,7 @@ import 충청북도_제천시 from './충청북도-제천시'
 import 충청북도_증평군 from './충청북도-증평군'
 import 충청북도_진천군 from './충청북도-진천군'
 import 충청북도_청주시 from './충청북도-청주시'
+import 충청북도_충주시 from './충청북도-충주시'
 
 export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   강원특별자치도_강릉시,
@@ -330,4 +331,5 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   충청북도_증평군,
   충청북도_진천군,
   충청북도_청주시,
+  충청북도_충주시,
 ]
