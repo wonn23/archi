@@ -147,6 +147,7 @@ import 충청남도_당진시 from './충청남도-당진시'
 import 충청남도_보령시 from './충청남도-보령시'
 import 충청남도_부여군 from './충청남도-부여군'
 import 충청남도_서산시 from './충청남도-서산시'
+import 충청남도_서천군 from './충청남도-서천군'
 
 export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   강원특별자치도_강릉시,
@@ -296,4 +297,5 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   충청남도_보령시,
   충청남도_부여군,
   충청남도_서산시,
+  충청남도_서천군,
 ]
