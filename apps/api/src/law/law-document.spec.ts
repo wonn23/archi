@@ -37,6 +37,8 @@ const RESPONSE = {
           조문여부: '조문',
           조문제목: '비율',
           조문내용: '제1조의2(비율)',
+          조문시행일자: '20270101',
+          조문참고자료: '[본조신설 2010.3.22]',
           항: [
             {
               항번호: '①',
@@ -67,6 +69,7 @@ const RESPONSE = {
         별표번호: '0001',
         별표가지번호: '02',
         별표구분: '별표',
+        별표시행일자: '20270101',
         별표제목: '지정요건(제12조의4제2항 관련)',
         별표내용: [['■ 주차장법 시행령 [별표 1의2]', '  1. 요건']],
         별표서식파일링크: '/LSW/flDownload.do?flSeq=1',
@@ -123,6 +126,16 @@ describe('toLawDocument', () => {
       {format: 'PDF', url: 'https://www.law.go.kr/LSW/flDownload.do?flSeq=2'},
       {format: 'HWP', url: 'https://www.law.go.kr/LSW/flDownload.do?flSeq=1'},
     ])
+  })
+
+  it('조문·별표의 시행일자와 참고자료를 담고, 없으면 null이다', () => {
+    const [, purpose, ratio] = document.articles
+    expect(ratio).toMatchObject({
+      effectiveDate: '2027-01-01',
+      reference: '[본조신설 2010.3.22]',
+    })
+    expect(purpose).toMatchObject({effectiveDate: null, reference: null})
+    expect(document.annexes[0].effectiveDate).toBe('2027-01-01')
   })
 
   it('부칙은 최근 것부터 담는다', () => {

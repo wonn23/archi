@@ -1,5 +1,5 @@
 /** 여러 조례의 별표에 똑같이 나오는 계산식·용도 묶음·확인 사유. 지자체마다 다른 값은 각 조례 파일에만 쓴다. */
-import {narrowerUses} from '@/parking-requirements/utils/building-uses'
+import {narrowerUses} from '@/common/utils/building-uses'
 import type {
   AreaBand,
   ParkingFormula,

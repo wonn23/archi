@@ -113,3 +113,13 @@ export type {
   LegalSupplement,
   OrdinanceSummary,
 } from './legal-document.ts'
+export type {
+  ReviewApplicability,
+  ReviewAuthorityLevel,
+  ReviewDistrictPlan,
+  ReviewItem,
+  ReviewJudgment,
+  ReviewJudgmentCase,
+  ReviewSource,
+} from './review-item.ts'
+export type {OpenSpaceReviewQuery} from './open-space.ts'

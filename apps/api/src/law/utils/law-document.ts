@@ -17,7 +17,7 @@ import {
   toText,
 } from '@/common/utils/legal-blocks'
 import {lawSourceUrl} from '@/common/utils/law-source-url'
-import {toDate} from '@/common/utils/open-law-response'
+import {emptyToNull, toDate} from '@/common/utils/open-law-response'
 
 // 법제처 현행법령 본문 응답(JSON) 가운데 화면에 쓰는 부분. 한 건뿐인 목록은 배열이 아닌 객체로 온다
 type OneOrMany<T> = T | T[]
@@ -39,6 +39,9 @@ interface LawArticle {
   조문여부: string
   조문제목?: string
   조문내용?: unknown
+  조문시행일자?: string
+  // [전문개정 2008.10.29]처럼 신설·개정·이동 이력
+  조문참고자료?: unknown
   // 항 없이 호만 있는 조는 항내용 없는 객체 하나로 온다
   항?: OneOrMany<LawParagraph>
 }
@@ -51,6 +54,7 @@ interface LawAnnex {
   별표구분: string
   별표제목?: string
   별표내용?: unknown
+  별표시행일자?: string
   별표서식파일링크?: string
   별표서식PDF파일링크?: string
 }
@@ -74,6 +78,9 @@ interface LawBody {
   부칙?: {부칙단위?: OneOrMany<LawSupplement>}
 }
 
+const toOptionalDate = (value: string | undefined): string | null =>
+  value?.trim() ? toDate(value.trim()) : null
+
 const toParagraphBlocks = ({항내용, 호}: LawParagraph): LegalBlock[] => [
   ...toBlocks(항내용, 0),
   ...toList(호).flatMap(({호내용, 목}) => [
@@ -83,12 +90,30 @@ const toParagraphBlocks = ({항내용, 호}: LawParagraph): LegalBlock[] => [
 ]
 
 const toArticle = (article: LawArticle, index: number): LegalArticle => {
-  const {조문번호, 조문가지번호, 조문여부, 조문제목, 조문내용, 항} = article
+  const {
+    조문번호,
+    조문가지번호,
+    조문여부,
+    조문제목,
+    조문내용,
+    조문시행일자,
+    조문참고자료,
+    항,
+  } = article
   const content = toText(조문내용)
   // 조문키는 한 법령 안에서 겹치기도 해 순서를 key로 쓴다
   const key = String(index)
+  const effectiveDate = toOptionalDate(조문시행일자)
+  const reference = emptyToNull(toText(조문참고자료))
   if (조문여부 !== '조문') {
-    return {key, number: null, title: content.trim(), blocks: []}
+    return {
+      key,
+      number: null,
+      title: content.trim(),
+      effectiveDate,
+      reference,
+      blocks: [],
+    }
   }
   const number = toArticleNumber(조문번호, 조문가지번호)
   const title = 조문제목 ?? ''
@@ -96,6 +121,8 @@ const toArticle = (article: LawArticle, index: number): LegalArticle => {
     key,
     number,
     title,
+    effectiveDate,
+    reference,
     blocks: [
       ...toBlocks(stripArticleHeader(content, number, title)),
       ...toList(항).flatMap(toParagraphBlocks),
@@ -111,8 +138,14 @@ const toAnnexLabel = ({별표구분, 별표번호, 별표가지번호}: LawAnnex
 }
 
 const toAnnex = (annex: LawAnnex): LegalAnnex => {
-  const {별표키, 별표제목, 별표내용, 별표서식파일링크, 별표서식PDF파일링크} =
-    annex
+  const {
+    별표키,
+    별표제목,
+    별표내용,
+    별표시행일자,
+    별표서식파일링크,
+    별표서식PDF파일링크,
+  } = annex
   const files: LegalAnnexFile[] = [
     {format: 'PDF', url: toLawFileUrl(별표서식PDF파일링크)},
     {format: 'HWP', url: toLawFileUrl(별표서식파일링크)},
@@ -120,6 +153,7 @@ const toAnnex = (annex: LawAnnex): LegalAnnex => {
   return {
     key: 별표키,
     title: `${toAnnexLabel(annex)} ${별표제목 ?? ''}`.trim(),
+    effectiveDate: toOptionalDate(별표시행일자),
     blocks: splitImages(toText(별표내용)),
     files,
   }

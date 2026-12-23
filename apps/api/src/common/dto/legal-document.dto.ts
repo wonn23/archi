@@ -50,6 +50,23 @@ export class LegalArticleDto implements LegalArticle {
   })
   title: string
 
+  @ApiProperty({
+    description:
+      '조문 시행일자(YYYY-MM-DD). 법제처가 주지 않으면(자치법규 등) null',
+    type: String,
+    nullable: true,
+    example: '2026-11-12',
+  })
+  effectiveDate: string | null
+
+  @ApiProperty({
+    description: '조문 참고자료(신설·개정·이동 이력). 없으면 null',
+    type: String,
+    nullable: true,
+    example: '[전문개정 2008.10.29]',
+  })
+  reference: string | null
+
   @ApiProperty({description: '조문 내용', type: [LegalBlockDto]})
   blocks: LegalBlockDto[]
 }
@@ -74,6 +91,15 @@ export class LegalAnnexDto implements LegalAnnex {
     example: '[별표 1] 부설주차장의 설치대상 시설물 종류 및 설치기준',
   })
   title: string
+
+  @ApiProperty({
+    description:
+      '별표 시행일자(YYYY-MM-DD). 법제처가 주지 않으면(자치법규 등) null',
+    type: String,
+    nullable: true,
+    example: '2026-11-12',
+  })
+  effectiveDate: string | null
 
   @ApiProperty({
     description: '별표 내용. 파일로만 제공되면 비어 있다',

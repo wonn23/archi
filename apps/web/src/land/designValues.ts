@@ -1,6 +1,7 @@
 /** 주소 검색 카드에서 넣는 설계값과, 그 값으로 만드는 조회 요청. */
 import type {
   NorthSunlightReviewQuery,
+  OpenSpaceReviewQuery,
   ParkingRequirementQuery,
 } from '@archi/types'
 import {round} from 'lodash'
@@ -52,6 +53,32 @@ export const toParkingQuery = (
         facilityAreaSqm: String(facilityArea(values)),
       }
     : null
+
+/** 공개공지를 검토하려면 더 필요한 입력값 */
+export const openSpaceMissing = (values: DesignValues): string[] =>
+  [
+    values.landUseNm ? null : '용도',
+    values.grossFloorArea ? null : '연면적',
+  ].filter((name) => name !== null)
+
+/** 연면적은 주차장 면적을 빼지 않고 넘긴다. 대지면적이 비면 api가 토지대장 면적을 쓴다. */
+export const toOpenSpaceQuery = (
+  pnu: string | null,
+  values: DesignValues,
+): OpenSpaceReviewQuery | null => {
+  const {landUseNm, grossFloorArea, groundFloors, siteArea} = values
+  if (!pnu || !grossFloorArea || openSpaceMissing(values).length > 0) {
+    return null
+  }
+  return {
+    pnu,
+    buildingUse: landUseNm,
+    // api는 소수점 넷째 자리까지 받는다.
+    grossFloorArea: String(round(grossFloorArea, 4)),
+    ...(groundFloors ? {groundFloors: String(groundFloors)} : {}),
+    ...(siteArea ? {siteArea: String(round(siteArea, 4))} : {}),
+  }
+}
 
 /** 정북 일조를 판정하려면 더 필요한 입력값 */
 export const northSunlightMissing = (values: DesignValues): string[] => {

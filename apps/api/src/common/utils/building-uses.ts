@@ -132,8 +132,10 @@ add(
 add(
   ['공공도서관'],
   {path: [PUBLIC_SERVICE, FIRST], below: 1000},
-  {path: ['교육연구시설'], from: 1000},
+  {path: ['도서관', '교육연구시설'], from: 1000},
 )
+add(['학교', '도서관'], {path: ['교육연구시설']})
+add(['유치원'], {path: ['학교', '교육연구시설']})
 add(
   ['방송국'],
   {path: [PUBLIC_SERVICE, FIRST], below: 1000},
@@ -212,8 +214,10 @@ add(['관람장', '집회장', '전시장', '동식물원'], {path: ['문화 및
 add(['예식장', '마권장외발매소'], {path: ['집회장', '문화 및 집회시설']})
 add(['농수산물도매시장', '소매시장', '상점'], {path: ['판매시설']})
 add(['백화점', '쇼핑센터'], {path: ['소매시장', '판매시설']})
-add(['유흥주점'], {path: ['위락시설']})
+add(['유흥주점', '유원시설', '카지노영업소'], {path: ['위락시설']})
+add(['생활권 수련시설', '유스호스텔'], {path: ['수련시설']})
 add(['병원', '요양병원', '정신병원', '격리병원'], {path: ['의료시설']})
+add(['종합병원'], {path: ['병원', '의료시설']})
 add(['골프장', '옥외수영장'], {path: ['운동시설']})
 add(['공공업무시설', '일반업무시설', '외국공관', '오피스텔'], {
   path: ['업무시설'],
@@ -239,27 +243,6 @@ export const classifyUse = (use: string, areaSqm: string): UsePath | null => {
       (from === undefined || area.gte(from)),
   )
   return option?.path ?? null
-}
-
-/**
- * 별표 1이 작은 면적을 근린생활시설로 나누는 업무·판매시설.
- * 이름과 면적만으로는 어느 쪽인지 정할 수 없다(별표 1 제3호·제4호, 제7호다목, 제14호가목·나목).
- */
-const NEIGHBORHOOD_BELOW_SQM = new Map([
-  ['공공업무시설', 1000],
-  ['일반업무시설', 500],
-  ['상점', 1000],
-])
-
-/** 고른 용도가 이 면적에서는 근린생활시설일 수 있으면 그 사유. 아니면 null */
-export const neighborhoodReason = (
-  [use]: UsePath,
-  areaSqm: string,
-): string | null => {
-  const below = NEIGHBORHOOD_BELOW_SQM.get(use ?? '')
-  return below !== undefined && new Decimal(areaSqm).lt(below)
-    ? `${below}㎡ 미만인 ${use}은 건축법 시행령 별표 1에서 근린생활시설로 분류될 수 있습니다. 분류에 따라 설치기준이 달라지므로 확인해야 합니다.`
-    : null
 }
 
 /** 이 분류에 속한 더 구체적인 용도 */
