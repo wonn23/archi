@@ -28,6 +28,7 @@ import 경기도_군포시 from './경기도-군포시'
 import 경기도_김포시 from './경기도-김포시'
 import 경기도_남양주시 from './경기도-남양주시'
 import 경기도_동두천시 from './경기도-동두천시'
+import 경기도_부천시 from './경기도-부천시'
 import 경기도_수원시 from './경기도-수원시'
 import 경상남도_거제시 from './경상남도-거제시'
 import 경상북도_김천시 from './경상북도-김천시'
@@ -63,6 +64,7 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   경기도_김포시,
   경기도_남양주시,
   경기도_동두천시,
+  경기도_부천시,
   경기도_수원시,
   경상남도_거제시,
   경상북도_김천시,
