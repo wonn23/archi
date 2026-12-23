@@ -4,7 +4,7 @@ import {count, eumJsonBody, rows, text} from './eum'
 
 export const devPermitsParams = (query: EumDevPermitsQuery) => {
   const {areaCd, prmisnDe, pageNo = 1} = query
-  return {areaCd, prmisnDe, PageNo: String(pageNo)}
+  return {areaCd, prmisnDe, pageNo: String(pageNo)}
 }
 
 export const parseDevPermits = (doc: unknown): EumList<EumDevPermit> => {
