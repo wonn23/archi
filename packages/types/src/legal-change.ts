@@ -37,8 +37,8 @@ export interface LegalChangeRule {
   /** 지금 규칙의 수치. 개정에 맞춰 자동으로 바뀌지 않는다 */
   maxPercent: string
   sourceArticle: string
-  result: Extract<ProvisionRevisionResult, '변경됨' | '삭제됨'>
-  /** 규칙의 근거 조문과 그 상위·하위 조문 가운데 바뀐 것 */
+  result: Extract<ProvisionRevisionResult, '변경됨' | '삭제됨' | '폐지됨'>
+  /** 규칙의 근거 조문과 그 상위·하위 조문 가운데 바뀐 것. 폐지됐으면 빈 배열 */
   changedArticles: string[]
 }
 
@@ -52,6 +52,8 @@ export interface LegalChange {
   effectiveFrom: string // YYYY-MM-DD
   /** 아직 시행되지 않았는지 */
   isUpcoming: boolean
+  /** 새 버전이 폐지인지. 폐지면 effectiveFrom이 폐지 시행일이고 articles는 비어 있다 */
+  isAbolished: boolean
   sourceUrl: string
   detectedAt: string // ISO 8601
   /** 바뀐 조문. 통째로 추가·삭제된 조문의 아래 항·호·목은 넣지 않는다 */

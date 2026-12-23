@@ -1,3 +1,4 @@
+import {ABOLITION_TYPES, isAbolished} from '@/common/constants/revision-types'
 import {Law} from '@/law/entities/laws.entity'
 import {LawService} from '@/law/law.service'
 import {toLawBody} from '@/law/utils/law-document'
@@ -13,10 +14,11 @@ import {
 } from '@/legal-provision/utils/provisions'
 import {Ordinance} from '@/ordinance/entities/ordinance.entity'
 import {OrdinanceService} from '@/ordinance/ordinance.service'
+import type {OrdinanceVersion} from '@/ordinance/utils/ordinance'
 import {LawNotFoundError} from '@/common/errors/law.error'
 import {Injectable, Logger} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
-import {chunk, uniq, uniqBy} from 'lodash'
+import {chunk, maxBy, uniq, uniqBy} from 'lodash'
 import {In, IsNull, MoreThan, Not, Repository} from 'typeorm'
 
 /** 본문을 저장한 버전 하나. */
@@ -53,6 +55,10 @@ const REHASH_CHUNK_SIZE = 5000
 
 const toReason = (error: unknown): string =>
   error instanceof Error ? error.name : '알 수 없는 오류'
+
+// 본문을 받지 않아도 되는 버전. 폐지 행의 본문은 폐지 전 조문이라 저장하지 않는다
+const needsNoContent = (version: Law | Ordinance): boolean =>
+  version.contentFetchedAt !== null || isAbolished(version.revisionType)
 
 const toDateParam = (date: string): string => date.replaceAll('-', '')
 
@@ -149,17 +155,23 @@ export class LegalProvisionService {
     })
   }
 
-  /** 법령의 현행과 시행예정 버전을 모두 저장한다. 이미 있던 버전은 null로 알린다. */
+  /** 법령의 현행과 시행예정 버전을 모두 저장한다. 이미 있던 버전과 폐지는 null로 알린다. */
   async syncLaw(lawName: string): Promise<(SavedVersion | null)[]> {
     const [{savedCount}] = await this.lawService.syncLaws([lawName])
-    LawNotFoundError.assert(savedCount > 0)
+    // 폐지되면 현행·시행예정 목록에서 빠지고 연혁에 폐지로 남는다
+    LawNotFoundError.assert(
+      savedCount > 0 || (await this.lawService.syncAbolition(lawName)),
+    )
     const versions = await this.laws.find({
-      where: {name: lawName, status: In(['현행', '시행예정'])},
+      where: [
+        {name: lawName, status: In(['현행', '시행예정'])},
+        {name: lawName, revisionType: In(ABOLITION_TYPES)},
+      ],
       order: {effectiveDate: 'ASC'},
     })
     const results: (SavedVersion | null)[] = []
     for (const version of versions) {
-      if (version.contentFetchedAt) {
+      if (needsNoContent(version)) {
         results.push(null)
         continue
       }
@@ -177,12 +189,16 @@ export class LegalProvisionService {
   /**
    * 이미 저장한 조례에 새 버전이 있으면 본문을 저장한다.
    * 법제처의 최신공포본은 하나뿐이라, 지난 확인 뒤 두 번 이상 개정됐으면 사이의 버전을 전체버전에서 찾는다.
+   * 폐지됐으면 폐지 행만 저장하고 본문은 받지 않는다.
    */
   async syncNewOrdinanceVersions(
     ordinanceId: string,
   ): Promise<(SavedVersion | null)[]> {
     const known = await this.ordinances.find({
-      where: {ordinanceId, contentFetchedAt: Not(IsNull())},
+      where: [
+        {ordinanceId, contentFetchedAt: Not(IsNull())},
+        {ordinanceId, revisionType: In(ABOLITION_TYPES)},
+      ],
       order: {promulgationDate: 'DESC'},
     })
     const [newest] = known
@@ -242,7 +258,7 @@ export class LegalProvisionService {
     const results: (SavedVersion | null)[] = []
     for (const version of versions) {
       results.push(
-        version.contentFetchedAt
+        needsNoContent(version)
           ? null
           : await this.saveProvisions(
               'ordinanceVersionId',
@@ -256,7 +272,27 @@ export class LegalProvisionService {
     return results
   }
 
-  // 조례명으로 최신 버전을 찾는다. 이름이 바뀌어 나오지 않으면 자치법규ID로 본문을 받아 새 이름으로 다시 찾는다
+  // 최신공포본 목록에 없는 조례의 폐지 행. 시행 전인 폐지는 최신공포본에 나오지만, 폐지일이 지나면 전체버전에만 나온다.
+  // 마지막 버전이 폐지가 아니면 다른 이유로 빠진 것이라 null
+  private async findAbolition(
+    name: string,
+    ordinanceId: string,
+  ): Promise<OrdinanceVersion | null> {
+    const versions = await this.ordinanceService.findVersions(
+      name,
+      ordinanceId,
+      '전체버전',
+    )
+    // 시행일을 모르는 옛 버전은 시행일자가 9999-12-31이라 공포일로 마지막 버전을 찾는다
+    const latest = maxBy(
+      versions,
+      ({promulgationDate, effectiveDate}) =>
+        `${promulgationDate}|${effectiveDate}`,
+    )
+    return latest && isAbolished(latest.revisionType) ? latest : null
+  }
+
+  // 조례명으로 최신 버전을 찾는다. 목록에 없으면 폐지됐는지 먼저 본다. 이름이 바뀌어 나오지 않으면 자치법규ID로 본문을 받아 새 이름으로 다시 찾는다
   private async findLatest(name: string, ordinanceId: string) {
     const latest = await this.ordinanceService.findVersions(
       name,
@@ -264,6 +300,8 @@ export class LegalProvisionService {
       '최신공포본',
     )
     if (latest.length > 0) return {latest, names: [name]}
+    const abolition = await this.findAbolition(name, ordinanceId)
+    if (abolition) return {latest: [abolition], names: [name]}
     const {자치법규기본정보: info} =
       await this.ordinanceService.getLatestBody(ordinanceId)
     const renamed = await this.ordinanceService.findVersions(
@@ -271,7 +309,7 @@ export class LegalProvisionService {
       ordinanceId,
       '최신공포본',
     )
-    // 폐지됐거나 목록에서 빠졌다. "변경 없음"으로 넘기지 않는다
+    // 폐지 행도 없이 목록에서 빠졌다. "변경 없음"으로 넘기지 않는다
     LawNotFoundError.assert(renamed.length > 0)
     return {latest: renamed, names: uniq([name, info.자치법규명])}
   }
@@ -288,11 +326,14 @@ export class LegalProvisionService {
     const name = info?.자치법규명 ?? known?.name
     LawNotFoundError.assert(ordinanceId && name)
 
-    const latest = await this.ordinanceService.findVersions(
+    const listed = await this.ordinanceService.findVersions(
       name,
       ordinanceId,
       '최신공포본',
     )
+    const abolition =
+      listed.length > 0 ? null : await this.findAbolition(name, ordinanceId)
+    const latest = abolition ? [abolition] : listed
     LawNotFoundError.assert(latest.length > 0)
     const isLatest = latest.some(
       (version) => version.ordinanceSerialNo === serialNo,
@@ -319,7 +360,7 @@ export class LegalProvisionService {
     })
     const results: (SavedVersion | null)[] = []
     for (const version of versions) {
-      if (version.contentFetchedAt) {
+      if (needsNoContent(version)) {
         results.push(null)
         continue
       }

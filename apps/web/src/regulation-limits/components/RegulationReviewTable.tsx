@@ -95,9 +95,16 @@ const RevisionRow: FunctionComponent<{row: ReviewRow}> = ({row}) => {
   )
 }
 
+/** 한도를 확정값이 아니라 참고값으로 보여 주는 이유 */
+const referenceText = ({isAbolished, isRevised}: ReviewRow): string => {
+  if (isAbolished) return '폐지 전 수치 참고값(대신 적용할 규정 확인 필요)'
+  if (isRevised) return '개정 전 수치 참고값(새 조문 확인 필요)'
+  return '시행령 상한 참고값(조례 확인 필요)'
+}
+
 /** 비고 열. 적합 판정은 하지 않고 산출 상태와 검토 사유를 보여 준다. */
 const RemarkCell: FunctionComponent<{row: ReviewRow}> = ({row}) => {
-  const {status, isReferenceOnly, unapproved, isRevised, reasons} = row
+  const {status, isReferenceOnly, unapproved, reasons} = row
   return (
     <div className='flex flex-col gap-1'>
       <div>
@@ -106,9 +113,7 @@ const RemarkCell: FunctionComponent<{row: ReviewRow}> = ({row}) => {
       </div>
       {isReferenceOnly && (
         <Typography.Text type='warning' className='text-xs'>
-          {isRevised
-            ? '개정 전 수치 참고값(새 조문 확인 필요)'
-            : '시행령 상한 참고값(조례 확인 필요)'}
+          {referenceText(row)}
         </Typography.Text>
       )}
       {reasons.map((reason) => (

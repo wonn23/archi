@@ -653,6 +653,18 @@ describe('근거 조문의 개정', () => {
     })
   })
 
+  it('조례가 폐지됐으면 확정하지 않고 폐지 전 수치를 참고값으로 준다', () => {
+    const result = compute({...revised, result: '폐지됨', changes: []})
+    expect(result).toMatchObject({status: 'NEEDS_REVIEW', limitPercent: null})
+    expect(result.zones[0]).toMatchObject({
+      limitPercent: '60',
+      isReferenceOnly: true,
+      reasons: [
+        '김천시 도시계획 조례: 2027-03-01에 폐지됐습니다. 대신 적용할 규정을 확인해야 합니다. 표시한 수치는 폐지 전 기준입니다.',
+      ],
+    })
+  })
+
   it('새 버전이 나왔어도 조문이 그대로거나, 연결되지 않은 규칙이면 결과가 그대로다', () => {
     const unchanged = compute({...revised, result: '변경없음', changes: []})
     for (const result of [unchanged, compute(NOT_LINKED)]) {

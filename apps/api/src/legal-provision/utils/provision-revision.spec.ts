@@ -100,8 +100,18 @@ describe('compareProvisions', () => {
 describe('versionInForce', () => {
   // 천안시 도시계획 조례. 법제처의 현행은 2027-02-01 시행본이다
   const versions = [
-    {id: '2', effectiveDate: '2027-02-01', promulgationDate: '2026-11-02'},
-    {id: '1', effectiveDate: '2024-05-17', promulgationDate: '2024-05-13'},
+    {
+      id: '2',
+      effectiveDate: '2027-02-01',
+      promulgationDate: '2026-11-02',
+      revisionType: '일부개정',
+    },
+    {
+      id: '1',
+      effectiveDate: '2024-05-17',
+      promulgationDate: '2024-05-13',
+      revisionType: '일부개정',
+    },
   ]
 
   it('시행일이 기준일 이전인 버전 가운데 가장 늦은 것을 고른다', () => {
@@ -117,5 +127,45 @@ describe('versionInForce', () => {
       effectiveDate: '2026-01-01',
     }))
     expect(versionInForce(sameDay, '2026-12-24')?.id).toBe('2')
+  })
+
+  // (구)광주광역시 도시계획 조례. 2026-12-17에 폐지됐다
+  const REVISED = {
+    id: '2084475',
+    effectiveDate: '2025-11-11',
+    promulgationDate: '2025-11-11',
+    revisionType: '일부개정',
+  }
+  const ABOLISHED = {
+    id: '2196999',
+    effectiveDate: '2026-12-17',
+    promulgationDate: '2026-12-17',
+    revisionType: '폐지',
+  }
+
+  it('폐지 전날까지는 마지막 버전이고, 폐지일부터는 앞 버전으로 돌아가지 않고 없다', () => {
+    const abolished = [ABOLISHED, REVISED]
+    expect(versionInForce(abolished, '2026-12-16')?.id).toBe('2084475')
+    expect(versionInForce(abolished, '2026-12-17')).toBeNull()
+    expect(versionInForce(abolished, '2030-01-01')).toBeNull()
+  })
+
+  it('폐지 뒤 다시 제정되면 그 시행일부터 새 버전이다', () => {
+    const enacted = {
+      id: '3',
+      effectiveDate: '2027-01-01',
+      promulgationDate: '2026-12-20',
+      revisionType: '제정',
+    }
+    const all = [REVISED, ABOLISHED, enacted]
+    expect(versionInForce(all, '2026-12-31')).toBeNull()
+    expect(versionInForce(all, '2027-01-01')?.id).toBe('3')
+  })
+
+  it('폐지제정은 새로 제정한 것이라 시행 중인 버전이다', () => {
+    const replaced = {...ABOLISHED, revisionType: '폐지제정'}
+    expect(versionInForce([REVISED, replaced], '2026-12-17')?.id).toBe(
+      '2196999',
+    )
   })
 })

@@ -1,4 +1,6 @@
+import type {LawStatus} from '@/law/dto/law-search-request.dto'
 import type {LawDetail, LawSyncResult, LegalDocument} from '@archi/types'
+import {isAbolished} from '@/common/constants/revision-types'
 import {LawConfigError, LawConnectionError} from '@/common/errors/law.error'
 import {LAW_FETCH_OPTIONS} from '@/common/constants/law-fetch-options'
 import {fetchJson} from '@/common/http/fetch-json'
@@ -20,7 +22,7 @@ import {LAW_SYNC_TARGETS} from '@/law/utils/law-sync-targets'
 import {Injectable} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
 import {InjectRepository} from '@nestjs/typeorm'
-import {uniq, uniqBy} from 'lodash'
+import {maxBy, uniq, uniqBy} from 'lodash'
 import {In, Not, Repository} from 'typeorm'
 
 @Injectable()
@@ -91,6 +93,21 @@ export class LawService {
     return results
   }
 
+  // 시행예정·현행에서 빠진 법령이 폐지됐는지 연혁에서 확인해, 폐지 버전이면 저장하고 앞 버전을 연혁으로 바꾼다.
+  // 연혁의 마지막 버전이 폐지가 아니면 다른 이유로 빠진 것이라 저장하지 않고 false를 돌려준다
+  async syncAbolition(lawName: string): Promise<boolean> {
+    const {items} = await this.searchAll(lawName, ['연혁'])
+    const latest = maxBy(
+      items.filter((item) => item.법령명한글 === lawName).map(toLawEntity),
+      ({promulgationDate, effectiveDate}) =>
+        `${promulgationDate}|${effectiveDate}`,
+    )
+    if (!latest || !isAbolished(latest.revisionType)) return false
+    await this.laws.upsert([latest], ['lawSerialNo', 'effectiveDate'])
+    await this.markOldVersions(lawName, [latest])
+    return true
+  }
+
   // 이번 목록(시행예정·현행)에 없는 같은 법령의 버전을 연혁으로 바꾼다. 목록에는 연혁이 나오지 않아 upsert로는 바뀌지 않는다
   private async markOldVersions(
     lawName: string,
@@ -121,11 +138,13 @@ export class LawService {
   // 전체 건수만큼 받지 못하고 끝났으면 isComplete가 false다
   private async searchAll(
     keyword: string,
+    statuses?: LawStatus[],
   ): Promise<{items: LawSearchItem[]; isComplete: boolean}> {
     const items: LawSearchItem[] = []
     for (let page = 1; ; page++) {
       const result = await this.search({
         keyword,
+        statuses,
         currentPage: page,
         pageSize: LAW_SEARCH_MAX_PAGE_SIZE,
       })

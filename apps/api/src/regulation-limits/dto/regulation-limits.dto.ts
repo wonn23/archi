@@ -35,6 +35,7 @@ const REVISION_RESULTS: ProvisionRevisionResult[] = [
   '변경됨',
   '삭제됨',
   '연결안됨',
+  '폐지됨',
 ]
 
 /** 바뀐 조문 하나의 옛 글과 새 글. */
@@ -63,14 +64,15 @@ export class ProvisionChangeDto implements ProvisionChange {
 export class ProvisionRevisionDto implements ProvisionRevision {
   @ApiProperty({
     description:
-      '근거 조문이 기준일에 시행 중인 버전에서도 그대로인지. 연결안됨은 규칙이 조문과 연결되지 않아 판단하지 못한 것이다',
+      '근거 조문이 기준일에 시행 중인 버전에서도 그대로인지. 연결안됨은 규칙이 조문과 연결되지 않아 판단하지 못한 것이고, 폐지됨은 기준일에 그 법령·조례가 폐지된 것이다',
     enum: REVISION_RESULTS,
     example: '변경없음',
   })
   result: ProvisionRevisionResult
 
   @ApiProperty({
-    description: '기준일에 시행 중인 버전의 시행일. 연결안됨이면 null',
+    description:
+      '기준일에 시행 중인 버전의 시행일. 폐지됨이면 폐지 시행일, 연결안됨이면 null',
     example: '2026-02-26',
     nullable: true,
     type: String,

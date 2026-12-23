@@ -30,7 +30,7 @@ import {
   type ParcelZoningParts,
 } from './zoning-parts'
 
-export const ENGINE_VERSION = 'regulation-limits/1.2.0'
+export const ENGINE_VERSION = 'regulation-limits/1.3.0'
 
 /** 필지·용도지역 도형의 교차 면적, 또는 도형을 가져오지 못한 사유. */
 export type ZoningGeometry = ParcelZoningParts | {failureReason: string}
@@ -107,12 +107,15 @@ const CONDITIONS: Record<
 const subjectParticle = (article: string): string =>
   /[항목]$/.test(article) ? '이' : '가'
 
-/** 근거 조문이 바뀌었거나 없어졌으면 검토 사유. 그대로거나 조문과 연결되지 않았으면 null */
+/** 근거 조문이 바뀌었거나 없어졌거나 조례가 폐지됐으면 검토 사유. 그대로거나 조문과 연결되지 않았으면 null */
 const revisionReason = (rule: RegulationLimitRuleData): string | null => {
   const {sourceTitle, sourceArticle, revision} = rule
   const {result, effectiveFrom, changes} = revision
   if (result === '변경없음' || result === '연결안됨') return null
   const source = `${sourceTitle} ${sourceArticle}`
+  if (result === '폐지됨') {
+    return `${sourceTitle}: ${effectiveFrom}에 폐지됐습니다. 대신 적용할 규정을 확인해야 합니다. 표시한 수치는 폐지 전 기준입니다.`
+  }
   if (result === '삭제됨') {
     return `${source}${subjectParticle(sourceArticle)} ${effectiveFrom} 시행본에서 삭제됐거나 자리를 옮겼습니다. 새 조문을 확인해야 합니다.`
   }

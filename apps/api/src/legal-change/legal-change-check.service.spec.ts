@@ -20,7 +20,7 @@ const BEFORE = new Date('2026-12-20T00:00:00+09:00')
 const version = (
   id: string,
   effectiveDate: string,
-  contentFetchedAt = BEFORE,
+  contentFetchedAt: Date | null = BEFORE,
 ) => ({
   id,
   ordinanceId: '2102923',
@@ -30,6 +30,8 @@ const version = (
   effectiveDate,
   promulgationDate: effectiveDate,
   contentFetchedAt,
+  createdAt: BEFORE,
+  revisionType: contentFetchedAt ? '일부개정' : '폐지',
 })
 
 interface SetupOptions {
@@ -155,6 +157,37 @@ describe('LegalChangeCheckService.check', () => {
     })
     await service.check()
     expect(saveChange.mock.calls[0]![0].notifiedAt).toBeUndefined()
+  })
+
+  it('폐지는 조문 비교 없이 기록하고, 이미 기록한 폐지는 다시 기록하지 않는다', async () => {
+    const versions = [
+      version('1', '2023-05-01'),
+      version('2', '2026-12-17', null),
+    ]
+    const first = setup({versions})
+    const run = await first.service.check()
+    expect(run?.failures).toEqual([])
+    expect(first.saveChange.mock.calls).toHaveLength(1)
+    expect(first.saveChange.mock.calls[0]![0]).toMatchObject({
+      previousOrdinanceVersionId: '1',
+      ordinanceVersionId: '2',
+      effectiveDate: '2026-12-17',
+      changes: [],
+    })
+
+    const again = setup({
+      versions,
+      recorded: [
+        {
+          id: '7',
+          previousOrdinanceVersionId: '1',
+          ordinanceVersionId: '2',
+          notifiedAt: BEFORE,
+        },
+      ],
+    })
+    await again.service.check()
+    expect(again.saveChange).not.toHaveBeenCalled()
   })
 
   it('이미 기록한 짝은 다시 기록하지 않고, 사이에 새 버전이 끼면 그다음 버전도 다시 비교한다', async () => {
