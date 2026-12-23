@@ -63,6 +63,7 @@ import 경상남도진주시 from './경상남도-진주시'
 import 경상남도창녕군 from './경상남도-창녕군'
 import 경상남도창원시 from './경상남도-창원시'
 import 경상남도통영시 from './경상남도-통영시'
+import 경상남도하동군 from './경상남도-하동군'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -128,4 +129,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...경상남도창녕군,
   ...경상남도창원시,
   ...경상남도통영시,
+  ...경상남도하동군,
 ]
