@@ -20,7 +20,7 @@ const database = configService.get<string>('DB_DATABASE')
 console.log(`[typeorm] NODE_ENV=${nodeEnv} → ${host}/${database}`)
 
 export default new DataSource({
-  type: 'mariadb',
+  type: 'mysql',
   host,
   port: Number(configService.get<string>('DB_PORT')),
   username: configService.get<string>('DB_USERNAME'),
