@@ -149,6 +149,7 @@ import 충청남도보령시 from './충청남도-보령시'
 import 충청남도부여군 from './충청남도-부여군'
 import 충청남도서산시 from './충청남도-서산시'
 import 충청남도서천군 from './충청남도-서천군'
+import 충청남도아산시 from './충청남도-아산시'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -300,4 +301,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...충청남도부여군,
   ...충청남도서산시,
   ...충청남도서천군,
+  ...충청남도아산시,
 ]
