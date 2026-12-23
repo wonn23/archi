@@ -8,6 +8,7 @@ import 강원특별자치도속초시 from './강원특별자치도-속초시'
 import 강원특별자치도양구군 from './강원특별자치도-양구군'
 import 강원특별자치도양양군 from './강원특별자치도-양양군'
 import 강원특별자치도영월군 from './강원특별자치도-영월군'
+import 강원특별자치도원주시 from './강원특별자치도-원주시'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -18,4 +19,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도양구군,
   ...강원특별자치도양양군,
   ...강원특별자치도영월군,
+  ...강원특별자치도원주시,
 ]
