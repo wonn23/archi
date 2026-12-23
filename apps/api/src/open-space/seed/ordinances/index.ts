@@ -19,6 +19,7 @@ import 강원특별자치도_홍천군 from './강원특별자치도-홍천군'
 import 강원특별자치도_화천군 from './강원특별자치도-화천군'
 import 강원특별자치도_횡성군 from './강원특별자치도-횡성군'
 import 경기도_가평군 from './경기도-가평군'
+import 경기도_고양시 from './경기도-고양시'
 import 경기도_수원시 from './경기도-수원시'
 import 경상남도_거제시 from './경상남도-거제시'
 import 경상북도_김천시 from './경상북도-김천시'
@@ -45,6 +46,7 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   강원특별자치도_화천군,
   강원특별자치도_횡성군,
   경기도_가평군,
+  경기도_고양시,
   경기도_수원시,
   경상남도_거제시,
   경상북도_김천시,
