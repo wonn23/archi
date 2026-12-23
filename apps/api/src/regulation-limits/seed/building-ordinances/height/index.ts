@@ -105,6 +105,7 @@ import 인천광역시옹진군 from './인천광역시-옹진군'
 import 전남광주통합특별시 from './전남광주통합특별시'
 import 전남광주통합특별시강진군 from './전남광주통합특별시-강진군'
 import 전남광주통합특별시고흥군 from './전남광주통합특별시-고흥군'
+import 전남광주통합특별시곡성군 from './전남광주통합특별시-곡성군'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -212,4 +213,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...전남광주통합특별시,
   ...전남광주통합특별시강진군,
   ...전남광주통합특별시고흥군,
+  ...전남광주통합특별시곡성군,
 ]
