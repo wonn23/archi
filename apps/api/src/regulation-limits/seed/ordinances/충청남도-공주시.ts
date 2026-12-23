@@ -4,6 +4,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
  * 공주시 도시계획 조례 제42조(건폐율)·제46조제1항(용적률). 2026-12-18 법제처 원문과 대조했다.
  * 호 안의 단서는 검토필요로 알리고, 다른 항·조의 완화·특례는 반영하지 않았다.
  * 건폐율 14~16호의 '자연취락지구 30퍼센트'·'유원지 30퍼센트' 단서는 취락지구·도시계획시설이 이미 검토필요라 조건을 걸지 않았다. 용적률 21호의 '제45조에 따라 건폐율이 완화되는 경우 60퍼센트'는 용도 조건으로 검토필요에 건다. 이 조례는 호에 공백('제1종 전용주거지역')이 있어 공백 없이 적재했다.
+ * 호 안에서 한도를 달리 정한 단서는 계산에 쓰지 않고 안내(provisos)로만 보여 준다.
  */
 export default defineOrdinance({
   jurisdiction: '충청남도 공주시',
@@ -190,6 +191,29 @@ export default defineOrdinance({
       metric: '용적률',
       flag: '건축물용도',
       note: '(제45조에 따라 건폐율이 완화되는 경우는 60퍼센트 이하)',
+    },
+  ],
+  provisos: [
+    {
+      zone: '보전녹지지역',
+      metric: '건폐율',
+      condition: '자연취락지구',
+      maxPercent: '30',
+      text: '자연취락지구인 경우에는 30퍼센트 이하',
+    },
+    {
+      zone: '생산녹지지역',
+      metric: '건폐율',
+      condition: '자연취락지구',
+      maxPercent: '30',
+      text: '자연취락지구인 경우에는 30퍼센트 이하',
+    },
+    {
+      zone: '자연녹지지역',
+      metric: '건폐율',
+      condition: '유원지',
+      maxPercent: '30',
+      text: '유원지의 경우에는 30퍼센트 이하',
     },
   ],
 })

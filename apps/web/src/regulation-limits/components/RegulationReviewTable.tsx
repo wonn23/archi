@@ -9,6 +9,7 @@ import {roundNumber} from '@/lib/roundNumber'
 import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
 import MixedZoningSection from '@/regulation-limits/components/MixedZoningSection'
 import ProvisionRevisionNotice from '@/regulation-limits/components/ProvisionRevisionNotice'
+import {provisoText} from '@/regulation-limits/provisoText'
 import {
   METRIC,
   metricLimitText,
@@ -55,12 +56,19 @@ const ArticleCell: FunctionComponent<{basis: RegulationLimitBasis[]}> = ({
   )
 }
 
-/** 내용 열. '○○지역 : N% 이하' 요약과 근거 원문 발췌를 함께 보여 준다. */
+/** 내용 열. '○○지역 : N% 이하' 요약, 단서 안내, 근거 원문 발췌를 함께 보여 준다. */
 const ContentCell: FunctionComponent<{row: ReviewRow}> = ({row}) => {
   const {summary, decree, ordinance} = row
   return (
     <div className='flex flex-col gap-1'>
       <span className='font-semibold'>∙ {summary}</span>
+      {ordinance
+        .flatMap(({provisos}) => provisos)
+        .map((proviso) => (
+          <Typography.Text key={proviso.condition} className='text-xs'>
+            {provisoText(proviso)}
+          </Typography.Text>
+        ))}
       {[...decree, ...ordinance].map((item) => (
         <Typography.Text key={item.ruleId} type='secondary' className='text-xs'>
           [{item.authorityLevel === '시행령' ? '시행령' : '조례'}]{' '}

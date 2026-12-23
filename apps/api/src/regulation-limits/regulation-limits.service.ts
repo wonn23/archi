@@ -48,6 +48,7 @@ const toRuleData = (
   minPercent: rule.minPercent === null ? null : trimDecimal(rule.minPercent),
   conditionFlag: rule.conditionFlag,
   conditionNote: rule.conditionNote,
+  provisos: rule.provisos,
   sourceTitle: rule.sourceTitle,
   sourceArticle: rule.sourceArticle,
   sourceUrl: rule.sourceUrl,

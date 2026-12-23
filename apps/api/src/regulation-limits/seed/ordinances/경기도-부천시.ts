@@ -3,6 +3,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 /**
  * 부천시 도시계획 조례 제54조제1항(건폐율)·제57조제1항(용적률). 2026-12-17 법제처 원문과 대조했다.
  * 호 안의 단서는 검토필요로 알리고, 다른 항·조의 완화·특례는 반영하지 않았다.
+ * 호 안에서 한도를 달리 정한 단서는 계산에 쓰지 않고 안내(provisos)로만 보여 준다.
  */
 export default defineOrdinance({
   jurisdiction: '경기도 부천시',
@@ -161,6 +162,29 @@ export default defineOrdinance({
       metric: '건폐율',
       flag: '건축물용도',
       note: '(공장의 경우에는 70퍼센트 이하, 「산업입지 및 개발에 관한 법률」제2조제8호에 따른 산업단지의 경우는 80퍼센트 이하를 말한다)',
+    },
+  ],
+  provisos: [
+    {
+      zone: '보전녹지지역',
+      metric: '건폐율',
+      condition: '자연취락지구',
+      maxPercent: '30',
+      text: '자연취락지구인 경우에는 30퍼센트 이하를 말한다',
+    },
+    {
+      zone: '생산녹지지역',
+      metric: '건폐율',
+      condition: '자연취락지구',
+      maxPercent: '30',
+      text: '자연취락지구인 경우에는 30퍼센트 이하를 말한다',
+    },
+    {
+      zone: '자연녹지지역',
+      metric: '건폐율',
+      condition: '자연취락지구',
+      maxPercent: '40',
+      text: '자연취락지구인 경우에는 40퍼센트 이하를 말한다',
     },
   ],
 })

@@ -3,6 +3,7 @@ import type {
   ProvisionRevision,
   RegulationAuthorityLevel,
   RegulationLimitMetric,
+  RegulationLimitProviso,
   RegulationRuleVerificationStatus,
 } from '@archi/types'
 
@@ -38,6 +39,8 @@ export interface RegulationLimitRuleData {
   minPercent: string | null
   conditionFlag: RuleConditionFlag | null
   conditionNote: string | null
+  /** 안내로만 보여 주는 단서. 한도와 상태를 정하는 데 쓰지 않는다 */
+  provisos: RegulationLimitProviso[]
   sourceTitle: string
   sourceArticle: string
   sourceUrl: string

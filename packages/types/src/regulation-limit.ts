@@ -49,6 +49,13 @@ export interface ProvisionRevision {
   changes: ProvisionChange[]
 }
 
+/** 호 안에서 특정 조건일 때 한도를 달리 정한 단서. 안내로만 보여 주고 한도 계산에는 쓰지 않는다. */
+export interface RegulationLimitProviso {
+  condition: string // 예: 시장정비사업구역
+  maxPercent: string | null // 조건에 해당할 때의 상한(%). 단서에 수치가 없으면 null
+  sourceText: string // 단서 원문
+}
+
 /** 한도의 근거가 된 규칙 하나. */
 export interface RegulationLimitBasis {
   ruleId: string
@@ -60,6 +67,8 @@ export interface RegulationLimitBasis {
   effectiveFrom: string // 시행일(YYYY-MM-DD)
   maxPercent: string
   minPercent: string | null // 위임 범위 하한(영 제85조의 "이상")
+  /** 해당 여부를 사람이 확인할 단서. 없으면 빈 배열 */
+  provisos: RegulationLimitProviso[]
   verificationStatus: RegulationRuleVerificationStatus
   revision: ProvisionRevision
 }
@@ -187,6 +196,8 @@ export interface RegulationLimitRuleRow {
   maxPercent: string
   minPercent: string | null
   conditionNote: string | null // 적용 조건 설명. null이면 조건 없음
+  /** 해당 여부를 사람이 확인할 단서. 없으면 빈 배열 */
+  provisos: RegulationLimitProviso[]
   sourceTitle: string
   sourceArticle: string
   sourceUrl: string

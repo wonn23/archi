@@ -11,6 +11,7 @@ const SEED: RegulationLimitRuleSeed = {
   minPercent: null,
   conditionFlag: null,
   conditionNote: null,
+  provisos: [],
   sourceTitle: '포항시 도시계획 조례',
   sourceArticle: '제26조제1항제8호',
   sourceUrl: 'https://www.law.go.kr/',
@@ -30,9 +31,9 @@ const STORED = {
 
 describe('findSourceNotationChanges', () => {
   it('수치·조건이 같으면 조문 위치와 원문만 시드에 맞춘다', () => {
-    const {sourceArticle, sourceText} = SEED
+    const {sourceArticle, sourceText, provisos} = SEED
     expect(findSourceNotationChanges([SEED], [STORED])).toEqual({
-      changes: [{id: '7', sourceArticle, sourceText}],
+      changes: [{id: '7', sourceArticle, sourceText, provisos}],
       mismatched: [],
     })
   })
@@ -53,6 +54,17 @@ describe('findSourceNotationChanges', () => {
         mismatched: [stored],
       })
     }
+  })
+
+  it('단서 안내만 달라도 시드에 맞춘다', () => {
+    const {sourceArticle, sourceText} = SEED
+    const provisos = [
+      {condition: '취락지구', maxPercent: '1400', sourceText: '단서'},
+    ]
+    const stored = {...STORED, sourceText}
+    expect(
+      findSourceNotationChanges([{...SEED, provisos}], [stored]).changes,
+    ).toEqual([{id: '7', sourceArticle, sourceText, provisos}])
   })
 
   it('사람이 승인한 규칙은 고치지 않는다', () => {

@@ -4,6 +4,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
  * 대전광역시 도시계획 조례 제45조제1항(건폐율)·제50조제1항(용적률). 2026-12-17 법제처 원문과 대조했다.
  * 호 안의 방화지구·취락지구·도시계획시설 단서는 대지 단위 검토필요 사유(지구·시설)로 이미 걸리므로 따로 표시하지 않았다.
  * 성장관리계획구역은 성장관리계획에서 정한 값을 따른다(제45조제5항, 제50조제13항).
+ * 호 안에서 한도를 달리 정한 단서는 계산에 쓰지 않고 안내(provisos)로만 보여 준다.
  */
 export default defineOrdinance({
   jurisdiction: '대전광역시',
@@ -268,6 +269,15 @@ export default defineOrdinance({
       metric: '용적률',
       flag: '성장관리계획구역',
       note: '제50조제13항: 성장관리계획구역은 성장관리계획에서 정한 값',
+    },
+  ],
+  provisos: [
+    {
+      zone: '중심상업지역',
+      metric: '건폐율',
+      condition: '방화지구 안에서 내화구조·불연재료로 하는 건축물',
+      maxPercent: '90',
+      text: '방화지구 안에서 「건축법」 제51조에 따라 내화구조 및 불연 재료로 하는 경우에는 90퍼센트 이하',
     },
   ],
 })

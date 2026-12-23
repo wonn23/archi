@@ -63,6 +63,7 @@ const toBasis = (rule: RegulationLimitRuleData): RegulationLimitBasis => ({
   effectiveFrom: rule.effectiveFrom,
   maxPercent: rule.maxPercent,
   minPercent: rule.minPercent,
+  provisos: rule.provisos,
   verificationStatus: rule.verificationStatus,
   revision: rule.revision,
 })

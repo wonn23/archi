@@ -3,6 +3,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 /**
  * 안산시 도시계획 조례 제51조제1항(건폐율)·제56조제1항(용적률). 2026-12-17 법제처 원문과 대조했다.
  * 호 안의 단서는 검토필요로 알리고, 다른 항·조의 완화·특례는 반영하지 않았다.
+ * 호 안에서 한도를 달리 정한 단서는 계산에 쓰지 않고 안내(provisos)로만 보여 준다.
  */
 export default defineOrdinance({
   jurisdiction: '경기도 안산시',
@@ -193,6 +194,29 @@ export default defineOrdinance({
       metric: '용적률',
       flag: '건축물용도',
       note: '(「산업기술단지 지원에 관한 특례법」에 따른 산업기술단지인 경우에는 100퍼센트)',
+    },
+  ],
+  provisos: [
+    {
+      zone: '보전녹지지역',
+      metric: '건폐율',
+      condition: '취락지구',
+      maxPercent: '30',
+      text: '취락지구인 경우에는 30퍼센트',
+    },
+    {
+      zone: '생산녹지지역',
+      metric: '건폐율',
+      condition: '취락지구',
+      maxPercent: '30',
+      text: '취락지구인 경우에는 30퍼센트',
+    },
+    {
+      zone: '자연녹지지역',
+      metric: '건폐율',
+      condition: '취락지구',
+      maxPercent: '40',
+      text: '취락지구인 경우에는 40퍼센트',
     },
   ],
 })

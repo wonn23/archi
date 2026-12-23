@@ -22,6 +22,7 @@ const basis = (
   effectiveFrom: '2026-02-26',
   maxPercent,
   minPercent: null,
+  provisos: [],
   verificationStatus,
   revision: {
     result: '변경없음',

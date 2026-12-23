@@ -35,6 +35,16 @@ export interface OrdinanceDefinition {
     flag: RuleConditionFlag
     note: string
   }>
+  /** 안내로만 보여 주는 단서. 조건에 해당하면 한도가 높아지거나 다른 계획으로 정하는 호에 적는다. 한도가 낮아지거나 없어지는 단서는 적지 않는다. */
+  provisos?: Array<{
+    zone: string
+    metric: RegulationLimitMetric
+    condition: string
+    /** 조건에 해당할 때의 상한(%). 원문에 수치가 없으면 null */
+    maxPercent: string | null
+    /** 단서 원문 */
+    text: string
+  }>
 }
 
 export const defineOrdinance = (definition: OrdinanceDefinition) => definition
@@ -46,6 +56,14 @@ export const ordinanceRules = (
     ordinance.conditions?.find(
       (item) => item.zone === zone && item.metric === metric,
     )
+  const provisos = (zone: string, metric: RegulationLimitMetric) =>
+    (ordinance.provisos ?? [])
+      .filter((item) => item.zone === zone && item.metric === metric)
+      .map(({condition, maxPercent, text}) => ({
+        condition,
+        maxPercent,
+        sourceText: text,
+      }))
   const articleNo = (zone: string, metric: RegulationLimitMetric) =>
     ordinance.articleNos?.find(
       (item) => item.zone === zone && item.metric === metric,
@@ -75,6 +93,7 @@ export const ordinanceRules = (
         maxPercent: percent,
         conditionFlag: condition(zone, metric)?.flag ?? null,
         conditionNote: condition(zone, metric)?.note ?? null,
+        provisos: provisos(zone, metric),
         sourceArticle: `${article}제${articleNo(zone, metric) ?? no}호`,
         sourceText: text,
       })),

@@ -68,6 +68,7 @@ export type {
   ProvisionRevision,
   ProvisionRevisionResult,
   RegulationLimitBasis,
+  RegulationLimitProviso,
   RegulationLimitRuleRow,
   RegulationLimitMetric,
   RegulationLimits,

@@ -1,6 +1,7 @@
 import type {
   RegulationAuthorityLevel,
   RegulationLimitMetric,
+  RegulationLimitProviso,
   RegulationRuleVerificationStatus,
 } from '@archi/types'
 import {
@@ -94,6 +95,14 @@ export class RegulationLimitRule {
     comment: '적용 조건 설명',
   })
   conditionNote: string | null
+
+  @Column({
+    type: 'jsonb',
+    default: [],
+    comment:
+      '안내로만 보여 주는 단서 목록([{condition: 조건, maxPercent: 그때의 상한(%), sourceText: 단서 원문}]). 한도 계산과 산출 상태에는 쓰지 않는다',
+  })
+  provisos: RegulationLimitProviso[]
 
   @Column({length: 128, comment: '출처 법령·조례명'})
   sourceTitle: string

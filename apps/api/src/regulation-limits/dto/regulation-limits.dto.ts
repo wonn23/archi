@@ -10,6 +10,7 @@ import type {
   RegulationAuthorityLevel,
   RegulationLimitBasis,
   RegulationLimitMetric,
+  RegulationLimitProviso,
   RegulationLimits,
   RegulationLimitStatus,
   RegulationMetricLimit,
@@ -91,6 +92,28 @@ export class ProvisionRevisionDto implements ProvisionRevision {
   changes: ProvisionChangeDto[]
 }
 
+/** 안내로만 보여 주는 단서 하나. */
+export class RegulationLimitProvisoDto implements RegulationLimitProviso {
+  @ApiProperty({description: '조건', example: '시장정비사업구역'})
+  condition: string
+
+  @ApiProperty({
+    description:
+      '조건에 해당할 때의 상한(%). 단서에 수치가 없으면 null. 계산에는 쓰지 않는다',
+    example: '70',
+    nullable: true,
+    type: String,
+  })
+  maxPercent: string | null
+
+  @ApiProperty({
+    description: '단서 원문',
+    example:
+      '「전통시장 및 상점가 육성을 위한 특별법」제52조에 따른 시장정비사업구역에서는 70퍼센트 이하',
+  })
+  sourceText: string
+}
+
 /** 한도의 근거 규칙 하나. */
 export class RegulationLimitBasisDto implements RegulationLimitBasis {
   @ApiProperty({description: '규칙 ID', example: '7'})
@@ -134,6 +157,13 @@ export class RegulationLimitBasisDto implements RegulationLimitBasis {
     type: String,
   })
   minPercent: string | null
+
+  @ApiProperty({
+    description:
+      '해당 여부를 사람이 확인할 단서. 한도와 상태에는 반영하지 않는다. 없으면 빈 배열',
+    type: [RegulationLimitProvisoDto],
+  })
+  provisos: RegulationLimitProvisoDto[]
 
   @ApiProperty({
     description: '검증 상태(원문대조: 원문과 대조함, 승인: 실무자 승인)',
