@@ -1,4 +1,4 @@
-import {uniq} from 'lodash'
+import {groupBy, sortBy, uniq} from 'lodash'
 import {describe, expect, it} from 'vitest'
 import {isKnownUse} from '@/common/utils/building-uses'
 import {
@@ -100,8 +100,56 @@ describe('공개공지 시드', () => {
     ['경상남도 거제시 고현동', '관광 휴게시설', '10000', '1000', '80㎡'],
     ['경기도 가평군 가평읍', '판매시설', '6000', '1000', '80㎡'],
     ['경기도 가평군 가평읍', '의료시설', '6000', '1000', '50㎡'],
+    // 용도마다 구간 비율이 다른 조례
+    ['전남광주통합특별시 무안군 무안읍', '업무시설', '6000', '1000', '60㎡'],
+    ['전남광주통합특별시 무안군 무안읍', '위락시설', '20000', '1000', '60㎡'],
+    ['충청북도 청주시 상당구 북문로', '의료시설', '40000', '1000', '50㎡'],
+    ['충청남도 부여군 부여읍', '종합병원', '40000', '1000', '80㎡'],
+    // 이름이 같은 지자체
+    ['강원특별자치도 고성군 간성읍', '업무시설', '6000', '1000', '60㎡'],
+    ['경상남도 고성군 고성읍', '업무시설', '6000', '1000', '50㎡'],
+    // 5천㎡보다 작은 규모를 대상으로 정한 조례
+    ['경상남도 양산시 중부동', '위락시설', '3000', '1000', '50㎡'],
+    ['전남광주통합특별시 동구 금남로', '업무시설', '6000', '1000', '70㎡'],
+    ['대구광역시 달성군 화원읍', '업무시설', '12000', '1000', '70㎡'],
+    ['경기도 동두천시 생연동', '업무시설', '30000', '1000', '90㎡'],
+    ['경상남도 사천시 벌리동', '방송통신시설', '10000', '1000', '70㎡'],
   ])('%s %s 연면적 %s㎡, 대지 %s㎡는 %s 이상이다', (...args) => {
     const [address, use, gross, siteArea, expected] = args
     expect(headline(address, use, gross, siteArea)).toBe(`${expected} 이상`)
+  })
+  it('층수를 알면 16층 이상을 대상으로 정한 조례를 적용한다', () => {
+    const review = (groundFloors: number) =>
+      reviewOpenSpace(
+        {
+          address: '경상북도 포항시 북구 죽도동',
+          zones: [{name: '일반상업지역', areaSqm: null}],
+          unknownZones: [],
+          inDistrictPlanArea: false,
+          buildingUse: '창고시설',
+          grossFloorArea: '12000',
+          groundFloors,
+          siteArea: {sqm: '1000', from: '입력'},
+          referenceDate: '2026-12-24',
+        },
+        OPEN_SPACE_RULE_SEEDS,
+      )
+    expect(review(16).headline).toBe('70㎡ 이상')
+    expect(review(15).applicability).toBe('해당없음')
+  })
+
+  it('한 지자체에 시행 기간이 겹치는 규칙이 없다', () => {
+    const groups = Object.values(
+      groupBy(OPEN_SPACE_RULE_SEEDS, ({jurisdiction, authorityLevel}) =>
+        [jurisdiction, authorityLevel].join(),
+      ),
+    )
+    for (const rules of groups) {
+      const sorted = sortBy(rules, 'effectiveFrom')
+      sorted.slice(1).forEach(({effectiveFrom}, index) => {
+        const {effectiveTo} = sorted[index]!
+        expect(effectiveTo !== null && effectiveTo < effectiveFrom).toBe(true)
+      })
+    }
   })
 })
