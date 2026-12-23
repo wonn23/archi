@@ -130,6 +130,7 @@ import 전북특별자치도_군산시 from './전북특별자치도-군산시'
 import 전북특별자치도_김제시 from './전북특별자치도-김제시'
 import 전북특별자치도_남원시 from './전북특별자치도-남원시'
 import 전북특별자치도_무주군 from './전북특별자치도-무주군'
+import 전북특별자치도_부안군 from './전북특별자치도-부안군'
 
 export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   강원특별자치도_강릉시,
@@ -262,4 +263,5 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   전북특별자치도_김제시,
   전북특별자치도_남원시,
   전북특별자치도_무주군,
+  전북특별자치도_부안군,
 ]
