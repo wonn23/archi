@@ -155,6 +155,7 @@ import 충청남도_청양군 from './충청남도-청양군'
 import 충청남도_태안군 from './충청남도-태안군'
 import 충청남도_홍성군 from './충청남도-홍성군'
 import 충청북도_괴산군 from './충청북도-괴산군'
+import 충청북도_단양군 from './충청북도-단양군'
 
 export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   강원특별자치도_강릉시,
@@ -312,4 +313,5 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   충청남도_태안군,
   충청남도_홍성군,
   충청북도_괴산군,
+  충청북도_단양군,
 ]
