@@ -127,6 +127,7 @@ import 전남광주통합특별시해남군 from './전남광주통합특별시-
 import 전남광주통합특별시화순군 from './전남광주통합특별시-화순군'
 import 전북특별자치도고창군 from './전북특별자치도-고창군'
 import 전북특별자치도군산시 from './전북특별자치도-군산시'
+import 전북특별자치도김제시 from './전북특별자치도-김제시'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -256,4 +257,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...전남광주통합특별시화순군,
   ...전북특별자치도고창군,
   ...전북특별자치도군산시,
+  ...전북특별자치도김제시,
 ]
