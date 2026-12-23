@@ -20,8 +20,8 @@ import {LAW_SYNC_TARGETS} from '@/law/utils/law-sync-targets'
 import {Injectable} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
 import {InjectRepository} from '@nestjs/typeorm'
-import {uniqBy} from 'lodash'
-import {Repository} from 'typeorm'
+import {uniq, uniqBy} from 'lodash'
+import {In, Not, Repository} from 'typeorm'
 
 @Injectable()
 export class LawService {
@@ -75,23 +75,53 @@ export class LawService {
     // 법제처 서버에 부담을 주지 않도록 한 법령씩 차례로 조회한다
     for (const lawName of lawNames) {
       // PostgreSQL은 한 번의 upsert에 같은 키가 두 번 들어 있으면 실패하므로, 페이지가 겹쳐 온 중복을 뺀다
+      const {items, isComplete} = await this.searchAll(lawName)
       const entities = uniqBy(
-        (await this.searchAll(lawName))
-          .filter((item) => item.법령명한글 === lawName)
-          .map(toLawEntity),
+        items.filter((item) => item.법령명한글 === lawName).map(toLawEntity),
         ({lawSerialNo, effectiveDate}) => `${lawSerialNo}|${effectiveDate}`,
       )
       if (entities.length > 0) {
         // 같은 법령일련번호·시행일자가 이미 있으면 갱신하고, 새 버전은 새 행으로 넣는다
         await this.laws.upsert(entities, ['lawSerialNo', 'effectiveDate'])
+        // 목록을 다 받지 못했으면 빠진 버전이 연혁인지 알 수 없으므로 그대로 둔다
+        if (isComplete) await this.markOldVersions(lawName, entities)
       }
       results.push({lawName, savedCount: entities.length})
     }
     return results
   }
 
-  // 검색어로 나온 모든 페이지를 받는다. 검색어를 포함하는 다른 법령도 함께 나온다
-  private async searchAll(keyword: string): Promise<LawSearchItem[]> {
+  // 이번 목록(시행예정·현행)에 없는 같은 법령의 버전을 연혁으로 바꾼다. 목록에는 연혁이 나오지 않아 upsert로는 바뀌지 않는다
+  private async markOldVersions(
+    lawName: string,
+    current: Pick<Law, 'lawId' | 'lawSerialNo' | 'effectiveDate'>[],
+  ): Promise<void> {
+    const versionKey = ({
+      lawSerialNo,
+      effectiveDate,
+    }: Pick<Law, 'lawSerialNo' | 'effectiveDate'>) =>
+      `${lawSerialNo}|${effectiveDate}`
+    const currentKeys = new Set(current.map(versionKey))
+    const saved = await this.laws.find({
+      where: {
+        lawId: In(uniq(current.map(({lawId}) => lawId))),
+        name: lawName,
+        status: Not('연혁'),
+      },
+    })
+    const oldIds = saved
+      .filter((law) => !currentKeys.has(versionKey(law)))
+      .map(({id}) => id)
+    if (oldIds.length > 0) {
+      await this.laws.update({id: In(oldIds)}, {status: '연혁'})
+    }
+  }
+
+  // 검색어로 나온 모든 페이지를 받는다. 검색어를 포함하는 다른 법령도 함께 나온다.
+  // 전체 건수만큼 받지 못하고 끝났으면 isComplete가 false다
+  private async searchAll(
+    keyword: string,
+  ): Promise<{items: LawSearchItem[]; isComplete: boolean}> {
     const items: LawSearchItem[] = []
     for (let page = 1; ; page++) {
       const result = await this.search({
@@ -104,7 +134,7 @@ export class LawService {
         result.items.length === 0 ||
         page * LAW_SEARCH_MAX_PAGE_SIZE >= result.totalCount
       ) {
-        return items
+        return {items, isComplete: items.length >= result.totalCount}
       }
     }
   }

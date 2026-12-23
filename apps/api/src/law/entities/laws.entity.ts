@@ -100,6 +100,14 @@ export class Law {
   })
   detailPath: string
 
+  @Column({
+    type: 'timestamptz',
+    nullable: true,
+    comment:
+      '본문을 조문(legal_provision)으로 모두 저장한 일시. null이면 본문이 없는 버전이다',
+  })
+  contentFetchedAt: Date | null
+
   @CreateDateColumn({type: 'timestamptz', comment: '저장 일시'})
   createdAt: Date
 

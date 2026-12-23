@@ -24,15 +24,17 @@ type OneOrMany<T> = T | T[]
 
 interface LawItem {
   호내용?: unknown
-  목?: OneOrMany<{목내용?: unknown}>
+  호번호?: string
+  목?: OneOrMany<{목번호?: string; 목내용?: unknown}>
 }
 
 interface LawParagraph {
+  항번호?: string
   항내용?: unknown
   호?: OneOrMany<LawItem>
 }
 
-interface LawArticle {
+export interface LawArticle {
   조문번호: string
   조문가지번호?: string
   // '전문'은 장·절 제목, '조문'은 조
@@ -46,7 +48,7 @@ interface LawArticle {
   항?: OneOrMany<LawParagraph>
 }
 
-interface LawAnnex {
+export interface LawAnnex {
   별표키: string
   별표번호: string
   별표가지번호?: string
@@ -64,7 +66,7 @@ interface LawSupplement {
   부칙내용?: unknown
 }
 
-interface LawBody {
+export interface LawBody {
   기본정보?: {
     법령명_한글: string
     소관부처?: {content?: string}
@@ -137,26 +139,33 @@ const toAnnexLabel = ({별표구분, 별표번호, 별표가지번호}: LawAnnex
     : `[${별표구분} ${Number(별표번호)}${branch}]`
 }
 
-const toAnnex = (annex: LawAnnex): LegalAnnex => {
-  const {
-    별표키,
-    별표제목,
-    별표내용,
-    별표시행일자,
-    별표서식파일링크,
-    별표서식PDF파일링크,
-  } = annex
-  const files: LegalAnnexFile[] = [
+export const toLawAnnexFiles = (annex: LawAnnex): LegalAnnexFile[] => {
+  const {별표서식파일링크, 별표서식PDF파일링크} = annex
+  return [
     {format: 'PDF', url: toLawFileUrl(별표서식PDF파일링크)},
     {format: 'HWP', url: toLawFileUrl(별표서식파일링크)},
   ].flatMap(({format, url}) => (url ? [{format, url}] : []))
+}
+
+const toAnnex = (annex: LawAnnex): LegalAnnex => {
+  const {별표키, 별표제목, 별표내용, 별표시행일자} = annex
   return {
     key: 별표키,
     title: `${toAnnexLabel(annex)} ${별표제목 ?? ''}`.trim(),
     effectiveDate: toOptionalDate(별표시행일자),
     blocks: splitImages(toText(별표내용)),
-    files,
+    files: toLawAnnexFiles(annex),
   }
+}
+
+// 본문 응답에서 기본정보가 있는 법령 본문을 꺼낸다
+export const toLawBody = (
+  response: unknown,
+): LawBody & {기본정보: NonNullable<LawBody['기본정보']>} => {
+  const {법령: law} = response as {법령?: LawBody}
+  const info = law?.기본정보
+  LawResponseError.assert(info, undefined, {field: '기본정보'})
+  return {...law, 기본정보: info}
 }
 
 // 현행법령 본문 응답을 화면에 보여 줄 문서로 바꾼다
@@ -164,9 +173,8 @@ export const toLawDocument = (
   response: unknown,
   lawSerialNo: string,
 ): LegalDocument => {
-  const {법령: law} = response as {법령?: LawBody}
-  const info = law?.기본정보
-  LawResponseError.assert(info, undefined, {field: '기본정보'})
+  const law = toLawBody(response)
+  const info = law.기본정보
   return {
     title: info.법령명_한글,
     organization: info.소관부처?.content ?? '',
@@ -175,9 +183,9 @@ export const toLawDocument = (
     promulgationDate: toDate(info.공포일자),
     effectiveDate: toDate(info.시행일자),
     sourceUrl: lawSourceUrl(lawSerialNo, info.시행일자),
-    articles: toList(law?.조문?.조문단위).map(toArticle),
-    annexes: toList(law?.별표?.별표단위).map(toAnnex),
-    supplements: toList(law?.부칙?.부칙단위)
+    articles: toList(law.조문?.조문단위).map(toArticle),
+    annexes: toList(law.별표?.별표단위).map(toAnnex),
+    supplements: toList(law.부칙?.부칙단위)
       .map(({부칙키, 부칙내용}) => toSupplement(부칙키, 부칙내용))
       .reverse(),
   }

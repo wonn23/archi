@@ -32,7 +32,7 @@ export class Ordinance {
   @Column({
     length: 16,
     comment:
-      '현행연혁코드(현행, 연혁). 조회 시점 기준이라 개정되면 현행이 연혁으로 바뀐다',
+      '현행연혁코드(현행, 연혁). 법제처 기준이며 시행 중이라는 뜻이 아니다. 현행은 가장 최근에 공포된 버전이라 시행 전일 수 있으므로, 시행 중인 버전은 시행일자로 고른다',
   })
   status: OrdinanceStatus
 
@@ -89,6 +89,14 @@ export class Ordinance {
     comment: '자치법규상세링크. 인증키(OC)는 빼고 저장한다',
   })
   detailPath: string
+
+  @Column({
+    type: 'timestamptz',
+    nullable: true,
+    comment:
+      '본문을 조문(legal_provision)으로 모두 저장한 일시. null이면 본문이 없는 버전이다',
+  })
+  contentFetchedAt: Date | null
 
   @CreateDateColumn({type: 'timestamptz', comment: '저장 일시'})
   createdAt: Date

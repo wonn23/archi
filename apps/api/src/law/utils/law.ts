@@ -72,7 +72,7 @@ export interface LawSearchItem {
 // 법제처 목록 조회 응답 한 건을 laws 엔티티 값으로 바꾼다. 응답의 id는 결과 순번이라 버린다
 export const toLawEntity = (
   item: LawSearchItem,
-): Omit<Law, 'id' | 'createdAt' | 'updatedAt'> => {
+): Omit<Law, 'id' | 'contentFetchedAt' | 'createdAt' | 'updatedAt'> => {
   // 법제처가 주는 현행연혁코드가 저장값과 같은 한글이다
   const status = LAW_STATUSES.find((name) => name === item.현행연혁코드)
   LawResponseError.assert(status, undefined, {field: '현행연혁코드'})
