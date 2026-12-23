@@ -50,6 +50,7 @@ import 경기도_포천시 from './경기도-포천시'
 import 경기도_하남시 from './경기도-하남시'
 import 경기도_화성시 from './경기도-화성시'
 import 경상남도_거제시 from './경상남도-거제시'
+import 경상남도_거창군 from './경상남도-거창군'
 import 경상북도_김천시 from './경상북도-김천시'
 import 부산광역시 from './부산광역시'
 import 서울특별시 from './서울특별시'
@@ -105,6 +106,7 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   경기도_하남시,
   경기도_화성시,
   경상남도_거제시,
+  경상남도_거창군,
   경상북도_김천시,
   부산광역시,
   서울특별시,
