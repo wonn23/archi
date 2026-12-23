@@ -41,6 +41,7 @@ import 경기도여주시 from './경기도-여주시'
 import 경기도연천군 from './경기도-연천군'
 import 경기도오산시 from './경기도-오산시'
 import 경기도용인시 from './경기도-용인시'
+import 경기도의왕시 from './경기도-의왕시'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -84,4 +85,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...경기도연천군,
   ...경기도오산시,
   ...경기도용인시,
+  ...경기도의왕시,
 ]
