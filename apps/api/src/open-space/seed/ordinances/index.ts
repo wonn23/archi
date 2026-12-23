@@ -132,6 +132,7 @@ import 전북특별자치도_남원시 from './전북특별자치도-남원시'
 import 전북특별자치도_무주군 from './전북특별자치도-무주군'
 import 전북특별자치도_부안군 from './전북특별자치도-부안군'
 import 전북특별자치도_순창군 from './전북특별자치도-순창군'
+import 전북특별자치도_완주군 from './전북특별자치도-완주군'
 
 export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   강원특별자치도_강릉시,
@@ -266,4 +267,5 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   전북특별자치도_무주군,
   전북특별자치도_부안군,
   전북특별자치도_순창군,
+  전북특별자치도_완주군,
 ]
