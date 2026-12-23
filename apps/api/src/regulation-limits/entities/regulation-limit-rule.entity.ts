@@ -8,8 +8,11 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm'
+import {LegalProvision} from '@/legal-provision/entities/legal-provision.entity'
 import type {RuleConditionFlag} from '../utils/rules'
 
 @Entity({
@@ -106,6 +109,22 @@ export class RegulationLimitRule {
 
   @Column({type: 'text', comment: '원문 발췌(해당 호)'})
   sourceText: string
+
+  @Index('regulation_limit_rule_provision_idx')
+  @Column({
+    type: 'bigint',
+    nullable: true,
+    comment:
+      '근거 조문(legal_provision.id). 수치를 확인한 그 버전의 조문을 가리킨다. 조문·시행일·원문이 모두 맞지 않아 연결하지 못했으면 null',
+  })
+  provisionId: string | null
+
+  @ManyToOne(() => LegalProvision, {onDelete: 'RESTRICT'})
+  @JoinColumn({
+    name: 'provisionId',
+    foreignKeyConstraintName: 'regulation_limit_rule_provision_fk',
+  })
+  provision: LegalProvision | null
 
   @Column({
     type: 'varchar',

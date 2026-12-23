@@ -24,6 +24,31 @@ export type RegulationRuleVerificationStatus =
 export type RegulationLimitStatus =
   'CONFIRMED' | 'NEEDS_REVIEW' | 'MANUAL_REVIEW' | 'UNDETERMINABLE'
 
+/**
+ * 규칙의 근거 조문이 기준일에 시행 중인 버전에서도 그대로인지.
+ * 연결안됨: 규칙이 조문과 연결되지 않아 판단하지 못한다.
+ */
+export type ProvisionRevisionResult =
+  '변경없음' | '변경됨' | '삭제됨' | '연결안됨'
+
+/** 바뀐 조문 하나의 옛 글과 새 글. */
+export interface ProvisionChange {
+  article: string // 조·항·호
+  previousText: string // 규칙이 확인한 버전의 글
+  currentText: string | null // 시행 중인 버전의 글. 그 버전에 없으면 null
+}
+
+/** 근거 조문의 개정 정보. */
+export interface ProvisionRevision {
+  result: ProvisionRevisionResult
+  /** 기준일에 시행 중인 버전의 시행일(YYYY-MM-DD). 연결안됨이면 null */
+  effectiveFrom: string | null
+  /** 그 버전의 원문 주소. 연결안됨이면 null */
+  sourceUrl: string | null
+  /** 바뀐 조문. 근거 조문이 그대로여도 상위 항·조가 바뀌면 그것이 들어간다 */
+  changes: ProvisionChange[]
+}
+
 /** 한도의 근거가 된 규칙 하나. */
 export interface RegulationLimitBasis {
   ruleId: string
@@ -36,6 +61,7 @@ export interface RegulationLimitBasis {
   maxPercent: string
   minPercent: string | null // 위임 범위 하한(영 제85조의 "이상")
   verificationStatus: RegulationRuleVerificationStatus
+  revision: ProvisionRevision
 }
 
 /** 용도지역 하나의 한도. */
@@ -44,7 +70,7 @@ export interface RegulationZoneLimit {
   status: RegulationLimitStatus
   /** 한도(%). 산출하지 못하면 null */
   limitPercent: string | null
-  /** limitPercent가 확정값이 아니라 참고값인지(조례 규칙 없음, 단서 조건 등) */
+  /** limitPercent가 확정값이 아니라 참고값인지(조례 규칙 없음, 단서 조건, 근거 조문 개정 등) */
   isReferenceOnly: boolean
   basis: RegulationLimitBasis[]
   reasons: string[]

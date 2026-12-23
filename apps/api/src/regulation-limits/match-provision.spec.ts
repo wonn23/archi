@@ -1,0 +1,65 @@
+import {describe, expect, it} from 'vitest'
+import {matchProvision, type ProvisionSource} from './utils/match-provision'
+
+const RULE = {
+  effectiveFrom: '2026-02-26',
+  sourceArticle: '제64조제1항제4호',
+  sourceText: '4. 제2종일반주거지역 : 250퍼센트 이하',
+}
+
+const source = (
+  path: string,
+  text: string,
+  overrides: Partial<ProvisionSource> = {},
+): ProvisionSource => ({
+  effectiveDate: '2026-02-26',
+  hasContent: true,
+  provisions: new Map([[path, {id: '7', text}]]),
+  ...overrides,
+})
+
+describe('matchProvision', () => {
+  it('시행일·조문·원문이 모두 맞으면 연결한다. 개정 표시와 띄어쓰기는 보지 않는다', () => {
+    const text = '4. 제2종일반주거지역: 250퍼센트 이하 <단서삭제 2007.3.2>'
+    expect(matchProvision(RULE, source(RULE.sourceArticle, text))).toEqual({
+      provisionId: '7',
+      reason: null,
+    })
+  })
+
+  it('하나라도 다르면 연결하지 않고 이유를 알린다', () => {
+    const {sourceArticle, sourceText} = RULE
+    const reasonOf = (value: ProvisionSource | null) =>
+      matchProvision(RULE, value).reason
+    expect(reasonOf(null)).toBe('버전 없음')
+    expect(
+      reasonOf(
+        source(sourceArticle, sourceText, {effectiveDate: '2027-02-01'}),
+      ),
+    ).toBe('시행일 다름(규칙 2026-02-26, 법제처 2027-02-01)')
+    expect(
+      reasonOf(source(sourceArticle, sourceText, {hasContent: false})),
+    ).toBe('본문 저장 안 됨')
+    expect(reasonOf(source('제64조', sourceText))).toBe('조문 없음')
+    expect(
+      reasonOf(source(sourceArticle, '4. 제2종일반주거지역 : 200퍼센트 이하')),
+    ).toBe('원문 다름')
+  })
+
+  it('별표가 근거인 규칙은 별표 행에 원문이 들어 있는지로 본다', () => {
+    const rule = {
+      ...RULE,
+      sourceArticle: '제46조 별표 24제1호',
+      sourceText: '1. 제1종전용주거지역 : 50퍼센트',
+    }
+    expect(
+      matchProvision(
+        rule,
+        source('별표 24', '일반기준\n1. 제1종전용주거지역 : 50퍼센트\n2. …'),
+      ).provisionId,
+    ).toBe('7')
+    expect(matchProvision(rule, source('별표 24', '')).reason).toBe(
+      '별표가 파일로만 있어 원문 확인 불가',
+    )
+  })
+})

@@ -29,7 +29,7 @@ import {
   type ParcelZoningParts,
 } from './zoning-parts'
 
-export const ENGINE_VERSION = 'regulation-limits/1.1.0'
+export const ENGINE_VERSION = 'regulation-limits/1.2.0'
 
 /** 필지·용도지역 도형의 교차 면적, 또는 도형을 가져오지 못한 사유. */
 export type ZoningGeometry = ParcelZoningParts | {failureReason: string}
@@ -63,6 +63,7 @@ const toBasis = (rule: RegulationLimitRuleData): RegulationLimitBasis => ({
   maxPercent: rule.maxPercent,
   minPercent: rule.minPercent,
   verificationStatus: rule.verificationStatus,
+  revision: rule.revision,
 })
 
 /** 단서 조건별로 대지가 해당하는지(판별할 수 없으면 null)와 검토 사유. */
@@ -100,6 +101,27 @@ const CONDITIONS: Record<
   },
 }
 
+// '제59조제4호가', '제64조제1항이'
+const subjectParticle = (article: string): string =>
+  /[항목]$/.test(article) ? '이' : '가'
+
+/** 근거 조문이 바뀌었거나 없어졌으면 검토 사유. 그대로거나 조문과 연결되지 않았으면 null */
+const revisionReason = (rule: RegulationLimitRuleData): string | null => {
+  const {sourceTitle, sourceArticle, revision} = rule
+  const {result, effectiveFrom, changes} = revision
+  if (result === '변경없음' || result === '연결안됨') return null
+  const source = `${sourceTitle} ${sourceArticle}`
+  if (result === '삭제됨') {
+    return `${source}${subjectParticle(sourceArticle)} ${effectiveFrom} 시행본에서 삭제됐거나 자리를 옮겼습니다. 새 조문을 확인해야 합니다.`
+  }
+  // 근거 조문은 그대로이고 상위 항·조만 바뀌었으면 어디가 바뀌었는지 적는다
+  const changed = changes.map(({article}) => article)
+  const subject = changed.includes(sourceArticle)
+    ? `${source}${subjectParticle(sourceArticle)}`
+    : `${source}의 상위 조문(${changed.join(', ')})이`
+  return `${subject} ${effectiveFrom} 시행본에서 바뀌었습니다. 새 조문을 확인해야 합니다.`
+}
+
 /** 용도지역 하나의 한도. 조례는 시행령 범위 안에서 정해지므로 범위를 확인한 뒤 둘 중 작은(엄격한) 값을 쓴다. */
 const zoneLimit = (
   metric: RegulationLimitMetric,
@@ -116,6 +138,10 @@ const zoneLimit = (
   const decrees = found.filter((rule) => rule.authorityLevel === '시행령')
   const ordinances = found.filter((rule) => rule.authorityLevel === '조례')
   const basis = [...decrees, ...ordinances].map(toBasis)
+  const revisionReasons = [...decrees, ...ordinances]
+    .map(revisionReason)
+    .filter((reason) => reason !== null)
+  const isRevised = revisionReasons.length > 0
   const result = (
     status: RegulationLimitStatus,
     limitPercent: string | null,
@@ -123,11 +149,12 @@ const zoneLimit = (
     isReferenceOnly = false,
   ): RegulationZoneLimit => ({
     zoningDistrictName,
-    status,
+    // 근거 조문이 바뀌었으면 기존 수치는 참고값이다. 수치를 자동으로 바꾸지 않는다
+    status: isRevised ? worstStatus([status, 'NEEDS_REVIEW']) : status,
     limitPercent,
-    isReferenceOnly,
+    isReferenceOnly: isReferenceOnly || (isRevised && limitPercent !== null),
     basis,
-    reasons,
+    reasons: [...reasons, ...revisionReasons],
   })
 
   if (decrees.length > 1 || ordinances.length > 1) {

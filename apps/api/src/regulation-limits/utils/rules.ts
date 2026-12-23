@@ -1,5 +1,6 @@
 /** 법정 한도 규칙과 기준일·지자체에 맞는 규칙 고르기. */
 import type {
+  ProvisionRevision,
   RegulationAuthorityLevel,
   RegulationLimitMetric,
   RegulationRuleVerificationStatus,
@@ -14,11 +15,7 @@ import type {
  * - 세종해제지역: 세종특별자치시 도시계획 조례의 해제지역(행복도시 예정지역에서 해제된 지역). 대지 정보로 판별하지 못하므로 늘 확인을 요구한다.
  */
 export type RuleConditionFlag =
-  | '성장관리계획구역'
-  | '서울도심'
-  | '건축물용도'
-  | '대지면적'
-  | '세종해제지역'
+  '성장관리계획구역' | '서울도심' | '건축물용도' | '대지면적' | '세종해제지역'
 
 /** 시행령 규칙의 jurisdiction. 전국에 적용된다. DB 유일 인덱스에 NULL을 쓰지 않으려고 값으로 둔다. */
 export const NATIONAL_JURISDICTION = '전국'
@@ -48,6 +45,8 @@ export interface RegulationLimitRuleData {
   effectiveFrom: string // YYYY-MM-DD
   effectiveTo: string | null
   verificationStatus: RegulationRuleVerificationStatus
+  /** 근거 조문이 기준일에 시행 중인 버전에서도 그대로인지 */
+  revision: ProvisionRevision
 }
 
 export interface RuleQuery {

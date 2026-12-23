@@ -8,6 +8,7 @@ import type {FunctionComponent} from 'react'
 import {roundNumber} from '@/lib/roundNumber'
 import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
 import MixedZoningSection from '@/regulation-limits/components/MixedZoningSection'
+import ProvisionRevisionNotice from '@/regulation-limits/components/ProvisionRevisionNotice'
 import {
   METRIC,
   metricLimitText,
@@ -70,9 +71,25 @@ const ContentCell: FunctionComponent<{row: ReviewRow}> = ({row}) => {
   )
 }
 
+/** 근거 조문이 바뀐 행 바로 아래에 옛 조문과 새 조문을 표 너비로 펼친다. '내용' 열은 좁아 나란히 읽기 어렵다. */
+const RevisionRow: FunctionComponent<{row: ReviewRow}> = ({row}) => {
+  const {decree, ordinance} = row
+  return (
+    <div className='flex flex-col gap-2'>
+      {[...decree, ...ordinance].map((item) => (
+        <ProvisionRevisionNotice
+          key={item.ruleId}
+          previousEffectiveFrom={item.effectiveFrom}
+          revision={item.revision}
+        />
+      ))}
+    </div>
+  )
+}
+
 /** 비고 열. 적합 판정은 하지 않고 산출 상태와 검토 사유를 보여 준다. */
 const RemarkCell: FunctionComponent<{row: ReviewRow}> = ({row}) => {
-  const {status, isReferenceOnly, unapproved, reasons} = row
+  const {status, isReferenceOnly, unapproved, isRevised, reasons} = row
   return (
     <div className='flex flex-col gap-1'>
       <div>
@@ -81,7 +98,9 @@ const RemarkCell: FunctionComponent<{row: ReviewRow}> = ({row}) => {
       </div>
       {isReferenceOnly && (
         <Typography.Text type='warning' className='text-xs'>
-          시행령 상한 참고값(조례 확인 필요)
+          {isRevised
+            ? '개정 전 수치 참고값(새 조문 확인 필요)'
+            : '시행령 상한 참고값(조례 확인 필요)'}
         </Typography.Text>
       )}
       {reasons.map((reason) => (
@@ -106,6 +125,7 @@ const RegulationReviewTable: FunctionComponent<RegulationReviewTableProps> = ({
     mixedZoning,
   } = data
   const zones = zoneNames(data)
+  const rows = toReviewRows(data)
   return (
     <div className='flex flex-col gap-4'>
       <Descriptions
@@ -146,7 +166,14 @@ const RegulationReviewTable: FunctionComponent<RegulationReviewTableProps> = ({
         bordered
         pagination={false}
         rowKey='key'
-        dataSource={toReviewRows(data)}
+        dataSource={rows}
+        expandable={{
+          expandedRowKeys: rows
+            .filter(({isRevised}) => isRevised)
+            .map(({key}) => key),
+          expandedRowRender: (row) => <RevisionRow row={row} />,
+          showExpandColumn: false,
+        }}
         columns={[
           {title: '항목', dataIndex: 'item', width: 160},
           {

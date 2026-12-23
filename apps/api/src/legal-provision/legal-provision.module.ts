@@ -6,6 +6,7 @@ import {OrdinanceModule} from '@/ordinance/ordinance.module'
 import {Module} from '@nestjs/common'
 import {TypeOrmModule} from '@nestjs/typeorm'
 import {LegalProvisionService} from './legal-provision.service'
+import {ProvisionRevisionService} from './provision-revision.service'
 
 @Module({
   imports: [
@@ -13,7 +14,7 @@ import {LegalProvisionService} from './legal-provision.service'
     OrdinanceModule,
     TypeOrmModule.forFeature([LegalProvision, Law, Ordinance]),
   ],
-  providers: [LegalProvisionService],
-  exports: [LegalProvisionService],
+  providers: [LegalProvisionService, ProvisionRevisionService],
+  exports: [LegalProvisionService, ProvisionRevisionService],
 })
 export class LegalProvisionModule {}
