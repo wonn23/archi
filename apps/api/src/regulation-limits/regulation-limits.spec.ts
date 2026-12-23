@@ -32,6 +32,7 @@ const site = (overrides: Partial<SiteContext> = {}): SiteContext => ({
   address: '경상북도 김천시 평화동',
   siteAreaSqm: '1000',
   zoningDistricts: ['제2종일반주거지역'],
+  unknownZones: [],
   inGrowthManagementPlanArea: false,
   siteReasons: [],
   referenceDate: '2026-12-17',

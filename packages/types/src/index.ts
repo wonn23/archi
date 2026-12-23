@@ -122,3 +122,4 @@ export type {
   ReviewJudgmentCase,
   ReviewSource,
 } from './review-item.ts'
+export type {OpenSpaceReviewQuery} from './open-space.ts'

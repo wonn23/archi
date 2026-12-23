@@ -10,6 +10,7 @@ import {DatabaseModule} from '@/database/database.module'
 import {GlobalExceptionFilter} from '@/common/errors/global-exception.filter'
 import {HeightRegulationsModule} from '@/height-regulations/height-regulations.module'
 import {RegulationLimitsModule} from '@/regulation-limits/regulation-limits.module'
+import {OpenSpaceModule} from '@/open-space/open-space.module'
 import {ParkingRequirementsModule} from '@/parking-requirements/parking-requirements.module'
 import {VworldModule} from '@/vworld/vworld.module'
 import {AppController} from './app.controller'
@@ -52,6 +53,7 @@ import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'
     HeightRegulationsModule,
     NorthSunlightReviewModule,
     ParkingRequirementsModule,
+    OpenSpaceModule,
     LawModule,
     OrdinanceModule,
     InterpretationModule,
