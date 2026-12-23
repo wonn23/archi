@@ -1,7 +1,9 @@
 /** 관할별 높이·층수 조문. 관할 이름 가나다 순으로 둔다. */
 import type {HeightOrdinance} from '@/regulation-limits/seed/building-ordinances/height-clause'
 import 강원특별자치도강릉시 from './강원특별자치도-강릉시'
+import 강원특별자치도고성군 from './강원특별자치도-고성군'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
+  ...강원특별자치도고성군,
 ]
