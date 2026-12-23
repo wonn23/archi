@@ -42,6 +42,7 @@ import 경기도_연천군 from './경기도-연천군'
 import 경기도_오산시 from './경기도-오산시'
 import 경기도_용인시 from './경기도-용인시'
 import 경기도_의왕시 from './경기도-의왕시'
+import 경기도_의정부시 from './경기도-의정부시'
 import 경상남도_거제시 from './경상남도-거제시'
 import 경상북도_김천시 from './경상북도-김천시'
 import 부산광역시 from './부산광역시'
@@ -90,6 +91,7 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   경기도_오산시,
   경기도_용인시,
   경기도_의왕시,
+  경기도_의정부시,
   경상남도_거제시,
   경상북도_김천시,
   부산광역시,
