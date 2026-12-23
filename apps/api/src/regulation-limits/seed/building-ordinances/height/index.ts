@@ -108,6 +108,7 @@ import 전남광주통합특별시고흥군 from './전남광주통합특별시-
 import 전남광주통합특별시곡성군 from './전남광주통합특별시-곡성군'
 import 전남광주통합특별시광양시 from './전남광주통합특별시-광양시'
 import 전남광주통합특별시구례군 from './전남광주통합특별시-구례군'
+import 전남광주통합특별시나주시 from './전남광주통합특별시-나주시'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -218,4 +219,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...전남광주통합특별시곡성군,
   ...전남광주통합특별시광양시,
   ...전남광주통합특별시구례군,
+  ...전남광주통합특별시나주시,
 ]
