@@ -1,5 +1,8 @@
 /** 지자체 도시·군계획조례의 건폐율·용적률 조문을 규칙 시드로 바꾼다. 조례 하나 = ordinances/ 파일 하나. */
-import type {RegulationLimitMetric} from '@archi/types'
+import type {
+  RegulationLimitMetric,
+  RegulationLimitProvisoKind,
+} from '@archi/types'
 import type {RuleConditionFlag} from '@/regulation-limits/utils/rules'
 import type {RegulationLimitRuleSeed} from './seed-types'
 
@@ -22,12 +25,30 @@ export interface OrdinanceDefinition {
   floorAreaArticle: string
   /** [호, 용도지역, 건폐율(%), 건폐율 원문, 용적률(%), 용적률 원문]. 조례에 없는 용도지역은 넣지 않는다. */
   items: Array<[number, string, string, string, string, string]>
+  /** items의 호 번호와 원문의 호 번호가 다른 항목. 원문에서 건폐율과 용적률의 호 순서가 다를 때 적는다. */
+  articleNos?: Array<{
+    zone: string
+    metric: RegulationLimitMetric
+    no: number
+  }>
   /** 단서 조건이 붙은 호 */
   conditions?: Array<{
     zone: string
     metric: RegulationLimitMetric
     flag: RuleConditionFlag
     note: string
+  }>
+  /** 안내로만 보여 주는 단서. 조건에 해당하면 한도가 높아지거나 다른 계획으로 정하는 호에 적는다. 이 한도를 적용하지 않는 단서는 kind를 적용제외로 적는다. 한도가 낮아지는 단서는 적지 않는다. */
+  provisos?: Array<{
+    zone: string
+    metric: RegulationLimitMetric
+    /** 적지 않으면 한도변경 */
+    kind?: RegulationLimitProvisoKind
+    condition: string
+    /** 조건에 해당할 때의 상한(%). 원문에 수치가 없으면 null */
+    maxPercent: string | null
+    /** 단서 원문 */
+    text: string
   }>
 }
 
@@ -40,6 +61,19 @@ export const ordinanceRules = (
     ordinance.conditions?.find(
       (item) => item.zone === zone && item.metric === metric,
     )
+  const provisos = (zone: string, metric: RegulationLimitMetric) =>
+    (ordinance.provisos ?? [])
+      .filter((item) => item.zone === zone && item.metric === metric)
+      .map(({kind = '한도변경', condition, maxPercent, text}) => ({
+        kind,
+        condition,
+        maxPercent,
+        sourceText: text,
+      }))
+  const articleNo = (zone: string, metric: RegulationLimitMetric) =>
+    ordinance.articleNos?.find(
+      (item) => item.zone === zone && item.metric === metric,
+    )?.no
   const common = {
     authorityLevel: '조례' as const,
     jurisdiction: ordinance.jurisdiction,
@@ -55,18 +89,8 @@ export const ordinanceRules = (
     ([no, zone, coverage, coverageText, floorArea, floorAreaText]) =>
       (
         [
-          [
-            '건폐율',
-            coverage,
-            coverageText,
-            ordinance.coverageArticle,
-          ],
-          [
-            '용적률',
-            floorArea,
-            floorAreaText,
-            ordinance.floorAreaArticle,
-          ],
+          ['건폐율', coverage, coverageText, ordinance.coverageArticle],
+          ['용적률', floorArea, floorAreaText, ordinance.floorAreaArticle],
         ] as const
       ).map(([metric, percent, text, article]) => ({
         ...common,
@@ -75,7 +99,8 @@ export const ordinanceRules = (
         maxPercent: percent,
         conditionFlag: condition(zone, metric)?.flag ?? null,
         conditionNote: condition(zone, metric)?.note ?? null,
-        sourceArticle: `${article}제${no}호`,
+        provisos: provisos(zone, metric),
+        sourceArticle: `${article}제${articleNo(zone, metric) ?? no}호`,
         sourceText: text,
       })),
   )

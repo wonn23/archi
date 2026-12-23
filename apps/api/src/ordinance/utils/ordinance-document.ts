@@ -1,4 +1,9 @@
-import type {LegalAnnex, LegalArticle, LegalDocument} from '@archi/types'
+import type {
+  LegalAnnex,
+  LegalAnnexFile,
+  LegalArticle,
+  LegalDocument,
+} from '@archi/types'
 import {LawResponseError} from '@/common/errors/law.error'
 import {
   splitImages,
@@ -17,7 +22,7 @@ import {parseOpenLawXml} from '@/common/utils/open-law-xml'
 // 법제처 자치법규 본문 응답(XML) 가운데 화면에 쓰는 부분. 한 건뿐인 목록은 배열이 아닌 객체로 온다
 type OneOrMany<T> = T | T[]
 
-interface OrdinanceArticle {
+export interface OrdinanceArticle {
   // 조 4자리 + 가지번호 2자리
   조문번호: string
   // Y는 조, N은 장·절 제목
@@ -26,9 +31,11 @@ interface OrdinanceArticle {
   조내용?: string
 }
 
-interface OrdinanceAnnex {
+export interface OrdinanceAnnex {
   별표번호: string
   별표가지번호?: string
+  // 별표인데도 '서식'으로 오는 조례가 많아 제목과 함께 봐야 한다
+  별표구분?: string
   별표제목?: string
   별표내용?: string
   // hwp, hwpx, pdf 등
@@ -37,8 +44,9 @@ interface OrdinanceAnnex {
   별표첨부파일명?: string
 }
 
-interface OrdinanceBody {
+export interface OrdinanceBody {
   자치법규기본정보?: {
+    자치법규ID: string
     자치법규일련번호: string
     자치법규명: string
     지자체기관명: string
@@ -77,17 +85,22 @@ const toArticle = (article: OrdinanceArticle, index: number): LegalArticle => {
   }
 }
 
-const toAnnex = (annex: OrdinanceAnnex, index: number): LegalAnnex => {
-  const {별표제목, 별표내용, 별표첨부파일구분, 별표첨부파일명} = annex
+export const toOrdinanceAnnexFiles = (
+  annex: OrdinanceAnnex,
+): LegalAnnexFile[] => {
+  const {별표첨부파일구분, 별표첨부파일명} = annex
   const url = toLawFileUrl(별표첨부파일명)
+  return url ? [{format: (별표첨부파일구분 || '파일').toUpperCase(), url}] : []
+}
+
+const toAnnex = (annex: OrdinanceAnnex, index: number): LegalAnnex => {
+  const {별표제목, 별표내용} = annex
   return {
     key: String(index),
     title: 별표제목 || `별표 ${index + 1}`,
     effectiveDate: null,
     blocks: splitImages(toText(별표내용)),
-    files: url
-      ? [{format: (별표첨부파일구분 || '파일').toUpperCase(), url}]
-      : [],
+    files: toOrdinanceAnnexFiles(annex),
   }
 }
 
@@ -98,8 +111,12 @@ const splitSupplements = (text: string): string[] =>
     .map((part) => part.trim())
     .filter(Boolean)
 
-// 자치법규 본문 응답을 화면에 보여 줄 문서로 바꾼다
-export const toOrdinanceDocument = (response: unknown): LegalDocument => {
+// 본문 응답에서 기본정보가 있는 자치법규 본문을 꺼낸다
+export const toOrdinanceBody = (
+  response: unknown,
+): OrdinanceBody & {
+  자치법규기본정보: NonNullable<OrdinanceBody['자치법규기본정보']>
+} => {
   const body = parseOpenLawXml<OrdinanceBody>(
     response,
     'LawService',
@@ -107,6 +124,13 @@ export const toOrdinanceDocument = (response: unknown): LegalDocument => {
   )
   const info = body.자치법규기본정보
   LawResponseError.assert(info, undefined, {field: '자치법규기본정보'})
+  return {...body, 자치법규기본정보: info}
+}
+
+// 자치법규 본문 응답을 화면에 보여 줄 문서로 바꾼다
+export const toOrdinanceDocument = (response: unknown): LegalDocument => {
+  const body = toOrdinanceBody(response)
+  const info = body.자치법규기본정보
   return {
     title: info.자치법규명,
     organization: info.지자체기관명,

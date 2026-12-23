@@ -6,6 +6,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
  * 광명시는 전역이 도시지역이라 조례에 관리·농림·자연환경보전지역 호가 없다(16개 용도지역만).
  * 제42조제1항 각 호의 "(단, 지구단위계획: …퍼센트)"는 지구단위계획구역에만 적용되며, 지구단위계획구역 대지는 이미 검토필요로 처리하므로 조건으로 걸지 않았다.
  * 제42조제2항·별표 18(상업지역 주상복합 용적률)은 반영하지 않았다.
+ * 호 안에서 한도를 달리 정한 단서는 계산에 쓰지 않고 안내(provisos)로만 보여 준다.
  */
 export default defineOrdinance({
   jurisdiction: '경기도 광명시',
@@ -145,5 +146,98 @@ export default defineOrdinance({
       '80',
       '16. 자연녹지지역: 80퍼센트',
     ],
+  ],
+  provisos: [
+    {
+      zone: '제1종전용주거지역',
+      metric: '용적률',
+      condition: '지구단위계획 수립 구역',
+      maxPercent: '100',
+      text: '단, 지구단위계획: 100퍼센트',
+    },
+    {
+      zone: '제2종전용주거지역',
+      metric: '용적률',
+      condition: '지구단위계획 수립 구역',
+      maxPercent: '150',
+      text: '단, 지구단위계획: 150퍼센트',
+    },
+    {
+      zone: '제1종일반주거지역',
+      metric: '용적률',
+      condition: '지구단위계획 수립 구역',
+      maxPercent: '200',
+      text: '단, 지구단위계획: 200퍼센트',
+    },
+    {
+      zone: '제2종일반주거지역',
+      metric: '용적률',
+      condition: '지구단위계획 수립 구역',
+      maxPercent: '250',
+      text: '단, 지구단위계획: 250퍼센트',
+    },
+    {
+      zone: '제3종일반주거지역',
+      metric: '용적률',
+      condition: '지구단위계획 수립 구역',
+      maxPercent: '300',
+      text: '단, 지구단위계획: 300퍼센트',
+    },
+    {
+      zone: '준주거지역',
+      metric: '용적률',
+      condition: '지구단위계획 수립 구역',
+      maxPercent: '500',
+      text: '단, 지구단위계획: 500퍼센트',
+    },
+    {
+      zone: '중심상업지역',
+      metric: '용적률',
+      condition: '지구단위계획 수립 구역',
+      maxPercent: '1500',
+      text: '단, 지구단위계획: 1,500퍼센트',
+    },
+    {
+      zone: '일반상업지역',
+      metric: '용적률',
+      condition: '지구단위계획 수립 구역',
+      maxPercent: '1300',
+      text: '단, 지구단위계획: 1,300퍼센트',
+    },
+    {
+      zone: '근린상업지역',
+      metric: '용적률',
+      condition: '지구단위계획 수립 구역',
+      maxPercent: '900',
+      text: '단, 지구단위계획: 900퍼센트',
+    },
+    {
+      zone: '유통상업지역',
+      metric: '용적률',
+      condition: '지구단위계획 수립 구역',
+      maxPercent: '1100',
+      text: '단, 지구단위계획: 1,100퍼센트',
+    },
+    {
+      zone: '전용공업지역',
+      metric: '용적률',
+      condition: '지구단위계획 수립 구역',
+      maxPercent: '300',
+      text: '단, 지구단위계획: 300퍼센트',
+    },
+    {
+      zone: '일반공업지역',
+      metric: '용적률',
+      condition: '지구단위계획 수립 구역',
+      maxPercent: '350',
+      text: '단, 지구단위계획: 350퍼센트',
+    },
+    {
+      zone: '준공업지역',
+      metric: '용적률',
+      condition: '지구단위계획 수립 구역',
+      maxPercent: '400',
+      text: '단, 지구단위계획: 400퍼센트',
+    },
   ],
 })

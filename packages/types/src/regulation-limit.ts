@@ -24,6 +24,42 @@ export type RegulationRuleVerificationStatus =
 export type RegulationLimitStatus =
   'CONFIRMED' | 'NEEDS_REVIEW' | 'MANUAL_REVIEW' | 'UNDETERMINABLE'
 
+/**
+ * 규칙의 근거 조문이 기준일에 시행 중인 버전에서도 그대로인지.
+ * 연결안됨: 규칙이 조문과 연결되지 않아 판단하지 못한다.
+ */
+export type ProvisionRevisionResult =
+  '변경없음' | '변경됨' | '삭제됨' | '연결안됨'
+
+/** 바뀐 조문 하나의 옛 글과 새 글. */
+export interface ProvisionChange {
+  article: string // 조·항·호·목
+  previousText: string | null // 규칙이 확인한 버전의 글. 그 버전에 없던 목이면 null
+  currentText: string | null // 시행 중인 버전의 글. 그 버전에 없으면 null
+}
+
+/** 근거 조문의 개정 정보. */
+export interface ProvisionRevision {
+  result: ProvisionRevisionResult
+  /** 기준일에 시행 중인 버전의 시행일(YYYY-MM-DD). 연결안됨이면 null */
+  effectiveFrom: string | null
+  /** 그 버전의 원문 주소. 연결안됨이면 null */
+  sourceUrl: string | null
+  /** 바뀐 조문. 근거 조문이 그대로여도 상위 항·조나 하위 목이 바뀌면 그것이 들어간다 */
+  changes: ProvisionChange[]
+}
+
+/** 단서가 한도를 다른 수치로 바꾸는지(한도변경), 그 호의 한도를 적용하지 않게 하는지(적용제외) */
+export type RegulationLimitProvisoKind = '한도변경' | '적용제외'
+
+/** 호 안에서 특정 조건일 때 한도를 달리 정하거나 적용에서 빼는 단서. 안내로만 보여 주고 한도 계산에는 쓰지 않는다. */
+export interface RegulationLimitProviso {
+  kind: RegulationLimitProvisoKind
+  condition: string // 예: 시장정비사업구역
+  maxPercent: string | null // 조건에 해당할 때의 상한(%). 단서에 수치가 없으면 null
+  sourceText: string // 단서 원문
+}
+
 /** 한도의 근거가 된 규칙 하나. */
 export interface RegulationLimitBasis {
   ruleId: string
@@ -35,7 +71,10 @@ export interface RegulationLimitBasis {
   effectiveFrom: string // 시행일(YYYY-MM-DD)
   maxPercent: string
   minPercent: string | null // 위임 범위 하한(영 제85조의 "이상")
+  /** 해당 여부를 사람이 확인할 단서. 없으면 빈 배열 */
+  provisos: RegulationLimitProviso[]
   verificationStatus: RegulationRuleVerificationStatus
+  revision: ProvisionRevision
 }
 
 /** 용도지역 하나의 한도. */
@@ -44,7 +83,7 @@ export interface RegulationZoneLimit {
   status: RegulationLimitStatus
   /** 한도(%). 산출하지 못하면 null */
   limitPercent: string | null
-  /** limitPercent가 확정값이 아니라 참고값인지(조례 규칙 없음, 단서 조건 등) */
+  /** limitPercent가 확정값이 아니라 참고값인지(조례 규칙 없음, 단서 조건, 근거 조문 개정 등) */
   isReferenceOnly: boolean
   basis: RegulationLimitBasis[]
   reasons: string[]
@@ -161,6 +200,8 @@ export interface RegulationLimitRuleRow {
   maxPercent: string
   minPercent: string | null
   conditionNote: string | null // 적용 조건 설명. null이면 조건 없음
+  /** 해당 여부를 사람이 확인할 단서. 없으면 빈 배열 */
+  provisos: RegulationLimitProviso[]
   sourceTitle: string
   sourceArticle: string
   sourceUrl: string

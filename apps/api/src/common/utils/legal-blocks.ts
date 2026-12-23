@@ -77,6 +77,7 @@ export const splitTables = (blocks: LegalBlock[]): LegalBlock[] =>
 export const toBlocks = (value: unknown, depth = 0): LegalBlock[] =>
   splitTables(splitImages(toText(value), depth))
 
+// 줄 앞의 번호와 깊이(항 0, 호 1, 목 2, 그 아래 3)
 const MARKERS: readonly [RegExp, number][] = [
   [/^[①-⑳㉑-㉟㊱-㊿]/, 0],
   [/^\d+(?:의\d+)?\.(?!\d)/, 1],
@@ -84,11 +85,23 @@ const MARKERS: readonly [RegExp, number][] = [
   [/^\d+\)/, 3],
 ]
 
+// 줄 앞의 번호와 그 깊이. 번호가 없으면 null
+export const findMarker = (
+  line: string,
+): {marker: string; depth: number} | null => {
+  const trimmed = line.trim()
+  for (const [pattern, depth] of MARKERS) {
+    const marker = pattern.exec(trimmed)?.[0]
+    if (marker) return {marker, depth}
+  }
+  return null
+}
+
 // 항·호·목 구분 없이 줄글로 오는 조문(자치법규)을 줄 앞의 번호로 나눠 들여쓴다
 export const toMarkedBlocks = (text: string): LegalBlock[] => {
   const groups: {depth: number; lines: string[]}[] = []
   for (const line of text.split('\n')) {
-    const depth = MARKERS.find(([marker]) => marker.test(line.trim()))?.[1]
+    const depth = findMarker(line)?.depth
     const last = groups.at(-1)
     if (last && depth === undefined) last.lines.push(line)
     else groups.push({depth: depth ?? 0, lines: [line.trimStart()]})

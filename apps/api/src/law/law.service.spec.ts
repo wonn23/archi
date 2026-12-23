@@ -39,7 +39,10 @@ const page = (law: LawSearchItem[], totalCnt = law.length) => ({
 })
 
 // 법제처 호출은 fetch를 모의해 응답 본문을 차례로 돌려준다
-const setup = (bodies: unknown[], {hasKey = true} = {}) => {
+const setup = (
+  bodies: unknown[],
+  {hasKey = true, saved = [] as Partial<Law>[]} = {},
+) => {
   const fetchMock = vi.fn(
     async () => new Response(JSON.stringify(bodies.shift())),
   )
@@ -48,8 +51,15 @@ const setup = (bodies: unknown[], {hasKey = true} = {}) => {
     get: vi.fn(() => (hasKey ? 'KEY' : undefined)),
   } as unknown as ConfigService
   const upsert = vi.fn(async () => undefined)
-  const repository = {upsert} as unknown as Repository<Law>
-  return {service: new LawService(config, repository), fetchMock, upsert}
+  const find = vi.fn(async () => saved)
+  const update = vi.fn(async () => undefined)
+  const repository = {upsert, find, update} as unknown as Repository<Law>
+  return {
+    service: new LawService(config, repository),
+    fetchMock,
+    upsert,
+    update,
+  }
 }
 
 const requestedUrl = (fetchMock: ReturnType<typeof vi.fn>, call: number) =>
@@ -83,6 +93,38 @@ describe('LawService.syncLaws', () => {
       ['100', '2026-12-17'],
       ['101', '2027-01-01'],
     ])
+  })
+
+  it('목록에 없는 옛 버전은 연혁으로 바꾼다', async () => {
+    const {service, update} = setup([page([item('건축법', '101')])], {
+      saved: [
+        {id: '1', lawSerialNo: '100', effectiveDate: '2026-01-01'},
+        {id: '2', lawSerialNo: '101', effectiveDate: '2026-12-17'},
+      ],
+    })
+
+    await service.syncLaws(['건축법'])
+
+    const [where, values] = update.mock.calls[0] as unknown as [
+      {id: {value: string[]}},
+      Partial<Law>,
+    ]
+    expect(where.id.value).toEqual(['1'])
+    expect(values).toEqual({status: '연혁'})
+  })
+
+  it('목록이 비었거나 전체 건수만큼 받지 못했으면 연혁으로 바꾸지 않는다', async () => {
+    const saved = [{id: '1', lawSerialNo: '100', effectiveDate: '2026-01-01'}]
+    const empty = setup([page([])], {saved})
+    await empty.service.syncLaws(['건축법'])
+    expect(empty.update).not.toHaveBeenCalled()
+
+    const partial = setup([page([item('건축법', '101')], 150), page([], 150)], {
+      saved,
+    })
+    await partial.service.syncLaws(['건축법'])
+    expect(partial.upsert).toHaveBeenCalledTimes(1)
+    expect(partial.update).not.toHaveBeenCalled()
   })
 
   it('저장하는 상세링크에 인증키(OC)가 남지 않는다', async () => {

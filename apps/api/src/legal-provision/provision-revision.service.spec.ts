@@ -1,0 +1,103 @@
+import type {Law} from '@/law/entities/laws.entity'
+import type {LegalProvision} from '@/legal-provision/entities/legal-provision.entity'
+import {toContentHash} from '@/legal-provision/utils/content-hash'
+import type {Ordinance} from '@/ordinance/entities/ordinance.entity'
+import type {FindOperator, Repository} from 'typeorm'
+import {describe, expect, it} from 'vitest'
+import {ProvisionRevisionService} from './provision-revision.service'
+
+// 천안시 도시계획 조례. 2027-02-01 시행본에서 제56조제1항제4호만 바뀌었다고 둔다
+const ORDINANCES = [
+  {
+    id: '1',
+    ordinanceId: '2152964',
+    ordinanceSerialNo: '1932763',
+    effectiveDate: '2024-05-17',
+    promulgationDate: '2024-05-13',
+  },
+  {
+    id: '2',
+    ordinanceId: '2152964',
+    ordinanceSerialNo: '2181629',
+    effectiveDate: '2027-02-01',
+    promulgationDate: '2026-11-02',
+  },
+] as unknown as Ordinance[]
+
+const rows = (versionId: string, firstId: number, item: string) =>
+  [
+    ['제56조', '제56조(건폐율)', null],
+    ['제56조제1항', '① 다음 각 호와 같다.', firstId],
+    ['제56조제1항제4호', item, firstId + 1],
+  ].map(([path, text, parentId], index) => ({
+    id: String(firstId + index),
+    parentId: parentId === null ? null : String(parentId),
+    lawVersionId: null,
+    ordinanceVersionId: versionId,
+    path,
+    text,
+    contentHash: toContentHash(String(text)),
+    isDeleted: false,
+  })) as unknown as LegalProvision[]
+
+const PROVISIONS = [
+  ...rows('1', 11, '4. 제2종일반주거지역 : 60퍼센트 이하'),
+  ...rows('2', 21, '4. 제2종일반주거지역 : 50퍼센트 이하'),
+]
+
+type Where = Record<string, FindOperator<string>>
+
+// In(...) 조건만 흉내 낸다. contentFetchedAt은 모두 채워져 있다고 본다
+const matches = (row: object, where: Where) =>
+  Object.entries(where)
+    .filter(([key]) => key !== 'contentFetchedAt')
+    .every(([key, {value}]) =>
+      (value as unknown as string[]).includes(
+        (row as Record<string, string>)[key]!,
+      ),
+    )
+
+const repository = <T extends object>(items: T[]) =>
+  ({
+    findBy: async (where: Where) => items.filter((row) => matches(row, where)),
+    find: async ({where}: {where: Where[]}) =>
+      items.filter((row) => where.some((one) => matches(row, one))),
+  }) as unknown as Repository<T>
+
+const service = new ProvisionRevisionService(
+  repository(PROVISIONS),
+  repository<Law>([]),
+  repository(ORDINANCES),
+)
+
+describe('ProvisionRevisionService.getRevisions', () => {
+  it('새 버전의 시행일이 기준일보다 늦으면 옛 버전으로 판단한다', async () => {
+    const revisions = await service.getRevisions(['13'], '2026-12-24')
+    expect(revisions.get('13')).toEqual({
+      result: '변경없음',
+      effectiveFrom: '2024-05-17',
+      sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1932763',
+      changes: [],
+    })
+  })
+
+  it('새 버전이 시행되면 바뀐 조문의 옛 글과 새 글을 준다', async () => {
+    const revisions = await service.getRevisions(['13'], '2027-02-01')
+    expect(revisions.get('13')).toEqual({
+      result: '변경됨',
+      effectiveFrom: '2027-02-01',
+      sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2181629',
+      changes: [
+        {
+          article: '제56조제1항제4호',
+          previousText: '4. 제2종일반주거지역 : 60퍼센트 이하',
+          currentText: '4. 제2종일반주거지역 : 50퍼센트 이하',
+        },
+      ],
+    })
+  })
+
+  it('연결된 조문이 없으면 빈 결과를 준다', async () => {
+    expect((await service.getRevisions([], '2026-12-24')).size).toBe(0)
+  })
+})

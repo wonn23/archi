@@ -1,6 +1,7 @@
 import type {
   RegulationAuthorityLevel,
   RegulationLimitMetric,
+  RegulationLimitProviso,
   RegulationLimitRuleRow,
 } from '@archi/types'
 import {Table} from 'antd'
@@ -9,6 +10,7 @@ import {uniq} from 'lodash'
 import type {FunctionComponent} from 'react'
 import ArticleText from '@/regulation-limits/components/ArticleText'
 import {stripOuterParentheses} from '@/regulation-limits/conditionNote'
+import {provisoText} from '@/regulation-limits/provisoText'
 import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
 import {compareArticles} from '@/regulation-limits/articleOrder'
 
@@ -76,6 +78,17 @@ const RegulationLimitRulesTable: FunctionComponent<
       width: 200,
       render: (note: string | null) =>
         note === null ? '-' : stripOuterParentheses(note),
+    },
+    {
+      title: '단서 안내',
+      dataIndex: 'provisos',
+      width: 240,
+      render: (provisos: RegulationLimitProviso[]) =>
+        provisos.length === 0
+          ? '-'
+          : provisos.map((proviso) => (
+              <div key={proviso.condition}>{provisoText(proviso)}</div>
+            )),
     },
     {
       title: '근거',

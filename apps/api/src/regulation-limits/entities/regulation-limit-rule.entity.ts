@@ -1,6 +1,7 @@
 import type {
   RegulationAuthorityLevel,
   RegulationLimitMetric,
+  RegulationLimitProviso,
   RegulationRuleVerificationStatus,
 } from '@archi/types'
 import {
@@ -8,8 +9,11 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm'
+import {LegalProvision} from '@/legal-provision/entities/legal-provision.entity'
 import type {RuleConditionFlag} from '../utils/rules'
 
 @Entity({
@@ -92,6 +96,14 @@ export class RegulationLimitRule {
   })
   conditionNote: string | null
 
+  @Column({
+    type: 'jsonb',
+    default: [],
+    comment:
+      '안내로만 보여 주는 단서 목록([{kind: 종류(한도변경, 적용제외), condition: 조건, maxPercent: 그때의 상한(%), sourceText: 단서 원문}]). 한도 계산과 산출 상태에는 쓰지 않는다',
+  })
+  provisos: RegulationLimitProviso[]
+
   @Column({length: 128, comment: '출처 법령·조례명'})
   sourceTitle: string
 
@@ -106,6 +118,22 @@ export class RegulationLimitRule {
 
   @Column({type: 'text', comment: '원문 발췌(해당 호)'})
   sourceText: string
+
+  @Index('regulation_limit_rule_provision_idx')
+  @Column({
+    type: 'bigint',
+    nullable: true,
+    comment:
+      '근거 조문(legal_provision.id). 수치를 확인한 그 버전의 조문을 가리킨다. 조문·시행일·원문이 모두 맞지 않아 연결하지 못했으면 null',
+  })
+  provisionId: string | null
+
+  @ManyToOne(() => LegalProvision, {onDelete: 'RESTRICT'})
+  @JoinColumn({
+    name: 'provisionId',
+    foreignKeyConstraintName: 'regulation_limit_rule_provision_fk',
+  })
+  provision: LegalProvision | null
 
   @Column({
     type: 'varchar',

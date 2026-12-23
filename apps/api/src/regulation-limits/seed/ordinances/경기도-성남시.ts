@@ -3,6 +3,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 /**
  * 성남시 도시계획 조례 제66조제1항(건폐율)·제67조제1항(용적률). 2026-12-17 법제처 원문과 대조했다.
  * 호 안의 단서는 검토필요로 알리고, 다른 항·조의 완화·특례는 반영하지 않았다.
+ * 호 안에서 한도를 달리 정한 단서는 계산에 쓰지 않고 안내(provisos)로만 보여 준다.
  */
 export default defineOrdinance({
   jurisdiction: '경기도 성남시',
@@ -155,6 +156,15 @@ export default defineOrdinance({
       metric: '용적률',
       flag: '건축물용도',
       note: '(「도시 및 주거환경정비법」제2조제2호의 정비사업으로 건설하고자 하는 「건축법 시행령」별표1 제2호의 공동주택 중 아파트는 300퍼센트)',
+    },
+  ],
+  provisos: [
+    {
+      zone: '제1종일반주거지역',
+      metric: '용적률',
+      condition: '지구단위계획구역',
+      maxPercent: null,
+      text: '지구단위계획구역에서는 지구단위계획으로 별도로 정할 수 있다',
     },
   ],
 })

@@ -225,7 +225,7 @@ export const toOrdinanceDetail = (response: unknown) => {
 export const toOrdinanceEntity = (
   item: OrdinanceSearchItem,
   status: OrdinanceStatus,
-): Omit<Ordinance, 'id' | 'createdAt' | 'updatedAt'> => ({
+): Omit<Ordinance, 'id' | 'contentFetchedAt' | 'createdAt' | 'updatedAt'> => ({
   ordinanceId: item.자치법규ID,
   ordinanceSerialNo: item.자치법규일련번호,
   status,

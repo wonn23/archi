@@ -20,6 +20,7 @@ import {OrdinanceModule} from './ordinance/ordinance.module'
 import {InterpretationModule} from '@/interpretation/interpretation.module'
 import {EumModule} from '@/eum/eum.module'
 import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'
+import {LegalChangeScheduleModule} from '@/legal-change/legal-change-schedule.module'
 
 @Module({
   imports: [
@@ -59,6 +60,7 @@ import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'
     InterpretationModule,
     EumModule,
     LandUseLawsModule,
+    LegalChangeScheduleModule,
   ],
   controllers: [AppController],
   providers: [{provide: APP_FILTER, useClass: GlobalExceptionFilter}],

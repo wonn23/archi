@@ -64,7 +64,12 @@ export type {
   BuildingOrdinanceClauseKind,
   BuildingOrdinanceClauseRow,
   RegulationAuthorityLevel,
+  ProvisionChange,
+  ProvisionRevision,
+  ProvisionRevisionResult,
   RegulationLimitBasis,
+  RegulationLimitProviso,
+  RegulationLimitProvisoKind,
   RegulationLimitRuleRow,
   RegulationLimitMetric,
   RegulationLimits,
@@ -123,3 +128,14 @@ export type {
   ReviewSource,
 } from './review-item.ts'
 export type {OpenSpaceReviewQuery} from './open-space.ts'
+export type {
+  LegalChange,
+  LegalChangeArticleText,
+  LegalChangedArticle,
+  LegalChangeDetail,
+  LegalChangeKind,
+  LegalChangeRule,
+  LegalChanges,
+  LegalCheck,
+  LegalCheckFailure,
+} from './legal-change.ts'

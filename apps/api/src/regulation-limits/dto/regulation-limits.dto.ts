@@ -1,4 +1,7 @@
 import type {
+  ProvisionChange,
+  ProvisionRevision,
+  ProvisionRevisionResult,
   MixedZoning,
   MixedZoningBasis,
   MixedZoningLimit,
@@ -7,6 +10,8 @@ import type {
   RegulationAuthorityLevel,
   RegulationLimitBasis,
   RegulationLimitMetric,
+  RegulationLimitProviso,
+  RegulationLimitProvisoKind,
   RegulationLimits,
   RegulationLimitStatus,
   RegulationMetricLimit,
@@ -24,6 +29,99 @@ const STATUSES: RegulationLimitStatus[] = [
 ]
 const STATUS_DESCRIPTION =
   'CONFIRMED 확정, NEEDS_REVIEW 검토필요, MANUAL_REVIEW 수동검토, UNDETERMINABLE 판단불가'
+
+const REVISION_RESULTS: ProvisionRevisionResult[] = [
+  '변경없음',
+  '변경됨',
+  '삭제됨',
+  '연결안됨',
+]
+
+/** 바뀐 조문 하나의 옛 글과 새 글. */
+export class ProvisionChangeDto implements ProvisionChange {
+  @ApiProperty({description: '조·항·호·목', example: '제59조제4호'})
+  article: string
+
+  @ApiProperty({
+    description: '규칙이 확인한 버전의 글. 그 버전에 없던 목이면 null',
+    example: '4. 제2종일반주거지역 : 60퍼센트 이하',
+    nullable: true,
+    type: String,
+  })
+  previousText: string | null
+
+  @ApiProperty({
+    description: '기준일에 시행 중인 버전의 글. 그 버전에 없으면 null',
+    example: '4. 제2종일반주거지역 : 50퍼센트 이하',
+    nullable: true,
+    type: String,
+  })
+  currentText: string | null
+}
+
+/** 근거 조문의 개정 정보. */
+export class ProvisionRevisionDto implements ProvisionRevision {
+  @ApiProperty({
+    description:
+      '근거 조문이 기준일에 시행 중인 버전에서도 그대로인지. 연결안됨은 규칙이 조문과 연결되지 않아 판단하지 못한 것이다',
+    enum: REVISION_RESULTS,
+    example: '변경없음',
+  })
+  result: ProvisionRevisionResult
+
+  @ApiProperty({
+    description: '기준일에 시행 중인 버전의 시행일. 연결안됨이면 null',
+    example: '2026-02-26',
+    nullable: true,
+    type: String,
+  })
+  effectiveFrom: string | null
+
+  @ApiProperty({
+    description: '그 버전의 원문 주소. 연결안됨이면 null',
+    example: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2112719',
+    nullable: true,
+    type: String,
+  })
+  sourceUrl: string | null
+
+  @ApiProperty({
+    description:
+      '바뀐 조문의 옛 글과 새 글. 근거 조문이 그대로여도 상위 항·조나 하위 목이 바뀌면 그것이 들어간다',
+    type: [ProvisionChangeDto],
+  })
+  changes: ProvisionChangeDto[]
+}
+
+/** 안내로만 보여 주는 단서 하나. */
+export class RegulationLimitProvisoDto implements RegulationLimitProviso {
+  @ApiProperty({
+    description:
+      '단서 종류(한도변경: 한도를 다른 수치로 정함, 적용제외: 이 한도를 적용하지 않음)',
+    enum: ['한도변경', '적용제외'],
+    example: '한도변경',
+  })
+  kind: RegulationLimitProvisoKind
+
+  @ApiProperty({description: '조건', example: '시장정비사업구역'})
+  condition: string
+
+  @ApiProperty({
+    description:
+      '조건에 해당할 때의 상한(%). 단서에 수치가 없으면 null. 계산에는 쓰지 않는다',
+    example: '70',
+    nullable: true,
+    type: String,
+  })
+  maxPercent: string | null
+
+  @ApiProperty({
+    description: '단서 원문',
+    example:
+      '「전통시장 및 상점가 육성을 위한 특별법」제52조에 따른 시장정비사업구역에서는 70퍼센트 이하',
+  })
+  sourceText: string
+}
 
 /** 한도의 근거 규칙 하나. */
 export class RegulationLimitBasisDto implements RegulationLimitBasis {
@@ -70,11 +168,24 @@ export class RegulationLimitBasisDto implements RegulationLimitBasis {
   minPercent: string | null
 
   @ApiProperty({
+    description:
+      '해당 여부를 사람이 확인할 단서. 한도와 상태에는 반영하지 않는다. 없으면 빈 배열',
+    type: [RegulationLimitProvisoDto],
+  })
+  provisos: RegulationLimitProvisoDto[]
+
+  @ApiProperty({
     description: '검증 상태(원문대조: 원문과 대조함, 승인: 실무자 승인)',
     enum: ['초안', '원문대조', '승인', '폐기'],
     example: '원문대조',
   })
   verificationStatus: RegulationRuleVerificationStatus
+
+  @ApiProperty({
+    description: '근거 조문의 개정 정보',
+    type: ProvisionRevisionDto,
+  })
+  revision: ProvisionRevisionDto
 }
 
 /** 용도지역 하나의 한도. */
@@ -397,7 +508,7 @@ export class RegulationLimitsDto implements RegulationLimits {
 
   @ApiProperty({
     description: '산출 엔진 버전',
-    example: 'regulation-limits/1.1.0',
+    example: 'regulation-limits/1.2.0',
   })
   engineVersion: string
 }

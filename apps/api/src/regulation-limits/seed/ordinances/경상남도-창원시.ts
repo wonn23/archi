@@ -10,8 +10,8 @@ export default defineOrdinance({
   officialId: '2110201',
   promulgationNo: '2296',
   effectiveFrom: '2026-02-13',
-  coverageArticle: '제58조',
-  floorAreaArticle: '제60조',
+  coverageArticle: '제58조 별표 27',
+  floorAreaArticle: '제60조 별표 28',
   // [호, 용도지역, 건폐율, 건폐율 원문, 용적률, 용적률 원문]
   items: [
     [
