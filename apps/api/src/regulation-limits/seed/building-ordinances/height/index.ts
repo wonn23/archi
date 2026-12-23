@@ -56,6 +56,7 @@ import 경상남도김해시 from './경상남도-김해시'
 import 경상남도남해군 from './경상남도-남해군'
 import 경상남도밀양시 from './경상남도-밀양시'
 import 경상남도사천시 from './경상남도-사천시'
+import 경상남도산청군 from './경상남도-산청군'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -114,4 +115,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...경상남도남해군,
   ...경상남도밀양시,
   ...경상남도사천시,
+  ...경상남도산청군,
 ]
