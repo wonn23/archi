@@ -127,6 +127,7 @@ import 전남광주통합특별시_해남군 from './전남광주통합특별시
 import 전남광주통합특별시_화순군 from './전남광주통합특별시-화순군'
 import 전북특별자치도_고창군 from './전북특별자치도-고창군'
 import 전북특별자치도_군산시 from './전북특별자치도-군산시'
+import 전북특별자치도_김제시 from './전북특별자치도-김제시'
 
 export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   강원특별자치도_강릉시,
@@ -256,4 +257,5 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   전남광주통합특별시_화순군,
   전북특별자치도_고창군,
   전북특별자치도_군산시,
+  전북특별자치도_김제시,
 ]
