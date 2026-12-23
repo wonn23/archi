@@ -26,6 +26,7 @@ import 경기도광주시 from './경기도-광주시'
 import 경기도구리시 from './경기도-구리시'
 import 경기도군포시 from './경기도-군포시'
 import 경기도김포시 from './경기도-김포시'
+import 경기도남양주시 from './경기도-남양주시'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -54,4 +55,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...경기도구리시,
   ...경기도군포시,
   ...경기도김포시,
+  ...경기도남양주시,
 ]
