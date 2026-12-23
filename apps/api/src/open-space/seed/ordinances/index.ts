@@ -89,6 +89,7 @@ import 경상북도_청도군 from './경상북도-청도군'
 import 경상북도_청송군 from './경상북도-청송군'
 import 경상북도_칠곡군 from './경상북도-칠곡군'
 import 경상북도_포항시 from './경상북도-포항시'
+import 대구광역시 from './대구광역시'
 import 부산광역시 from './부산광역시'
 import 서울특별시 from './서울특별시'
 
@@ -182,6 +183,7 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   경상북도_청송군,
   경상북도_칠곡군,
   경상북도_포항시,
+  대구광역시,
   부산광역시,
   서울특별시,
 ]
