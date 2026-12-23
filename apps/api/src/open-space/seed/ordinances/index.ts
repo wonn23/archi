@@ -57,6 +57,7 @@ import 경상남도_남해군 from './경상남도-남해군'
 import 경상남도_밀양시 from './경상남도-밀양시'
 import 경상남도_사천시 from './경상남도-사천시'
 import 경상남도_산청군 from './경상남도-산청군'
+import 경상남도_양산시 from './경상남도-양산시'
 import 경상북도_김천시 from './경상북도-김천시'
 import 부산광역시 from './부산광역시'
 import 서울특별시 from './서울특별시'
@@ -119,6 +120,7 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   경상남도_밀양시,
   경상남도_사천시,
   경상남도_산청군,
+  경상남도_양산시,
   경상북도_김천시,
   부산광역시,
   서울특별시,
