@@ -5,6 +5,7 @@ import 강원특별자치도고성군 from './강원특별자치도-고성군'
 import 강원특별자치도동해시 from './강원특별자치도-동해시'
 import 강원특별자치도삼척시 from './강원특별자치도-삼척시'
 import 강원특별자치도속초시 from './강원특별자치도-속초시'
+import 강원특별자치도양구군 from './강원특별자치도-양구군'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -12,4 +13,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도동해시,
   ...강원특별자치도삼척시,
   ...강원특별자치도속초시,
+  ...강원특별자치도양구군,
 ]
