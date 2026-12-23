@@ -10,10 +10,12 @@
 #   ALLOW_DIRTY=1 커밋하지 않은 변경이 있어도 배포한다
 #   DRY_RUN=1     서버에서 바뀔 파일만 보여 주고, 보내거나 재시작하지 않는다
 #   SKIP_MIGRATION=1  DB 마이그레이션을 건너뛴다. 마이그레이션이 없는 배포나 DB를 따로 손볼 때만 쓴다
+#   SKIP_SEED=1   규칙·조례 시드를 건너뛴다. 시드를 바꾸지 않은 배포나 DB를 따로 손볼 때만 쓴다
 #
 # 서버에는 Node.js와 pm2만 있으면 된다. 환경 변수 파일(<DEPLOY_DIR>/.env.production)은
 # 서버에서 직접 만들어 두고, 이 스크립트는 그 파일을 보내지도 지우지도 않는다.
-# 파일을 보낸 뒤 pm2를 다시 띄우기 전에 서버에서 DB 마이그레이션을 실행한다(이미 실행한 것은 건너뛴다).
+# 파일을 보낸 뒤 pm2를 다시 띄우기 전에 서버에서 DB 마이그레이션과
+# 규칙·조례 시드를 차례로 실행한다(이미 실행한 마이그레이션과 이미 있는 규칙은 건너뛴다).
 set -euo pipefail
 
 : "${DEPLOY_HOST:?DEPLOY_HOST를 정해 주세요. 예: DEPLOY_HOST=root@223.130.155.227 pnpm deploy:api}"
@@ -95,6 +97,22 @@ else
     export NODE_ENV=production
     node node_modules/typeorm/cli.js -d dist/database/typeorm-cli.config.js migration:run
   " || fail '마이그레이션이 실패해 api를 다시 띄우지 않았습니다. 위 오류를 고친 뒤 다시 배포해 주세요. 이미 실행된 마이그레이션은 건너뜁니다.'
+fi
+
+step '규칙·조례 시드'
+# 시드는 여러 번 실행해도 결과가 같고, 사람이 대조·승인한 규칙은 바꾸지 않는다. 마이그레이션이 만든 테이블에 넣으므로 그다음에 실행한다.
+# 하나라도 실패하면 마이그레이션 때처럼 여기서 멈춰 실행 중인 api는 이전 코드로 남는다. 다시 배포하면 남은 것만 들어간다.
+if [[ -n "${SKIP_SEED:-}" ]]; then
+  echo 'SKIP_SEED라 시드를 건너뜁니다.'
+else
+  ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "
+    set -e
+    cd '$DEPLOY_DIR'
+    export NODE_ENV=production
+    node dist/regulation-limits/seed/seed-regulation-limits.js
+    node dist/regulation-limits/seed/seed-building-ordinance-clauses.js
+    node dist/parking-requirements/seed/seed-parking-requirements.js
+  " || fail '시드가 실패해 api를 다시 띄우지 않았습니다. 위 오류를 고친 뒤 다시 배포해 주세요. 이미 들어간 규칙은 다시 넣지 않습니다.'
 fi
 
 step 'pm2로 다시 띄우기'
