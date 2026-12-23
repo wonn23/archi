@@ -34,6 +34,7 @@ import 경기도_수원시 from './경기도-수원시'
 import 경기도_시흥시 from './경기도-시흥시'
 import 경기도_안산시 from './경기도-안산시'
 import 경기도_안성시 from './경기도-안성시'
+import 경기도_안양시 from './경기도-안양시'
 import 경상남도_거제시 from './경상남도-거제시'
 import 경상북도_김천시 from './경상북도-김천시'
 import 부산광역시 from './부산광역시'
@@ -74,6 +75,7 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   경기도_시흥시,
   경기도_안산시,
   경기도_안성시,
+  경기도_안양시,
   경상남도_거제시,
   경상북도_김천시,
   부산광역시,
