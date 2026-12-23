@@ -45,6 +45,7 @@ import 경기도의왕시 from './경기도-의왕시'
 import 경기도의정부시 from './경기도-의정부시'
 import 경기도이천시 from './경기도-이천시'
 import 경기도파주시 from './경기도-파주시'
+import 경기도평택시 from './경기도-평택시'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -92,4 +93,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...경기도의정부시,
   ...경기도이천시,
   ...경기도파주시,
+  ...경기도평택시,
 ]
