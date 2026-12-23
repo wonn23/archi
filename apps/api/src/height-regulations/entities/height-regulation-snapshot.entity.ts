@@ -10,12 +10,12 @@ export class HeightRegulationSnapshot {
   snapshotKey: string
 
   @Column({
-    type: 'json',
+    type: 'jsonb',
     comment:
       '법제처에서 마지막으로 받은 조문. 법제처가 응답하지 않을 때 대신 보여 준다',
   })
   payload: unknown
 
-  @Column({type: 'datetime', comment: '법제처에서 받은 일시'})
+  @Column({type: 'timestamptz', comment: '법제처에서 받은 일시'})
   fetchedAt: Date
 }

@@ -61,6 +61,7 @@ export class ParkingRequirementsService {
         ]),
         verificationStatus: In(USABLE_STATUSES),
       },
+      order: {id: 'ASC'},
     })
     return computeParkingRequirement(
       {

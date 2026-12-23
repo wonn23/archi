@@ -20,6 +20,7 @@ import {toOrdinanceDocument} from '@/ordinance/utils/ordinance-document'
 import {Injectable} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
 import {InjectRepository} from '@nestjs/typeorm'
+import {uniqBy} from 'lodash'
 import {Repository} from 'typeorm'
 
 @Injectable()
@@ -73,8 +74,12 @@ export class OrdinanceService {
     const results: OrdinanceSyncResult[] = []
     // 법제처 서버에 부담을 주지 않도록 한 대상씩 차례로 조회한다
     for (const target of targets) {
-      const entities = (await this.searchAll(target)).map((item) =>
-        toOrdinanceEntity(item, '현행'),
+      // PostgreSQL은 한 번의 upsert에 같은 키가 두 번 들어 있으면 실패하므로, 페이지가 겹쳐 온 중복을 뺀다
+      const entities = uniqBy(
+        (await this.searchAll(target)).map((item) =>
+          toOrdinanceEntity(item, '현행'),
+        ),
+        'ordinanceSerialNo',
       )
       if (entities.length > 0) {
         // 같은 자치법규일련번호가 이미 있으면 갱신하고, 새 버전은 새 행으로 넣는다

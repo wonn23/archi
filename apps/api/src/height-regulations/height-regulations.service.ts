@@ -380,7 +380,7 @@ export class HeightRegulationsService {
   ): Promise<void> {
     await this.snapshots
       .upsert(
-        // upsert는 json 컬럼의 unknown 타입을 받지 않아 객체로 넘긴다
+        // upsert는 jsonb 컬럼의 unknown 타입을 받지 않아 객체로 넘긴다
         {snapshotKey, payload: payload as object, fetchedAt: new Date()},
         ['snapshotKey'],
       )

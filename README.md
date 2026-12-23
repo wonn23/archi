@@ -47,7 +47,7 @@ ARCHI의 최종 목표는 "법규를 찾아 주는 도구"가 아니라 "검토 
 
 - 지구단위계획·개별 고시 수집
 - 건폐율·용적률·높이 제한 같은 계산식을 규칙으로 두고, 건축계획이 적합한지 자동 판정
-- 판정 근거와 개정 이력을 프로젝트별로 저장(MySQL)
+- 판정 근거와 개정 이력을 프로젝트별로 저장(PostgreSQL)
 - 체크리스트를 넘어선 종합 설계 가이드 출력
 
 ## 기술 스택
@@ -55,7 +55,7 @@ ARCHI의 최종 목표는 "법규를 찾아 주는 도구"가 아니라 "검토 
 | 영역 | 기술 |
 | --- | --- |
 | 공통 | TypeScript, pnpm workspace + Turborepo |
-| api | NestJS(Fastify), class-validator, fejl, Swagger, fast-xml-parser, TypeORM + MySQL, vitest |
+| api | NestJS(Fastify), class-validator, fejl, Swagger, fast-xml-parser, TypeORM + PostgreSQL, vitest |
 | web | React, Vite, antd, tailwindcss, TanStack Query, zustand, write-excel-file |
 | 배포 | web: Vercel / api: 네이버 클라우드(Nginx + Let's Encrypt + pm2) |
 
@@ -160,7 +160,7 @@ api는 `apps/api/.env.development`에서 다음 값을 읽습니다. 각 키는 
 | `VWORLD_KR_KEY`, `VWORLD_KR_DOMAIN` | 브이월드 인증키와 키에 등록한 도메인 |
 | `DATA_GO_KR_KEY` | 공공데이터포털 인증키 |
 | `EUM_GO_KR_ID`, `EUM_GO_KR_KEY` | 토지이음 연계 ID와 key |
-| `DB_HOSTNAME`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` | MySQL 8.4 접속 정보 |
+| `DB_HOSTNAME`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` | PostgreSQL 18 접속 정보 |
 | `DB_SSL_CA` | (선택) SSL 접속에 쓸 CA 인증서 |
 | `PORT` | api 포트 |
 

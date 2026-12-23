@@ -20,6 +20,7 @@ import {LAW_SYNC_TARGETS} from '@/law/utils/law-sync-targets'
 import {Injectable} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
 import {InjectRepository} from '@nestjs/typeorm'
+import {uniqBy} from 'lodash'
 import {Repository} from 'typeorm'
 
 @Injectable()
@@ -73,9 +74,13 @@ export class LawService {
     const results: LawSyncResult[] = []
     // 법제처 서버에 부담을 주지 않도록 한 법령씩 차례로 조회한다
     for (const lawName of lawNames) {
-      const entities = (await this.searchAll(lawName))
-        .filter((item) => item.법령명한글 === lawName)
-        .map(toLawEntity)
+      // PostgreSQL은 한 번의 upsert에 같은 키가 두 번 들어 있으면 실패하므로, 페이지가 겹쳐 온 중복을 뺀다
+      const entities = uniqBy(
+        (await this.searchAll(lawName))
+          .filter((item) => item.법령명한글 === lawName)
+          .map(toLawEntity),
+        ({lawSerialNo, effectiveDate}) => `${lawSerialNo}|${effectiveDate}`,
+      )
       if (entities.length > 0) {
         // 같은 법령일련번호·시행일자가 이미 있으면 갱신하고, 새 버전은 새 행으로 넣는다
         await this.laws.upsert(entities, ['lawSerialNo', 'effectiveDate'])

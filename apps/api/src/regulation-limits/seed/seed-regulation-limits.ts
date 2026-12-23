@@ -8,6 +8,7 @@ import {Logger, Module} from '@nestjs/common'
 import {ConfigModule} from '@nestjs/config'
 import {NestFactory} from '@nestjs/core'
 import {getRepositoryToken, TypeOrmModule} from '@nestjs/typeorm'
+import {chunk} from 'lodash'
 import {IsNull, type Repository} from 'typeorm'
 import {DatabaseModule} from '@/database/database.module'
 import {RegulationLimitRule} from '@/regulation-limits/entities/regulation-limit-rule.entity'
@@ -31,24 +32,29 @@ import {REGULATION_LIMIT_RULE_SEEDS} from './regulation-limit-rules'
 })
 class SeedModule {}
 
+// PostgreSQL은 쿼리 하나에 파라미터를 65,535개까지만 받으므로 나눠 넣는다.
+const INSERT_CHUNK_SIZE = 1000
+
 const seed = async () => {
   const app = await NestFactory.createApplicationContext(SeedModule)
   const repository = app.get<Repository<RegulationLimitRule>>(
     getRepositoryToken(RegulationLimitRule),
   )
   const before = await repository.count()
-  await repository
-    .createQueryBuilder()
-    .insert()
-    .values(
-      REGULATION_LIMIT_RULE_SEEDS.map((rule) => ({
-        ...rule,
-        verificationStatus: '원문대조' as const,
-        extractedBy: 'AI',
-      })),
-    )
-    .orIgnore()
-    .execute()
+  for (const rules of chunk(REGULATION_LIMIT_RULE_SEEDS, INSERT_CHUNK_SIZE)) {
+    await repository
+      .createQueryBuilder()
+      .insert()
+      .values(
+        rules.map((rule) => ({
+          ...rule,
+          verificationStatus: '원문대조' as const,
+          extractedBy: 'AI',
+        })),
+      )
+      .orIgnore()
+      .execute()
+  }
   // 뒤에 시행될 개정본이 생기면 이전 본의 종료일만 채운다. 검증 상태 등 다른 값은 건드리지 않는다.
   for (const rule of REGULATION_LIMIT_RULE_SEEDS.filter(
     (item) => item.effectiveTo,

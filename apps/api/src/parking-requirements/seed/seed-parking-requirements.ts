@@ -8,6 +8,7 @@ import {Logger, Module} from '@nestjs/common'
 import {ConfigModule} from '@nestjs/config'
 import {NestFactory} from '@nestjs/core'
 import {getRepositoryToken, TypeOrmModule} from '@nestjs/typeorm'
+import {chunk} from 'lodash'
 import {IsNull, type Repository} from 'typeorm'
 import {DatabaseModule} from '@/database/database.module'
 import {ParkingRequirementRule} from '@/parking-requirements/entities/parking-requirement-rule.entity'
@@ -31,24 +32,32 @@ import {PARKING_REQUIREMENT_RULE_SEEDS} from './parking-requirement-rules'
 })
 class SeedModule {}
 
+// PostgreSQL은 쿼리 하나에 파라미터를 65,535개까지만 받으므로 나눠 넣는다.
+const INSERT_CHUNK_SIZE = 1000
+
 const seed = async () => {
   const app = await NestFactory.createApplicationContext(SeedModule)
   const repository = app.get<Repository<ParkingRequirementRule>>(
     getRepositoryToken(ParkingRequirementRule),
   )
   const before = await repository.count()
-  await repository
-    .createQueryBuilder()
-    .insert()
-    .values(
-      PARKING_REQUIREMENT_RULE_SEEDS.map((rule) => ({
-        ...rule,
-        verificationStatus: '원문대조' as const,
-        extractedBy: 'AI',
-      })),
-    )
-    .orIgnore()
-    .execute()
+  for (const rules of chunk(
+    PARKING_REQUIREMENT_RULE_SEEDS,
+    INSERT_CHUNK_SIZE,
+  )) {
+    await repository
+      .createQueryBuilder()
+      .insert()
+      .values(
+        rules.map((rule) => ({
+          ...rule,
+          verificationStatus: '원문대조' as const,
+          extractedBy: 'AI',
+        })),
+      )
+      .orIgnore()
+      .execute()
+  }
   for (const rule of PARKING_REQUIREMENT_RULE_SEEDS) {
     const {jurisdiction, effectiveFrom, itemKey, region, effectiveTo} = rule
     if (effectiveTo === null) continue

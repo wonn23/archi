@@ -25,11 +25,16 @@ export class ParkingRequirementRule {
   @PrimaryGeneratedColumn({type: 'bigint'})
   id: string
 
-  @Column({length: 16, comment: '규칙을 정한 법령 단계(시행령, 조례)'})
+  @Column({
+    length: 16,
+    collation: 'C',
+    comment: '규칙을 정한 법령 단계(시행령, 조례)',
+  })
   authorityLevel: RegulationAuthorityLevel
 
   @Column({
     length: 32,
+    collation: 'C',
     comment: '조례를 정한 지자체(예: "경상북도 김천시"). 시행령: "전국"',
   })
   jurisdiction: string
@@ -48,26 +53,26 @@ export class ParkingRequirementRule {
   region: ParkingRegion
 
   @Column({
-    type: 'json',
+    type: 'jsonb',
     comment: '적용 용도(건축법 시행령 별표 1의 분류 이름)',
   })
   uses: string[]
 
-  @Column({type: 'json', comment: '적용 용도 가운데 이 호에서 빼는 용도'})
+  @Column({type: 'jsonb', comment: '적용 용도 가운데 이 호에서 빼는 용도'})
   excludedUses: string[]
 
   @Column({
-    type: 'json',
+    type: 'jsonb',
     comment:
       '계산 방법(면적구간·면제·별도기준). 수치는 10진 문자열이나 분수 문자열("2000/150")',
   })
   formula: ParkingFormula
 
-  @Column({type: 'json', comment: '맞으면 확인필요로 두는 예외 조건과 사유'})
+  @Column({type: 'jsonb', comment: '맞으면 확인필요로 두는 예외 조건과 사유'})
   reviewConditions: ReviewCondition[]
 
   @Column({
-    type: 'json',
+    type: 'jsonb',
     comment: '조례가 설치대상으로 정한 관리지역(주차장법 제19조제1항)',
   })
   managementZones: string[]
@@ -116,6 +121,6 @@ export class ParkingRequirementRule {
   @Column({length: 16, comment: '추출 주체(AI·수동)'})
   extractedBy: string
 
-  @CreateDateColumn({comment: '저장 일시'})
+  @CreateDateColumn({type: 'timestamptz', comment: '저장 일시'})
   createdAt: Date
 }
