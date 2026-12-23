@@ -137,6 +137,7 @@ import 전북특별자치도익산시 from './전북특별자치도-익산시'
 import 전북특별자치도임실군 from './전북특별자치도-임실군'
 import 전북특별자치도장수군 from './전북특별자치도-장수군'
 import 전북특별자치도전주시 from './전북특별자치도-전주시'
+import 전북특별자치도정읍시 from './전북특별자치도-정읍시'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -276,4 +277,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...전북특별자치도임실군,
   ...전북특별자치도장수군,
   ...전북특별자치도전주시,
+  ...전북특별자치도정읍시,
 ]
