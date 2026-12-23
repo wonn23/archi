@@ -14,7 +14,7 @@ import {TypeOrmModule} from '@nestjs/typeorm'
           ?.replace(/\\n/g, '\n')
 
         return {
-          type: 'mariadb',
+          type: 'mysql',
           host: configService.get<string>('DB_HOSTNAME'),
           port: Number(configService.get<string>('DB_PORT')),
           username: configService.get<string>('DB_USERNAME'),

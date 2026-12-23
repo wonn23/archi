@@ -29,7 +29,68 @@ export default defineSunlightRule({
       }
     ],
     "exemption": null,
-    "multiFamily": [],
+    "clauses": [
+      {
+        "article": "제39조제2항",
+        "kind": "한도",
+        "metric": "채광창이격",
+        "delegatedBy": [
+          "건축법 시행령 제86조제3항"
+        ],
+        "scope": {
+          "buildingUses": [
+            "다세대주택"
+          ]
+        },
+        "condition": null,
+        "effect": {
+          "minDistanceM": "1"
+        },
+        "obligation": "필수",
+        "sourceText": "② 영 제86조제3항 단서의 규정에 따라 정하는 거리는 1미터로 한다.<항 개정, 2016. 7. 15.>",
+        "note": null
+      },
+      {
+        "article": "제39조제3항",
+        "kind": "한도",
+        "metric": "인동거리",
+        "delegatedBy": [
+          "건축법 시행령 제86조제3항"
+        ],
+        "scope": null,
+        "condition": null,
+        "effect": {
+          "baseBuilding": "SELF",
+          "heightRatio": "1/2",
+          "urbanHousingHeightRatio": "1/4",
+          "minDistanceM": null
+        },
+        "obligation": "필수",
+        "sourceText": "영 제86조제3항제2호가목의 경우에는 채광을 위한 창문 등이 있는 벽면으로부터 직각방향으로 건축물의 각 부분의 높이는 0.5배(도시형 생활주택의 경우에는 0.25배) 이상으로 거리를 띄어 건축할 수 있다.",
+        "note": null
+      },
+      {
+        "article": "제39조제4항",
+        "kind": "조건부한도",
+        "metric": "인동거리",
+        "delegatedBy": [
+          "건축법 시행령 제86조제3항"
+        ],
+        "scope": null,
+        "condition": {
+          "manual": "서로 마주보는 건축물 중 높은 건축물(두 동의 축이 시계방향으로 정동에서 정서 방향)의 주된 개구부가 낮은 건축물을 향하는 경우"
+        },
+        "effect": {
+          "baseBuilding": "LOWER",
+          "heightRatio": "1/2",
+          "urbanHousingHeightRatio": "1/4",
+          "minDistanceM": "10"
+        },
+        "obligation": "필수",
+        "sourceText": "④ 영 제86조제3항제2호나목의 “건축조례로 정하는 거리”란 10미터 이상으로서 낮은 건축물 각 부분의 높이의 0.5배(도시형 생활주택의 경우에는 0.25배를 말한다)를 말한다.",
+        "note": null
+      }
+    ],
     "citedProvisions": [
       "영 제86조제1항"
     ],
