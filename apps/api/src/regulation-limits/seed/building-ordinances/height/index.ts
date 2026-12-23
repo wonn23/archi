@@ -18,6 +18,7 @@ import 강원특별자치도평창군 from './강원특별자치도-평창군'
 import 강원특별자치도홍천군 from './강원특별자치도-홍천군'
 import 강원특별자치도화천군 from './강원특별자치도-화천군'
 import 강원특별자치도횡성군 from './강원특별자치도-횡성군'
+import 경기도가평군 from './경기도-가평군'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -38,4 +39,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도홍천군,
   ...강원특별자치도화천군,
   ...강원특별자치도횡성군,
+  ...경기도가평군,
 ]
