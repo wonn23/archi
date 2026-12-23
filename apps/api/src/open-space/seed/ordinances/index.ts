@@ -79,6 +79,7 @@ import 경상북도_성주군 from './경상북도-성주군'
 import 경상북도_안동시 from './경상북도-안동시'
 import 경상북도_영덕군 from './경상북도-영덕군'
 import 경상북도_영양군 from './경상북도-영양군'
+import 경상북도_영주시 from './경상북도-영주시'
 import 부산광역시 from './부산광역시'
 import 서울특별시 from './서울특별시'
 
@@ -162,6 +163,7 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   경상북도_안동시,
   ...경상북도_영덕군,
   경상북도_영양군,
+  경상북도_영주시,
   부산광역시,
   서울특별시,
 ]
