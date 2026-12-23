@@ -21,6 +21,7 @@ import 강원특별자치도횡성군 from './강원특별자치도-횡성군'
 import 경기도가평군 from './경기도-가평군'
 import 경기도고양시 from './경기도-고양시'
 import 경기도과천시 from './경기도-과천시'
+import 경기도광명시 from './경기도-광명시'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -44,4 +45,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...경기도가평군,
   ...경기도고양시,
   ...경기도과천시,
+  ...경기도광명시,
 ]
