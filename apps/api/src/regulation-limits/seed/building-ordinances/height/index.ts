@@ -15,6 +15,7 @@ import 강원특별자치도철원군 from './강원특별자치도-철원군'
 import 강원특별자치도춘천시 from './강원특별자치도-춘천시'
 import 강원특별자치도태백시 from './강원특별자치도-태백시'
 import 강원특별자치도평창군 from './강원특별자치도-평창군'
+import 강원특별자치도홍천군 from './강원특별자치도-홍천군'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -32,4 +33,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도춘천시,
   ...강원특별자치도태백시,
   ...강원특별자치도평창군,
+  ...강원특별자치도홍천군,
 ]
