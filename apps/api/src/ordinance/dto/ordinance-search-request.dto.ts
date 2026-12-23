@@ -18,12 +18,13 @@ import {
 import type {OrdinanceSearchParams} from '@/ordinance/utils/ordinance'
 
 export const ORDINANCE_SEARCH_SCOPES = ['LAW_NAME', 'BODY'] as const
-export const ORDINANCE_STATUSES = ['현행', '연혁'] as const
-export const DEFAULT_ORDINANCE_STATUS = '현행'
+export const ORDINANCE_VERSION_SCOPES = ['최신공포본', '전체버전'] as const
+export const DEFAULT_ORDINANCE_VERSION_SCOPE = '최신공포본'
 const ORDINANCE_KIND_CODES = Object.keys(ORDINANCE_KINDS) as OrdinanceKindCode[]
 
 export type OrdinanceSearchScope = (typeof ORDINANCE_SEARCH_SCOPES)[number]
-export type OrdinanceStatus = (typeof ORDINANCE_STATUSES)[number]
+// 자치법규의 상태가 아니라 목록에서 어느 버전까지 받을지 고르는 조회 조건이다
+export type OrdinanceVersionScope = (typeof ORDINANCE_VERSION_SCOPES)[number]
 
 const DATE_PATTERN = /^\d{8}$/
 const ORG_CODE_PATTERN = /^\d{7}$/
@@ -49,17 +50,17 @@ export class OrdinanceSearchRequestDto implements OrdinanceSearchParams {
   searchScope: OrdinanceSearchScope = 'LAW_NAME'
 
   @ApiPropertyOptional({
-    description: `자치법규 상태(법제처 nw)
-    현행: 현행(nw=1)
-    연혁: 연혁(nw=2)
-    입력하지 않으면 현행(nw=1)로 조회한다`,
-    enum: ORDINANCE_STATUSES,
-    default: DEFAULT_ORDINANCE_STATUS,
-    example: '현행',
+    description: `조회할 버전 범위(법제처 nw)
+    최신공포본: 자치법규마다 가장 최근에 공포된 버전 하나(nw=1, 기본값)
+    전체버전: 최신공포본까지 포함한 모든 버전(nw=2)
+    자치법규의 상태가 아니라 조회 조건이다. 최신공포본은 시행 전일 수 있고, 응답에는 법령의 현행연혁코드 같은 상태값이 없다. 시행 중인 버전은 전체버전에서 시행일자로 고른다`,
+    enum: ORDINANCE_VERSION_SCOPES,
+    default: DEFAULT_ORDINANCE_VERSION_SCOPE,
+    example: '최신공포본',
   })
   @IsOptional()
-  @IsIn(ORDINANCE_STATUSES)
-  status: OrdinanceStatus = '현행'
+  @IsIn(ORDINANCE_VERSION_SCOPES)
+  versionScope: OrdinanceVersionScope = DEFAULT_ORDINANCE_VERSION_SCOPE
 
   @ApiProperty({description: '검색 결과 페이지', default: 1, example: 1})
   @Type(() => Number)

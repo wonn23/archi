@@ -176,7 +176,7 @@ export class LegalProvisionService {
 
   /**
    * 이미 저장한 조례에 새 버전이 있으면 본문을 저장한다.
-   * 법제처의 현행은 가장 최근에 공포된 하나뿐이라, 지난 확인 뒤 두 번 이상 개정됐으면 사이의 버전을 연혁에서 찾는다.
+   * 법제처의 최신공포본은 하나뿐이라, 지난 확인 뒤 두 번 이상 개정됐으면 사이의 버전을 전체버전에서 찾는다.
    */
   async syncNewOrdinanceVersions(
     ordinanceId: string,
@@ -196,6 +196,15 @@ export class LegalProvisionService {
         knownSerialNos.has(ordinanceSerialNo),
       )
     ) {
+      const latestSerialNos = new Set(
+        latest.map(({ordinanceSerialNo}) => ordinanceSerialNo),
+      )
+      // 새 버전이 없어도 법제처의 최신공포본이 저장된 표시와 다르면 맞춘다
+      const isMarked = known.every(
+        ({ordinanceSerialNo, isLatestPromulgated}) =>
+          isLatestPromulgated === latestSerialNos.has(ordinanceSerialNo),
+      )
+      if (!isMarked) await this.ordinanceService.saveVersions(latest)
       return known.map(() => null)
     }
 
@@ -205,7 +214,7 @@ export class LegalProvisionService {
         ...(await this.ordinanceService.findVersions(
           name,
           ordinanceId,
-          '연혁',
+          '전체버전',
         )),
       )
     }
@@ -220,7 +229,7 @@ export class LegalProvisionService {
       ],
       'ordinanceSerialNo',
     )
-    await this.ordinances.upsert(entities, ['ordinanceSerialNo'])
+    await this.ordinanceService.saveVersions(latest, entities)
     // 중간에 실패해도 다음 확인에서 이어 받을 수 있게 먼저 공포된 버전부터 저장한다
     const versions = await this.ordinances.find({
       where: {
@@ -252,7 +261,7 @@ export class LegalProvisionService {
     const latest = await this.ordinanceService.findVersions(
       name,
       ordinanceId,
-      '현행',
+      '최신공포본',
     )
     if (latest.length > 0) return {latest, names: [name]}
     const {자치법규기본정보: info} =
@@ -260,7 +269,7 @@ export class LegalProvisionService {
     const renamed = await this.ordinanceService.findVersions(
       info.자치법규명,
       ordinanceId,
-      '현행',
+      '최신공포본',
     )
     // 폐지됐거나 목록에서 빠졌다. "변경 없음"으로 넘기지 않는다
     LawNotFoundError.assert(renamed.length > 0)
@@ -282,7 +291,7 @@ export class LegalProvisionService {
     const latest = await this.ordinanceService.findVersions(
       name,
       ordinanceId,
-      '현행',
+      '최신공포본',
     )
     LawNotFoundError.assert(latest.length > 0)
     const isLatest = latest.some(
@@ -291,14 +300,14 @@ export class LegalProvisionService {
     const old = isLatest
       ? []
       : await this.ordinanceService
-          .findVersions(name, ordinanceId, '연혁')
+          .findVersions(name, ordinanceId, '전체버전')
           .then((versions) =>
             versions.filter(
               (version) => version.ordinanceSerialNo === serialNo,
             ),
           )
     LawNotFoundError.assert(isLatest || old.length > 0)
-    await this.ordinances.upsert([...latest, ...old], ['ordinanceSerialNo'])
+    await this.ordinanceService.saveVersions(latest, old)
 
     const versions = await this.ordinances.find({
       where: {

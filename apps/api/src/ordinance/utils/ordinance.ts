@@ -7,7 +7,7 @@ import type {LawSort} from '@/common/constants/law-sorts'
 import type {OrdinanceKindCode} from '@/ordinance/constants/ordinance-kinds'
 import type {
   OrdinanceSearchScope,
-  OrdinanceStatus,
+  OrdinanceVersionScope,
 } from '@/ordinance/dto/ordinance-search-request.dto'
 import {
   LawNotFoundError,
@@ -23,14 +23,17 @@ import {
 import {ordinanceSourceUrl} from '@/common/utils/law-source-url'
 import type {OrdinanceSummary} from '@archi/types'
 import type {Ordinance} from '@/ordinance/entities/ordinance.entity'
-import {isNil, isPlainObject, omitBy} from 'lodash'
+import {isNil, isPlainObject, omitBy, orderBy, uniqBy} from 'lodash'
 
 // 목록 조회 한 번에 받을 수 있는 최대 건수
 export const ORDINANCE_SEARCH_MAX_PAGE_SIZE = 100
 
-export const ORDINANCE_STATUS_CODES: Record<OrdinanceStatus, string> = {
-  현행: '1',
-  연혁: '2',
+export const ORDINANCE_VERSION_SCOPE_CODES: Record<
+  OrdinanceVersionScope,
+  string
+> = {
+  최신공포본: '1',
+  전체버전: '2',
 }
 
 export const ORDINANCE_SEARCH_SCOPES_CODES: Record<
@@ -41,8 +44,9 @@ export const ORDINANCE_SEARCH_SCOPES_CODES: Record<
   BODY: '2',
 }
 
-export const toOrdinanceStatusParam = (status: OrdinanceStatus) =>
-  ORDINANCE_STATUS_CODES[status]
+export const toOrdinanceVersionScopeParam = (
+  versionScope: OrdinanceVersionScope,
+) => ORDINANCE_VERSION_SCOPE_CODES[versionScope]
 
 export const toOrdinanceSearchScopeParam = (
   searchScope: OrdinanceSearchScope,
@@ -51,7 +55,7 @@ export const toOrdinanceSearchScopeParam = (
 export interface OrdinanceSearchParams {
   keyword: string
   searchScope: OrdinanceSearchScope
-  status: OrdinanceStatus
+  versionScope: OrdinanceVersionScope
   currentPage: number
   pageSize: number
   sort: LawSort
@@ -104,7 +108,7 @@ export const toOrdinanceSearchUrl = (
     pageSize,
     currentPage,
     sort,
-    status,
+    versionScope,
     effectiveFrom,
     effectiveTo,
     promulgatedFrom,
@@ -119,7 +123,7 @@ export const toOrdinanceSearchUrl = (
       OC: key,
       target: 'ordin',
       type: 'JSON',
-      nw: toOrdinanceStatusParam(status),
+      nw: toOrdinanceVersionScopeParam(versionScope),
       search: toOrdinanceSearchScopeParam(searchScope),
       query: keyword,
       display: String(pageSize),
@@ -220,15 +224,18 @@ export const toOrdinanceDetail = (response: unknown) => {
   return response as Record<string, unknown>
 }
 
-// 목록 조회 응답 한 건을 ordinances 엔티티 값으로 바꾼다. 응답의 id는 결과 순번이라 버린다.
-// 응답에는 현행·연혁 구분이 없어 조회할 때 쓴 status를 받는다
+// 목록 조회 응답 한 건에서 얻는 ordinances 엔티티 값. 최신공포본인지는 응답에 없어 저장할 때 정한다
+export type OrdinanceVersion = Omit<
+  Ordinance,
+  'id' | 'isLatestPromulgated' | 'contentFetchedAt' | 'createdAt' | 'updatedAt'
+>
+
+// 목록 조회 응답 한 건을 ordinances 엔티티 값으로 바꾼다. 응답의 id는 결과 순번이라 버린다
 export const toOrdinanceEntity = (
   item: OrdinanceSearchItem,
-  status: OrdinanceStatus,
-): Omit<Ordinance, 'id' | 'contentFetchedAt' | 'createdAt' | 'updatedAt'> => ({
+): OrdinanceVersion => ({
   ordinanceId: item.자치법규ID,
   ordinanceSerialNo: item.자치법규일련번호,
-  status,
   name: item.자치법규명,
   fieldName: emptyToNull(item.자치법규분야명),
   kindName: item.자치법규종류,
@@ -240,6 +247,30 @@ export const toOrdinanceEntity = (
   effectiveDate: toDate(item.시행일자),
   detailPath: toDetailPath(item.자치법규상세링크),
 })
+
+// 저장할 버전마다 최신공포본인지 적는다. latest는 최신공포본 조회 결과, others는 그 밖의 버전이다.
+// 참조데이터구분은 뜻이 안내 문서에 없어 쓰지 않는다. latest에 같은 자치법규가 둘 이상이면 가장 늦게 공포된 하나만 고른다
+export const markLatestPromulgated = (
+  latest: readonly OrdinanceVersion[],
+  others: readonly OrdinanceVersion[],
+): (OrdinanceVersion & Pick<Ordinance, 'isLatestPromulgated'>)[] => {
+  const newest = uniqBy(
+    orderBy(
+      latest,
+      ['promulgationDate', (version) => Number(version.ordinanceSerialNo)],
+      ['desc', 'desc'],
+    ),
+    'ordinanceId',
+  )
+  const newestSerialNos = new Set(
+    newest.map(({ordinanceSerialNo}) => ordinanceSerialNo),
+  )
+  // PostgreSQL은 한 번의 upsert에 같은 키가 두 번 들어 있으면 실패하므로 중복을 뺀다
+  return uniqBy([...latest, ...others], 'ordinanceSerialNo').map((version) => ({
+    ...version,
+    isLatestPromulgated: newestSerialNos.has(version.ordinanceSerialNo),
+  }))
+}
 
 // 응답 한 건을 검색 결과로 바꾼다. 상세링크에는 인증키(OC)가 들어 있어 싣지 않는다
 export const toOrdinanceSummary = (

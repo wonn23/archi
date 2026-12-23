@@ -299,7 +299,7 @@ export class HeightRegulationsService {
           this.ordinanceService.search({
             keyword: `${localName(jurisdiction)} 건축`,
             searchScope: 'LAW_NAME',
-            status: '현행',
+            versionScope: '최신공포본',
             sort: 'lasc',
             currentPage: 1,
             pageSize: 100,

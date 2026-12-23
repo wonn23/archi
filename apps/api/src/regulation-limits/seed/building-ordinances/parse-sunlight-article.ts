@@ -56,8 +56,8 @@ export const localName = (jurisdiction: string) =>
   jurisdiction.split(' ').at(-1) ?? jurisdiction
 
 /**
- * 연혁 목록에서 기준일(YYYYMMDD)에 시행 중인 버전을 고른다. 법제처 '현행' 목록은
- * 공포만 되고 아직 시행하지 않은 버전을 주기도 한다(예: 2027-01-01 시행 영덕군 건축 조례).
+ * 전체버전 목록에서 기준일(YYYYMMDD)에 시행 중인 버전을 고른다. 최신공포본은
+ * 공포만 되고 아직 시행하지 않은 버전일 수 있다(예: 2027-01-01 시행 영덕군 건축 조례).
  */
 export const pickInForceVersion = (
   item: OrdinanceSearchItem,
