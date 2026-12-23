@@ -87,6 +87,7 @@ import 경상북도울진군 from './경상북도-울진군'
 import 경상북도의성군 from './경상북도-의성군'
 import 경상북도청도군 from './경상북도-청도군'
 import 경상북도청송군 from './경상북도-청송군'
+import 경상북도칠곡군 from './경상북도-칠곡군'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -176,4 +177,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...경상북도의성군,
   ...경상북도청도군,
   ...경상북도청송군,
+  ...경상북도칠곡군,
 ]
