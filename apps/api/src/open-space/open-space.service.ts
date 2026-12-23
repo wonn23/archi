@@ -33,7 +33,7 @@ export class OpenSpaceService {
 
   /** 브이월드로 대지의 법정동·용도지역·면적을 읽고, 규칙 테이블로 공개공지 설치 대상인지와 최소 면적을 판정한다. */
   async getOpenSpaceReview(query: OpenSpaceReviewQuery): Promise<ReviewItem> {
-    const {pnu, buildingUse, grossFloorArea, siteArea} = query
+    const {pnu, buildingUse, grossFloorArea, groundFloors, siteArea} = query
     const referenceDate = query.referenceDate ?? seoulToday()
     const [plans, characteristic, register, geometry] = await Promise.all([
       this.vworldService.getLandUsePlans({pnu}),
@@ -74,6 +74,7 @@ export class OpenSpaceService {
         inDistrictPlanArea: isInDistrictPlanArea(plans),
         buildingUse,
         grossFloorArea,
+        groundFloors: groundFloors ? Number(groundFloors) : null,
         siteArea: this.toSiteArea(siteArea, siteAreaSqm),
         referenceDate,
       },

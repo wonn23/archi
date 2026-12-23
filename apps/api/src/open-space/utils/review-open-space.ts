@@ -14,7 +14,12 @@ import {
   sqm,
   toSource,
 } from './describe-rule'
-import {matchUse, targetNotes, type UseMatch} from './match-use'
+import {
+  matchUse,
+  smallestFloorArea,
+  targetNotes,
+  type UseMatch,
+} from './match-use'
 import {minimumArea, ratioPercent, type MinimumArea} from './minimum-area'
 import type {OpenSpaceRuleData} from './rules'
 import {selectRules, type SelectedRules} from './select-rules'
@@ -37,6 +42,8 @@ export interface OpenSpaceInput {
   buildingUse: string
   /** 주차장 면적을 포함한 연면적(㎡) */
   grossFloorArea: string
+  /** 지상 층수. 모르면 null */
+  groundFloors: number | null
   /** 모르면 null */
   siteArea: {sqm: string; from: '입력' | '토지대장'} | null
   referenceDate: string
@@ -96,9 +103,7 @@ const checkFloorArea = (
 ): Check => {
   if (match === null || match.kind === '대상아님') return {verdict: '충족'}
   const {grossFloorArea} = input
-  const threshold = Decimal.min(
-    ...match.targets.map(({minFloorAreaSqm}) => minFloorAreaSqm),
-  ).toFixed()
+  const threshold = smallestFloorArea(match.targets)
   if (new Decimal(grossFloorArea).gte(threshold)) return {verdict: '충족'}
   const below = `연면적 ${sqm(grossFloorArea)}가 설치 대상 규모인 ${sqm(threshold)}에 못 미칩니다.`
   // 조례는 시행령보다 작은 규모를 대상으로 더할 수 있어, 조례를 모르면 대상이 아니라고 하지 않는다.
@@ -179,23 +184,34 @@ const targetCase = (
 
 const useJudgment = (
   match: UseMatch,
-  buildingUse: string,
-  minimum: MinimumArea | null,
+  ordinance: OpenSpaceRuleData | null,
+  input: OpenSpaceInput,
 ): ReviewJudgment[] => {
   if (match.kind !== '일부대상') return []
-  const names = match.uses.join(', ')
+  const {buildingUse, grossFloorArea} = input
+  const options = match.options.filter(({targets}) =>
+    new Decimal(grossFloorArea).gte(smallestFloorArea(targets)),
+  )
+  const names = options.map(({label}) => label).join(', ')
+  const isUseOnly = options.every(({kind}) => kind === '세부용도')
+  const needsFloors = options.some(({targets}) =>
+    targets.some(({condition}) => typeof condition?.minFloors === 'number'),
+  )
   return [
     {
-      question: `조례의 대상 용도(${names})인지`,
+      question: `조례의 대상 ${isUseOnly ? '용도' : '건축물'}(${names})인지`,
       cases: [
-        {label: names, ...targetCase(minimum)},
+        ...options.map(({label, uses}) => ({
+          label,
+          ...targetCase(computeArea(ordinance, uses, input).minimum),
+        })),
         {
           label: `그 밖의 ${buildingUse}`,
           applicability: '해당없음',
-          result: '설치 대상 용도가 아닙니다.',
+          result: `설치 대상 ${isUseOnly ? '용도가' : '건축물이'} 아닙니다.`,
         },
       ],
-      reference: `조례는 ${buildingUse} 가운데 ${names}만 대상으로 정합니다.`,
+      reference: `조례는 ${buildingUse} 가운데 ${names}만 대상으로 정합니다.${needsFloors ? ' 지상 층수를 입력하면 층수 조건을 가립니다.' : ''}`,
     },
   ]
 }
@@ -310,7 +326,14 @@ export const reviewOpenSpace = (
   input: OpenSpaceInput,
   allRules: OpenSpaceRuleData[],
 ): ReviewItem => {
-  const {address, buildingUse, grossFloorArea, zones, referenceDate} = input
+  const {
+    address,
+    buildingUse,
+    grossFloorArea,
+    groundFloors,
+    zones,
+    referenceDate,
+  } = input
   const selected = selectRules(allRules, address, referenceDate)
   const {act, decree, ordinance, missingOrdinance} = selected
   const path = classifyUse(buildingUse, grossFloorArea)
@@ -319,6 +342,7 @@ export const reviewOpenSpace = (
     matchUse(
       path,
       [ordinance, decree].filter((rule) => rule !== null),
+      groundFloors,
     )
   const checks = {
     use: checkUse(match, selected, input),
@@ -327,8 +351,13 @@ export const reviewOpenSpace = (
   }
   const list = Object.values(checks)
   const excluded = list.some(({verdict}) => verdict === '불충족')
-  // 일부 세부 용도만 대상이면 그 세부 용도의 비율로 계산한다.
-  const uses = match?.kind === '일부대상' ? match.uses : (path ?? [])
+  // 일부만 대상이면 대상인 경우의 비율로 계산한다.
+  const uses =
+    match?.kind === '일부대상'
+      ? match.options[0]!.uses
+      : match?.kind === '대상'
+        ? match.uses
+        : []
   const isCandidate = match !== null && match.kind !== '대상아님'
   const {minimum, reason: areaReason} =
     isCandidate && !excluded
@@ -362,7 +391,7 @@ export const reviewOpenSpace = (
       excluded || !match
         ? []
         : [
-            ...useJudgment(match, buildingUse, minimum),
+            ...useJudgment(match, ordinance, input),
             ...(checks.zones.verdict === '갈림' && isCandidate
               ? [zoneJudgment(zones, minimum)]
               : []),

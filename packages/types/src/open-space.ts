@@ -5,6 +5,8 @@ export interface OpenSpaceReviewQuery {
   buildingUse: string
   /** 연면적(㎡). 주차장 면적을 포함한다 */
   grossFloorArea: string
+  /** 지상 층수. 조례가 층수로 대상을 정한 경우(예: 16층 이상)를 가릴 때 쓴다 */
+  groundFloors?: string
   /** 대지면적(㎡). 없으면 토지대장 면적 */
   siteArea?: string
   /** 법규 기준일(YYYY-MM-DD). 없으면 오늘(한국 시간) */

@@ -76,6 +76,7 @@ const input = (overrides: Partial<OpenSpaceInput> = {}): OpenSpaceInput => ({
   inDistrictPlanArea: false,
   buildingUse: '업무시설',
   grossFloorArea: '10000',
+  groundFloors: null,
   siteArea: {sqm: '1000', from: '입력'},
   referenceDate: '2026-12-24',
   ...overrides,
@@ -311,5 +312,98 @@ describe('대지면적과 지구단위계획', () => {
     expect(review({inDistrictPlanArea: true}).districtPlan?.message).toContain(
       '지구단위계획',
     )
+  })
+})
+
+describe('용도별 면적구간과 층수 조건', () => {
+  const USE_BANDS: OpenSpaceRatio = {
+    kind: '용도별면적구간',
+    items: [
+      {
+        uses: ['업무시설', '판매시설'],
+        bands: [
+          {fromSqm: '0', percent: '6'},
+          {fromSqm: '10000', percent: '8'},
+        ],
+      },
+      {uses: ['숙박시설'], bands: [{fromSqm: '0', percent: '5'}]},
+    ],
+  }
+  const HIGH_RISE = '16층 이상인 건축물'
+  const highRise = target([], {
+    excludedUses: ['공동주택'],
+    condition: {label: HIGH_RISE, minFloors: 16},
+  })
+  const withHighRise = ordinance({
+    targets: [highRise],
+    ratio: {
+      kind: '용도별',
+      items: [
+        {use: '업무시설', percent: '5'},
+        {use: HIGH_RISE, percent: '10'},
+      ],
+    },
+  })
+
+  it.each([
+    ['업무시설', '9999.99', '60㎡ 이상'],
+    ['업무시설', '10000', '80㎡ 이상'],
+    ['숙박시설', '40000', '50㎡ 이상'],
+  ])('%s %s㎡는 용도와 규모에 맞는 비율이다', (buildingUse, area, expected) => {
+    const rule = ordinance({ratio: USE_BANDS})
+    const result = review({buildingUse, grossFloorArea: area}, rule)
+    expect(result).toMatchObject({applicability: '해당', headline: expected})
+    expect(result.legalBasis[0]!.summary).toContain(
+      '면적(업무시설, 판매시설): 대지면적의 10,000㎡ 미만 6%, 10,000㎡ 이상 8% 이상',
+    )
+  })
+
+  it('비율을 정한 상한 면적부터는 비율을 짐작하지 않는다', () => {
+    const rule = ordinance({ratio: {...BANDS, untilSqm: '50000'}})
+    expect(review({grossFloorArea: '49999'}, rule).applicability).toBe('해당')
+    expect(review({grossFloorArea: '50000'}, rule)).toMatchObject({
+      applicability: '확인필요',
+      headline: null,
+    })
+  })
+
+  it('층수를 알면 층수 조건을 가리고, 용도 비율과 함께 맞으면 큰 비율을 쓴다', () => {
+    const factory = {buildingUse: '공장'}
+    expect(
+      review({...factory, groundFloors: 15}, withHighRise).applicability,
+    ).toBe('해당없음')
+    expect(review({...factory, groundFloors: 16}, withHighRise).headline).toBe(
+      '100㎡ 이상',
+    )
+    expect(review({groundFloors: 16}, withHighRise).headline).toBe('100㎡ 이상')
+    expect(review({groundFloors: 5}, withHighRise).headline).toBe('50㎡ 이상')
+    expect(
+      review({buildingUse: '아파트', groundFloors: 20}, withHighRise)
+        .applicability,
+    ).toBe('해당없음')
+  })
+
+  it('층수를 모르면 경우별 결과를 보여 준다', () => {
+    const result = review({buildingUse: '공장'}, withHighRise)
+    expect(result.applicability).toBe('직접판단')
+    expect(result.judgments[0]!.cases).toMatchObject([
+      {label: HIGH_RISE, applicability: '해당'},
+      {label: '그 밖의 공장', applicability: '해당없음'},
+    ])
+  })
+})
+
+describe('조례를 모으지 못한 곳', () => {
+  it('통합특별시의 시·군은 자기 조례가 없으면 통합특별시 조례로 정하지 않는다', () => {
+    const rule = ordinance({jurisdiction: '가나통합특별시'})
+    const of = (address: string) => review({address}, rule).applicability
+    expect(of('가나통합특별시 다구 라동')).toBe('해당')
+    expect(of('가나통합특별시 다군 라읍')).toBe('확인필요')
+  })
+
+  it('미수집으로 기록한 지자체는 그 사유와 함께 확인필요로 둔다', () => {
+    const result = review({address: '제주특별자치도 제주시 이도이동'}, null)
+    expect(result.applicability).toBe('확인필요')
+    expect(result.reasons[0]).toContain('제주특별자치도의 건축조례는')
   })
 })

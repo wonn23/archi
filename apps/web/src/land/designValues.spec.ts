@@ -47,12 +47,14 @@ describe('toOpenSpaceQuery', () => {
         landUseNm: '업무시설',
         grossFloorArea: 5500,
         parkingFloorArea: 1000,
+        groundFloors: 5,
         siteArea: 5859.6,
       }),
     ).toEqual({
       pnu: PNU,
       buildingUse: '업무시설',
       grossFloorArea: '5500',
+      groundFloors: '5',
       siteArea: '5859.6',
     })
   })

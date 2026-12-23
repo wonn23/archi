@@ -8,11 +8,6 @@ import {
 import type {OpenSpaceRatio} from '@/open-space/utils/rules'
 import {OPEN_SPACE_RULE_SEEDS} from './open-space-rules'
 
-const RULES = OPEN_SPACE_RULE_SEEDS.map((rule) => ({
-  ...rule,
-  verificationStatus: '원문대조' as const,
-}))
-
 const percents = (ratio: OpenSpaceRatio): string[] => {
   switch (ratio.kind) {
     case '단일':
@@ -21,7 +16,17 @@ const percents = (ratio: OpenSpaceRatio): string[] => {
       return ratio.bands.map(({percent}) => percent)
     case '용도별':
       return ratio.items.map(({percent}) => percent)
+    case '용도별면적구간':
+      return ratio.items.flatMap(({bands}) => bands.map(({percent}) => percent))
   }
+}
+
+/** 비율에 적은 용도와 대상 조건의 이름 */
+const ratioUses = (ratio: OpenSpaceRatio | null): string[] => {
+  if (ratio?.kind === '용도별') return ratio.items.map(({use}) => use)
+  return ratio?.kind === '용도별면적구간'
+    ? ratio.items.flatMap(({uses}) => uses)
+    : []
 }
 
 const headline = (
@@ -37,10 +42,11 @@ const headline = (
     inDistrictPlanArea: false,
     buildingUse,
     grossFloorArea,
+    groundFloors: null,
     siteArea: {sqm: siteArea, from: '입력'},
     referenceDate: '2026-12-24',
   }
-  return reviewOpenSpace(input, RULES).headline
+  return reviewOpenSpace(input, OPEN_SPACE_RULE_SEEDS).headline
 }
 
 describe('공개공지 시드', () => {
@@ -66,12 +72,19 @@ describe('공개공지 시드', () => {
           ...target.uses,
           ...target.excludedUses,
         ]),
-        ...(ratio?.kind === '용도별' ? ratio.items.map(({use}) => use) : []),
+        ...ratioUses(ratio),
       ]
-      expect(uses.filter((use) => !isKnownUse(use))).toEqual([])
+      const conditions = targets.flatMap(({condition}) =>
+        condition ? [condition.label] : [],
+      )
+      expect(
+        uses.filter((use) => !isKnownUse(use) && !conditions.includes(use)),
+      ).toEqual([])
       for (const percent of ratio ? percents(ratio) : []) {
         expect(sourceText).toMatch(
-          new RegExp(`100분의 ${percent}(?!\\d)|(?<!\\d)${percent}퍼센트`),
+          new RegExp(
+            `100분의 ?${percent}(?!\\d)|(?<!\\d)${percent} ?(?:퍼 ?센트|%)`,
+          ),
         )
       }
       if (relaxation) expect(sourceText).toContain(relaxation.text)

@@ -4,6 +4,7 @@ import {
   NATIONAL_JURISDICTION,
   USABLE_STATUSES,
 } from '@/regulation-limits/utils/rules'
+import {UNCOLLECTED_OPEN_SPACE_ORDINANCES} from '@/open-space/seed/ordinances/uncollected'
 import type {OpenSpaceRuleData} from './rules'
 
 export interface SelectedRules {
@@ -19,8 +20,12 @@ const isUsable = (rule: OpenSpaceRuleData, date: string): boolean =>
   rule.effectiveFrom <= date &&
   (rule.effectiveTo === null || date <= rule.effectiveTo)
 
-/** 광역시 안의 군은 건축 조례를 따로 두는 곳이 있어, 군의 조례를 모으지 못했으면 광역시 조례로 정하지 않는다. */
-const COUNTY_IN_METROPOLIS = /^(\S+광역시) (\S+군)(?= |$)/
+/**
+ * 광역시 안의 군과 통합특별시 안의 시·군은 건축조례를 따로 두므로, 그 조례를 모으지 못했으면(기준일에 시행 중인 조례가 없을 때 포함)
+ * 상위 지자체의 조례로 정하지 않는다.
+ */
+const COUNTY_IN_METROPOLIS =
+  /^(\S+광역시(?= \S+군(?: |$))|\S+통합특별시) (\S+[시군])(?= |$)/
 
 export const selectRules = (
   allRules: OpenSpaceRuleData[],
@@ -64,6 +69,9 @@ export const selectRules = (
     ordinance: narrowest ?? null,
     missingOrdinance: narrowest
       ? null
-      : `기준일(${referenceDate})에 시행 중인 관할 건축조례의 공개공지 기준을 수집하지 못했습니다. 대상 건축물과 최소 면적은 조례로 정하므로 조례를 확인해야 합니다(건축법 시행령 제27조의2).`,
+      : (UNCOLLECTED_OPEN_SPACE_ORDINANCES.find(({jurisdiction}) =>
+          governs(jurisdiction, address),
+        )?.reason ??
+        `기준일(${referenceDate})에 시행 중인 관할 건축조례의 공개공지 기준을 수집하지 못했습니다. 대상 건축물과 최소 면적은 조례로 정하므로 조례를 확인해야 합니다(건축법 시행령 제27조의2).`),
   }
 }

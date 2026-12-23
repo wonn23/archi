@@ -11,6 +11,7 @@ export default defineOpenSpaceRule({
   promulgationNo: '21880',
   effectiveFrom: '2026-11-12',
   effectiveTo: null,
+  verificationStatus: '원문대조',
   sourceUrl: 'https://www.law.go.kr/법령/건축법/제43조',
   targets: [],
   areaBase: '용도별바닥면적',

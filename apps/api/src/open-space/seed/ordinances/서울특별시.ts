@@ -11,6 +11,7 @@ export default defineOpenSpaceRule({
   promulgationNo: '10170',
   effectiveFrom: '2026-11-12',
   effectiveTo: null,
+  verificationStatus: '원문대조',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2171799',
   targets: [
     {

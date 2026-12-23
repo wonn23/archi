@@ -1,6 +1,7 @@
 /** 공개공지 규칙을 화면에 보일 문장으로 바꾼다. */
 import type {ReviewSource} from '@archi/types'
 import type {
+  OpenSpaceBand,
   OpenSpaceInstallation,
   OpenSpaceLandscaping,
   OpenSpaceRatio,
@@ -19,11 +20,27 @@ export const sqm = (value: string): string => `${withCommas(value)}㎡`
 
 const describeTargets = ({targets, areaBase}: OpenSpaceRuleData): string[] => {
   const base = areaBase === '연면적합계' ? '연면적 합계' : '바닥면적 합계'
-  return targets.flatMap(({uses, minFloorAreaSqm, note}) => [
-    `대상: ${uses.join(', ')}(${base} ${sqm(minFloorAreaSqm)} 이상)`,
-    ...(note === null ? [] : [note]),
-  ])
+  return targets.flatMap(({uses, minFloorAreaSqm, note, condition}) => {
+    const names = condition ? [condition.label] : uses
+    const size =
+      minFloorAreaSqm === '0' ? '' : `(${base} ${sqm(minFloorAreaSqm)} 이상)`
+    return [
+      `대상: ${names.join(', ')}${size}`,
+      ...(note === null ? [] : [note]),
+    ]
+  })
 }
+
+const describeBand = (
+  {fromSqm}: OpenSpaceBand,
+  until: string | undefined,
+): string =>
+  [
+    fromSqm === '0' ? null : `${sqm(fromSqm)} 이상`,
+    until === undefined ? null : `${sqm(until)} 미만`,
+  ]
+    .filter((text) => text !== null)
+    .join(' ')
 
 const describeRatio = (ratio: OpenSpaceRatio | null): string[] => {
   if (ratio === null) return []
@@ -31,17 +48,22 @@ const describeRatio = (ratio: OpenSpaceRatio | null): string[] => {
     case '단일':
       return [`면적: 대지면적의 ${ratio.percent}% 이상`]
     case '면적구간':
-      return ratio.bands.map(({fromSqm, percent}, index) => {
-        const next = ratio.bands[index + 1]
-        const range = next
-          ? `${sqm(fromSqm)} 이상 ${sqm(next.fromSqm)} 미만`
-          : `${sqm(fromSqm)} 이상`
-        return `면적(${range}): 대지면적의 ${percent}% 이상`
+      return ratio.bands.map((band, index) => {
+        const until = ratio.bands[index + 1]?.fromSqm ?? ratio.untilSqm
+        return `면적(${describeBand(band, until)}): 대지면적의 ${band.percent}% 이상`
       })
     case '용도별':
       return [
         `면적: 대지면적의 ${ratio.items.map(({use, percent}) => `${use} ${percent}%`).join(', ')} 이상`,
       ]
+    case '용도별면적구간':
+      return ratio.items.map(({uses, bands}) => {
+        const ranges = bands.map((band, index) => {
+          const range = describeBand(band, bands[index + 1]?.fromSqm)
+          return `${range} ${band.percent}%`
+        })
+        return `면적(${uses.join(', ')}): 대지면적의 ${ranges.join(', ')} 이상`
+      })
   }
 }
 

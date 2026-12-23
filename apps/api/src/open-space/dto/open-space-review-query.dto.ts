@@ -37,6 +37,17 @@ export class OpenSpaceReviewQueryDto implements OpenSpaceReviewQuery {
   grossFloorArea: string
 
   @ApiPropertyOptional({
+    description:
+      '지상 층수. 조례가 층수로 대상을 정한 경우(예: 16층 이상)를 가릴 때 쓴다',
+    example: '5',
+  })
+  @IsOptional()
+  @Matches(/^[1-9]\d{0,2}$/, {
+    message: '지상 층수는 1 이상 999 이하의 정수여야 합니다',
+  })
+  groundFloors?: string
+
+  @ApiPropertyOptional({
     description: '대지면적(㎡). 없으면 토지대장 면적을 쓴다',
     example: '5859.6',
   })

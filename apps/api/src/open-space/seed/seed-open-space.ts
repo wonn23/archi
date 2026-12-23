@@ -43,7 +43,6 @@ const seed = async () => {
     .values(
       OPEN_SPACE_RULE_SEEDS.map((rule) => ({
         ...rule,
-        verificationStatus: '원문대조' as const,
         extractedBy: 'AI',
       })),
     )

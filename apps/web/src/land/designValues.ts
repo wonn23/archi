@@ -66,7 +66,7 @@ export const toOpenSpaceQuery = (
   pnu: string | null,
   values: DesignValues,
 ): OpenSpaceReviewQuery | null => {
-  const {landUseNm, grossFloorArea, siteArea} = values
+  const {landUseNm, grossFloorArea, groundFloors, siteArea} = values
   if (!pnu || !grossFloorArea || openSpaceMissing(values).length > 0) {
     return null
   }
@@ -75,6 +75,7 @@ export const toOpenSpaceQuery = (
     buildingUse: landUseNm,
     // api는 소수점 넷째 자리까지 받는다.
     grossFloorArea: String(round(grossFloorArea, 4)),
+    ...(groundFloors ? {groundFloors: String(groundFloors)} : {}),
     ...(siteArea ? {siteArea: String(round(siteArea, 4))} : {}),
   }
 }

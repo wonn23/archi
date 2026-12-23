@@ -11,6 +11,7 @@ export default defineOpenSpaceRule({
   promulgationNo: '36817',
   effectiveFrom: '2026-11-12',
   effectiveTo: null,
+  verificationStatus: '원문대조',
   sourceUrl: 'https://www.law.go.kr/법령/건축법%20시행령/제27조의2',
   targets: [
     {

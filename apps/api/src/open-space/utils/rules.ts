@@ -4,9 +4,16 @@ import type {
   ReviewAuthorityLevel,
 } from '@archi/types'
 
+/** 용도만으로 가릴 수 없는 대상 조건(예: 16층 이상인 건축물) */
+export interface OpenSpaceCondition {
+  label: string
+  /** 지상 층수로 가릴 수 있으면 그 층수. 없으면 null */
+  minFloors: number | null
+}
+
 /** 설치 대상 용도와 최소 바닥면적 */
 export interface OpenSpaceTarget {
-  /** 건축법 시행령 별표 1의 이름 */
+  /** 건축법 시행령 별표 1의 이름. condition이 있을 때만 비울 수 있고, 비우면 모든 용도다 */
   uses: string[]
   /** uses 가운데 대상에서 빼는 용도 */
   excludedUses: string[]
@@ -14,6 +21,8 @@ export interface OpenSpaceTarget {
   minFloorAreaSqm: string
   /** 입력한 용도만으로 가릴 수 없어 화면에 안내할 조건(예: 여객용만 해당). 없으면 null */
   note: string | null
+  /** 이 조건도 맞아야 대상이다 */
+  condition?: OpenSpaceCondition
 }
 
 /**
@@ -22,12 +31,25 @@ export interface OpenSpaceTarget {
  */
 export type OpenSpaceAreaBase = '용도별바닥면적' | '연면적합계'
 
-/** 대지면적에 대한 공개공지등 면적의 비율(%) */
+/** fromSqm 이상부터 다음 구간 전까지의 비율. 하한이 없는 첫 구간은 '0'이다 */
+export interface OpenSpaceBand {
+  fromSqm: string
+  percent: string
+}
+
+/**
+ * 대지면적에 대한 공개공지등 면적의 비율(%).
+ * 용도 자리에는 대상 조건의 이름(예: '16층 이상인 건축물')도 올 수 있다.
+ */
 export type OpenSpaceRatio =
   | {kind: '단일'; percent: string}
-  /** fromSqm 이상부터 다음 구간 전까지. 작은 순 */
-  | {kind: '면적구간'; bands: Array<{fromSqm: string; percent: string}>}
+  /** 작은 구간 순. untilSqm이 있으면 그 면적부터는 조례가 비율을 정하지 않은 것이다 */
+  | {kind: '면적구간'; bands: OpenSpaceBand[]; untilSqm?: string}
   | {kind: '용도별'; items: Array<{use: string; percent: string}>}
+  | {
+      kind: '용도별면적구간'
+      items: Array<{uses: string[]; bands: OpenSpaceBand[]}>
+    }
 
 /** 설치 기준. 조례에 없는 값은 null */
 export interface OpenSpaceInstallation {
