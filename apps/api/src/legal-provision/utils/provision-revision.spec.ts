@@ -57,6 +57,36 @@ describe('compareProvisions', () => {
     expect(changes.map(({article}) => article)).toEqual([PARAGRAPH.path])
   })
 
+  it('호가 같아도 하위 목이 바뀌거나 새로 생기면 변경됨이다', () => {
+    const current = new Map(LINKED.map((item) => [item.path, item]))
+    const item = provision(`${ITEM.path}가목`, '가. 공동주택 : 50퍼센트 이하')
+    const revised = provision(item.path, '가. 공동주택 : 40퍼센트 이하')
+    const compareItems = (
+      linked: ComparableProvision[],
+      next: ComparableProvision[],
+    ) => compareProvisions([...LINKED], current, {linked, current: next})
+    expect(compareItems([item], [item]).result).toBe('변경없음')
+    expect(compareItems([item], [revised])).toEqual({
+      result: '변경됨',
+      changes: [
+        {
+          article: item.path,
+          previousText: item.text,
+          currentText: revised.text,
+        },
+      ],
+    })
+    expect(compareItems([], [item])).toEqual({
+      result: '변경됨',
+      changes: [
+        {article: item.path, previousText: null, currentText: item.text},
+      ],
+    })
+    expect(compareItems([item], []).changes).toEqual([
+      {article: item.path, previousText: item.text, currentText: null},
+    ])
+  })
+
   it('조문이 없거나 삭제됐으면 삭제됨이다', () => {
     expect(compare(PARAGRAPH, ARTICLE)).toMatchObject({
       result: '삭제됨',

@@ -2,6 +2,7 @@ import {Law} from '@/law/entities/laws.entity'
 import {LawService} from '@/law/law.service'
 import {toLawBody} from '@/law/utils/law-document'
 import {LegalProvision} from '@/legal-provision/entities/legal-provision.entity'
+import {toContentHash} from '@/legal-provision/utils/content-hash'
 import {LEGAL_PROVISION_LAWS} from '@/legal-provision/utils/legal-provision-laws'
 import {
   type Provision,
@@ -16,7 +17,7 @@ import {LawNotFoundError} from '@/common/errors/law.error'
 import {Injectable, Logger} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
 import {chunk, uniq} from 'lodash'
-import {In, IsNull, Repository} from 'typeorm'
+import {In, IsNull, MoreThan, Repository} from 'typeorm'
 
 /** 본문을 저장한 버전 하나. */
 export interface SavedVersion {
@@ -47,6 +48,8 @@ const INSERT_ORDER: ProvisionKind[][] = [['조', '별표'], ['항'], ['호'], ['
 
 // PostgreSQL은 쿼리 하나에 파라미터를 65,535개까지만 받는다
 const INSERT_CHUNK_SIZE = 1000
+
+const REHASH_CHUNK_SIZE = 5000
 
 const toReason = (error: unknown): string =>
   error instanceof Error ? error.name : '알 수 없는 오류'
@@ -104,6 +107,46 @@ export class LegalProvisionService {
       )
     }
     return result
+  }
+
+  /**
+   * 저장된 조문의 contentHash를 지금의 계산 방법으로 다시 계산해 다른 것만 고친다. 글은 바꾸지 않는다.
+   * 계산 방법을 고친 뒤 실행하지 않으면 옛 방법과 새 방법의 해시가 섞여 그대로인 조문이 바뀐 것으로 보인다.
+   */
+  async rehash(): Promise<{checkedCount: number; changedCount: number}> {
+    const {manager} = this.laws
+    return manager.transaction(async (transaction) => {
+      const provisions = transaction.getRepository(LegalProvision)
+      let [checkedCount, changedCount, lastId] = [0, 0, '0']
+      for (;;) {
+        const rows = await provisions.find({
+          select: {id: true, text: true, contentHash: true},
+          where: {id: MoreThan(lastId)},
+          order: {id: 'ASC'},
+          take: REHASH_CHUNK_SIZE,
+        })
+        if (rows.length === 0) return {checkedCount, changedCount}
+        const changed = rows
+          .map(({id, text, contentHash}) => ({
+            id,
+            contentHash,
+            next: toContentHash(text),
+          }))
+          .filter(({contentHash, next}) => contentHash !== next)
+        if (changed.length > 0) {
+          await transaction.query(
+            `UPDATE "legal_provision" AS provision
+             SET "contentHash" = item."contentHash"
+             FROM unnest($1::bigint[], $2::text[]) AS item("id", "contentHash")
+             WHERE provision."id" = item."id"`,
+            [changed.map(({id}) => id), changed.map(({next}) => next)],
+          )
+        }
+        checkedCount += rows.length
+        changedCount += changed.length
+        lastId = rows.at(-1)!.id
+      }
+    })
   }
 
   // 법령의 현행과 시행예정 버전을 모두 저장한다. 이미 있던 버전은 null로 알린다

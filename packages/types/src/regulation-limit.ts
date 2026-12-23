@@ -33,8 +33,8 @@ export type ProvisionRevisionResult =
 
 /** 바뀐 조문 하나의 옛 글과 새 글. */
 export interface ProvisionChange {
-  article: string // 조·항·호
-  previousText: string // 규칙이 확인한 버전의 글
+  article: string // 조·항·호·목
+  previousText: string | null // 규칙이 확인한 버전의 글. 그 버전에 없던 목이면 null
   currentText: string | null // 시행 중인 버전의 글. 그 버전에 없으면 null
 }
 
@@ -45,7 +45,7 @@ export interface ProvisionRevision {
   effectiveFrom: string | null
   /** 그 버전의 원문 주소. 연결안됨이면 null */
   sourceUrl: string | null
-  /** 바뀐 조문. 근거 조문이 그대로여도 상위 항·조가 바뀌면 그것이 들어간다 */
+  /** 바뀐 조문. 근거 조문이 그대로여도 상위 항·조나 하위 목이 바뀌면 그것이 들어간다 */
   changes: ProvisionChange[]
 }
 

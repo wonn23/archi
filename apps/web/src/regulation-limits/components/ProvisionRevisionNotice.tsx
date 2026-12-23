@@ -22,7 +22,9 @@ const ProvisionRevisionNotice: FunctionComponent<
             <div className='font-semibold'>
               옛 조문 {article} ({previousEffectiveFrom} 시행)
             </div>
-            <div className='whitespace-pre-wrap'>{previousText}</div>
+            <div className='whitespace-pre-wrap'>
+              {previousText ?? '이 시행본에는 없던 조문입니다'}
+            </div>
           </div>
           <div>
             <div className='font-semibold'>

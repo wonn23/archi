@@ -12,6 +12,7 @@ import type {
   ZoningSliver,
 } from '@archi/types'
 import Decimal from 'decimal.js'
+import {uniq} from 'lodash'
 import {
   applicableRules,
   type RegulationLimitRuleData,
@@ -114,11 +115,14 @@ const revisionReason = (rule: RegulationLimitRuleData): string | null => {
   if (result === '삭제됨') {
     return `${source}${subjectParticle(sourceArticle)} ${effectiveFrom} 시행본에서 삭제됐거나 자리를 옮겼습니다. 새 조문을 확인해야 합니다.`
   }
-  // 근거 조문은 그대로이고 상위 항·조만 바뀌었으면 어디가 바뀌었는지 적는다
+  // 근거 조문은 그대로이고 상위 항·조나 하위 목만 바뀌었으면 어디가 바뀌었는지 적는다
   const changed = changes.map(({article}) => article)
+  const relation = uniq(
+    changed.map((path) => (path.startsWith(sourceArticle) ? '하위' : '상위')),
+  ).join('·')
   const subject = changed.includes(sourceArticle)
     ? `${source}${subjectParticle(sourceArticle)}`
-    : `${source}의 상위 조문(${changed.join(', ')})이`
+    : `${source}의 ${relation} 조문(${changed.join(', ')})이`
   return `${subject} ${effectiveFrom} 시행본에서 바뀌었습니다. 새 조문을 확인해야 합니다.`
 }
 

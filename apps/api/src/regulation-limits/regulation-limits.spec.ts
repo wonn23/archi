@@ -92,9 +92,7 @@ describe('시드 규칙', () => {
           d.metric === r.metric &&
           d.zoningDistrict === r.zoningDistrict,
       )!
-    for (const r of SEED_RULES.filter(
-      (x) => x.authorityLevel === '조례',
-    )) {
+    for (const r of SEED_RULES.filter((x) => x.authorityLevel === '조례')) {
       const d = decree(r)
       expect(Number(r.maxPercent)).toBeLessThanOrEqual(Number(d.maxPercent))
       if (d.minPercent)
@@ -632,6 +630,17 @@ describe('근거 조문의 개정', () => {
     })
     expect(result.zones[0]!.reasons).toEqual([
       '김천시 도시계획 조례 제59조제4호의 상위 조문(제59조)이 2027-03-01 시행본에서 바뀌었습니다. 새 조문을 확인해야 합니다.',
+    ])
+  })
+
+  it('하위 목만 바뀌었으면 하위 조문이라고 적는다', () => {
+    const result = compute({
+      ...revised,
+      result: '변경됨',
+      changes: [change('제59조제4호가목')],
+    })
+    expect(result.zones[0]!.reasons).toEqual([
+      '김천시 도시계획 조례 제59조제4호의 하위 조문(제59조제4호가목)이 2027-03-01 시행본에서 바뀌었습니다. 새 조문을 확인해야 합니다.',
     ])
   })
 

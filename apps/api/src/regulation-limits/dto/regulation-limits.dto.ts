@@ -37,14 +37,16 @@ const REVISION_RESULTS: ProvisionRevisionResult[] = [
 
 /** 바뀐 조문 하나의 옛 글과 새 글. */
 export class ProvisionChangeDto implements ProvisionChange {
-  @ApiProperty({description: '조·항·호', example: '제59조제4호'})
+  @ApiProperty({description: '조·항·호·목', example: '제59조제4호'})
   article: string
 
   @ApiProperty({
-    description: '규칙이 확인한 버전의 글',
+    description: '규칙이 확인한 버전의 글. 그 버전에 없던 목이면 null',
     example: '4. 제2종일반주거지역 : 60퍼센트 이하',
+    nullable: true,
+    type: String,
   })
-  previousText: string
+  previousText: string | null
 
   @ApiProperty({
     description: '기준일에 시행 중인 버전의 글. 그 버전에 없으면 null',
@@ -83,7 +85,7 @@ export class ProvisionRevisionDto implements ProvisionRevision {
 
   @ApiProperty({
     description:
-      '바뀐 조문의 옛 글과 새 글. 근거 조문이 그대로여도 상위 항·조가 바뀌면 그것이 들어간다',
+      '바뀐 조문의 옛 글과 새 글. 근거 조문이 그대로여도 상위 항·조나 하위 목이 바뀌면 그것이 들어간다',
     type: [ProvisionChangeDto],
   })
   changes: ProvisionChangeDto[]

@@ -13,6 +13,7 @@
     "seed:parking-requirements": "nest build && node dist/parking-requirements/seed/seed-parking-requirements.js",
     "seed:open-space": "nest build && node dist/open-space/seed/seed-open-space.js",
     "sync:legal-provisions": "nest build && node dist/legal-provision/sync-legal-provisions.js",
+    "rehash:legal-provisions": "nest build && node dist/legal-provision/rehash-legal-provisions.js",
     "link:regulation-limits": "nest build && node dist/regulation-limits/link-regulation-limits.js",
     "typeorm": "typeorm -d dist/database/typeorm-cli.config.js",
     "migration:create": "typeorm migration:create ./src/database/migrations/${NAME}",

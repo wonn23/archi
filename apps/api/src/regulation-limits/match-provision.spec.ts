@@ -14,7 +14,7 @@ const source = (
 ): ProvisionSource => ({
   effectiveDate: '2026-02-26',
   hasContent: true,
-  provisions: new Map([[path, {id: '7', text}]]),
+  provisions: new Map([[path, {id: '7', text, fullText: text}]]),
   ...overrides,
 })
 
@@ -44,6 +44,23 @@ describe('matchProvision', () => {
     expect(
       reasonOf(source(sourceArticle, '4. 제2종일반주거지역 : 200퍼센트 이하')),
     ).toBe('원문 다름')
+  })
+
+  it('시드가 하위 목의 글까지 적었으면 목까지 이은 글과 비교한다', () => {
+    const {sourceArticle} = RULE
+    const text = '7. 중심상업지역 : 1,000퍼센트 이하(다만, 각 목에 따른다)'
+    const item = '가. 공동주택 : 500퍼센트 이하'
+    const provisions = new Map([
+      [sourceArticle, {id: '7', text, fullText: `${text}\n${item}`}],
+    ])
+    const idOf = (sourceText: string) =>
+      matchProvision(
+        {...RULE, sourceText},
+        source(sourceArticle, text, {provisions}),
+      ).provisionId
+    expect(idOf(text)).toBe('7')
+    expect(idOf(`${text}${item}`)).toBe('7')
+    expect(idOf(`${text}가. 공동주택 : 600퍼센트 이하`)).toBeNull()
   })
 
   it('별표가 근거인 규칙은 별표 행에 원문이 들어 있는지로 본다', () => {

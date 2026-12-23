@@ -12,7 +12,15 @@ export interface ProvisionSource {
   effectiveDate: string
   /** 본문을 저장한 버전인지 */
   hasContent: boolean
-  provisions: ReadonlyMap<string, {id: string; text: string}>
+  provisions: ReadonlyMap<
+    string,
+    {
+      id: string
+      text: string
+      /** 하위 행(목)의 글까지 원문 순서로 이은 글 */
+      fullText: string
+    }
+  >
 }
 
 export type ProvisionMatch =
@@ -40,12 +48,12 @@ export const matchProvision = (
   const provision = provisions.get(annexPath ?? sourceArticle)
   if (!provision) return failed('조문 없음')
 
-  const {id, text} = provision
+  const {id, text, fullText} = provision
   if (annexPath && !text) return failed('별표가 파일로만 있어 원문 확인 불가')
-  const [actual, expected] = [text, sourceText].map(toComparableText) as [
-    string,
-    string,
-  ]
-  const isSame = annexPath ? actual.includes(expected) : actual === expected
+  const expected = toComparableText(sourceText)
+  // 호에 딸린 목까지 원문으로 적은 규칙은 목까지 이은 글과 비교한다
+  const isSame = annexPath
+    ? toComparableText(text).includes(expected)
+    : [text, fullText].some((actual) => toComparableText(actual) === expected)
   return isSame ? {provisionId: id, reason: null} : failed('원문 다름')
 }

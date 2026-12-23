@@ -2,6 +2,7 @@ import type {ProvisionRevision} from '@archi/types'
 import {lawSourceUrl, ordinanceSourceUrl} from '@/common/utils/law-source-url'
 import {Law} from '@/law/entities/laws.entity'
 import {LegalProvision} from '@/legal-provision/entities/legal-provision.entity'
+import {descendantsOf} from '@/legal-provision/utils/descendants'
 import {
   compareProvisions,
   versionInForce,
@@ -9,7 +10,7 @@ import {
 import {Ordinance} from '@/ordinance/entities/ordinance.entity'
 import {Injectable} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
-import {uniq} from 'lodash'
+import {groupBy, uniq} from 'lodash'
 import {In, IsNull, Not, Repository} from 'typeorm'
 
 /** 조문과 연결되지 않은 규칙의 개정 정보 */
@@ -76,15 +77,27 @@ export class ProvisionRevisionService {
       uniq(targets.flatMap(({version}) => version?.id ?? [])),
       uniq(targets.flatMap(({chain}) => chain.map(({path}) => path))),
     )
+    const currentOf = (chain: LegalProvision[], version: DocumentVersion) =>
+      current.get(version.id)?.get(chain[0]!.path)
+    const childrenByParentId = await this.findDescendants([
+      ...ids,
+      ...targets.flatMap(({chain, version}) =>
+        version ? (currentOf(chain, version)?.id ?? []) : [],
+      ),
+    ])
     return new Map(
       targets.map(({id, chain, version}) => {
         // 기준일이 저장된 모든 버전보다 앞서면 비교할 버전이 없다
         if (!version) return [id, NOT_LINKED]
         const {effectiveDate, sourceUrl} = version
+        const own = currentOf(chain, version)
         return [
           id,
           {
-            ...compareProvisions(chain, current.get(version.id) ?? new Map()),
+            ...compareProvisions(chain, current.get(version.id) ?? new Map(), {
+              linked: descendantsOf(id, childrenByParentId),
+              current: own ? descendantsOf(own.id, childrenByParentId) : [],
+            }),
             effectiveFrom: effectiveDate,
             sourceUrl,
           },
@@ -107,6 +120,27 @@ export class ProvisionRevisionService {
       )
     }
     return byId
+  }
+
+  // 조문들의 하위 행(항, 호, 목)을 모두 읽어 상위 행의 id로 묶는다
+  private async findDescendants(
+    ids: readonly string[],
+  ): Promise<Map<string, LegalProvision[]>> {
+    const byParentId = new Map<string, LegalProvision[]>()
+    let pending = uniq(ids)
+    while (pending.length > 0) {
+      const rows = await this.provisions.find({
+        where: [{parentId: In(pending)}],
+        order: {sortOrder: 'ASC'},
+      })
+      for (const [parentId, children] of Object.entries(
+        groupBy(rows, 'parentId'),
+      )) {
+        byParentId.set(parentId, children)
+      }
+      pending = rows.map(({id}) => id)
+    }
+    return byParentId
   }
 
   private chainOf(

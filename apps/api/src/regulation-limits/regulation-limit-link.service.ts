@@ -1,5 +1,6 @@
 import {Law} from '@/law/entities/laws.entity'
 import {LegalProvision} from '@/legal-provision/entities/legal-provision.entity'
+import {descendantsOf} from '@/legal-provision/utils/descendants'
 import {Ordinance} from '@/ordinance/entities/ordinance.entity'
 import type {RegulationLimitMetric} from '@archi/types'
 import {Injectable} from '@nestjs/common'
@@ -86,13 +87,23 @@ export class RegulationLimitLinkService {
   ): Promise<ProvisionSource> {
     const {effectiveDate, contentFetchedAt} = version
     const rows = await this.provisions.find({
-      select: {id: true, path: true, text: true},
+      select: {id: true, path: true, text: true, parentId: true},
       where,
+      order: {sortOrder: 'ASC'},
     })
+    const childrenByParentId = new Map(
+      Object.entries(groupBy(rows, 'parentId')),
+    )
     return {
       effectiveDate,
       hasContent: contentFetchedAt !== null,
-      provisions: new Map(rows.map(({id, path, text}) => [path, {id, text}])),
+      provisions: new Map(
+        rows.map(({id, path, text}) => {
+          const descendants = descendantsOf(id, childrenByParentId)
+          const fullText = [text, ...descendants.map((row) => row.text)]
+          return [path, {id, text, fullText: fullText.join('\n')}]
+        }),
+      ),
     }
   }
 
