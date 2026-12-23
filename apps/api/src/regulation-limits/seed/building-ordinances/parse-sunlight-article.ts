@@ -55,6 +55,27 @@ const withoutSpaces = (text: string) => text.replace(/\s/g, '')
 export const localName = (jurisdiction: string) =>
   jurisdiction.split(' ').at(-1) ?? jurisdiction
 
+/**
+ * 연혁 목록에서 기준일(YYYYMMDD)에 시행 중인 버전을 고른다. 법제처 '현행' 목록은
+ * 공포만 되고 아직 시행하지 않은 버전을 주기도 한다(예: 2027-01-01 시행 영덕군 건축 조례).
+ */
+export const pickInForceVersion = (
+  item: OrdinanceSearchItem,
+  history: readonly OrdinanceSearchItem[],
+  referenceDate: string,
+): OrdinanceSearchItem =>
+  item.시행일자 <= referenceDate
+    ? item
+    : (history
+        .filter(
+          ({자치법규명, 지자체기관명, 시행일자}) =>
+            withoutSpaces(자치법규명) === withoutSpaces(item.자치법규명) &&
+            지자체기관명 === item.지자체기관명 &&
+            시행일자 <= referenceDate,
+        )
+        .sort((a, b) => a.시행일자.localeCompare(b.시행일자))
+        .at(-1) ?? item)
+
 export type OrdinancePick =
   | {ok: true; item: OrdinanceSearchItem; note: string | null}
   | {ok: false; reason: string}

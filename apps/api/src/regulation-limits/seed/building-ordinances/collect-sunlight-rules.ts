@@ -9,6 +9,7 @@ import {config} from 'dotenv'
 import {LawConfigError, LawConnectionError} from '@/common/errors/law.error'
 import {fetchJson} from '@/common/http/fetch-json'
 import {parseOpenLawXml} from '@/common/utils/open-law-xml'
+import type {OrdinanceStatus} from '@/ordinance/dto/ordinance-search-request.dto'
 import {
   ORDINANCE_SEARCH_MAX_PAGE_SIZE,
   type OrdinanceSearchItem,
@@ -24,6 +25,7 @@ import {
   localName,
   type OrdinanceDetailBody,
   pickBuildingOrdinance,
+  pickInForceVersion,
   toSunlightRule,
 } from './parse-sunlight-article'
 import {withSunlightClauses} from './parse-sunlight-clauses'
@@ -42,7 +44,11 @@ export const toFileName = (jurisdiction: string) =>
 
 const pause = () => new Promise((done) => setTimeout(done, PAUSE_MS))
 
-const searchAll = async (keyword: string, key: string) => {
+const searchAll = async (
+  keyword: string,
+  key: string,
+  status: OrdinanceStatus = '현행',
+) => {
   const items: OrdinanceSearchItem[] = []
   for (let page = 1; ; page++) {
     await pause()
@@ -52,7 +58,7 @@ const searchAll = async (keyword: string, key: string) => {
           {
             keyword,
             searchScope: 'LAW_NAME',
-            status: '현행',
+            status,
             sort: 'lasc',
             currentPage: page,
             pageSize: ORDINANCE_SEARCH_MAX_PAGE_SIZE,
@@ -97,6 +103,18 @@ const findOrdinance = async (jurisdiction: string, key: string) => {
     : pick
 }
 
+/** 목록이 아직 시행하지 않은 버전을 주면 연혁에서 지금 시행 중인 버전을 찾는다 */
+const inForce = async (item: OrdinanceSearchItem, key: string) => {
+  const today = new Date().toISOString().slice(0, 10).replaceAll('-', '')
+  return item.시행일자 <= today
+    ? item
+    : pickInForceVersion(
+        item,
+        await searchAll(item.자치법규명, key, '연혁'),
+        today,
+      )
+}
+
 const collect = async (
   jurisdiction: string,
   key: string,
@@ -114,11 +132,12 @@ const collect = async (
       },
     }
   }
+  const item = await inForce(pick.item, key)
   await pause()
   const body = parseOpenLawXml<OrdinanceDetailBody['LawService']>(
     await fetchJson(
       toOrdinanceDetailUrl(
-        {ordinanceSerialNo: pick.item.자치법규일련번호},
+        {ordinanceSerialNo: item.자치법규일련번호},
         key,
         'XML',
       ),
