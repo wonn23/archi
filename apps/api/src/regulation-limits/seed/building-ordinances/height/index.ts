@@ -93,6 +93,7 @@ import 대구광역시 from './대구광역시'
 import 대구광역시군위군 from './대구광역시-군위군'
 import 대구광역시달성군 from './대구광역시-달성군'
 import 대전광역시 from './대전광역시'
+import 부산광역시 from './부산광역시'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -188,4 +189,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...대구광역시군위군,
   ...대구광역시달성군,
   ...대전광역시,
+  ...부산광역시,
 ]
