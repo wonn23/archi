@@ -3,16 +3,16 @@ import type {ParkingRequirement, ParkingRequirementEvidence} from '@archi/types'
 import Decimal from 'decimal.js'
 import {uniq} from 'lodash'
 import {
+  classifyUse,
+  narrowerUses,
+  type UsePath,
+} from '@/common/utils/building-uses'
+import {
   governs,
   NATIONAL_JURISDICTION,
   USABLE_STATUSES,
 } from '@/regulation-limits/utils/rules'
-import {
-  classifyUse,
-  narrowerUses,
-  neighborhoodReason,
-  type UsePath,
-} from './building-uses'
+import {neighborhoodReason} from './neighborhood-reason'
 import {appliesToRegion} from './parking-region'
 import {
   OTHER_USES,
