@@ -4,7 +4,6 @@ import {count, eumXmlBody, rows, text} from './eum'
 
 export const noticesParams = (query: EumNoticesQuery) => {
   const {areaCd, startDt, endDt, pageNo = 1} = query
-  // 매뉴얼에는 PageNo로 적혀 있지만, PageNo로 보내면 토지이음이 무시하고 늘 1쪽을 돌려준다.
   return {areaCd, startDt, endDt, pageNo: String(pageNo)}
 }
 

@@ -47,7 +47,7 @@ ARCHI의 최종 목표는 "법규를 찾아 주는 도구"가 아니라 "검토 
 
 - 지구단위계획·개별 고시 수집
 - 건폐율·용적률·높이 제한 같은 계산식을 규칙으로 두고, 건축계획이 적합한지 자동 판정
-- 판정 근거와 개정 이력을 프로젝트별로 저장(MariaDB)
+- 판정 근거와 개정 이력을 프로젝트별로 저장(MySQL)
 - 체크리스트를 넘어선 종합 설계 가이드 출력
 
 ## 기술 스택
@@ -55,7 +55,7 @@ ARCHI의 최종 목표는 "법규를 찾아 주는 도구"가 아니라 "검토 
 | 영역 | 기술 |
 | --- | --- |
 | 공통 | TypeScript, pnpm workspace + Turborepo |
-| api | NestJS(Fastify), class-validator, fejl, Swagger, fast-xml-parser, TypeORM + MariaDB, vitest |
+| api | NestJS(Fastify), class-validator, fejl, Swagger, fast-xml-parser, TypeORM + MySQL, vitest |
 | web | React, Vite, antd, tailwindcss, TanStack Query, zustand, write-excel-file |
 | 배포 | web: Vercel / api: 네이버 클라우드(Nginx + Let's Encrypt + pm2) |
 
@@ -97,7 +97,7 @@ scripts/
 처음에는 api를 Render(미국 오리건)에 배포했는데, 브이월드 API가 해외 IP의 요청을 502로 막아 토지 조회가 운영 환경에서만 실패했습니다. 국내 IP가 필요해 api를 네이버 클라우드 서버로 옮겼습니다.
 
 - Nginx가 443(HTTPS, Let's Encrypt)으로 받아 서버 안의 api로 넘기고, Vercel의 rewrites가 web의 `/api/*` 요청을 그 주소로 보냅니다. web은 api를 같은 도메인의 상대 경로로 부르므로 CORS 설정이 필요 없습니다.
-- 서버 메모리가 1GB라 빌드는 로컬에서 하고, `pnpm deploy`로 api와 운영 의존성만 묶어 rsync로 보낸 뒤 DB 마이그레이션을 실행하고 pm2로 다시 띄우는 [배포 스크립트](scripts/deploy-api.sh)를 만들었습니다. 마이그레이션이 실패하면 api를 다시 띄우지 않아 실행 중인 api는 이전 코드로 남습니다.
+- 서버 메모리가 1GB라 빌드는 로컬에서 하고, `pnpm deploy`로 api와 운영 의존성만 묶어 rsync로 보낸 뒤 DB 마이그레이션과 규칙·조례 시드를 실행하고 pm2로 다시 띄우는 [배포 스크립트](scripts/deploy-api.sh)를 만들었습니다. 마이그레이션이나 시드가 실패하면 api를 다시 띄우지 않아 실행 중인 api는 이전 코드로 남습니다.
 - 커밋하지 않은 변경이 있으면 배포를 멈춰, 운영에 올라간 코드를 언제나 커밋으로 추적할 수 있게 했습니다. 배포 뒤에는 api가 응답할 때까지 기다려 성공 여부를 확인합니다.
 
 ### 2. 외부 API의 제약을 api 안에서 흡수
@@ -158,7 +158,7 @@ api는 `apps/api/.env.development`에서 다음 값을 읽습니다. 각 키는 
 | `JUSO_GO_KR_ROAD_SEARCH_KEY` | 도로명주소 검색 API 승인키 |
 | `VWORLD_KR_KEY`, `VWORLD_KR_DOMAIN` | 브이월드 인증키와 키에 등록한 도메인 |
 | `DATA_GO_KR_KEY` | 공공데이터포털 인증키 |
-| `DB_HOSTNAME`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` | MariaDB 접속 정보 |
+| `DB_HOSTNAME`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` | MySQL 8.4 접속 정보 |
 | `DB_SSL_CA` | (선택) SSL 접속에 쓸 CA 인증서 |
 | `PORT` | api 포트 |
 

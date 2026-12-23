@@ -3,13 +3,15 @@ import {uniq} from 'lodash'
 import {
   type ClauseCondition,
   decimalToFraction,
-  HUMAN_CHECKED_JURISDICTIONS,
+  HUMAN_CHECKED_VERSIONS,
   obligationOf,
 } from './clause'
 import {
   BUILDING_ORDINANCE_CLAUSE_SEEDS,
   UNRESOLVED_JURISDICTIONS,
 } from './clauses'
+import {HEIGHT_ORDINANCES} from './height'
+import {heightClauses} from './height-clause'
 import {isContinuous} from './parse-sunlight-article'
 import type {SunlightTier} from './sunlight-rule'
 
@@ -144,18 +146,23 @@ describe('building_ordinance_clause 시드', () => {
     ).toEqual([])
   })
 
-  it('사람이 대조한 관할과 수동 입력만 원문대조이고 나머지 자동 추출은 초안다', () => {
+  it('수동 입력과, 사람이 대조한 버전의 정북 구간·면제만 원문대조다', () => {
     for (const {
       jurisdiction,
+      article,
+      metric,
+      kind,
+      officialId,
       verificationStatus,
       extractedBy,
     } of BUILDING_ORDINANCE_CLAUSE_SEEDS) {
-      const expected =
-        extractedBy === '수동' ||
-        HUMAN_CHECKED_JURISDICTIONS.includes(jurisdiction)
-          ? '원문대조'
-          : '초안'
-      expect(verificationStatus, jurisdiction).toBe(expected)
+      if (extractedBy === '수동') {
+        expect(verificationStatus, jurisdiction).toBe('원문대조')
+      } else if (verificationStatus !== '초안') {
+        expect(HUMAN_CHECKED_VERSIONS[jurisdiction], article).toBe(officialId)
+        expect(metric).toBe('정북일조이격')
+        expect(['한도', '적용제외']).toContain(kind)
+      }
     }
   })
 
@@ -173,15 +180,16 @@ describe('building_ordinance_clause 시드', () => {
     }
   })
 
-  it('레코드를 만들지 못한 관할은 전남광주통합특별시뿐이다', () => {
+  it('모든 관할에 레코드가 있다', () => {
     expect(
       UNRESOLVED_JURISDICTIONS.map(({jurisdiction}) => jurisdiction),
-    ).toEqual(['전남광주통합특별시'])
+    ).toEqual([])
   })
 
-  it('김천시는 제36조제1항 한도 하나만 있고 원문대조다', () => {
+  it('김천시 정북 이격은 제36조제1항 한도 하나만 있고 원문대조다', () => {
     const clauses = BUILDING_ORDINANCE_CLAUSE_SEEDS.filter(
-      ({jurisdiction}) => jurisdiction === '경상북도 김천시',
+      ({jurisdiction, metric}) =>
+        jurisdiction === '경상북도 김천시' && metric === '정북일조이격',
     )
     expect(clauses).toMatchObject([
       {
@@ -211,6 +219,80 @@ describe('building_ordinance_clause 시드', () => {
         ],
       },
     })
+  })
+})
+
+describe('인접 대지 소유자 합의가 문장 안에 적힌 면제 항', () => {
+  it('층수·높이만으로 면제하지 않고 합의를 사람 확인 조건으로 둔다', () => {
+    const exemption = BUILDING_ORDINANCE_CLAUSE_SEEDS.find(
+      ({jurisdiction, kind, article}) =>
+        jurisdiction === '경기도 수원시' &&
+        kind === '적용제외' &&
+        article === '제41조제5항',
+    )
+    expect(exemption?.condition).toEqual({
+      all: [
+        {fact: 'BUILDING_FLOORS', op: 'LTE', value: '2'},
+        {fact: 'BUILDING_HEIGHT_M', op: 'LTE', value: '8'},
+        {manual: expect.stringContaining('합의한 경우')},
+      ],
+    })
+  })
+})
+
+describe('높이·층수 조문', () => {
+  const height = HEIGHT_ORDINANCES.flatMap(heightClauses)
+
+  it('모두 초안이고, 한도·조건부한도에는 효과가 있으며 미구조화에는 없다', () => {
+    for (const {
+      jurisdiction,
+      article,
+      kind,
+      effect,
+      verificationStatus,
+    } of height) {
+      const at = `${jurisdiction} ${article}`
+      expect(verificationStatus, at).toBe('초안')
+      if (kind === '한도' || kind === '조건부한도')
+        expect(effect, at).not.toBeNull()
+      if (['미구조화', '위임', '절차'].includes(kind))
+        expect(effect, at).toBeNull()
+    }
+  })
+
+  it('수치는 10진 문자열, 비율은 분수 문자열이다', () => {
+    for (const {jurisdiction, article, effect} of height) {
+      const at = `${jurisdiction} ${article}`
+      for (const [key, value] of Object.entries(effect ?? {})) {
+        if (/^(max|min)(Floors|HeightM)$/.test(key))
+          expect(value, at).toMatch(DECIMAL)
+        if (key === 'maxHeightToDistanceRatio')
+          expect(value, at).toMatch(FRACTION)
+        if (key === 'relaxation') {
+          const {maxRatio, formula} = value as {
+            maxRatio: string | null
+            formula: string | null
+          }
+          expect(maxRatio ?? formula, at).not.toBeNull()
+          if (maxRatio !== null) expect(maxRatio, at).toMatch(FRACTION)
+        }
+      }
+    }
+  })
+
+  it('읽은 층수·높이 수치가 그 조문 원문에 적혀 있다', () => {
+    const missing = height.filter(({effect, sourceText, note}) =>
+      Object.entries(effect ?? {}).some(
+        ([key, value]) =>
+          /^(max|min)(Floors|HeightM)$/.test(key) &&
+          !new RegExp(`(?<!\\d)${value as string}(?!\\d)`).test(sourceText) &&
+          // 원문이 '17미터에 30퍼센트를 더한 높이'처럼 계산으로 적은 곳은 비고에 식을 남긴다
+          !note?.includes('더한 높이'),
+      ),
+    )
+    expect(
+      missing.map(({jurisdiction, article}) => `${jurisdiction} ${article}`),
+    ).toEqual([])
   })
 })
 
