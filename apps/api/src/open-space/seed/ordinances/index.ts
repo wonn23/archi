@@ -107,6 +107,7 @@ import 전남광주통합특별시_강진군 from './전남광주통합특별시
 import 전남광주통합특별시_고흥군 from './전남광주통합특별시-고흥군'
 import 전남광주통합특별시_곡성군 from './전남광주통합특별시-곡성군'
 import 전남광주통합특별시_광양시 from './전남광주통합특별시-광양시'
+import 전남광주통합특별시_구례군 from './전남광주통합특별시-구례군'
 
 export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   강원특별자치도_강릉시,
@@ -216,4 +217,5 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   전남광주통합특별시_고흥군,
   전남광주통합특별시_곡성군,
   전남광주통합특별시_광양시,
+  전남광주통합특별시_구례군,
 ]
