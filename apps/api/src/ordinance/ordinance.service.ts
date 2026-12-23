@@ -66,10 +66,19 @@ export class OrdinanceService {
   }
 
   // 조문을 나눠 저장할 때 쓰는 자치법규 본문. 버전마다 한 번만 받으므로 오래 기다리고 다시 시도한다
-  async getBody(ordinanceSerialNo: string) {
+  getBody(ordinanceSerialNo: string) {
+    return this.fetchBody({ordinanceSerialNo})
+  }
+
+  // 자치법규ID만으로 받는 최신 버전의 본문. 이름이 바뀐 조례를 찾을 때 쓴다
+  getLatestBody(ordinanceId: string) {
+    return this.fetchBody({ordinanceId})
+  }
+
+  private async fetchBody(params: OrdinanceDetailParams) {
     return toOrdinanceBody(
       await fetchJson(
-        toOrdinanceDetailUrl({ordinanceSerialNo}, this.authKey(), 'XML'),
+        toOrdinanceDetailUrl(params, this.authKey(), 'XML'),
         LawConnectionError,
         {...LAW_FETCH_OPTIONS, timeoutMs: 10_000},
       ),

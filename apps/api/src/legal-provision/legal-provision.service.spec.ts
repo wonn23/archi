@@ -1,10 +1,10 @@
-import {LawConnectionError} from '@/common/errors/law.error'
+import {LawConnectionError, LawNotFoundError} from '@/common/errors/law.error'
 import type {Law} from '@/law/entities/laws.entity'
 import type {LawService} from '@/law/law.service'
 import type {Ordinance} from '@/ordinance/entities/ordinance.entity'
 import type {OrdinanceService} from '@/ordinance/ordinance.service'
 import {Logger} from '@nestjs/common'
-import {sortBy} from 'lodash'
+import {orderBy, sortBy} from 'lodash'
 import type {EntityManager, Repository} from 'typeorm'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {LegalProvisionService} from './legal-provision.service'
@@ -17,6 +17,7 @@ type SavedOrdinance = Pick<
   | 'name'
   | 'localGovernmentName'
   | 'effectiveDate'
+  | 'promulgationDate'
   | 'contentFetchedAt'
 >
 
@@ -30,6 +31,7 @@ const version = (
   name: '천안시 도시계획 조례',
   localGovernmentName: '충청남도 천안시',
   effectiveDate,
+  promulgationDate: effectiveDate,
   contentFetchedAt: null,
 })
 
@@ -78,11 +80,19 @@ const setup = (saved: SavedOrdinance[] = []) => {
         rows.set(ordinanceSerialNo, rows.get(ordinanceSerialNo) ?? row)
       }
     }),
-    find: async () => sortBy([...rows.values()], 'effectiveDate'),
+    find: async ({where}: {where: {ordinanceId?: string}}) =>
+      where.ordinanceId
+        ? orderBy(
+            [...rows.values()].filter(({contentFetchedAt}) => contentFetchedAt),
+            'promulgationDate',
+            'desc',
+          )
+        : sortBy([...rows.values()], 'effectiveDate'),
   }
   const lawService = {syncLaws: vi.fn(async () => [{savedCount: 1}])}
   const ordinanceService = {
     getBody: vi.fn(async (serialNo: string) => body(serialNo)),
+    getLatestBody: vi.fn(async () => body('2181629')),
     findVersions: vi.fn(async (_name: string, _id: string, status: string) =>
       status === '현행' ? [LATEST] : [OLD],
     ),
@@ -171,5 +181,54 @@ describe('LegalProvisionService.sync', () => {
       {target: '자치법규일련번호 999', reason: 'LawConnectionError'},
     ])
     expect(result.saved).toHaveLength(2)
+  })
+})
+
+describe('LegalProvisionService.syncNewOrdinanceVersions', () => {
+  const SAVED = {...OLD, contentFetchedAt: new Date()}
+
+  it('새 버전이 없으면 본문을 받지 않는다', async () => {
+    const {service, ordinanceService} = setup([
+      {...LATEST, contentFetchedAt: new Date()},
+    ])
+    await service.syncNewOrdinanceVersions('2152964')
+    expect(ordinanceService.findVersions).toHaveBeenCalledTimes(1)
+    expect(ordinanceService.getBody).not.toHaveBeenCalled()
+  })
+
+  it('지난 확인 뒤 두 번 개정됐으면 사이의 버전도 먼저 공포된 순서로 저장한다', async () => {
+    const {service, ordinanceService} = setup([SAVED])
+    const between = version('2100000', '2026-01-01')
+    const ancient = version('1000000', '2010-01-01')
+    ordinanceService.findVersions.mockImplementation(
+      async (_name, _id, status) =>
+        status === '현행' ? [LATEST] : [between, OLD, ancient],
+    )
+    const saved = await service.syncNewOrdinanceVersions('2152964')
+    expect(saved.flatMap((item) => item?.effectiveDate ?? [])).toEqual([
+      '2026-01-01',
+      '2027-02-01',
+    ])
+  })
+
+  it('이름이 바뀌어 찾지 못하면 자치법규ID로 본문을 받아 새 이름으로 찾는다', async () => {
+    const {service, ordinanceService} = setup([
+      {...SAVED, name: '천안시 옛 도시계획 조례'},
+    ])
+    ordinanceService.findVersions.mockImplementation(
+      async (name, _id, status) =>
+        name === LATEST.name && status === '현행' ? [LATEST] : [],
+    )
+    const saved = await service.syncNewOrdinanceVersions('2152964')
+    expect(ordinanceService.getLatestBody).toHaveBeenCalledWith('2152964')
+    expect(saved.filter(Boolean)).toHaveLength(1)
+  })
+
+  it('목록에서 끝내 찾지 못하면 변경 없음으로 넘기지 않고 실패한다', async () => {
+    const {service, ordinanceService} = setup([SAVED])
+    ordinanceService.findVersions.mockResolvedValue([])
+    await expect(
+      service.syncNewOrdinanceVersions('2152964'),
+    ).rejects.toBeInstanceOf(LawNotFoundError)
   })
 })

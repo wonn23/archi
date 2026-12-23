@@ -16,8 +16,8 @@ import {OrdinanceService} from '@/ordinance/ordinance.service'
 import {LawNotFoundError} from '@/common/errors/law.error'
 import {Injectable, Logger} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
-import {chunk, uniq} from 'lodash'
-import {In, IsNull, MoreThan, Repository} from 'typeorm'
+import {chunk, uniq, uniqBy} from 'lodash'
+import {In, IsNull, MoreThan, Not, Repository} from 'typeorm'
 
 /** 본문을 저장한 버전 하나. */
 export interface SavedVersion {
@@ -149,8 +149,8 @@ export class LegalProvisionService {
     })
   }
 
-  // 법령의 현행과 시행예정 버전을 모두 저장한다. 이미 있던 버전은 null로 알린다
-  private async syncLaw(lawName: string): Promise<(SavedVersion | null)[]> {
+  /** 법령의 현행과 시행예정 버전을 모두 저장한다. 이미 있던 버전은 null로 알린다. */
+  async syncLaw(lawName: string): Promise<(SavedVersion | null)[]> {
     const [{savedCount}] = await this.lawService.syncLaws([lawName])
     LawNotFoundError.assert(savedCount > 0)
     const versions = await this.laws.find({
@@ -174,10 +174,101 @@ export class LegalProvisionService {
     return results
   }
 
-  // 규칙이 가리키는 버전과, 같은 자치법규ID의 최신 버전을 저장한다
-  private async syncOrdinance(
-    serialNo: string,
+  /**
+   * 이미 저장한 조례에 새 버전이 있으면 본문을 저장한다.
+   * 법제처의 현행은 가장 최근에 공포된 하나뿐이라, 지난 확인 뒤 두 번 이상 개정됐으면 사이의 버전을 연혁에서 찾는다.
+   */
+  async syncNewOrdinanceVersions(
+    ordinanceId: string,
   ): Promise<(SavedVersion | null)[]> {
+    const known = await this.ordinances.find({
+      where: {ordinanceId, contentFetchedAt: Not(IsNull())},
+      order: {promulgationDate: 'DESC'},
+    })
+    const [newest] = known
+    LawNotFoundError.assert(newest)
+    const knownSerialNos = new Set(
+      known.map(({ordinanceSerialNo}) => ordinanceSerialNo),
+    )
+    const {latest, names} = await this.findLatest(newest.name, ordinanceId)
+    if (
+      latest.every(({ordinanceSerialNo}) =>
+        knownSerialNos.has(ordinanceSerialNo),
+      )
+    ) {
+      return known.map(() => null)
+    }
+
+    const old: Awaited<ReturnType<OrdinanceService['findVersions']>> = []
+    for (const name of names) {
+      old.push(
+        ...(await this.ordinanceService.findVersions(
+          name,
+          ordinanceId,
+          '연혁',
+        )),
+      )
+    }
+    const entities = uniqBy(
+      [
+        ...latest,
+        ...old.filter(
+          ({ordinanceSerialNo, promulgationDate}) =>
+            knownSerialNos.has(ordinanceSerialNo) ||
+            promulgationDate > newest.promulgationDate,
+        ),
+      ],
+      'ordinanceSerialNo',
+    )
+    await this.ordinances.upsert(entities, ['ordinanceSerialNo'])
+    // 중간에 실패해도 다음 확인에서 이어 받을 수 있게 먼저 공포된 버전부터 저장한다
+    const versions = await this.ordinances.find({
+      where: {
+        ordinanceSerialNo: In(
+          entities.map(({ordinanceSerialNo}) => ordinanceSerialNo),
+        ),
+      },
+      order: {promulgationDate: 'ASC'},
+    })
+    const results: (SavedVersion | null)[] = []
+    for (const version of versions) {
+      results.push(
+        version.contentFetchedAt
+          ? null
+          : await this.saveProvisions(
+              'ordinanceVersionId',
+              version,
+              toOrdinanceProvisions(
+                await this.ordinanceService.getBody(version.ordinanceSerialNo),
+              ),
+            ),
+      )
+    }
+    return results
+  }
+
+  // 조례명으로 최신 버전을 찾는다. 이름이 바뀌어 나오지 않으면 자치법규ID로 본문을 받아 새 이름으로 다시 찾는다
+  private async findLatest(name: string, ordinanceId: string) {
+    const latest = await this.ordinanceService.findVersions(
+      name,
+      ordinanceId,
+      '현행',
+    )
+    if (latest.length > 0) return {latest, names: [name]}
+    const {자치법규기본정보: info} =
+      await this.ordinanceService.getLatestBody(ordinanceId)
+    const renamed = await this.ordinanceService.findVersions(
+      info.자치법규명,
+      ordinanceId,
+      '현행',
+    )
+    // 폐지됐거나 목록에서 빠졌다. "변경 없음"으로 넘기지 않는다
+    LawNotFoundError.assert(renamed.length > 0)
+    return {latest: renamed, names: uniq([name, info.자치법규명])}
+  }
+
+  /** 규칙이 가리키는 버전과, 같은 자치법규ID의 최신 버전을 저장한다. */
+  async syncOrdinance(serialNo: string): Promise<(SavedVersion | null)[]> {
     const known = await this.ordinances.findOneBy({ordinanceSerialNo: serialNo})
     // 규칙에는 일련번호만 있으므로 그 본문의 기본정보에서 자치법규ID를 얻는다
     const body = known?.contentFetchedAt

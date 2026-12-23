@@ -126,3 +126,4 @@ export type {
   ReviewSource,
 } from './review-item.ts'
 export type {OpenSpaceReviewQuery} from './open-space.ts'
+export type {LegalChangeKind, LegalCheckFailure} from './legal-change.ts'
