@@ -47,6 +47,7 @@ import 경기도이천시 from './경기도-이천시'
 import 경기도파주시 from './경기도-파주시'
 import 경기도평택시 from './경기도-평택시'
 import 경기도포천시 from './경기도-포천시'
+import 경기도하남시 from './경기도-하남시'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -96,4 +97,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...경기도파주시,
   ...경기도평택시,
   ...경기도포천시,
+  ...경기도하남시,
 ]
