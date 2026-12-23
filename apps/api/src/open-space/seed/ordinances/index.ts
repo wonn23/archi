@@ -64,6 +64,7 @@ import 경상남도_창녕군 from './경상남도-창녕군'
 import 경상남도_창원시 from './경상남도-창원시'
 import 경상남도_통영시 from './경상남도-통영시'
 import 경상남도_하동군 from './경상남도-하동군'
+import 경상남도_함안군 from './경상남도-함안군'
 import 경상북도_김천시 from './경상북도-김천시'
 import 부산광역시 from './부산광역시'
 import 서울특별시 from './서울특별시'
@@ -133,6 +134,7 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   경상남도_창원시,
   경상남도_통영시,
   경상남도_하동군,
+  경상남도_함안군,
   경상북도_김천시,
   부산광역시,
   서울특별시,
