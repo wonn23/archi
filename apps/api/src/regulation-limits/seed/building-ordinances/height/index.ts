@@ -143,6 +143,7 @@ import 제주특별자치도 from './제주특별자치도'
 import 충청남도계룡시 from './충청남도-계룡시'
 import 충청남도공주시 from './충청남도-공주시'
 import 충청남도금산군 from './충청남도-금산군'
+import 충청남도논산시 from './충청남도-논산시'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -288,4 +289,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...충청남도계룡시,
   ...충청남도공주시,
   ...충청남도금산군,
+  ...충청남도논산시,
 ]
