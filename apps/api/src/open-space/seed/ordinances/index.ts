@@ -124,6 +124,7 @@ import 전남광주통합특별시_장흥군 from './전남광주통합특별시
 import 전남광주통합특별시_진도군 from './전남광주통합특별시-진도군'
 import 전남광주통합특별시_함평군 from './전남광주통합특별시-함평군'
 import 전남광주통합특별시_해남군 from './전남광주통합특별시-해남군'
+import 전남광주통합특별시_화순군 from './전남광주통합특별시-화순군'
 
 export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   강원특별자치도_강릉시,
@@ -250,4 +251,5 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   전남광주통합특별시_진도군,
   전남광주통합특별시_함평군,
   전남광주통합특별시_해남군,
+  전남광주통합특별시_화순군,
 ]
