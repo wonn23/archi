@@ -4,6 +4,7 @@ import 강원특별자치도_강릉시 from './강원특별자치도-강릉시'
 import 강원특별자치도_고성군 from './강원특별자치도-고성군'
 import 강원특별자치도_동해시 from './강원특별자치도-동해시'
 import 강원특별자치도_삼척시 from './강원특별자치도-삼척시'
+import 강원특별자치도_속초시 from './강원특별자치도-속초시'
 import 경기도_가평군 from './경기도-가평군'
 import 경기도_수원시 from './경기도-수원시'
 import 경상남도_거제시 from './경상남도-거제시'
@@ -16,6 +17,7 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   강원특별자치도_고성군,
   강원특별자치도_동해시,
   강원특별자치도_삼척시,
+  강원특별자치도_속초시,
   경기도_가평군,
   경기도_수원시,
   경상남도_거제시,
