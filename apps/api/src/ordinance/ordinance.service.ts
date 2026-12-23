@@ -29,6 +29,11 @@ import {InjectRepository} from '@nestjs/typeorm'
 import {uniqBy} from 'lodash'
 import {In, Not, Repository} from 'typeorm'
 
+type EffectiveRange = Pick<
+  OrdinanceSearchParams,
+  'effectiveFrom' | 'effectiveTo'
+>
+
 @Injectable()
 export class OrdinanceService {
   constructor(
@@ -88,13 +93,14 @@ export class OrdinanceService {
   }
 
   // 자치법규명으로 찾은 것 가운데 자치법규ID가 같은 버전들. 이름이 같은 다른 지자체의 조례(고성군 등)를 섞지 않는다.
-  // '전체버전'에는 최신공포본도 들어 있다
+  // '전체버전'에는 최신공포본도 들어 있다. range를 주면 시행일자(YYYYMMDD)가 그 안인 버전만 받는다
   async findVersions(
     name: string,
     ordinanceId: string,
     versionScope: OrdinanceVersionScope,
+    range: EffectiveRange = {},
   ): Promise<OrdinanceVersion[]> {
-    const items = await this.searchAll({keyword: name}, versionScope)
+    const items = await this.searchAll({keyword: name, ...range}, versionScope)
     return uniqBy(
       items
         .filter((item) => item.자치법규ID === ordinanceId)
@@ -158,7 +164,7 @@ export class OrdinanceService {
 
   // 대상의 모든 페이지를 받는다
   private async searchAll(
-    target: OrdinanceSyncTarget,
+    target: OrdinanceSyncTarget & EffectiveRange,
     versionScope: OrdinanceVersionScope,
   ): Promise<OrdinanceSearchItem[]> {
     const items: OrdinanceSearchItem[] = []
