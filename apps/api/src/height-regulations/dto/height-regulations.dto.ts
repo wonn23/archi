@@ -2,7 +2,9 @@ import type {
   HeightArticleSource,
   HeightArticleTopic,
   HeightRegulationArticle,
+  HeightRegulationClause,
   HeightRegulations,
+  RegulationRuleVerificationStatus,
 } from '@archi/types'
 import {ApiProperty} from '@nestjs/swagger'
 
@@ -57,6 +59,76 @@ export class HeightRegulationArticleDto implements HeightRegulationArticle {
     example: ['조 제목에 "가로구역" 포함'],
   })
   matchedBy: string[]
+
+  @ApiProperty({
+    description:
+      '법제처에서 지금 받지 못해 저장해 둔 조문을 쓴 경우, 그 조문을 받은 날짜(YYYY-MM-DD). 지금 받은 조문이면 null',
+    example: null,
+    nullable: true,
+    type: String,
+  })
+  storedAt: string | null
+}
+
+/** 미리 모아 둔 조례 조문 가운데 대지에 맞는 것. */
+export class HeightRegulationClauseDto implements HeightRegulationClause {
+  @ApiProperty({description: '조문 ID', example: '1161'})
+  id: string
+
+  @ApiProperty({description: '조례명', example: '김천시 도시계획 조례'})
+  title: string
+
+  @ApiProperty({description: '공포번호', example: '1914'})
+  promulgationNo: string
+
+  @ApiProperty({
+    description: '이 조문을 확인한 조례 버전의 시행일(YYYY-MM-DD)',
+    example: '2025-12-31',
+  })
+  effectiveFrom: string
+
+  @ApiProperty({
+    description: '조·항·호 또는 별표',
+    example: '제42조제1호',
+  })
+  article: string
+
+  @ApiProperty({description: '제한 항목', example: '최고층수'})
+  metric: string
+
+  @ApiProperty({
+    description: '조문 원문',
+    example: '자연경관지구 : 3층 또는 12미터 이하',
+  })
+  text: string
+
+  @ApiProperty({
+    description: '출처 원문 URL',
+    example: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2102673',
+  })
+  sourceUrl: string
+
+  @ApiProperty({
+    description: '검증 상태(초안은 사람이 원문과 대조하기 전이다)',
+    enum: ['초안', '원문대조', '승인', '폐기'],
+    example: '초안',
+  })
+  verificationStatus: RegulationRuleVerificationStatus
+
+  @ApiProperty({
+    description: '이 대지에 맞는다고 본 이유',
+    type: [String],
+    example: ['대지의 용도지역: 제1종일반주거지역'],
+  })
+  matchedBy: string[]
+
+  @ApiProperty({
+    description: '조문을 모을 때 남긴 말',
+    example: null,
+    nullable: true,
+    type: String,
+  })
+  note: string | null
 }
 
 /** 찾은 건축 조례의 이름·시행일·공포번호. */
@@ -110,6 +182,21 @@ export class HeightRegulationsDto implements HeightRegulations {
     type: [HeightRegulationArticleDto],
   })
   ordinanceArticles: HeightRegulationArticleDto[]
+
+  @ApiProperty({
+    description:
+      '미리 모아 둔 조례 조문 중 대지의 지자체·용도지역·지구에 맞는 것. ordinanceArticles에 이미 있는 조는 뺀다.',
+    type: [HeightRegulationClauseDto],
+  })
+  collectedClauses: HeightRegulationClauseDto[]
+
+  @ApiProperty({
+    description:
+      '이번에 받지 못한 것. 비어 있지 않으면 일부 조문이 빠졌거나 저장해 둔 조문이다.',
+    type: [String],
+    example: [],
+  })
+  failures: string[]
 
   @ApiProperty({
     description: '찾지 못한 것·확인이 필요한 것',

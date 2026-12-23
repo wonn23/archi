@@ -1,8 +1,13 @@
 import {NotFound} from 'fejl'
+import type {Repository} from 'typeorm'
 import {describe, expect, it, vi} from 'vitest'
+import {LawConnectionError} from '@/common/errors/law.error'
+import {VworldConnectionError} from '@/common/errors/vworld.error'
 import type {LawService} from '@/law/law.service'
 import type {OrdinanceService} from '@/ordinance/ordinance.service'
+import type {BuildingOrdinanceClause} from '@/regulation-limits/entities/building-ordinance-clause.entity'
 import type {VworldService} from '@/vworld/vworld.service'
+import type {HeightRegulationSnapshot} from './entities/height-regulation-snapshot.entity'
 import {HeightRegulationsService} from './height-regulations.service'
 
 const PNU = '4715010500102980003'
@@ -17,10 +22,11 @@ const setup = (
   options: {
     characteristic?: {ldCodeNm: string} | null
     ordinanceItems?: unknown[]
+    clauses?: unknown[]
   } = {},
 ) => {
   const {characteristic = {ldCodeNm: '경상북도 김천시 평화동'}} = options
-  const {ordinanceItems = [ORDINANCE_ITEM]} = options
+  const {ordinanceItems = [ORDINANCE_ITEM], clauses = []} = options
   const vworld = {
     getLandCharacteristics: vi.fn(async () => {
       if (!characteristic) throw new NotFound('없음')
@@ -75,12 +81,26 @@ const setup = (
       },
     })),
   }
+  const stored = new Map<string, HeightRegulationSnapshot>()
+  const snapshots = {
+    upsert: vi.fn(async (row: HeightRegulationSnapshot) => {
+      stored.set(row.snapshotKey, row)
+    }),
+    findOneBy: vi.fn(
+      async ({snapshotKey}: {snapshotKey: string}) =>
+        stored.get(snapshotKey) ?? null,
+    ),
+  }
   const service = new HeightRegulationsService(
     vworld as unknown as VworldService,
     law as unknown as LawService,
     ordinance as unknown as OrdinanceService,
+    snapshots as unknown as Repository<HeightRegulationSnapshot>,
+    {
+      find: vi.fn(async () => clauses),
+    } as unknown as Repository<BuildingOrdinanceClause>,
   )
-  return {service, vworld, law, ordinance}
+  return {service, vworld, law, ordinance, snapshots, stored}
 }
 
 describe('HeightRegulationsService', () => {
@@ -150,5 +170,101 @@ describe('HeightRegulationsService', () => {
     await service.getHeightRegulations({pnu: PNU})
     expect(ordinance.search).toHaveBeenCalledTimes(1)
     expect(ordinance.getDetail).toHaveBeenCalledTimes(1)
+  })
+
+  /** 법제처가 응답하지 않는 상황 */
+  const lawDown = async () => {
+    throw new LawConnectionError(undefined, {reason: 'TimeoutError'})
+  }
+
+  it('법제처가 응답하지 않으면 저장해 둔 조문을 받은 날짜와 함께 돌려준다', async () => {
+    const first = setup()
+    await first.service.getHeightRegulations({pnu: PNU})
+    expect(first.stored.size).toBe(5)
+
+    const {service, law, ordinance, stored} = setup()
+    for (const [key, row] of first.stored) {
+      // 한국 시간으로는 12월 23일이다
+      stored.set(key, {...row, fetchedAt: new Date('2026-12-22T16:00:00Z')})
+    }
+    law.search.mockImplementation(lawDown)
+    ordinance.search.mockImplementation(lawDown)
+    const result = await service.getHeightRegulations({pnu: PNU})
+    expect(result.laws).toHaveLength(4)
+    expect(result.ordinance?.title).toBe('김천시 건축 조례')
+    expect(
+      [...result.laws, ...result.ordinanceArticles].map(
+        ({storedAt}) => storedAt,
+      ),
+    ).toEqual(Array(5).fill('2026-12-23'))
+    expect(result.failures).toHaveLength(5)
+    expect(result.failures.join()).toContain('2026-12-23에 받은 조문')
+  })
+
+  it('일부만 실패하고 저장본도 없으면 받은 조문만 돌려주고 빠진 것을 알린다', async () => {
+    const {service, law, ordinance} = setup()
+    const getDetail = law.getDetail.getMockImplementation()!
+    law.getDetail.mockImplementation(async (params) =>
+      params.articleNumber === '006100' ? lawDown() : getDetail(params),
+    )
+    ordinance.getDetail.mockImplementation(lawDown)
+    const result = await service.getHeightRegulations({pnu: PNU})
+    expect(result.laws.map(({article}) => article)).toEqual([
+      '제60조',
+      '제82조',
+      '제86조',
+    ])
+    expect(result.laws.every(({storedAt}) => storedAt === null)).toBe(true)
+    expect(result.ordinanceArticles).toEqual([])
+    expect(result.failures).toHaveLength(2)
+    expect(result.failures.join()).toContain('건축법 제61조')
+  })
+
+  it('실패한 뒤 다시 조회하면 법제처를 다시 부른다', async () => {
+    const {service, ordinance} = setup()
+    ordinance.getDetail.mockImplementationOnce(lawDown)
+    const failed = await service.getHeightRegulations({pnu: PNU})
+    const retried = await service.getHeightRegulations({pnu: PNU})
+    expect(failed.failures).toHaveLength(1)
+    expect(retried.failures).toEqual([])
+    expect(retried.ordinanceArticles).toHaveLength(1)
+  })
+
+  it('하나도 얻지 못하면 연결 오류로 응답한다', async () => {
+    const {service, law, ordinance} = setup()
+    law.search.mockImplementation(lawDown)
+    ordinance.search.mockImplementation(lawDown)
+    await expect(service.getHeightRegulations({pnu: PNU})).rejects.toThrow(
+      LawConnectionError,
+    )
+  })
+
+  it('브이월드가 응답하지 않아도 건축법령 조문은 돌려준다', async () => {
+    const {service, vworld} = setup()
+    const down = async () => {
+      throw new VworldConnectionError()
+    }
+    vworld.getLandCharacteristics.mockImplementation(down)
+    vworld.getLandUsePlans.mockImplementation(down)
+    const result = await service.getHeightRegulations({pnu: PNU})
+    expect(result.address).toBeNull()
+    expect(result.laws).toHaveLength(4)
+    expect(result.failures).toHaveLength(2)
+  })
+
+  it('저장에 실패해도 받은 조문은 돌려준다', async () => {
+    const {service, snapshots} = setup()
+    snapshots.upsert.mockRejectedValue(new Error('DB 끊김'))
+    const result = await service.getHeightRegulations({pnu: PNU})
+    expect(result.laws).toHaveLength(4)
+    expect(result.failures).toEqual([])
+  })
+
+  it('외부 API 오류가 아닌 예외는 숨기지 않는다', async () => {
+    const {service, law} = setup()
+    law.search.mockRejectedValue(new TypeError('코드 오류'))
+    await expect(service.getHeightRegulations({pnu: PNU})).rejects.toThrow(
+      TypeError,
+    )
   })
 })

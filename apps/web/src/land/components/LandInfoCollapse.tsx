@@ -1,5 +1,5 @@
 import type {Address} from '@archi/types'
-import {Collapse, Tag} from 'antd'
+import {Collapse, Flex, Tag} from 'antd'
 import type {FunctionComponent} from 'react'
 import {
   useLandCharacteristicQuery,
@@ -132,13 +132,22 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
           key: 'height',
           label: '층수·높이 관련 조문',
           extra: (
-            <QueryStatusTag
-              query={height}
-              count={
-                height.data &&
-                height.data.laws.length + height.data.ordinanceArticles.length
-              }
-            />
+            <Flex gap={4}>
+              {!!height.data?.failures.length && (
+                <Tag color='warning' className='m-0'>
+                  일부 받지 못함
+                </Tag>
+              )}
+              <QueryStatusTag
+                query={height}
+                count={
+                  height.data &&
+                  height.data.laws.length +
+                    height.data.ordinanceArticles.length +
+                    height.data.collectedClauses.length
+                }
+              />
+            </Flex>
           ),
           children: (
             <QueryState query={height}>

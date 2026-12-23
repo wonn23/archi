@@ -87,6 +87,7 @@ export type {
   HeightArticleSource,
   HeightArticleTopic,
   HeightRegulationArticle,
+  HeightRegulationClause,
   HeightRegulations,
   HeightRegulationsQuery,
 } from './height-regulation.ts'

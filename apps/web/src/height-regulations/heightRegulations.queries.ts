@@ -11,8 +11,8 @@ export const useHeightRegulationsQuery = (pnu: string | null) => {
         pnu: pnu!,
       } satisfies HeightRegulationsQuery),
     enabled: !!pnu,
-    // 조례가 개정될 수 있어 캐시를 영구로 두지 않는다.
-    staleTime: 5 * 60 * 1000,
+    // 조례가 개정될 수 있어 캐시를 영구로 두지 않는다. 일부를 받지 못했으면 다음에 볼 때 바로 다시 조회한다.
+    staleTime: ({state}) => (state.data?.failures.length ? 0 : 5 * 60 * 1000),
     retry: false,
   })
 }
