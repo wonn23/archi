@@ -132,5 +132,7 @@ export const sortLandUseLaws = (
     'ucode',
     (law) => lawFamily(law.lawFullCd),
     'lawFullCd',
+    // 법령명(0)과 조 제목(1)은 법령 코드가 같다.
+    'lawLevel',
   ])
 }

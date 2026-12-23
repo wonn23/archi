@@ -5,5 +5,6 @@ import {EumService} from './eum.service'
 @Module({
   controllers: [EumController],
   providers: [EumService],
+  exports: [EumService],
 })
 export class EumModule {}

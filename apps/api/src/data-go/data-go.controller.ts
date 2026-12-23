@@ -1,11 +1,9 @@
-import type {LandUseActivity, LandUseLaw, LandUseRegulation} from '@archi/types'
+import type {LandUseActivity, LandUseRegulation} from '@archi/types'
 import {Controller, Get, Query} from '@nestjs/common'
 import {ApiOkResponse, ApiOperation, ApiTags} from '@nestjs/swagger'
 import {DataGoService} from './data-go.service'
 import {LandUseActivitiesQueryDto} from './dto/land-use-activities-query.dto'
 import {LandUseActivityDto} from './dto/land-use-activity.dto'
-import {LandUseLawDto} from './dto/land-use-law.dto'
-import {LandUseLawsQueryDto} from './dto/land-use-laws-query.dto'
 import {LandUseRegulationDto} from './dto/land-use-regulation.dto'
 import {LandUseRegulationsQueryDto} from './dto/land-use-regulations-query.dto'
 
@@ -13,19 +11,6 @@ import {LandUseRegulationsQueryDto} from './dto/land-use-regulations-query.dto'
 @Controller()
 export class DataGoController {
   constructor(private readonly dataGoService: DataGoService) {}
-
-  @Get('/land-use-laws')
-  @ApiOperation({
-    summary: '토지이용규제 법령정보 조회',
-    description:
-      '공공데이터포털 토지이용규제법령정보서비스로 시군구의 지역지구별 토지이용을 규제하는 법령 조문을 가져온다. 법률·시행령·시행규칙과 해당 시군구 조례가 섞여 온다. 완전히 같은 조문이 여러 번 오면 하나로 줄인다. 조문이 없으면 빈 배열을 돌려준다.',
-  })
-  @ApiOkResponse({type: [LandUseLawDto]})
-  async getLandUseLaws(
-    @Query() dto: LandUseLawsQueryDto,
-  ): Promise<LandUseLaw[]> {
-    return this.dataGoService.getLandUseLaws(dto)
-  }
 
   @Get('/land-use-regulations')
   @ApiOperation({
