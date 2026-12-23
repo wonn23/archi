@@ -112,6 +112,7 @@ import 전남광주통합특별시_나주시 from './전남광주통합특별시
 import 전남광주통합특별시_담양군 from './전남광주통합특별시-담양군'
 import 전남광주통합특별시_목포시 from './전남광주통합특별시-목포시'
 import 전남광주통합특별시_무안군 from './전남광주통합특별시-무안군'
+import 전남광주통합특별시_보성군 from './전남광주통합특별시-보성군'
 
 export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   강원특별자치도_강릉시,
@@ -226,4 +227,5 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   전남광주통합특별시_담양군,
   전남광주통합특별시_목포시,
   전남광주통합특별시_무안군,
+  전남광주통합특별시_보성군,
 ]
