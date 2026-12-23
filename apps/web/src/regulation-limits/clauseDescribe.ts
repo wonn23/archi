@@ -128,7 +128,10 @@ const describeEffect = (effect: Json): DescribedNode[] => {
     heightRatio,
     urbanHousingHeightRatio,
     maxFloors,
+    minFloors,
     maxHeightM,
+    minHeightM,
+    relaxation,
     maxHeightToDistanceRatio,
     notApplied,
   } = effect
@@ -153,9 +156,32 @@ const describeEffect = (effect: Json): DescribedNode[] => {
   if (minDistanceM != null) {
     return [{text: `인접대지경계선까지 ${String(minDistanceM)}m 이상`}]
   }
-  if (maxFloors !== undefined) return [{text: `최대 ${String(maxFloors)}층`}]
+  if (maxFloors !== undefined || minFloors !== undefined) {
+    return [
+      ...(minFloors !== undefined
+        ? [{text: `최소 ${String(minFloors)}층`}]
+        : []),
+      ...(maxFloors !== undefined
+        ? [{text: `최대 ${String(maxFloors)}층`}]
+        : []),
+    ]
+  }
   if (maxHeightM !== undefined)
     return [{text: `최대 높이 ${String(maxHeightM)}m`}]
+  if (minHeightM !== undefined)
+    return [{text: `최소 높이 ${String(minHeightM)}m`}]
+  if (isJson(relaxation)) {
+    const {maxRatio, formula} = relaxation
+    if (maxRatio == null && formula == null) return raw(effect)
+    return [
+      ...(maxRatio != null
+        ? [{text: `높이 한도 × ${String(maxRatio)} 이하로 완화`}]
+        : []),
+      ...(formula != null
+        ? [{text: `완화 산식: 높이 한도 × (${String(formula)})`}]
+        : []),
+    ]
+  }
   if (maxHeightToDistanceRatio !== undefined) {
     return [{text: `높이 ≤ 수평거리 × ${String(maxHeightToDistanceRatio)}`}]
   }

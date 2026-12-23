@@ -78,6 +78,26 @@ describe('describeClauseValue', () => {
     ])
   })
 
+  it('최저 층수·높이와 완화 비율을 문장으로 바꾼다', () => {
+    expect(
+      describeClauseValue('effect', {minFloors: '3', maxFloors: '5'}),
+    ).toEqual([{text: '최소 3층'}, {text: '최대 5층'}])
+    expect(describeClauseValue('effect', {minHeightM: '8'})).toEqual([
+      {text: '최소 높이 8m'},
+    ])
+    expect(
+      describeClauseValue('effect', {
+        relaxation: {
+          maxRatio: '6/5',
+          formula: '1 + 공개공지등면적 ÷ 대지면적',
+        },
+      }),
+    ).toEqual([
+      {text: '높이 한도 × 6/5 이하로 완화'},
+      {text: '완화 산식: 높이 한도 × (1 + 공개공지등면적 ÷ 대지면적)'},
+    ])
+  })
+
   it('최소 이격이 null이면 문장을 만들지 않고 원본 JSON을 보여 준다', () => {
     expect(describeClauseValue('effect', {minDistanceM: null})).toEqual([
       {text: '{"minDistanceM":null}'},

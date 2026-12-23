@@ -61,8 +61,12 @@ export type ClauseEffect =
       urbanHousingHeightRatio: string | null
       minDistanceM: string | null
     }
-  | {maxFloors: string}
+  | {maxFloors: string; minFloors?: string}
+  | {minFloors: string}
   | {maxHeightM: string}
+  | {minHeightM: string}
+  /** 높이·층수 한도를 늘려 주는 완화. 상한 배수(분수)와 산식 중 원문에 있는 것만 둔다 */
+  | {relaxation: {maxRatio: string | null; formula: string | null}}
   /** 높이 ≤ 수평거리 × 비율 */
   | {maxHeightToDistanceRatio: string}
   /** 적용하지 않는 제한 항목 */
@@ -223,8 +227,8 @@ export const sunlightClauses = (
   const others = rule.clauses.map((clause): BuildingOrdinanceClauseSeed => ({
     ...common,
     ...clause,
-      // 사람이 대조한 것은 정북 구간·면제 항뿐이다
-      verificationStatus: '초안' as const,
+    // 사람이 대조한 것은 정북 구간·면제 항뿐이다
+    verificationStatus: '초안' as const,
     citesRepealedProvision:
       clause.delegatedBy.includes('건축법 시행령 제86조제1항'),
   }))

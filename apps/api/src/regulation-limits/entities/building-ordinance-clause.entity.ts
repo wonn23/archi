@@ -54,7 +54,8 @@ export class BuildingOrdinanceClause {
 
   @Column({
     length: 64,
-    comment: '조·항·호(예: "제36조제1항", "제38조제1항제3호")',
+    comment:
+      '조·항·호 또는 별표(예: "제36조제1항", "제38조제1항제3호", "별표 3")',
   })
   article: string
 
@@ -68,7 +69,7 @@ export class BuildingOrdinanceClause {
   @Column({
     length: 48,
     comment:
-      '제한 항목(정북일조이격, 채광창이격, 인동거리, 최고층수, 최고높이, 가로구역최고높이, 채광높이비율)',
+      '제한 항목(정북일조이격, 채광창이격, 인동거리, 최고층수, 최고높이, 최저층수, 최저높이, 맞벽층수, 가로구역최고높이, 채광높이비율, 높이완화)',
   })
   metric: string
 
