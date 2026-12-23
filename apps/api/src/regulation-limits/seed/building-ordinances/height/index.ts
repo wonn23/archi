@@ -3,9 +3,11 @@ import type {HeightOrdinance} from '@/regulation-limits/seed/building-ordinances
 import 강원특별자치도강릉시 from './강원특별자치도-강릉시'
 import 강원특별자치도고성군 from './강원특별자치도-고성군'
 import 강원특별자치도동해시 from './강원특별자치도-동해시'
+import 강원특별자치도삼척시 from './강원특별자치도-삼척시'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
   ...강원특별자치도고성군,
   ...강원특별자치도동해시,
+  ...강원특별자치도삼척시,
 ]
