@@ -67,6 +67,7 @@ import 경상남도하동군 from './경상남도-하동군'
 import 경상남도함안군 from './경상남도-함안군'
 import 경상남도함양군 from './경상남도-함양군'
 import 경상남도합천군 from './경상남도-합천군'
+import 경상북도경산시 from './경상북도-경산시'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -136,4 +137,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...경상남도함안군,
   ...경상남도함양군,
   ...경상남도합천군,
+  ...경상북도경산시,
 ]
