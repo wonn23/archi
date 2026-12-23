@@ -19,6 +19,7 @@ type SavedOrdinance = Pick<
   | 'effectiveDate'
   | 'promulgationDate'
   | 'contentFetchedAt'
+  | 'isLatestPromulgated'
 >
 
 const version = (
@@ -33,6 +34,7 @@ const version = (
   effectiveDate,
   promulgationDate: effectiveDate,
   contentFetchedAt: null,
+  isLatestPromulgated: ordinanceSerialNo === '2181629',
 })
 
 const OLD = version('1932763', '2024-05-17')
@@ -74,12 +76,6 @@ const setup = (saved: SavedOrdinance[] = []) => {
   const ordinances = {
     findOneBy: async ({ordinanceSerialNo}: SavedOrdinance) =>
       rows.get(ordinanceSerialNo) ?? null,
-    upsert: vi.fn(async (values: SavedOrdinance[]) => {
-      for (const row of values) {
-        const {ordinanceSerialNo} = row
-        rows.set(ordinanceSerialNo, rows.get(ordinanceSerialNo) ?? row)
-      }
-    }),
     find: async ({where}: {where: {ordinanceId?: string}}) =>
       where.ordinanceId
         ? orderBy(
@@ -92,9 +88,18 @@ const setup = (saved: SavedOrdinance[] = []) => {
   const lawService = {syncLaws: vi.fn(async () => [{savedCount: 1}])}
   const ordinanceService = {
     getBody: vi.fn(async (serialNo: string) => body(serialNo)),
+    saveVersions: vi.fn(
+      async (latest: SavedOrdinance[], others: SavedOrdinance[] = []) => {
+        for (const row of [...latest, ...others]) {
+          const {ordinanceSerialNo} = row
+          rows.set(ordinanceSerialNo, rows.get(ordinanceSerialNo) ?? row)
+        }
+      },
+    ),
     getLatestBody: vi.fn(async () => body('2181629')),
-    findVersions: vi.fn(async (_name: string, _id: string, status: string) =>
-      status === '현행' ? [LATEST] : [OLD],
+    findVersions: vi.fn(
+      async (_name: string, _id: string, versionScope: string) =>
+        versionScope === '최신공포본' ? [LATEST] : [LATEST, OLD],
     ),
   }
   const service = new LegalProvisionService(
@@ -132,7 +137,7 @@ describe('LegalProvisionService.sync', () => {
     expect(ordinanceService.findVersions).toHaveBeenCalledWith(
       '천안시 도시계획 조례',
       '2152964',
-      '현행',
+      '최신공포본',
     )
     // 규칙이 가리키는 버전의 본문은 자치법규ID를 얻을 때 받은 것을 다시 쓴다
     expect(ordinanceService.getBody.mock.calls).toEqual([
@@ -194,6 +199,16 @@ describe('LegalProvisionService.syncNewOrdinanceVersions', () => {
     await service.syncNewOrdinanceVersions('2152964')
     expect(ordinanceService.findVersions).toHaveBeenCalledTimes(1)
     expect(ordinanceService.getBody).not.toHaveBeenCalled()
+    expect(ordinanceService.saveVersions).not.toHaveBeenCalled()
+  })
+
+  it('새 버전이 없어도 최신공포본 표시가 법제처와 다르면 맞춘다', async () => {
+    const {service, ordinanceService} = setup([
+      {...LATEST, contentFetchedAt: new Date(), isLatestPromulgated: false},
+    ])
+    await service.syncNewOrdinanceVersions('2152964')
+    expect(ordinanceService.saveVersions).toHaveBeenCalledWith([LATEST])
+    expect(ordinanceService.getBody).not.toHaveBeenCalled()
   })
 
   it('지난 확인 뒤 두 번 개정됐으면 사이의 버전도 먼저 공포된 순서로 저장한다', async () => {
@@ -201,14 +216,19 @@ describe('LegalProvisionService.syncNewOrdinanceVersions', () => {
     const between = version('2100000', '2026-01-01')
     const ancient = version('1000000', '2010-01-01')
     ordinanceService.findVersions.mockImplementation(
-      async (_name, _id, status) =>
-        status === '현행' ? [LATEST] : [between, OLD, ancient],
+      async (_name, _id, versionScope) =>
+        versionScope === '최신공포본'
+          ? [LATEST]
+          : [LATEST, between, OLD, ancient],
     )
     const saved = await service.syncNewOrdinanceVersions('2152964')
     expect(saved.flatMap((item) => item?.effectiveDate ?? [])).toEqual([
       '2026-01-01',
       '2027-02-01',
     ])
+    const [[latest, others]] = ordinanceService.saveVersions.mock.calls
+    expect(latest).toEqual([LATEST])
+    expect(others).not.toContainEqual(ancient)
   })
 
   it('이름이 바뀌어 찾지 못하면 자치법규ID로 본문을 받아 새 이름으로 찾는다', async () => {
@@ -216,8 +236,8 @@ describe('LegalProvisionService.syncNewOrdinanceVersions', () => {
       {...SAVED, name: '천안시 옛 도시계획 조례'},
     ])
     ordinanceService.findVersions.mockImplementation(
-      async (name, _id, status) =>
-        name === LATEST.name && status === '현행' ? [LATEST] : [],
+      async (name, _id, versionScope) =>
+        name === LATEST.name && versionScope === '최신공포본' ? [LATEST] : [],
     )
     const saved = await service.syncNewOrdinanceVersions('2152964')
     expect(ordinanceService.getLatestBody).toHaveBeenCalledWith('2152964')

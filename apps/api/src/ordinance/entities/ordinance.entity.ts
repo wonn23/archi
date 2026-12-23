@@ -1,4 +1,3 @@
-import type {OrdinanceStatus} from '@/ordinance/dto/ordinance-search-request.dto'
 import {
   Column,
   CreateDateColumn,
@@ -10,6 +9,10 @@ import {
 
 @Entity({
   name: 'ordinances',
+})
+@Index('ordinances_latest_promulgated_uq', ['ordinanceId'], {
+  unique: true,
+  where: '"isLatestPromulgated"',
 })
 export class Ordinance {
   @PrimaryGeneratedColumn({type: 'bigint'})
@@ -30,11 +33,10 @@ export class Ordinance {
   ordinanceSerialNo: string
 
   @Column({
-    length: 16,
     comment:
-      '현행연혁코드(현행, 연혁). 법제처 기준이며 시행 중이라는 뜻이 아니다. 현행은 가장 최근에 공포된 버전이라 시행 전일 수 있으므로, 시행 중인 버전은 시행일자로 고른다',
+      '가장 최근에 공포된 버전인지. 시행 중이라는 뜻이 아니다. 시행 중인 버전은 시행일자로 고른다',
   })
-  status: OrdinanceStatus
+  isLatestPromulgated: boolean
 
   @Index('ordinances_name_idx')
   @Column({length: 255, comment: '자치법규명'})

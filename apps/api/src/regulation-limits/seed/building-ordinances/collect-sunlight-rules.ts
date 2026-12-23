@@ -1,5 +1,5 @@
 /**
- * 관할(jurisdictions.ts)마다 법제처에서 현행 건축조례를 찾아 일조 높이 제한 조의 모든 항을 읽고
+ * 관할(jurisdictions.ts)마다 법제처에서 지금 시행 중인 건축조례를 찾아 일조 높이 제한 조의 모든 항을 읽고
  * sunlight/<관할>.ts로 쓴다. 본문은 항·호의 줄바꿈이 남는 XML로 받는다. 이미 파일이 있는 관할은 건너뛰고, 인자로 준 관할만 다시 받는다.
  * 실행(apps/api에서): pnpm exec nest build && node dist/regulation-limits/seed/building-ordinances/collect-sunlight-rules.js
  */
@@ -9,7 +9,7 @@ import {config} from 'dotenv'
 import {LawConfigError, LawConnectionError} from '@/common/errors/law.error'
 import {fetchJson} from '@/common/http/fetch-json'
 import {parseOpenLawXml} from '@/common/utils/open-law-xml'
-import type {OrdinanceStatus} from '@/ordinance/dto/ordinance-search-request.dto'
+import type {OrdinanceVersionScope} from '@/ordinance/dto/ordinance-search-request.dto'
 import {
   ORDINANCE_SEARCH_MAX_PAGE_SIZE,
   type OrdinanceSearchItem,
@@ -47,7 +47,7 @@ const pause = () => new Promise((done) => setTimeout(done, PAUSE_MS))
 const searchAll = async (
   keyword: string,
   key: string,
-  status: OrdinanceStatus = '현행',
+  versionScope: OrdinanceVersionScope = '최신공포본',
 ) => {
   const items: OrdinanceSearchItem[] = []
   for (let page = 1; ; page++) {
@@ -58,7 +58,7 @@ const searchAll = async (
           {
             keyword,
             searchScope: 'LAW_NAME',
-            status,
+            versionScope,
             sort: 'lasc',
             currentPage: page,
             pageSize: ORDINANCE_SEARCH_MAX_PAGE_SIZE,
@@ -78,7 +78,7 @@ const searchAll = async (
   }
 }
 
-/** 관할의 현행 건축조례 하나를 고른다. 이름이 바뀐 관할은 옛 이름으로 찾는다 */
+/** 관할의 건축조례 최신공포본 하나를 고른다. 이름이 바뀐 관할은 옛 이름으로 찾는다 */
 const findOrdinance = async (jurisdiction: string, key: string) => {
   const former = FORMER_ORDINANCE_ORGANIZATIONS[jurisdiction]
   if (!former) {
@@ -103,14 +103,14 @@ const findOrdinance = async (jurisdiction: string, key: string) => {
     : pick
 }
 
-/** 목록이 아직 시행하지 않은 버전을 주면 연혁에서 지금 시행 중인 버전을 찾는다 */
+/** 최신공포본이 아직 시행 전이면 전체버전에서 지금 시행 중인 버전을 찾는다 */
 const inForce = async (item: OrdinanceSearchItem, key: string) => {
   const today = new Date().toISOString().slice(0, 10).replaceAll('-', '')
   return item.시행일자 <= today
     ? item
     : pickInForceVersion(
         item,
-        await searchAll(item.자치법규명, key, '연혁'),
+        await searchAll(item.자치법규명, key, '전체버전'),
         today,
       )
 }

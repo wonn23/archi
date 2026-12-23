@@ -5,6 +5,7 @@ import {
   LawResultError,
 } from '@/common/errors/law.error'
 import {
+  markLatestPromulgated,
   type OrdinanceSearchItem,
   toOrdinanceDetail,
   toOrdinanceDetailUrl,
@@ -38,11 +39,16 @@ describe('toOrdinanceSearchUrl', () => {
   const base = {
     keyword: '도시',
     searchScope: 'LAW_NAME',
-    status: '현행',
+    versionScope: '최신공포본',
     currentPage: 2,
     pageSize: 100,
     sort: 'lasc',
   } as const
+
+  it('전체버전은 nw=2로 조회한다', () => {
+    const url = toOrdinanceSearchUrl({...base, versionScope: '전체버전'}, 'KEY')
+    expect(new URL(url).searchParams.get('nw')).toBe('2')
+  })
 
   it('자치법규(ordin) 목록 조회에 코드값을 붙이고 없는 값은 뺀다', () => {
     const url = new URL(toOrdinanceSearchUrl(base, 'KEY'))
@@ -186,10 +192,9 @@ describe('toOrdinanceSummary', () => {
 
 describe('toOrdinanceEntity', () => {
   it('응답 한 건을 엔티티 값으로 바꾼다', () => {
-    expect(toOrdinanceEntity(item(), '현행')).toEqual({
+    expect(toOrdinanceEntity(item())).toEqual({
       ordinanceId: '2063275',
       ordinanceSerialNo: '1817427',
-      status: '현행',
       name: '부산광역시 사상구 도시계획 조례',
       fieldName: '제5장 맑은도시',
       kindName: '조례',
@@ -205,11 +210,63 @@ describe('toOrdinanceEntity', () => {
   })
 
   it('빈 분야명은 null로 저장한다', () => {
-    expect(
-      toOrdinanceEntity(item({자치법규분야명: ' '}), '연혁'),
-    ).toMatchObject({
+    expect(toOrdinanceEntity(item({자치법규분야명: ' '}))).toMatchObject({
       fieldName: null,
-      status: '연혁',
     })
+  })
+})
+
+describe('markLatestPromulgated', () => {
+  const version = (자치법규일련번호: string, 공포일자: string) =>
+    toOrdinanceEntity(item({자치법규일련번호, 공포일자}))
+  const marksOf = (versions: ReturnType<typeof markLatestPromulgated>) =>
+    versions.map(({ordinanceSerialNo, isLatestPromulgated}) => [
+      ordinanceSerialNo,
+      isLatestPromulgated,
+    ])
+
+  it('최신공포본만 true로 하고, 전체버전에 함께 들어 있는 최신공포본은 한 번만 넣는다', () => {
+    const latest = version('3', '20260101')
+    expect(
+      marksOf(
+        markLatestPromulgated([latest], [version('2', '20250101'), latest]),
+      ),
+    ).toEqual([
+      ['3', true],
+      ['2', false],
+    ])
+  })
+
+  it('참조데이터구분이 1이어도 최신공포본 조회 결과가 아니면 false다', () => {
+    expect(
+      marksOf(
+        markLatestPromulgated(
+          [version('3', '20260101')],
+          [toOrdinanceEntity(item({참조데이터구분: '1'}))],
+        ),
+      ),
+    ).toEqual([
+      ['3', true],
+      ['1817427', false],
+    ])
+  })
+
+  it('같은 자치법규가 둘 이상이면 공포일, 일련번호 순으로 가장 늦은 하나만 true다', () => {
+    expect(
+      marksOf(
+        markLatestPromulgated(
+          [
+            version('999', '20260101'),
+            version('1000', '20260101'),
+            version('2000', '20250101'),
+          ],
+          [],
+        ),
+      ),
+    ).toEqual([
+      ['999', false],
+      ['1000', true],
+      ['2000', false],
+    ])
   })
 })

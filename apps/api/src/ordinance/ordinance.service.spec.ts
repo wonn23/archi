@@ -1,14 +1,17 @@
 import type {ConfigService} from '@nestjs/config'
-import type {Repository} from 'typeorm'
+import {type EntityManager, In, Not, type Repository} from 'typeorm'
 import {afterEach, describe, expect, it, vi} from 'vitest'
-import {LawConfigError} from '@/common/errors/law.error'
+import {LawConfigError, LawResultError} from '@/common/errors/law.error'
 import type {Ordinance} from '@/ordinance/entities/ordinance.entity'
 import type {OrdinanceSearchItem} from '@/ordinance/utils/ordinance'
 import {OrdinanceService} from './ordinance.service'
 
-const item = (자치법규일련번호: string): OrdinanceSearchItem => ({
+const item = (
+  자치법규일련번호: string,
+  자치법규ID = `ID${자치법규일련번호}`,
+): OrdinanceSearchItem => ({
   id: '1',
-  자치법규ID: '1001',
+  자치법규ID,
   자치법규일련번호,
   자치법규명: '서울특별시 도시계획 조례',
   자치법규분야명: '',
@@ -36,11 +39,21 @@ const setup = (bodies: unknown[], {hasKey = true} = {}) => {
     get: vi.fn(() => (hasKey ? 'KEY' : undefined)),
   } as unknown as ConfigService
   const upsert = vi.fn(async () => undefined)
-  const repository = {upsert} as unknown as Repository<Ordinance>
+  const update = vi.fn(async () => undefined)
+  const transaction = vi.fn((run: (manager: EntityManager) => Promise<void>) =>
+    run({
+      getRepository: () => ({update, upsert}),
+    } as unknown as EntityManager),
+  )
+  const repository = {
+    manager: {transaction},
+  } as unknown as Repository<Ordinance>
   return {
     service: new OrdinanceService(config, repository),
     fetchMock,
+    update,
     upsert,
+    transaction,
   }
 }
 
@@ -49,7 +62,7 @@ afterEach(() => {
 })
 
 describe('OrdinanceService.syncOrdinances', () => {
-  it('대상마다 현행 자치법규를 일련번호 기준으로 upsert하고 저장 건수를 돌려준다', async () => {
+  it('대상마다 최신공포본을 일련번호 기준으로 upsert하고 저장 건수를 돌려준다', async () => {
     const {service, fetchMock, upsert} = setup([page([item('1'), item('2')])])
 
     const results = await service.syncOrdinances([
@@ -68,7 +81,7 @@ describe('OrdinanceService.syncOrdinances', () => {
       string[],
     ]
     expect(entities.map((e) => e.ordinanceSerialNo)).toEqual(['1', '2'])
-    expect(entities[0].status).toBe('현행')
+    expect(entities.map((e) => e.isLatestPromulgated)).toEqual([true, true])
     expect(conflictPaths).toEqual(['ordinanceSerialNo'])
   })
 
@@ -85,13 +98,43 @@ describe('OrdinanceService.syncOrdinances', () => {
     expect(upsert).toHaveBeenCalledTimes(1)
   })
 
-  it('결과가 없으면 저장하지 않는다', async () => {
-    const {service, upsert} = setup([page([], 0)])
+  it('새 최신공포본을 넣기 전에 같은 조례의 이전 최신본을 같은 트랜잭션에서 내린다', async () => {
+    const {service, update, upsert, transaction} = setup([
+      page([item('2', '1001')]),
+    ])
+
+    await service.syncOrdinances([{keyword: '도시계획'}])
+
+    expect(transaction).toHaveBeenCalledTimes(1)
+    expect(update).toHaveBeenCalledWith(
+      {
+        ordinanceId: In(['1001']),
+        ordinanceSerialNo: Not(In(['2'])),
+        isLatestPromulgated: true,
+      },
+      {isLatestPromulgated: false},
+    )
+    expect(update.mock.invocationCallOrder[0]).toBeLessThan(
+      upsert.mock.invocationCallOrder[0]!,
+    )
+  })
+
+  it('목록 조회가 실패하면 최신본 표시를 바꾸지 않는다', async () => {
+    const {service, transaction} = setup([{result: '실패', msg: '인증 실패'}])
+
+    await expect(
+      service.syncOrdinances([{keyword: '도시계획'}]),
+    ).rejects.toThrow(LawResultError)
+    expect(transaction).not.toHaveBeenCalled()
+  })
+
+  it('결과가 없으면 저장하지 않고 최신본 표시도 바꾸지 않는다', async () => {
+    const {service, transaction} = setup([page([], 0)])
 
     await expect(service.syncOrdinances([{keyword: '없음'}])).resolves.toEqual([
       {keyword: '없음', savedCount: 0},
     ])
-    expect(upsert).not.toHaveBeenCalled()
+    expect(transaction).not.toHaveBeenCalled()
   })
 
   it('인증키가 없으면 호출하지 않고 설정 오류를 던진다', async () => {
