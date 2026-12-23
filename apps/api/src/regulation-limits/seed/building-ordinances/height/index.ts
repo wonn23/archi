@@ -122,6 +122,7 @@ import 전남광주통합특별시완도군 from './전남광주통합특별시-
 import 전남광주통합특별시장성군 from './전남광주통합특별시-장성군'
 import 전남광주통합특별시장흥군 from './전남광주통합특별시-장흥군'
 import 전남광주통합특별시진도군 from './전남광주통합특별시-진도군'
+import 전남광주통합특별시함평군 from './전남광주통합특별시-함평군'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -246,4 +247,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...전남광주통합특별시장성군,
   ...전남광주통합특별시장흥군,
   ...전남광주통합특별시진도군,
+  ...전남광주통합특별시함평군,
 ]
