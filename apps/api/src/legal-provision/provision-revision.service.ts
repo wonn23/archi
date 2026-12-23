@@ -1,11 +1,13 @@
 import type {ProvisionRevision} from '@archi/types'
+import {ABOLITION_TYPES, isAbolished} from '@/common/constants/revision-types'
 import {lawSourceUrl, ordinanceSourceUrl} from '@/common/utils/law-source-url'
 import {Law} from '@/law/entities/laws.entity'
 import {LegalProvision} from '@/legal-provision/entities/legal-provision.entity'
 import {descendantsOf} from '@/legal-provision/utils/descendants'
 import {
   compareProvisions,
-  versionInForce,
+  latestEffectiveVersion,
+  type ProvisionVersion,
 } from '@/legal-provision/utils/provision-revision'
 import {Ordinance} from '@/ordinance/entities/ordinance.entity'
 import {Injectable} from '@nestjs/common'
@@ -22,17 +24,26 @@ export const NOT_LINKED: ProvisionRevision = {
 }
 
 /** 규칙이 가리키는 조문이 속한 법령·조례의 버전 하나. 법령과 조례는 표가 달라 한 모양으로 맞춘다. */
-interface DocumentVersion {
+interface DocumentVersion extends ProvisionVersion {
   id: string
   /** 같은 법령·조례의 모든 버전이 공유하는 값 */
   documentKey: string
-  effectiveDate: string
-  promulgationDate: string
   sourceUrl: string
 }
 
 const lawVersionKey = (id: string) => `법령|${id}`
 const ordinanceVersionKey = (id: string) => `조례|${id}`
+
+/** 기준일에 폐지된 법령·조례의 개정 정보. 폐지 전 조문과 비교하지 않는다 */
+const toAbolished = (
+  effectiveFrom: string,
+  sourceUrl: string,
+): ProvisionRevision => ({
+  result: '폐지됨',
+  effectiveFrom,
+  sourceUrl,
+  changes: [],
+})
 
 const versionKeyOf = ({lawVersionId, ordinanceVersionId}: LegalProvision) =>
   lawVersionId === null
@@ -50,7 +61,7 @@ export class ProvisionRevisionService {
     private readonly ordinances: Repository<Ordinance>,
   ) {}
 
-  /** 조문 id마다, 기준일에 시행 중인 버전에서 그 조문이 바뀌었는지 판단한다. */
+  /** 조문 id마다, 기준일에 시행 중인 버전에서 그 조문이 바뀌었는지 판단한다. 폐지됐으면 폐지됨이다. */
   async getRevisions(
     provisionIds: readonly string[],
     referenceDate: string,
@@ -61,9 +72,9 @@ export class ProvisionRevisionService {
     const byId = await this.withAncestors(ids)
     const versions = await this.findVersions([...byId.values()])
     const versionById = new Map(versions.map((item) => [item.id, item]))
-    const inForceOf = (provision: LegalProvision) => {
+    const latestOf = (provision: LegalProvision) => {
       const {documentKey} = versionById.get(versionKeyOf(provision))!
-      return versionInForce(
+      return latestEffectiveVersion(
         versions.filter((version) => version.documentKey === documentKey),
         referenceDate,
       )
@@ -71,7 +82,7 @@ export class ProvisionRevisionService {
 
     const targets = ids.map((id) => {
       const chain = this.chainOf(id, byId)
-      return {id, chain, version: inForceOf(chain[0])}
+      return {id, chain, version: latestOf(chain[0])}
     })
     const current = await this.findCurrent(
       uniq(targets.flatMap(({version}) => version?.id ?? [])),
@@ -89,7 +100,10 @@ export class ProvisionRevisionService {
       targets.map(({id, chain, version}) => {
         // 기준일이 저장된 모든 버전보다 앞서면 비교할 버전이 없다
         if (!version) return [id, NOT_LINKED]
-        const {effectiveDate, sourceUrl} = version
+        const {effectiveDate, sourceUrl, revisionType} = version
+        if (isAbolished(revisionType)) {
+          return [id, toAbolished(effectiveDate, sourceUrl)]
+        }
         const own = currentOf(chain, version)
         return [
           id,
@@ -102,6 +116,36 @@ export class ProvisionRevisionService {
             sourceUrl,
           },
         ]
+      }),
+    )
+  }
+
+  /**
+   * 자치법규일련번호마다, 그 조례가 기준일에 폐지됐으면 폐지 정보. 폐지되지 않은 조례는 넣지 않는다.
+   * 조문과 연결되지 않은 규칙도 근거 조례가 폐지됐는지는 알 수 있어 따로 둔다.
+   */
+  async getAbolitions(
+    ordinanceSerialNos: readonly string[],
+    referenceDate: string,
+  ): Promise<Map<string, ProvisionRevision>> {
+    if (ordinanceSerialNos.length === 0) return new Map()
+    const linked = await this.ordinances.findBy({
+      ordinanceSerialNo: In(uniq(ordinanceSerialNos)),
+    })
+    const versions = await this.ordinances.findBy({
+      ordinanceId: In(uniq(linked.map(({ordinanceId}) => ordinanceId))),
+    })
+    const byOrdinanceId = groupBy(versions, 'ordinanceId')
+    return new Map(
+      linked.flatMap(({ordinanceId, ordinanceSerialNo}) => {
+        const latest = latestEffectiveVersion(
+          byOrdinanceId[ordinanceId] ?? [],
+          referenceDate,
+        )
+        if (!latest || !isAbolished(latest.revisionType)) return []
+        const sourceUrl = ordinanceSourceUrl(latest.ordinanceSerialNo)
+        const revision = toAbolished(latest.effectiveDate, sourceUrl)
+        return [[ordinanceSerialNo, revision] as const]
       }),
     )
   }
@@ -153,7 +197,7 @@ export class ProvisionRevisionService {
       : [own, ...this.chainOf(own.parentId, byId)]
   }
 
-  // 조문이 속한 법령·조례의, 본문이 저장된 모든 버전
+  // 조문이 속한 법령·조례의, 본문이 저장된 모든 버전과 폐지. 폐지는 본문을 저장하지 않는다
   private async findVersions(
     provisions: readonly LegalProvision[],
   ): Promise<DocumentVersion[]> {
@@ -167,17 +211,24 @@ export class ProvisionRevisionService {
       this.laws.findBy({id: In(lawVersionIds)}),
       this.ordinances.findBy({id: In(ordinanceVersionIds)}),
     ])
+    const lawId = In(uniq(linkedLaws.map((law) => law.lawId)))
+    const ordinanceId = In(
+      uniq(linkedOrdinances.map((ordinance) => ordinance.ordinanceId)),
+    )
     const contentFetchedAt = Not(IsNull())
+    const revisionType = In(ABOLITION_TYPES)
     const [laws, ordinances] = await Promise.all([
-      this.laws.findBy({
-        lawId: In(uniq(linkedLaws.map(({lawId}) => lawId))),
-        contentFetchedAt,
+      this.laws.find({
+        where: [
+          {lawId, contentFetchedAt},
+          {lawId, revisionType},
+        ],
       }),
-      this.ordinances.findBy({
-        ordinanceId: In(
-          uniq(linkedOrdinances.map(({ordinanceId}) => ordinanceId)),
-        ),
-        contentFetchedAt,
+      this.ordinances.find({
+        where: [
+          {ordinanceId, contentFetchedAt},
+          {ordinanceId, revisionType},
+        ],
       }),
     ])
     return [
@@ -186,6 +237,7 @@ export class ProvisionRevisionService {
         documentKey: `법령|${law.lawId}`,
         effectiveDate: law.effectiveDate,
         promulgationDate: law.promulgationDate,
+        revisionType: law.revisionType,
         sourceUrl: lawSourceUrl(
           law.lawSerialNo,
           law.effectiveDate.replaceAll('-', ''),
@@ -196,6 +248,7 @@ export class ProvisionRevisionService {
         documentKey: `조례|${ordinance.ordinanceId}`,
         effectiveDate: ordinance.effectiveDate,
         promulgationDate: ordinance.promulgationDate,
+        revisionType: ordinance.revisionType,
         sourceUrl: ordinanceSourceUrl(ordinance.ordinanceSerialNo),
       })),
     ]

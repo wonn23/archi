@@ -98,14 +98,15 @@ export class LegalChangeRuleDto implements LegalChangeRule {
   sourceArticle: string
 
   @ApiProperty({
-    description: '근거 조문이 바뀌었는지, 없어졌는지',
-    enum: ['변경됨', '삭제됨'],
+    description: '근거 조문이 바뀌었는지, 없어졌는지, 법령·조례가 폐지됐는지',
+    enum: ['변경됨', '삭제됨', '폐지됨'],
     example: '변경됨',
   })
-  result: '변경됨' | '삭제됨'
+  result: '변경됨' | '삭제됨' | '폐지됨'
 
   @ApiProperty({
-    description: '근거 조문과 그 상위·하위 조문 가운데 바뀐 것',
+    description:
+      '근거 조문과 그 상위·하위 조문 가운데 바뀐 것. 폐지됐으면 비어 있다',
     example: ['제57조제1항제15호'],
   })
   changedArticles: string[]
@@ -138,6 +139,13 @@ export class LegalChangeDto implements LegalChange {
 
   @ApiProperty({description: '아직 시행되지 않았는지', example: false})
   isUpcoming: boolean
+
+  @ApiProperty({
+    description:
+      '새 버전이 폐지인지. 폐지면 effectiveFrom이 폐지 시행일이고 articles는 비어 있다',
+    example: false,
+  })
+  isAbolished: boolean
 
   @ApiProperty({
     description: '새 버전의 원문 주소',

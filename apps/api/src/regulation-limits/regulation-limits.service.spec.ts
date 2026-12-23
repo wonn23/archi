@@ -98,7 +98,10 @@ const setup = (
     })),
   }
   const repository = {find: vi.fn(async () => DB_RULES)}
-  const revisions = {getRevisions: vi.fn(async () => new Map())}
+  const revisions = {
+    getRevisions: vi.fn(async () => new Map()),
+    getAbolitions: vi.fn(async () => new Map()),
+  }
   const service = new RegulationLimitsService(
     vworld as unknown as VworldService,
     revisions as unknown as ProvisionRevisionService,

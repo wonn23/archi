@@ -1,3 +1,4 @@
+import {ABOLITION_TYPES, isAbolished} from '@/common/constants/revision-types'
 import {toSeoulDate} from '@/common/utils/seoul-today'
 import {toErrorReason} from '@/common/utils/error-reason'
 import {Law} from '@/law/entities/laws.entity'
@@ -32,7 +33,9 @@ interface CheckTarget {
 interface StoredVersion extends OrderedVersion {
   isLaw: boolean
   versionId: string
-  contentFetchedAt: Date
+  isAbolished: boolean
+  /** 본문을 저장한 일시. 폐지는 본문이 없어 행을 저장한 일시 */
+  storedAt: Date
 }
 
 @Injectable()
@@ -173,7 +176,7 @@ export class LegalChangeCheckService {
     let count = 0
     for (const {previous, next} of adjacentVersions(versions)) {
       const existing = recordedByVersion.get(next.id)
-      const {isLaw, versionId, effectiveDate, contentFetchedAt} = next
+      const {isLaw, versionId, effectiveDate, storedAt} = next
       const existingPreviousId =
         existing?.previousLawVersionId ?? existing?.previousOrdinanceVersionId
       if (existing && existingPreviousId === previous.versionId) continue
@@ -182,8 +185,7 @@ export class LegalChangeCheckService {
         this.findProvisions(next),
       ])
       const now = new Date()
-      const isKnown =
-        firstRunStartedAt !== null && contentFetchedAt < firstRunStartedAt
+      const isKnown = firstRunStartedAt !== null && storedAt < firstRunStartedAt
       await this.changes.save({
         ...existing,
         previousLawVersionId: isLaw ? previous.versionId : null,
@@ -191,7 +193,8 @@ export class LegalChangeCheckService {
         previousOrdinanceVersionId: isLaw ? null : previous.versionId,
         ordinanceVersionId: isLaw ? null : versionId,
         effectiveDate,
-        changes: diffVersions(before, after),
+        // 폐지는 조문이 바뀐 것이 아니다. 폐지인지는 새 버전의 제개정구분으로 안다
+        changes: next.isAbolished ? [] : diffVersions(before, after),
         ...(!existing &&
           isKnown && {
             notifiedAt: now,
@@ -203,8 +206,12 @@ export class LegalChangeCheckService {
     return count
   }
 
+  // 본문을 저장한 버전과 폐지
   private async findStoredVersions(): Promise<StoredVersion[]> {
-    const where = {contentFetchedAt: Not(IsNull())}
+    const where = [
+      {contentFetchedAt: Not(IsNull())},
+      {revisionType: In(ABOLITION_TYPES)},
+    ]
     const [laws, ordinances] = await Promise.all([
       this.laws.findBy(where),
       this.ordinances.findBy(where),
@@ -214,7 +221,7 @@ export class LegalChangeCheckService {
       kind: '법령' | '조례',
       documentId: string,
     ): StoredVersion => {
-      const {id, effectiveDate, promulgationDate, contentFetchedAt} = version
+      const {id, effectiveDate, promulgationDate, revisionType} = version
       return {
         id: `${kind}|${id}`,
         documentKey: `${kind}|${documentId}`,
@@ -222,7 +229,8 @@ export class LegalChangeCheckService {
         promulgationDate,
         isLaw: kind === '법령',
         versionId: id,
-        contentFetchedAt: contentFetchedAt!,
+        isAbolished: isAbolished(revisionType),
+        storedAt: version.contentFetchedAt ?? version.createdAt,
       }
     }
     return [
@@ -247,7 +255,13 @@ export class LegalChangeCheckService {
   }
 
   private async countNewVersions(startedAt: Date): Promise<number> {
-    const where = {contentFetchedAt: MoreThanOrEqual(startedAt)}
+    const where = [
+      {contentFetchedAt: MoreThanOrEqual(startedAt)},
+      {
+        revisionType: In(ABOLITION_TYPES),
+        createdAt: MoreThanOrEqual(startedAt),
+      },
+    ]
     const counts = await Promise.all([
       this.laws.countBy(where),
       this.ordinances.countBy(where),

@@ -15,6 +15,7 @@ const LegalChangeTitle: FunctionComponent<LegalChangeTitleProps> = ({
     localGovernmentName,
     effectiveFrom,
     isUpcoming,
+    isAbolished,
     rules,
     unlinkedRuleCount,
   } = change
@@ -24,8 +25,13 @@ const LegalChangeTitle: FunctionComponent<LegalChangeTitleProps> = ({
       {localGovernmentName && (
         <span className='text-sm text-gray-500'>{localGovernmentName}</span>
       )}
-      <span className='text-sm'>{effectiveFrom} 시행</span>
-      {isUpcoming && <Tag color='blue'>시행 예정</Tag>}
+      <span className='text-sm'>
+        {effectiveFrom} {isAbolished ? '폐지' : '시행'}
+      </span>
+      {isUpcoming && (
+        <Tag color='blue'>{isAbolished ? '폐지 예정' : '시행 예정'}</Tag>
+      )}
+      {isAbolished && !isUpcoming && <Tag color='red'>폐지됨</Tag>}
       {rules.length > 0 && (
         <Tag color='red'>재확인할 규칙 {rules.length}개</Tag>
       )}

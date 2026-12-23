@@ -59,6 +59,36 @@ describe('toSlackMessage', () => {
     )
   })
 
+  it('폐지는 폐지일과 연결된 규칙 수만 적고, 시행 전이면 폐지 예정이라고 적는다', () => {
+    const abolished = change({
+      documentName: '광주광역시 도시계획 조례',
+      localGovernmentName: '(구)광주광역시',
+      effectiveFrom: '2026-12-17',
+      isUpcoming: false,
+      isAbolished: true,
+      articles: [],
+      rules: [RULE, {...RULE, ruleId: '8'}],
+    })
+    const messageOf = (item: LegalChange, isReminder = false) =>
+      toSlackMessage({
+        failures: [],
+        webUrl: null,
+        notices: [{change: item, isReminder}],
+      })
+    expect(messageOf(abolished)).toBe(
+      [
+        '[ARCHI] 법령 폐지 1건, 재확인할 규칙 2개',
+        '*광주광역시 도시계획 조례* ((구)광주광역시, 2026-12-17 폐지됨)\n연결된 규칙 2개를 확인해야 합니다 · <https://www.law.go.kr/a?b=1&amp;c=2|원문 보기>',
+      ].join('\n\n'),
+    )
+    expect(messageOf({...abolished, isUpcoming: true})).toContain(
+      '2026-12-17 폐지 예정',
+    )
+    expect(messageOf(abolished, true)).toContain(
+      '2026-12-17 폐지됨, 아직 재확인하지 않음',
+    )
+  })
+
   it('법령 글의 꺾쇠와 &를 바꿔 슬랙이 태그로 읽지 않게 한다', () => {
     expect(escapeSlack('A&B <개정 2027.1.1>')).toBe(
       'A&amp;B &lt;개정 2027.1.1&gt;',

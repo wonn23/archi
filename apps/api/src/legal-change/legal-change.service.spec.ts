@@ -17,6 +17,7 @@ const version = (ordinanceSerialNo: string, effectiveDate: string) => ({
   name: '울진군 군계획조례',
   localGovernmentName: '경상북도 울진군',
   effectiveDate,
+  revisionType: '일부개정',
 })
 
 const change = (paths: string[] = [ARTICLE], overrides: object = {}) => ({
@@ -126,6 +127,34 @@ describe('LegalChangeService.getLegalChanges', () => {
       ],
     })
     expect((await service.getLegalChanges()).reviewRuleCount).toBe(0)
+  })
+
+  it('폐지면 조문과 연결되지 않은 규칙까지 모두 재확인할 규칙으로 준다. 폐지 전에 끝나는 규칙은 뺀다', async () => {
+    const {service} = setup({
+      changes: [
+        change([], {
+          ordinanceVersion: {
+            ...version('2', '2026-12-18'),
+            revisionType: '폐지',
+          },
+        }),
+      ],
+      rules: [
+        RULE,
+        {...RULE, id: '8', provisionId: null},
+        {...RULE, id: '9', effectiveTo: '2026-12-17'},
+      ],
+    })
+    const {changes, reviewRuleCount} = await service.getLegalChanges()
+    expect(reviewRuleCount).toBe(2)
+    expect(changes[0]).toMatchObject({
+      isAbolished: true,
+      unlinkedRuleCount: 0,
+      rules: [
+        {ruleId: '7', result: '폐지됨', changedArticles: []},
+        {ruleId: '8', result: '폐지됨', changedArticles: []},
+      ],
+    })
   })
 
   it('조문과 연결되지 않은 규칙은 자동으로 확인하지 못했다고 알린다', async () => {

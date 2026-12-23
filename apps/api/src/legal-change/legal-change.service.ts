@@ -1,3 +1,4 @@
+import {isAbolished} from '@/common/constants/revision-types'
 import {lawSourceUrl, ordinanceSourceUrl} from '@/common/utils/law-source-url'
 import {seoulToday} from '@/common/utils/seoul-today'
 import {Law} from '@/law/entities/laws.entity'
@@ -31,6 +32,7 @@ interface ChangedDocument {
   localGovernmentName: string | null
   previousEffectiveFrom: string
   sourceUrl: string
+  isAbolished: boolean
 }
 
 const lawKey = ({lawId}: Law) => `법령|${lawId}`
@@ -46,6 +48,7 @@ const toDocument = (change: LegalChange): ChangedDocument => {
       localGovernmentName: null,
       previousEffectiveFrom: previousLawVersion!.effectiveDate,
       sourceUrl: lawSourceUrl(lawSerialNo, effectiveDate.replaceAll('-', '')),
+      isAbolished: isAbolished(lawVersion.revisionType),
     }
   }
   const ordinance = change.ordinanceVersion!
@@ -56,6 +59,25 @@ const toDocument = (change: LegalChange): ChangedDocument => {
     localGovernmentName,
     previousEffectiveFrom: change.previousOrdinanceVersion!.effectiveDate,
     sourceUrl: ordinanceSourceUrl(ordinanceSerialNo),
+    isAbolished: isAbolished(ordinance.revisionType),
+  }
+}
+
+const toChangeRule = (
+  rule: RegulationLimitRule,
+  result: LegalChangeRule['result'],
+  changedArticles: string[],
+): LegalChangeRule => {
+  const {id, jurisdiction, metric, zoningDistrict, maxPercent} = rule
+  return {
+    ruleId: id,
+    jurisdiction,
+    metric,
+    zoningDistrict,
+    maxPercent: trimDecimal(maxPercent),
+    sourceArticle: rule.sourceArticle,
+    result,
+    changedArticles,
   }
 }
 
@@ -187,17 +209,23 @@ export class LegalChangeService {
         previousEffectiveFrom,
         effectiveFrom: effectiveDate,
         isUpcoming: effectiveDate > today,
+        isAbolished: document.isAbolished,
         sourceUrl,
         detectedAt: detectedAt.toISOString(),
         articles: toTopArticles(change.changes),
-        rules: rules.flatMap((rule) =>
-          this.toAffectedRule(
-            rule,
-            change,
-            revisionsByDate.get(effectiveDate)?.get(rule.provisionId ?? ''),
-          ),
-        ),
-        unlinkedRuleCount: rules.filter(({provisionId}) => !provisionId).length,
+        // 폐지되면 조문과 연결됐는지와 관계없이 그 조례의 규칙을 모두 다시 확인해야 한다
+        rules: document.isAbolished
+          ? rules.map((rule) => toChangeRule(rule, '폐지됨', []))
+          : rules.flatMap((rule) =>
+              this.toAffectedRule(
+                rule,
+                change,
+                revisionsByDate.get(effectiveDate)?.get(rule.provisionId ?? ''),
+              ),
+            ),
+        unlinkedRuleCount: document.isAbolished
+          ? 0
+          : rules.filter(({provisionId}) => !provisionId).length,
       }
     })
   }
@@ -228,19 +256,7 @@ export class LegalChangeService {
       .map(({article}) => article)
       .filter((article) => paths.has(article))
     if (changedArticles.length === 0) return []
-    const {id, jurisdiction, metric, zoningDistrict, maxPercent} = rule
-    return [
-      {
-        ruleId: id,
-        jurisdiction,
-        metric,
-        zoningDistrict,
-        maxPercent: trimDecimal(maxPercent),
-        sourceArticle: rule.sourceArticle,
-        result,
-        changedArticles,
-      },
-    ]
+    return [toChangeRule(rule, result, changedArticles)]
   }
 
   // 개정된 법령·조례를 근거로 쓰는 규칙을 문서별로 모은다. 조문과 연결되지 않은 규칙도 넣는다

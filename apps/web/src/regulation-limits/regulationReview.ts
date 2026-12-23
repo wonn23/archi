@@ -31,6 +31,8 @@ export interface ReviewRow {
   unapproved: boolean
   /** 근거 조문이 개정돼 기존 수치를 다시 확인해야 하는지 */
   isRevised: boolean
+  /** 근거 법령·조례가 기준일에 폐지됐는지 */
+  isAbolished: boolean
   reasons: string[]
 }
 
@@ -79,6 +81,7 @@ const toRow = (
     isRevised: basis.some(({revision}) =>
       ['변경됨', '삭제됨'].includes(revision.result),
     ),
+    isAbolished: basis.some(({revision}) => revision.result === '폐지됨'),
     reasons,
   }
 }

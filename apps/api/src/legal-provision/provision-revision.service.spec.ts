@@ -14,6 +14,7 @@ const ORDINANCES = [
     ordinanceSerialNo: '1932763',
     effectiveDate: '2024-05-17',
     promulgationDate: '2024-05-13',
+    revisionType: '일부개정',
   },
   {
     id: '2',
@@ -21,6 +22,16 @@ const ORDINANCES = [
     ordinanceSerialNo: '2181629',
     effectiveDate: '2027-02-01',
     promulgationDate: '2026-11-02',
+    revisionType: '일부개정',
+  },
+  // 2027-06-01에 폐지된다고 둔다. 본문은 저장하지 않는다
+  {
+    id: '3',
+    ordinanceId: '2152964',
+    ordinanceSerialNo: '9999999',
+    effectiveDate: '2027-06-01',
+    promulgationDate: '2027-05-01',
+    revisionType: '폐지',
   },
 ] as unknown as Ordinance[]
 
@@ -60,7 +71,7 @@ const matches = (row: object, where: Where) =>
 const repository = <T extends object>(items: T[]) =>
   ({
     findBy: async (where: Where) => items.filter((row) => matches(row, where)),
-    find: async ({where}: {where: Where[]}) =>
+    find: async ({where}: {where: Where[]}): Promise<T[]> =>
       items.filter((row) => where.some((one) => matches(row, one))),
   }) as unknown as Repository<T>
 
@@ -94,6 +105,28 @@ describe('ProvisionRevisionService.getRevisions', () => {
           currentText: '4. 제2종일반주거지역 : 50퍼센트 이하',
         },
       ],
+    })
+  })
+
+  it('기준일에 폐지됐으면 앞 버전과 비교하지 않고 폐지됨과 폐지일을 준다', async () => {
+    const dayBefore = await service.getRevisions(['13'], '2027-05-31')
+    expect(dayBefore.get('13')?.result).toBe('변경됨')
+    const revisions = await service.getRevisions(['13'], '2027-06-01')
+    expect(revisions.get('13')).toEqual({
+      result: '폐지됨',
+      effectiveFrom: '2027-06-01',
+      sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=9999999',
+      changes: [],
+    })
+  })
+
+  it('조문과 연결되지 않은 규칙의 조례도 일련번호로 폐지를 찾는다', async () => {
+    const before = await service.getAbolitions(['1932763'], '2027-05-31')
+    expect(before.size).toBe(0)
+    const abolitions = await service.getAbolitions(['1932763'], '2027-06-01')
+    expect(abolitions.get('1932763')).toMatchObject({
+      result: '폐지됨',
+      effectiveFrom: '2027-06-01',
     })
   })
 

@@ -69,6 +69,34 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+describe('LawService.syncAbolition', () => {
+  const abolished = {
+    ...item('건축법', '102', '20261217'),
+    제개정구분명: '타법폐지',
+    현행연혁코드: '연혁' as const,
+  }
+
+  it('연혁의 마지막 버전이 폐지면 저장하고 앞 버전을 연혁으로 바꾼다', async () => {
+    const {service, fetchMock, upsert, update} = setup(
+      [page([item('건축법', '100', '20260101'), abolished])],
+      {saved: [{id: '1', lawSerialNo: '100', effectiveDate: '2026-01-01'}]},
+    )
+    await expect(service.syncAbolition('건축법')).resolves.toBe(true)
+    expect(requestedUrl(fetchMock, 0).searchParams.get('nw')).toBe('1')
+    const [[entities]] = upsert.mock.calls as unknown as [[Partial<Law>[]]]
+    expect(entities.map(({lawSerialNo}) => lawSerialNo)).toEqual(['102'])
+    expect(update).toHaveBeenCalledTimes(1)
+  })
+
+  it('마지막 버전이 폐지가 아니면 저장하지 않는다', async () => {
+    const {service, upsert} = setup([
+      page([item('건축법', '103', '20270101'), abolished]),
+    ])
+    await expect(service.syncAbolition('건축법')).resolves.toBe(false)
+    expect(upsert).not.toHaveBeenCalled()
+  })
+})
+
 describe('LawService.syncLaws', () => {
   it('법령명이 정확히 일치하는 항목만 법령일련번호·시행일자 기준으로 upsert한다', async () => {
     const {service, fetchMock, upsert} = setup([

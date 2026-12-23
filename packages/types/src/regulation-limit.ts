@@ -27,9 +27,10 @@ export type RegulationLimitStatus =
 /**
  * 규칙의 근거 조문이 기준일에 시행 중인 버전에서도 그대로인지.
  * 연결안됨: 규칙이 조문과 연결되지 않아 판단하지 못한다.
+ * 폐지됨: 기준일에 그 법령·조례가 폐지돼 시행 중인 버전이 없다.
  */
 export type ProvisionRevisionResult =
-  '변경없음' | '변경됨' | '삭제됨' | '연결안됨'
+  '변경없음' | '변경됨' | '삭제됨' | '연결안됨' | '폐지됨'
 
 /** 바뀐 조문 하나의 옛 글과 새 글. */
 export interface ProvisionChange {
@@ -41,7 +42,7 @@ export interface ProvisionChange {
 /** 근거 조문의 개정 정보. */
 export interface ProvisionRevision {
   result: ProvisionRevisionResult
-  /** 기준일에 시행 중인 버전의 시행일(YYYY-MM-DD). 연결안됨이면 null */
+  /** 기준일에 시행 중인 버전의 시행일(YYYY-MM-DD). 폐지됨이면 폐지 시행일, 연결안됨이면 null */
   effectiveFrom: string | null
   /** 그 버전의 원문 주소. 연결안됨이면 null */
   sourceUrl: string | null

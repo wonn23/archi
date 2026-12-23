@@ -20,6 +20,7 @@ type SavedOrdinance = Pick<
   | 'promulgationDate'
   | 'contentFetchedAt'
   | 'isLatestPromulgated'
+  | 'revisionType'
 >
 
 const version = (
@@ -35,6 +36,7 @@ const version = (
   promulgationDate: effectiveDate,
   contentFetchedAt: null,
   isLatestPromulgated: ordinanceSerialNo === '2181629',
+  revisionType: '일부개정',
 })
 
 const OLD = version('1932763', '2024-05-17')
@@ -76,16 +78,22 @@ const setup = (saved: SavedOrdinance[] = []) => {
   const ordinances = {
     findOneBy: async ({ordinanceSerialNo}: SavedOrdinance) =>
       rows.get(ordinanceSerialNo) ?? null,
-    find: async ({where}: {where: {ordinanceId?: string}}) =>
-      where.ordinanceId
+    find: async ({where}: {where: object | object[]}) =>
+      Array.isArray(where)
         ? orderBy(
-            [...rows.values()].filter(({contentFetchedAt}) => contentFetchedAt),
+            [...rows.values()].filter(
+              ({contentFetchedAt, revisionType}) =>
+                contentFetchedAt || revisionType === '폐지',
+            ),
             'promulgationDate',
             'desc',
           )
         : sortBy([...rows.values()], 'effectiveDate'),
   }
-  const lawService = {syncLaws: vi.fn(async () => [{savedCount: 1}])}
+  const lawService = {
+    syncLaws: vi.fn(async () => [{savedCount: 1}]),
+    syncAbolition: vi.fn(async () => false),
+  }
   const ordinanceService = {
     getBody: vi.fn(async (serialNo: string) => body(serialNo)),
     saveVersions: vi.fn(
@@ -108,7 +116,7 @@ const setup = (saved: SavedOrdinance[] = []) => {
     laws as unknown as Repository<Law>,
     ordinances as unknown as Repository<Ordinance>,
   )
-  return {service, insert, ordinanceService, manager}
+  return {service, insert, lawService, ordinanceService, manager, rows}
 }
 
 beforeEach(() => {
@@ -244,11 +252,79 @@ describe('LegalProvisionService.syncNewOrdinanceVersions', () => {
     expect(saved.filter(Boolean)).toHaveLength(1)
   })
 
+  const ABOLISHED = {...version('2196999', '2026-12-17'), revisionType: '폐지'}
+
+  it('최신공포본에 없고 전체버전의 마지막이 폐지면, 본문 없이 폐지 행만 저장하고 실패하지 않는다', async () => {
+    const {service, ordinanceService, rows} = setup([SAVED])
+    // 시행일을 모르는 옛 버전은 시행일자가 9999-12-31이다
+    const unknown = {
+      ...version('741644', '9999-12-31'),
+      promulgationDate: '2006-09-29',
+    }
+    ordinanceService.findVersions.mockImplementation(
+      async (_name, _id, versionScope) =>
+        versionScope === '최신공포본' ? [] : [ABOLISHED, unknown, OLD],
+    )
+    await service.syncNewOrdinanceVersions('2152964')
+    expect(rows.has('2196999')).toBe(true)
+    expect(ordinanceService.saveVersions.mock.calls[0]![0]).toEqual([ABOLISHED])
+    expect(ordinanceService.getBody).not.toHaveBeenCalled()
+    expect(ordinanceService.getLatestBody).not.toHaveBeenCalled()
+  })
+
+  it('이미 저장한 폐지는 다시 저장하지 않는다', async () => {
+    const {service, ordinanceService} = setup([
+      {...SAVED, isLatestPromulgated: false},
+      {...ABOLISHED, isLatestPromulgated: true},
+    ])
+    ordinanceService.findVersions.mockImplementation(
+      async (_name, _id, versionScope) =>
+        versionScope === '최신공포본' ? [] : [ABOLISHED, OLD],
+    )
+    await service.syncNewOrdinanceVersions('2152964')
+    expect(ordinanceService.saveVersions).not.toHaveBeenCalled()
+  })
+
+  it('폐지 뒤 다시 제정되면 폐지 행과 새 버전을 저장하고 새 버전의 본문만 받는다', async () => {
+    const {service, ordinanceService, rows} = setup([SAVED])
+    const enacted = {...version('3000000', '2027-03-01'), revisionType: '제정'}
+    ordinanceService.findVersions.mockImplementation(
+      async (_name, _id, versionScope) =>
+        versionScope === '최신공포본' ? [enacted] : [enacted, ABOLISHED, OLD],
+    )
+    await service.syncNewOrdinanceVersions('2152964')
+    expect([...rows.keys()].sort()).toEqual(['1932763', '2196999', '3000000'])
+    expect(ordinanceService.getBody.mock.calls).toEqual([['3000000']])
+  })
+
+  it('조회가 실패하면 폐지로 보지 않고 실패한다', async () => {
+    const {service, ordinanceService} = setup([SAVED])
+    ordinanceService.findVersions
+      .mockResolvedValueOnce([])
+      .mockRejectedValueOnce(new LawConnectionError())
+    await expect(
+      service.syncNewOrdinanceVersions('2152964'),
+    ).rejects.toBeInstanceOf(LawConnectionError)
+    expect(ordinanceService.saveVersions).not.toHaveBeenCalled()
+  })
+
   it('목록에서 끝내 찾지 못하면 변경 없음으로 넘기지 않고 실패한다', async () => {
     const {service, ordinanceService} = setup([SAVED])
     ordinanceService.findVersions.mockResolvedValue([])
     await expect(
       service.syncNewOrdinanceVersions('2152964'),
     ).rejects.toBeInstanceOf(LawNotFoundError)
+  })
+})
+
+describe('LegalProvisionService.syncLaw', () => {
+  it('현행·시행예정에 없으면 연혁에서 폐지를 확인하고, 폐지가 아니면 실패한다', async () => {
+    const {service, lawService} = setup()
+    lawService.syncLaws.mockResolvedValue([{savedCount: 0}])
+    await expect(service.syncLaw('건축법')).rejects.toBeInstanceOf(
+      LawNotFoundError,
+    )
+    lawService.syncAbolition.mockResolvedValue(true)
+    await expect(service.syncLaw('건축법')).resolves.toEqual([])
   })
 })

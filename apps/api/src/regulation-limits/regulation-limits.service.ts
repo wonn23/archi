@@ -115,10 +115,21 @@ export class RegulationLimitsService {
       rules.flatMap(({provisionId}) => provisionId ?? []),
       referenceDate,
     )
+    const abolitions = await this.revisionService.getAbolitions(
+      rules.flatMap(({authorityLevel, officialId, provisionId}) =>
+        authorityLevel === '조례' && !provisionId ? (officialId ?? []) : [],
+      ),
+      referenceDate,
+    )
     return computeRegulationLimits(
       site,
       rules.map((rule) =>
-        toRuleData(rule, revisions.get(rule.provisionId ?? '')),
+        toRuleData(
+          rule,
+          rule.provisionId
+            ? revisions.get(rule.provisionId)
+            : abolitions.get(rule.officialId ?? ''),
+        ),
       ),
       geometry,
     )

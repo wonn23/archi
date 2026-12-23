@@ -1,13 +1,14 @@
+import {isAbolished} from '@/common/constants/revision-types'
 import type {ProvisionChange, ProvisionRevisionResult} from '@archi/types'
 
 // 규칙이 가리키는 조문이 기준일에 시행 중인 버전에서도 그대로인지 판단한다.
 // 결과를 저장하지 않고 조회할 때 계산한다. 저장해 두면 실제 조문과 어긋날 수 있다
 
-/** 본문이 저장된 버전. 시행 중인지는 법제처의 현행·연혁이 아니라 시행일로 정한다. */
+/** 법령·조례의 버전 하나. 시행 중인지는 법제처의 현행·연혁이 아니라 시행일로 정한다. */
 export interface ProvisionVersion {
-  id: string
   effectiveDate: string // YYYY-MM-DD
   promulgationDate: string // YYYY-MM-DD
+  revisionType: string // 제개정구분명
 }
 
 export interface ComparableProvision {
@@ -17,8 +18,8 @@ export interface ComparableProvision {
   isDeleted: boolean
 }
 
-/** 기준일에 시행 중인 버전. 시행일이 같으면 나중에 공포된 버전이다. 없으면 null */
-export const versionInForce = <T extends ProvisionVersion>(
+/** 시행일이 기준일 이전인 버전 가운데 가장 늦은 것. 시행일이 같으면 나중에 공포된 버전이다. 폐지일 수도 있다. 없으면 null */
+export const latestEffectiveVersion = <T extends ProvisionVersion>(
   versions: readonly T[],
   referenceDate: string,
 ): T | null =>
@@ -30,6 +31,15 @@ export const versionInForce = <T extends ProvisionVersion>(
         `${effectiveDate}|${promulgationDate}`
       return key(version) > key(latest) ? version : latest
     }, null)
+
+/** 기준일에 시행 중인 버전. 폐지됐으면 그 앞 버전으로 돌아가지 않고 null이다 */
+export const versionInForce = <T extends ProvisionVersion>(
+  versions: readonly T[],
+  referenceDate: string,
+): T | null => {
+  const latest = latestEffectiveVersion(versions, referenceDate)
+  return latest && isAbolished(latest.revisionType) ? null : latest
+}
 
 /**
  * 규칙의 조문과 그 상위 행을 시행 중인 버전의 같은 path와 비교한다.
@@ -45,7 +55,7 @@ export const compareProvisions = (
     current: readonly ComparableProvision[]
   } = {linked: [], current: []},
 ): {
-  result: Exclude<ProvisionRevisionResult, '연결안됨'>
+  result: Exclude<ProvisionRevisionResult, '연결안됨' | '폐지됨'>
   changes: ProvisionChange[]
 } => {
   const nextByPath = new Map([

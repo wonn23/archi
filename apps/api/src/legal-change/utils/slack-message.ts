@@ -1,5 +1,5 @@
 import type {LegalChange, LegalCheckFailure} from '@archi/types'
-import {sortBy, uniq} from 'lodash'
+import {partition, sortBy, uniq} from 'lodash'
 
 // 하루치 개정을 슬랙 메시지 하나로 만든다. NestJS에 의존하지 않는 순수 함수다
 
@@ -43,9 +43,13 @@ const articleNames = (articles: readonly string[]): string => {
 }
 
 const effectiveLabel = ({change, isReminder}: LegalChangeNotice): string => {
-  const {effectiveFrom, isUpcoming} = change
-  if (isReminder) return `${effectiveFrom} 시행됨, 아직 재확인하지 않음`
-  return `${effectiveFrom} ${isUpcoming ? '시행 예정' : '시행'}`
+  const {effectiveFrom, isUpcoming, isAbolished} = change
+  const event = isAbolished ? '폐지' : '시행'
+  if (isReminder) {
+    return `${effectiveFrom} ${event}됨, 아직 재확인하지 않음`
+  }
+  if (isUpcoming) return `${effectiveFrom} ${event} 예정`
+  return `${effectiveFrom} ${isAbolished ? '폐지됨' : '시행'}`
 }
 
 const needsReview = ({rules, unlinkedRuleCount}: LegalChange): boolean =>
@@ -54,9 +58,18 @@ const needsReview = ({rules, unlinkedRuleCount}: LegalChange): boolean =>
 const toSection = (notice: LegalChangeNotice): string => {
   const {change} = notice
   const {documentName, localGovernmentName, articles, rules, sourceUrl} = change
+  const {isAbolished} = change
   // 강원과 경남의 고성군처럼 이름이 같은 조례가 있어 시·도를 함께 적는다
   const region = localGovernmentName?.split(' ')[0]
   const title = `*${escapeSlack(documentName)}* (${[region, effectiveLabel(notice)].filter(Boolean).join(', ')})`
+  // 조례 하나에 규칙이 수십 개라 폐지는 규칙을 하나씩 적지 않고 수만 적는다
+  if (isAbolished) {
+    const summary =
+      rules.length > 0
+        ? `연결된 규칙 ${rules.length}개를 확인해야 합니다`
+        : '연결된 규칙 없음'
+    return `${title}\n${summary} · ${link(sourceUrl, '원문 보기')}`
+  }
   if (!needsReview(change)) {
     const names = articles.map(({article}) => article)
     return `${title}\n규칙과 관계없는 변경: ${names.length > 0 ? articleNames(uniq(names.map(topArticle))) : '조문 변경 없음(부칙 등)'} · ${link(sourceUrl, '원문 보기')}`
@@ -95,7 +108,15 @@ const toHeader = (input: SlackMessageInput): string => {
   const ruleCount = uniq(
     notices.flatMap(({change}) => change.rules.map(({ruleId}) => ruleId)),
   ).length
-  return `[ARCHI] 법령 개정 ${notices.length}건${ruleCount > 0 ? `, 재확인할 규칙 ${ruleCount}개` : ''}`
+  const [abolitions, revisions] = partition(
+    notices,
+    ({change}) => change.isAbolished,
+  )
+  const counts = [
+    ...(revisions.length > 0 ? [`개정 ${revisions.length}건`] : []),
+    ...(abolitions.length > 0 ? [`폐지 ${abolitions.length}건`] : []),
+  ].join(', ')
+  return `[ARCHI] 법령 ${counts}${ruleCount > 0 ? `, 재확인할 규칙 ${ruleCount}개` : ''}`
 }
 
 /** 알릴 것이 없으면 null */
