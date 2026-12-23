@@ -35,6 +35,7 @@ export class NorthSunlightReviewService {
             jurisdiction: In(jurisdictionCandidates(site.address)),
             verificationStatus: Not('폐기'),
           },
+          order: {id: 'ASC'},
         })
       : []
     return reviewNorthSunlight({

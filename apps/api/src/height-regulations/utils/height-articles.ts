@@ -113,6 +113,7 @@ export const toOrdinanceHeightArticles = (
       articleTitle,
       text,
       ...matched,
+      storedAt: null,
     })
   }
   return sortHeightArticles(found)
@@ -189,6 +190,7 @@ export const toLawHeightArticle = (
     // 제목에 낱말이 없어도 이 조문은 상위 법령에서 직접 정한 것이라 높이 조문으로 둔다
     topic: matched?.topic ?? 'HEIGHT_FLOOR',
     matchedBy: matched?.matchedBy ?? ['상위 법령에서 높이 제한을 정한 조'],
+    storedAt: null,
   }
 }
 

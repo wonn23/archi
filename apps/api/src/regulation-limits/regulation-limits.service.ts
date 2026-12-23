@@ -98,6 +98,7 @@ export class RegulationLimitsService {
         ]),
         verificationStatus: In(USABLE_STATUSES),
       },
+      order: {id: 'ASC'},
     })
     return computeRegulationLimits(site, rules.map(toRuleData), geometry)
   }

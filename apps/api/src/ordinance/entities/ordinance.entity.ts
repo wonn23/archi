@@ -90,9 +90,9 @@ export class Ordinance {
   })
   detailPath: string
 
-  @CreateDateColumn({comment: '저장 일시'})
+  @CreateDateColumn({type: 'timestamptz', comment: '저장 일시'})
   createdAt: Date
 
-  @UpdateDateColumn({comment: '수정 일시'})
+  @UpdateDateColumn({type: 'timestamptz', comment: '수정 일시'})
   updatedAt: Date
 }

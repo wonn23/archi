@@ -18,6 +18,7 @@ import {NorthSunlightReviewModule} from '@/north-sunlight-review/north-sunlight-
 import {OrdinanceModule} from './ordinance/ordinance.module'
 import {InterpretationModule} from '@/interpretation/interpretation.module'
 import {EumModule} from '@/eum/eum.module'
+import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'
 
 @Module({
   imports: [
@@ -55,6 +56,7 @@ import {EumModule} from '@/eum/eum.module'
     OrdinanceModule,
     InterpretationModule,
     EumModule,
+    LandUseLawsModule,
   ],
   controllers: [AppController],
   providers: [{provide: APP_FILTER, useClass: GlobalExceptionFilter}],

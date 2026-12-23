@@ -1,6 +1,7 @@
 import type {
   HeightArticleTopic,
   HeightRegulationArticle,
+  HeightRegulationClause,
   HeightRegulations,
 } from '@archi/types'
 import {Alert, Descriptions, Tag} from 'antd'
@@ -34,6 +35,7 @@ const ArticleCard: FunctionComponent<{
     text,
     topic,
     matchedBy,
+    storedAt,
   } = article
   return (
     <div className='rounded border border-gray-200 bg-white p-3'>
@@ -48,6 +50,11 @@ const ArticleCard: FunctionComponent<{
           promulgationNo={promulgationNo}
         />
         <span className='text-gray-500'>{articleTitle}</span>
+        {storedAt && (
+          <Tag color='warning' className='m-0'>
+            {storedAt}에 받은 조문
+          </Tag>
+        )}
       </div>
       <div className='mb-1 mt-2'>
         <ArticleText text={text} collapsedLines={6} />
@@ -55,6 +62,43 @@ const ArticleCard: FunctionComponent<{
       <div className='text-xs text-gray-400'>
         찾은 이유: {matchedBy.join(', ')}
       </div>
+    </div>
+  )
+}
+
+/** 모아 둔 조례 조문 하나. 별표는 조문 링크를 만들 수 없어 조례 원문으로 간다. */
+const ClauseCard: FunctionComponent<{clause: HeightRegulationClause}> = ({
+  clause,
+}) => {
+  const {title, promulgationNo, effectiveFrom, article, metric} = clause
+  const {text, sourceUrl, verificationStatus, matchedBy, note} = clause
+  return (
+    <div className='rounded border border-gray-200 bg-white p-3'>
+      <div className='flex flex-wrap items-center gap-2'>
+        <Tag color='geekblue' className='m-0'>
+          {metric}
+        </Tag>
+        <LawArticleLink
+          title={title}
+          article={article}
+          isOrdinance
+          promulgationNo={promulgationNo}
+          fallbackUrl={sourceUrl}
+        />
+        <span className='text-gray-500'>{effectiveFrom} 시행</span>
+        {verificationStatus === '초안' && (
+          <Tag color='warning' className='m-0'>
+            원문 대조 전
+          </Tag>
+        )}
+      </div>
+      <div className='mb-1 mt-2'>
+        <ArticleText text={text} collapsedLines={6} />
+      </div>
+      <div className='text-xs text-gray-400'>
+        찾은 이유: {matchedBy.join(', ')}
+      </div>
+      {note && <div className='text-xs text-gray-400'>비고: {note}</div>}
     </div>
   )
 }
@@ -89,8 +133,27 @@ const HeightRegulationPanel: FunctionComponent<HeightRegulationPanelProps> = ({
   data,
 }) => {
   const {address, ordinance, laws, ordinanceArticles, notes} = data
+  const {collectedClauses, failures} = data
+  // 광주처럼 조례 이름이 지자체 이름과 달라 법제처에서 찾지 못해도 모아 둔 조례에는 있을 수 있다
+  const collectedTitle = collectedClauses.find(({title}) =>
+    title.includes('건축'),
+  )?.title
   return (
     <div className='flex flex-col gap-4'>
+      {failures.length > 0 && (
+        <Alert
+          type='warning'
+          showIcon
+          title='일부 조문을 지금 받지 못했습니다'
+          description={
+            <ul className='m-0 list-disc pl-4'>
+              {failures.map((failure) => (
+                <li key={failure}>{failure}</li>
+              ))}
+            </ul>
+          }
+        />
+      )}
       <Descriptions
         size='small'
         bordered
@@ -101,7 +164,9 @@ const HeightRegulationPanel: FunctionComponent<HeightRegulationPanelProps> = ({
             label: '적용 건축 조례',
             children: ordinance
               ? `${ordinance.title} (${ordinance.effectiveFrom} 시행, 공포 ${ordinance.promulgationNo})`
-              : '찾지 못함',
+              : collectedTitle
+                ? `${collectedTitle} (모아 둔 조례)`
+                : '찾지 못함',
           },
         ]}
       />
@@ -111,6 +176,21 @@ const HeightRegulationPanel: FunctionComponent<HeightRegulationPanelProps> = ({
         empty='찾은 조문이 없습니다.'
         promulgationNo={ordinance?.promulgationNo}
       />
+      <section className='flex flex-col gap-2'>
+        <div className='font-semibold text-gray-900'>
+          모아 둔 조례 중 이 대지에 맞는 조문{' '}
+          <span className='font-normal text-gray-500'>
+            {collectedClauses.length}건
+          </span>
+        </div>
+        {collectedClauses.length === 0 ? (
+          <div className='text-sm text-gray-500'>찾은 조문이 없습니다.</div>
+        ) : (
+          collectedClauses.map((clause) => (
+            <ClauseCard key={clause.id} clause={clause} />
+          ))
+        )}
+      </section>
       <ArticleSection
         title='건축법령'
         articles={laws}
