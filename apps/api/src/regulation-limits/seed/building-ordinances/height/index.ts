@@ -37,6 +37,7 @@ import 경기도안성시 from './경기도-안성시'
 import 경기도안양시 from './경기도-안양시'
 import 경기도양주시 from './경기도-양주시'
 import 경기도양평군 from './경기도-양평군'
+import 경기도여주시 from './경기도-여주시'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -76,4 +77,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...경기도안양시,
   ...경기도양주시,
   ...경기도양평군,
+  ...경기도여주시,
 ]
