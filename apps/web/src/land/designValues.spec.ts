@@ -1,8 +1,10 @@
 import {describe, expect, it} from 'vitest'
 import {
   northSunlightMissing,
+  openSpaceMissing,
   parkingMissing,
   toNorthSunlightQuery,
+  toOpenSpaceQuery,
   toParkingQuery,
 } from './designValues'
 
@@ -35,6 +37,31 @@ describe('toParkingQuery', () => {
     }
     expect(parkingMissing(over)).toEqual(['연면적보다 작은 주차장 면적'])
     expect(toParkingQuery(PNU, over)).toBeNull()
+  })
+})
+
+describe('toOpenSpaceQuery', () => {
+  it('연면적에서 주차장 면적을 빼지 않고 조회한다', () => {
+    expect(
+      toOpenSpaceQuery(PNU, {
+        landUseNm: '업무시설',
+        grossFloorArea: 5500,
+        parkingFloorArea: 1000,
+        siteArea: 5859.6,
+      }),
+    ).toEqual({
+      pnu: PNU,
+      buildingUse: '업무시설',
+      grossFloorArea: '5500',
+      siteArea: '5859.6',
+    })
+  })
+
+  it('대지면적은 없어도 조회하고, 용도나 연면적이 없으면 조회하지 않는다', () => {
+    const values = {landUseNm: '업무시설', grossFloorArea: 5000}
+    expect(toOpenSpaceQuery(PNU, values)).not.toHaveProperty('siteArea')
+    expect(openSpaceMissing({landUseNm: ''})).toEqual(['용도', '연면적'])
+    expect(toOpenSpaceQuery(PNU, {landUseNm: '업무시설'})).toBeNull()
   })
 })
 

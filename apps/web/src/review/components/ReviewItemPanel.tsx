@@ -16,7 +16,8 @@ const Section: FunctionComponent<{title: string; children: ReactNode}> = ({
 )
 
 const TextList: FunctionComponent<{items: string[]}> = ({items}) => (
-  <ul className='m-0 list-disc pl-5'>
+  // antd reset.css의 ul 아래 여백이 tailwind보다 우선하므로 !로 지운다.
+  <ul className='!m-0 list-disc pl-5'>
     {items.map((item) => (
       <li key={item} className='whitespace-pre-wrap'>
         {item}

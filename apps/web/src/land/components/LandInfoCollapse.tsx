@@ -16,16 +16,25 @@ import NorthSunlightVerdictTag from '@/north-sunlight-review/components/NorthSun
 import {useNorthSunlightReviewQuery} from '@/north-sunlight-review/northSunlightReview.queries'
 import HeightRegulationPanel from '@/height-regulations/components/HeightRegulationPanel'
 import {useHeightRegulationsQuery} from '@/height-regulations/heightRegulations.queries'
-import ParkingRequirementResult from '@/parking-requirements/components/ParkingRequirementResult'
-import {spacesText} from '@/parking-requirements/parkingFormat'
+import {useOpenSpaceReviewQuery} from '@/open-space/openSpaceReview.queries'
+import {
+  PARKING_CATEGORY,
+  PARKING_TITLE,
+  toParkingReviewItem,
+} from '@/parking-requirements/parkingReviewItem'
 import {useParkingRequirementQuery} from '@/parking-requirements/parkingRequirement.queries'
+import ReviewApplicabilityTag from '@/review/components/ReviewApplicabilityTag'
+import ReviewItemLabel from '@/review/components/ReviewItemLabel'
+import ReviewItemPanel from '@/review/components/ReviewItemPanel'
 import {
   type DesignValues,
   missingText,
   northSunlightMissing,
+  openSpaceMissing,
   parkingMissing,
   regulationMissing,
   toNorthSunlightQuery,
+  toOpenSpaceQuery,
   toParkingQuery,
 } from '@/land/designValues'
 import {groupLandUseLaws} from '@/land/landUseLawGroups'
@@ -57,7 +66,9 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
   const regulations = useLandUseRegulationsQuery(areaCd, ucodeList, landUseNm)
   const limits = useRegulationLimitsQuery(pnu)
   const height = useHeightRegulationsQuery(pnu)
+  const openSpace = useOpenSpaceReviewQuery(toOpenSpaceQuery(pnu, design))
   const parking = useParkingRequirementQuery(toParkingQuery(pnu, design))
+  const parkingItem = parking.data && toParkingReviewItem(parking.data)
   const sunlight = useNorthSunlightReviewQuery(
     toNorthSunlightQuery(pnu, design),
   )
@@ -184,12 +195,44 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
           ),
         },
         {
+          key: 'open-space',
+          label: (
+            <ReviewItemLabel
+              category='대지및배치'
+              title='공개공지'
+              headline={openSpace.data?.headline}
+            />
+          ),
+          extra: openSpace.data ? (
+            <ReviewApplicabilityTag
+              applicability={openSpace.data.applicability}
+            />
+          ) : (
+            <QueryStatusTag
+              query={openSpace}
+              missing={openSpaceMissing(design)}
+            />
+          ),
+          children: (
+            <QueryState
+              query={openSpace}
+              waiting={missingText(openSpaceMissing(design))}
+            >
+              {(data) => <ReviewItemPanel item={data} />}
+            </QueryState>
+          ),
+        },
+        {
           key: 'parking',
-          label: '부설주차장 최소 대수',
-          extra: parking.data ? (
-            <Tag color={parking.data.status === '확정' ? 'success' : 'warning'}>
-              {spacesText(parking.data.minSpaces)}
-            </Tag>
+          label: (
+            <ReviewItemLabel
+              category={PARKING_CATEGORY}
+              title={PARKING_TITLE}
+              headline={parkingItem?.headline}
+            />
+          ),
+          extra: parkingItem ? (
+            <ReviewApplicabilityTag applicability={parkingItem.applicability} />
           ) : (
             <QueryStatusTag query={parking} missing={parkingMissing(design)} />
           ),
@@ -198,7 +241,7 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
               query={parking}
               waiting={missingText(parkingMissing(design))}
             >
-              {(data) => <ParkingRequirementResult data={data} />}
+              {(data) => <ReviewItemPanel item={toParkingReviewItem(data)} />}
             </QueryState>
           ),
         },

@@ -239,15 +239,13 @@ const standards = ({ordinance, decree}: SelectedRules): string[] => {
     .filter((rule) => rule !== null)
     .map(({authorityLevel, relaxation}) => {
       const text = describeRelaxation(relaxation)
-      return text && `${authorityLevel} 기준 ${text}`
+      return text && `${text}(${authorityLevel})`
     })
     .filter((text) => text !== null)
   return [
     ...describeInstallation(ordinance?.installation ?? null),
     ...(relaxations.length > 0
-      ? [
-          `공개공지를 설치하면 용적률·높이를 완화받을 수 있습니다. ${relaxations.join(' / ')}`,
-        ]
+      ? ['공개공지를 설치하면 용적률·높이를 완화받을 수 있음', ...relaxations]
       : []),
   ]
 }
