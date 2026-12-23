@@ -83,6 +83,7 @@ import 경상북도영주시 from './경상북도-영주시'
 import 경상북도영천시 from './경상북도-영천시'
 import 경상북도예천군 from './경상북도-예천군'
 import 경상북도울릉군 from './경상북도-울릉군'
+import 경상북도울진군 from './경상북도-울진군'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -168,4 +169,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...경상북도영천시,
   ...경상북도예천군,
   ...경상북도울릉군,
+  ...경상북도울진군,
 ]
