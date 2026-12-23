@@ -94,6 +94,7 @@ import 대구광역시_군위군 from './대구광역시-군위군'
 import 대구광역시_달성군 from './대구광역시-달성군'
 import 대전광역시 from './대전광역시'
 import 부산광역시 from './부산광역시'
+import 부산광역시_기장군 from './부산광역시-기장군'
 import 서울특별시 from './서울특별시'
 
 export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
@@ -191,5 +192,6 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   대구광역시_달성군,
   대전광역시,
   부산광역시,
+  부산광역시_기장군,
   서울특별시,
 ]
