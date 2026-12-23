@@ -8,6 +8,8 @@ import {TypeOrmModule} from '@nestjs/typeorm'
 import {LegalChange} from './entities/legal-change.entity'
 import {LegalSyncRun} from './entities/legal-sync-run.entity'
 import {LegalChangeCheckService} from './legal-change-check.service'
+import {LegalChangeController} from './legal-change.controller'
+import {LegalChangeService} from './legal-change.service'
 
 @Module({
   imports: [
@@ -21,7 +23,8 @@ import {LegalChangeCheckService} from './legal-change-check.service'
       RegulationLimitRule,
     ]),
   ],
-  providers: [LegalChangeCheckService],
+  controllers: [LegalChangeController],
+  providers: [LegalChangeCheckService, LegalChangeService],
   exports: [LegalChangeCheckService],
 })
 export class LegalChangeModule {}

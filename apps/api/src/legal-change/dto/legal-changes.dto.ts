@@ -1,0 +1,234 @@
+import type {
+  LegalChange,
+  LegalChangeArticleText,
+  LegalChangedArticle,
+  LegalChangeDetail,
+  LegalChangeKind,
+  LegalChangeRule,
+  LegalChanges,
+  LegalCheck,
+  LegalCheckFailure,
+  RegulationLimitMetric,
+} from '@archi/types'
+import {ApiProperty} from '@nestjs/swagger'
+
+const KINDS: LegalChangeKind[] = ['추가', '수정', '삭제']
+
+/** 확인하지 못한 법령·조례. */
+export class LegalCheckFailureDto implements LegalCheckFailure {
+  @ApiProperty({
+    description: '법령·조례 이름',
+    example: '김천시 도시계획 조례(경상북도 김천시)',
+  })
+  target: string
+
+  @ApiProperty({
+    description: '오류 종류',
+    example: 'LawConnectionError(TimeoutError)',
+  })
+  reason: string
+}
+
+/** 개정 확인의 가장 최근 결과. */
+export class LegalCheckDto implements LegalCheck {
+  @ApiProperty({
+    description: '시작 일시',
+    example: '2026-12-23T19:00:00.000Z',
+  })
+  startedAt: string
+
+  @ApiProperty({
+    description: '끝까지 확인한 일시. 중간에 멈췄으면 null',
+    example: '2026-12-23T19:01:05.000Z',
+    nullable: true,
+    type: String,
+  })
+  finishedAt: string | null
+
+  @ApiProperty({description: '확인한 법령·조례 수', example: 162})
+  checkedCount: number
+
+  @ApiProperty({description: '새로 저장한 버전 수', example: 1})
+  newVersionCount: number
+
+  @ApiProperty({
+    description: '확인하지 못한 법령·조례',
+    type: [LegalCheckFailureDto],
+  })
+  failures: LegalCheckFailureDto[]
+}
+
+/** 바뀐 조문의 위치와 종류. */
+export class LegalChangedArticleDto implements LegalChangedArticle {
+  @ApiProperty({
+    description: '조·항·호·목·별표',
+    example: '제57조제1항제15호',
+  })
+  article: string
+
+  @ApiProperty({description: '바뀐 종류', enum: KINDS, example: '수정'})
+  kind: LegalChangeKind
+}
+
+/** 개정 때문에 다시 확인해야 하는 규칙. */
+export class LegalChangeRuleDto implements LegalChangeRule {
+  @ApiProperty({description: '규칙 id', example: '1234'})
+  ruleId: string
+
+  @ApiProperty({description: '조례를 정한 지자체', example: '경상북도 울진군'})
+  jurisdiction: string
+
+  @ApiProperty({
+    description: '한도 종류',
+    enum: ['건폐율', '용적률'],
+    example: '건폐율',
+  })
+  metric: RegulationLimitMetric
+
+  @ApiProperty({description: '용도지역', example: '생산녹지지역'})
+  zoningDistrict: string
+
+  @ApiProperty({
+    description: '지금 규칙의 수치(%). 개정에 맞춰 자동으로 바뀌지 않는다',
+    example: '20',
+  })
+  maxPercent: string
+
+  @ApiProperty({description: '근거 조문', example: '제57조제1항제15호'})
+  sourceArticle: string
+
+  @ApiProperty({
+    description: '근거 조문이 바뀌었는지, 없어졌는지',
+    enum: ['변경됨', '삭제됨'],
+    example: '변경됨',
+  })
+  result: '변경됨' | '삭제됨'
+
+  @ApiProperty({
+    description: '근거 조문과 그 상위·하위 조문 가운데 바뀐 것',
+    example: ['제57조제1항제15호'],
+  })
+  changedArticles: string[]
+}
+
+/** 법령·조례의 새 버전 하나. */
+export class LegalChangeDto implements LegalChange {
+  @ApiProperty({description: '개정 기록 id', example: '10'})
+  id: string
+
+  @ApiProperty({description: '법령·조례명', example: '울진군 군계획조례'})
+  documentName: string
+
+  @ApiProperty({
+    description: '조례를 정한 지자체. 법령이면 null',
+    example: '경상북도 울진군',
+    nullable: true,
+    type: String,
+  })
+  localGovernmentName: string | null
+
+  @ApiProperty({
+    description: '바로 앞 버전의 시행일',
+    example: '2023-05-01',
+  })
+  previousEffectiveFrom: string
+
+  @ApiProperty({description: '새 버전의 시행일', example: '2026-12-18'})
+  effectiveFrom: string
+
+  @ApiProperty({description: '아직 시행되지 않았는지', example: false})
+  isUpcoming: boolean
+
+  @ApiProperty({
+    description: '새 버전의 원문 주소',
+    example: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2198341',
+  })
+  sourceUrl: string
+
+  @ApiProperty({description: '발견 일시', example: '2026-12-23T19:01:05.000Z'})
+  detectedAt: string
+
+  @ApiProperty({
+    description:
+      '바뀐 조문. 통째로 추가·삭제된 조문의 아래 항·호·목은 넣지 않는다. 부칙만 바뀌었으면 비어 있다',
+    type: [LegalChangedArticleDto],
+  })
+  articles: LegalChangedArticleDto[]
+
+  @ApiProperty({
+    description: '다시 확인해야 하는 규칙',
+    type: [LegalChangeRuleDto],
+  })
+  rules: LegalChangeRuleDto[]
+
+  @ApiProperty({
+    description:
+      '근거 조문과 연결되지 않아 영향을 자동으로 확인하지 못한 규칙 수',
+    example: 0,
+  })
+  unlinkedRuleCount: number
+}
+
+export class LegalChangesDto implements LegalChanges {
+  @ApiProperty({
+    description: '가장 최근 확인 결과. 확인한 적이 없으면 null',
+    type: LegalCheckDto,
+    nullable: true,
+  })
+  lastCheck: LegalCheckDto | null
+
+  @ApiProperty({
+    description: '마지막으로 끝까지 확인한 일시. 없으면 null',
+    example: '2026-12-23T19:01:05.000Z',
+    nullable: true,
+    type: String,
+  })
+  lastFinishedAt: string | null
+
+  @ApiProperty({
+    description:
+      '재확인이 필요한 규칙 수. 여러 개정에 걸린 규칙도 한 번만 센다',
+    example: 6,
+  })
+  reviewRuleCount: number
+
+  @ApiProperty({
+    description:
+      '개정 목록. 재확인할 규칙이 있는 개정이 먼저, 그 안에서는 시행일이 늦은 것이 먼저다',
+    type: [LegalChangeDto],
+  })
+  changes: LegalChangeDto[]
+}
+
+/** 바뀐 조문 하나의 옛 글과 새 글. */
+export class LegalChangeArticleTextDto
+  extends LegalChangedArticleDto
+  implements LegalChangeArticleText
+{
+  @ApiProperty({
+    description: '앞 버전의 글. 추가된 조문이면 null',
+    example: '15. 생산녹지지역 : 20퍼센트 이하',
+    nullable: true,
+    type: String,
+  })
+  previousText: string | null
+
+  @ApiProperty({
+    description: '새 버전의 글. 삭제된 조문이면 null',
+    example: '15. 생산녹지지역 : 30퍼센트 이하',
+    nullable: true,
+    type: String,
+  })
+  currentText: string | null
+}
+
+export class LegalChangeDetailDto implements LegalChangeDetail {
+  @ApiProperty({description: '개정 기록 id', example: '10'})
+  id: string
+
+  @ApiProperty({
+    description: '바뀐 조문 전체. 새 버전의 원문 순서다',
+    type: [LegalChangeArticleTextDto],
+  })
+  articles: LegalChangeArticleTextDto[]
+}
