@@ -76,10 +76,14 @@ export class LegalChangeService {
   ) {}
 
   async getLegalChanges(): Promise<LegalChanges> {
-    const [lastCheck, lastFinished, changes] = await Promise.all([
+    const [lastCheck, lastFinished, lastSent, changes] = await Promise.all([
       this.findLastCheck(),
       this.runs.findOne({
         where: {finishedAt: Not(IsNull())},
+        order: {id: 'DESC'},
+      }),
+      this.runs.findOne({
+        where: {slackResult: In(['전송함', '전송실패'])},
         order: {id: 'DESC'},
       }),
       this.findChanges(),
@@ -87,6 +91,7 @@ export class LegalChangeService {
     return {
       lastCheck,
       lastFinishedAt: lastFinished?.finishedAt?.toISOString() ?? null,
+      slackFailure: lastSent?.slackError ?? null,
       reviewRuleCount: uniq(
         changes.flatMap(({rules}) => rules.map(({ruleId}) => ruleId)),
       ).length,

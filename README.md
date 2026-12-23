@@ -162,5 +162,8 @@ api는 `apps/api/.env.development`에서 다음 값을 읽습니다. 각 키는 
 | `EUM_GO_KR_ID`, `EUM_GO_KR_KEY` | 토지이음 연계 ID와 key |
 | `DB_HOSTNAME`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` | PostgreSQL 18 접속 정보 |
 | `PORT` | api 포트 |
+| `SLACK_WEBHOOK_URL` | 법령 개정을 알릴 슬랙 수신 웹훅 주소. 없으면 보내지 않습니다 |
+| `WEB_URL` | 슬랙 글에 넣을 web 주소. 없으면 링크를 뺍니다 |
+| `LEGAL_SYNC_ENABLED` | `true`인 서버만 매일 04:00(한국 시간)에 법령 개정을 확인합니다 |
 
 개발 중에는 Vite가 web의 `/api` 요청을 api(`127.0.0.1:8000`)로 넘기고, Swagger 문서는 api 서버의 `/document`에서 볼 수 있습니다.

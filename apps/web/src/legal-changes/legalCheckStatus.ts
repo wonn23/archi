@@ -20,7 +20,8 @@ export const legalCheckWarnings = (
   {
     lastCheck,
     lastFinishedAt,
-  }: Pick<LegalChanges, 'lastCheck' | 'lastFinishedAt'>,
+    slackFailure,
+  }: Pick<LegalChanges, 'lastCheck' | 'lastFinishedAt' | 'slackFailure'>,
   now: number,
 ): string[] => {
   if (!lastCheck) {
@@ -36,6 +37,10 @@ export const legalCheckWarnings = (
     ...(finishedAt ? [] : ['마지막 확인이 중간에 멈췄습니다.']),
     ...(failures.length > 0
       ? [`확인하지 못한 법령·조례가 ${failures.length}건 있습니다.`]
+      : []),
+    // 슬랙이 끊겼다는 사실은 슬랙으로 알 수 없어 화면에 보여 준다
+    ...(slackFailure
+      ? [`마지막 슬랙 알림을 보내지 못했습니다. ${slackFailure}`]
       : []),
   ]
 }

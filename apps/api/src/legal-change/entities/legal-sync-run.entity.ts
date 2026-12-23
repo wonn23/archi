@@ -1,6 +1,9 @@
 import type {LegalCheckFailure} from '@archi/types'
 import {Column, Entity, PrimaryGeneratedColumn} from 'typeorm'
 
+/** 슬랙 전송 결과 */
+export type SlackResult = '전송함' | '전송실패' | '보낼내용없음' | '설정없음'
+
 @Entity({name: 'legal_sync_run'})
 export class LegalSyncRun {
   @PrimaryGeneratedColumn({type: 'bigint'})
@@ -29,4 +32,21 @@ export class LegalSyncRun {
       '확인하지 못한 법령·조례([{target, reason}]). reason은 오류 종류만 적고 인증키가 든 URL은 남기지 않는다',
   })
   failures: LegalCheckFailure[]
+
+  @Column({
+    type: 'varchar',
+    length: 16,
+    nullable: true,
+    comment:
+      '슬랙 전송 결과(전송함, 전송실패, 보낼내용없음, 설정없음). null이면 아직 보내지 않았다',
+  })
+  slackResult: SlackResult | null
+
+  @Column({
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+    comment: '슬랙 전송 오류 종류. 웹훅 주소는 남기지 않는다',
+  })
+  slackError: string | null
 }

@@ -187,6 +187,15 @@ export class LegalChangesDto implements LegalChanges {
 
   @ApiProperty({
     description:
+      '마지막 슬랙 전송이 실패했으면 오류 종류. 성공했거나 보낸 적이 없으면 null',
+    example: 'SlackResponseError(404, no_service)',
+    nullable: true,
+    type: String,
+  })
+  slackFailure: string | null
+
+  @ApiProperty({
+    description:
       '재확인이 필요한 규칙 수. 여러 개정에 걸린 규칙도 한 번만 센다',
     example: 6,
   })

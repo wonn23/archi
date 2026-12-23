@@ -15,6 +15,7 @@
     "sync:legal-provisions": "nest build && node dist/legal-provision/sync-legal-provisions.js",
     "rehash:legal-provisions": "nest build && node dist/legal-provision/rehash-legal-provisions.js",
     "check:legal-changes": "nest build && node dist/legal-change/check-legal-changes.js",
+    "slack:test": "nest build && node dist/slack/slack-test.js",
     "link:regulation-limits": "nest build && node dist/regulation-limits/link-regulation-limits.js",
     "typeorm": "typeorm -d dist/database/typeorm-cli.config.js",
     "migration:create": "typeorm migration:create ./src/database/migrations/${NAME}",

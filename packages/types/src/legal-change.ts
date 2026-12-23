@@ -66,6 +66,8 @@ export interface LegalChanges {
   lastCheck: LegalCheck | null
   /** 마지막으로 끝까지 확인한 일시. 없으면 null */
   lastFinishedAt: string | null
+  /** 마지막 슬랙 전송이 실패했으면 오류 종류. 성공했거나 보낸 적이 없으면 null */
+  slackFailure: string | null
   /** 재확인이 필요한 규칙 수. 여러 개정에 걸린 규칙도 한 번만 센다 */
   reviewRuleCount: number
   /** 재확인할 규칙이 있는 개정이 먼저, 그 안에서는 시행일이 늦은 것이 먼저 */

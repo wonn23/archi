@@ -1,5 +1,5 @@
 import {toSeoulDate} from '@/common/utils/seoul-today'
-import {failureKind} from '@/common/http/fetch-json'
+import {toErrorReason} from '@/common/utils/error-reason'
 import {Law} from '@/law/entities/laws.entity'
 import {LegalChange} from '@/legal-change/entities/legal-change.entity'
 import {LegalSyncRun} from '@/legal-change/entities/legal-sync-run.entity'
@@ -33,17 +33,6 @@ interface StoredVersion extends OrderedVersion {
   isLaw: boolean
   versionId: string
   contentFetchedAt: Date
-}
-
-/** 오류 종류만 남긴다. 원본 예외의 message에는 인증키가 든 URL이 있을 수 있다. */
-const toReason = (error: unknown): string => {
-  const {status} = (error ?? {}) as {status?: unknown}
-  const {reason: name, code} = failureKind(error)
-  const {reason} = (error ?? {}) as {reason?: unknown}
-  const details = [reason, code, status].filter(
-    (value) => typeof value === 'string' || typeof value === 'number',
-  )
-  return `${name ?? '알 수 없는 오류'}${details.length > 0 ? `(${details.join(', ')})` : ''}`
 }
 
 @Injectable()
@@ -93,7 +82,7 @@ export class LegalChangeCheckService {
     const {startedAt} = run
     const failures: LegalCheckFailure[] = []
     const fail = (target: string) => (error: unknown) => {
-      const reason = toReason(error)
+      const reason = toErrorReason(error)
       this.logger.warn(`${target} 확인 실패: ${reason}`)
       failures.push({target, reason})
       return null
