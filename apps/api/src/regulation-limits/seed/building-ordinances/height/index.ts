@@ -101,6 +101,7 @@ import 울산광역시 from './울산광역시'
 import 울산광역시울주군 from './울산광역시-울주군'
 import 인천광역시 from './인천광역시'
 import 인천광역시강화군 from './인천광역시-강화군'
+import 인천광역시옹진군 from './인천광역시-옹진군'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -204,4 +205,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...울산광역시울주군,
   ...인천광역시,
   ...인천광역시강화군,
+  ...인천광역시옹진군,
 ]
