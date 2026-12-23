@@ -75,6 +75,7 @@ import 경상북도_김천시 from './경상북도-김천시'
 import 경상북도_문경시 from './경상북도-문경시'
 import 경상북도_봉화군 from './경상북도-봉화군'
 import 경상북도_상주시 from './경상북도-상주시'
+import 경상북도_성주군 from './경상북도-성주군'
 import 부산광역시 from './부산광역시'
 import 서울특별시 from './서울특별시'
 
@@ -154,6 +155,7 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   경상북도_문경시,
   경상북도_봉화군,
   경상북도_상주시,
+  경상북도_성주군,
   부산광역시,
   서울특별시,
 ]
