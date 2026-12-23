@@ -84,6 +84,7 @@ import 경상북도_영천시 from './경상북도-영천시'
 import 경상북도_예천군 from './경상북도-예천군'
 import 경상북도_울릉군 from './경상북도-울릉군'
 import 경상북도_울진군 from './경상북도-울진군'
+import 경상북도_의성군 from './경상북도-의성군'
 import 부산광역시 from './부산광역시'
 import 서울특별시 from './서울특별시'
 
@@ -172,6 +173,7 @@ export const OPEN_SPACE_ORDINANCES: OpenSpaceRuleSeed[] = [
   경상북도_예천군,
   경상북도_울릉군,
   경상북도_울진군,
+  경상북도_의성군,
   부산광역시,
   서울특별시,
 ]
