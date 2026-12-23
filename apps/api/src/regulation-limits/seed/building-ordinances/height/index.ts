@@ -98,6 +98,7 @@ import 부산광역시기장군 from './부산광역시-기장군'
 import 서울특별시 from './서울특별시'
 import 세종특별자치시 from './세종특별자치시'
 import 울산광역시 from './울산광역시'
+import 울산광역시울주군 from './울산광역시-울주군'
 
 export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...강원특별자치도강릉시,
@@ -198,4 +199,5 @@ export const HEIGHT_ORDINANCES: HeightOrdinance[] = [
   ...서울특별시,
   ...세종특별자치시,
   ...울산광역시,
+  ...울산광역시울주군,
 ]
