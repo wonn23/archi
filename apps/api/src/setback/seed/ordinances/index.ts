@@ -158,6 +158,7 @@ import 충청남도_홍성군 from './충청남도-홍성군'
 import 충청북도_괴산군 from './충청북도-괴산군'
 import 충청북도_단양군 from './충청북도-단양군'
 import 충청북도_보은군 from './충청북도-보은군'
+import 충청북도_영동군 from './충청북도-영동군'
 
 export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
   ...강원특별자치도_강릉시,
@@ -318,4 +319,5 @@ export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
   ...충청북도_괴산군,
   ...충청북도_단양군,
   ...충청북도_보은군,
+  ...충청북도_영동군,
 ]
