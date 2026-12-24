@@ -1,4 +1,8 @@
-import {LawConnectionError, LawNotFoundError} from '@/common/errors/law.error'
+import {
+  LawConnectionError,
+  LawNotFoundError,
+  LawResponseError,
+} from '@/common/errors/law.error'
 import type {LegalDocument} from '@/legal/document/entities/legal-document.entity'
 import type {
   DocumentContents,
@@ -156,6 +160,33 @@ describe('LegalSyncService.sync', () => {
     ])
   })
 
+  it('규칙이 가리키는 버전과 최신본 사이에 공포된 버전도 저장한다', async () => {
+    const {service, ordinanceService} = setup()
+    const between = version('2100000', '2026-01-01')
+    const ancient = version('1000000', '2010-01-01')
+    ordinanceService.findVersions.mockImplementation(
+      async (_name, _id, versionScope) =>
+        versionScope === '최신공포본'
+          ? [LATEST]
+          : [LATEST, between, OLD, ancient],
+    )
+    const {saved} = await service.sync(['1932763'])
+    expect(saved.map(({effectiveDate}) => effectiveDate)).toEqual([
+      '2024-05-17',
+      '2026-01-01',
+      '2027-02-01',
+    ])
+  })
+
+  it('규칙이 시행 전인 최신본을 가리키면 지금 시행 중인 버전도 저장한다', async () => {
+    const {service} = setup()
+    const {saved} = await service.sync(['2181629'])
+    expect(saved.map(({effectiveDate}) => effectiveDate)).toEqual([
+      '2024-05-17',
+      '2027-02-01',
+    ])
+  })
+
   it('이미 본문을 저장한 버전은 다시 받지 않는다', async () => {
     const contentFetchedAt = new Date()
     const {service, documentService, ordinanceService} = setup([
@@ -169,7 +200,7 @@ describe('LegalSyncService.sync', () => {
     expect(documentService.saveContent).not.toHaveBeenCalled()
   })
 
-  it('하나가 실패해도 나머지를 저장하고, 실패는 오류 이름만 남긴다', async () => {
+  it('하나가 실패해도 나머지를 저장하고, 실패는 오류 종류만 남긴다', async () => {
     const {service, ordinanceService} = setup()
     ordinanceService.getContent.mockRejectedValueOnce(
       new LawConnectionError('https://example.test?OC=SECRET'),
@@ -435,6 +466,39 @@ describe('LegalSyncService.syncLaw', () => {
       isComplete: true,
     }))
     await expect(service.syncLaw('건축법')).resolves.toEqual([null])
+  })
+
+  it('목록을 일부만 받았으면 폐지로 보지 않고 실패한다', async () => {
+    const {service, lawService, documentService} = setup()
+    lawService.searchAll.mockResolvedValue({items: [], isComplete: false})
+    await expect(service.syncLaw('건축법')).rejects.toBeInstanceOf(
+      LawResponseError,
+    )
+    expect(lawService.searchAll).toHaveBeenCalledTimes(1)
+
+    // 현행·시행예정은 다 받았지만 연혁을 일부만 받은 경우
+    lawService.searchAll.mockImplementation(async (_name, statuses) => ({
+      items: statuses
+        ? [lawItem('102', '20261217', {제개정구분명: '폐지'})]
+        : [],
+      isComplete: !statuses,
+    }))
+    await expect(service.syncLaw('건축법')).rejects.toBeInstanceOf(
+      LawResponseError,
+    )
+    expect(documentService.saveVersions).not.toHaveBeenCalled()
+  })
+
+  it('목록을 일부만 받았으면 받은 버전은 저장하고 실패로 알린다', async () => {
+    const {service, lawService, documentService} = setup()
+    lawService.searchAll.mockResolvedValue({
+      items: [lawItem('100')],
+      isComplete: false,
+    })
+    await expect(service.syncLaw('건축법')).rejects.toBeInstanceOf(
+      LawResponseError,
+    )
+    expect(documentService.saveVersions).toHaveBeenCalledTimes(1)
   })
 
   it('일련번호가 같아도 법제처 목록에 없는 시행일의 버전은 본문을 받지 않는다', async () => {

@@ -1,5 +1,9 @@
 import type {LegalDocumentContent} from '@archi/types'
-import {LawConfigError, LawConnectionError} from '@/common/errors/law.error'
+import {
+  LawConfigError,
+  LawConnectionError,
+  LawResponseError,
+} from '@/common/errors/law.error'
 import {LAW_FETCH_OPTIONS} from '@/common/constants/law-fetch-options'
 import {fetchJson} from '@/common/http/fetch-json'
 import type {OrdinanceVersionScope} from '@/legal/law-open-api/dto/ordinance-search-request.dto'
@@ -111,7 +115,8 @@ export class OrdinanceService {
     return key
   }
 
-  // 대상의 모든 페이지를 받는다
+  // 대상의 모든 페이지를 받는다. 전체 건수만큼 받지 못했으면 일부만 돌려주지 않고 실패한다.
+  // 빠진 버전이 있는 목록으로는 최신본도 폐지도 판단할 수 없다
   async searchAll(
     target: OrdinanceSyncTarget & EffectiveRange,
     versionScope: OrdinanceVersionScope,
@@ -131,6 +136,9 @@ export class OrdinanceService {
         result.items.length === 0 ||
         page * ORDINANCE_SEARCH_MAX_PAGE_SIZE >= result.totalCount
       ) {
+        LawResponseError.assert(items.length >= result.totalCount, undefined, {
+          reason: '목록이 끝까지 오지 않음',
+        })
         return items
       }
     }

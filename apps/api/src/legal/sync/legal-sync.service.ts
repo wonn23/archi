@@ -1,6 +1,8 @@
 import type {LawSyncResult, OrdinanceSyncResult} from '@archi/types'
 import {ABOLITION_TYPES, isAbolished} from '@/common/constants/revision-types'
-import {LawNotFoundError} from '@/common/errors/law.error'
+import {LawNotFoundError, LawResponseError} from '@/common/errors/law.error'
+import {toErrorReason} from '@/common/utils/error-reason'
+import {seoulToday} from '@/common/utils/seoul-today'
 import {LegalDocument} from '@/legal/document/entities/legal-document.entity'
 import {
   type DocumentContents,
@@ -22,12 +24,16 @@ import {
   toLawProvisions,
   toOrdinanceProvisions,
 } from '@/legal/sync/utils/provisions'
+import {
+  findAbolished,
+  selectOrdinanceVersions,
+} from '@/legal/sync/utils/select-versions'
 import {Injectable, Logger} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
-import {maxBy, uniq, uniqBy} from 'lodash'
-import {type FindOptionsOrder, In, IsNull, Not, Repository} from 'typeorm'
+import {uniq, uniqBy} from 'lodash'
+import {In, IsNull, Not, Repository} from 'typeorm'
 
-/** 저장하지 못한 법령·조례. 오류는 이름만 남긴다. 원본 예외에는 인증키가 든 URL이 있을 수 있다. */
+/** 저장하지 못한 법령·조례. 오류는 종류만 남긴다. 원본 예외에는 인증키가 든 URL이 있을 수 있다. */
 export interface SyncFailure {
   target: string
   reason: string
@@ -39,9 +45,6 @@ export interface LegalProvisionSyncResult {
   skippedCount: number
   failures: SyncFailure[]
 }
-
-const toReason = (error: unknown): string =>
-  error instanceof Error ? error.name : '알 수 없는 오류'
 
 // 본문을 받지 않아도 되는 버전. 폐지 행의 본문은 폐지 전 조문이라 저장하지 않는다
 const needsNoContent = (version: LegalDocument): boolean =>
@@ -63,15 +66,7 @@ const toOrdinanceContents = (
   return {...rest, ...toOrdinanceProvisions(body)}
 }
 
-// 시행일을 모르는 옛 버전은 시행일자가 9999-12-31이라 공포일로 마지막 버전을 찾는다
-const lastPromulgated = <T extends LawVersion | OrdinanceVersion>(
-  versions: readonly T[],
-): T | undefined =>
-  maxBy(
-    versions,
-    ({promulgationDate, effectiveDate}) =>
-      `${promulgationDate}|${effectiveDate}`,
-  )
+const INCOMPLETE_LIST = {reason: '목록이 끝까지 오지 않음'}
 
 @Injectable()
 export class LegalSyncService {
@@ -92,13 +87,15 @@ export class LegalSyncService {
     const results: LawSyncResult[] = []
     // 법제처 서버에 부담을 주지 않도록 한 법령씩 차례로 조회한다
     for (const lawName of lawNames) {
-      const versions = await this.saveLawVersions(lawName)
+      const {versions} = await this.saveLawVersions(lawName)
       results.push({lawName, savedCount: versions.length})
     }
     return results
   }
 
-  private async saveLawVersions(lawName: string): Promise<LawVersion[]> {
+  private async saveLawVersions(
+    lawName: string,
+  ): Promise<{versions: LawVersion[]; isComplete: boolean}> {
     const {items, isComplete} = await this.lawService.searchAll(lawName)
     if (!isComplete) this.logger.warn(`${lawName} 목록을 끝까지 받지 못함`)
     // 페이지가 겹쳐 온 중복을 뺀다
@@ -107,7 +104,7 @@ export class LegalSyncService {
       versionKey,
     )
     if (versions.length > 0) await this.documentService.saveVersions(versions)
-    return versions
+    return {versions, isComplete}
   }
 
   /**
@@ -115,12 +112,16 @@ export class LegalSyncService {
    * 연혁의 마지막 버전이 폐지가 아니면 다른 이유로 빠진 것이라 저장하지 않고 false를 돌려준다.
    */
   async syncAbolition(lawName: string): Promise<boolean> {
-    const {items} = await this.lawService.searchAll(lawName, ['연혁'])
-    const latest = lastPromulgated(
+    const {items, isComplete} = await this.lawService.searchAll(lawName, [
+      '연혁',
+    ])
+    // 빠진 버전이 있으면 어느 것이 마지막인지 알 수 없다
+    LawResponseError.assert(isComplete, undefined, INCOMPLETE_LIST)
+    const abolition = findAbolished(
       items.filter((item) => item.법령명한글 === lawName).map(toLawVersion),
     )
-    if (!latest || !isAbolished(latest.revisionType)) return false
-    await this.documentService.saveVersions([latest])
+    if (!abolition) return false
+    await this.documentService.saveVersions([abolition])
     return true
   }
 
@@ -156,7 +157,7 @@ export class LegalSyncService {
       run: () => Promise<(SavedVersion | null)[]>,
     ) => {
       const versions = await run().catch((error: unknown) => {
-        const reason = toReason(error)
+        const reason = toErrorReason(error)
         this.logger.warn(`${target} 저장 실패(${reason})`)
         result.failures.push({target, reason})
         return []
@@ -178,9 +179,17 @@ export class LegalSyncService {
     return result
   }
 
-  /** 법령의 현행과 시행예정 버전을 모두 저장한다. 이미 있던 버전과 폐지는 null로 알린다. */
+  /**
+   * 법령의 현행과 시행예정 버전을 모두 저장한다. 이미 있던 버전과 폐지는 null로 알린다.
+   * 목록을 일부만 받았으면 받은 것은 저장하고 실패로 알린다.
+   */
   async syncLaw(lawName: string): Promise<(SavedVersion | null)[]> {
-    const listed = await this.saveLawVersions(lawName)
+    const {versions: listed, isComplete} = await this.saveLawVersions(lawName)
+    LawResponseError.assert(
+      isComplete || listed.length > 0,
+      undefined,
+      INCOMPLETE_LIST,
+    )
     // 폐지되면 현행·시행예정 목록에서 빠지고 연혁에 폐지로 남는다
     LawNotFoundError.assert(
       listed.length > 0 || (await this.syncAbolition(lawName)),
@@ -194,13 +203,15 @@ export class LegalSyncService {
     })
     // 일련번호가 같아도 법제처 목록에 없는 시행일의 버전은 받지 않는다
     const listedKeys = new Set(listed.map(versionKey))
-    return this.saveContents(
+    const results = await this.saveContents(
       saved.filter(
         (version) =>
           listedKeys.has(versionKey(version)) ||
           isAbolished(version.revisionType),
       ),
     )
+    LawResponseError.assert(isComplete, undefined, INCOMPLETE_LIST)
+    return results
   }
 
   /**
@@ -227,9 +238,9 @@ export class LegalSyncService {
       return known.map(() => null)
     }
 
-    const old: OrdinanceVersion[] = []
+    const all: OrdinanceVersion[] = []
     for (const name of names) {
-      old.push(
+      all.push(
         ...(await this.ordinanceService.findVersions(
           name,
           ordinanceId,
@@ -237,21 +248,15 @@ export class LegalSyncService {
         )),
       )
     }
-    const versions = uniqBy(
-      [
-        ...latest,
-        ...old.filter(
-          ({serialNo, promulgationDate}) =>
-            knownSerialNos.has(serialNo) ||
-            promulgationDate > newest.promulgationDate,
-        ),
-      ],
-      'serialNo',
-    )
+    const versions = selectOrdinanceVersions({
+      latest,
+      all,
+      knownSerialNos,
+      promulgatedAfter: newest.promulgationDate,
+      today: seoulToday(),
+    })
     await this.documentService.saveVersions(versions)
-    // 중간에 실패해도 다음 확인에서 이어 받을 수 있게 먼저 공포된 버전부터 저장한다
-    const saved = await this.findOrdinances(versions, {promulgationDate: 'ASC'})
-    return this.saveContents(saved)
+    return this.saveContents(await this.findOrdinances(versions))
   }
 
   // 최신공포본 목록에 없는 조례의 폐지 행. 시행 전인 폐지는 최신공포본에 나오지만, 폐지일이 지나면 전체버전에만 나온다.
@@ -260,13 +265,9 @@ export class LegalSyncService {
     name: string,
     ordinanceId: string,
   ): Promise<OrdinanceVersion | null> {
-    const versions = await this.ordinanceService.findVersions(
-      name,
-      ordinanceId,
-      '전체버전',
+    return findAbolished(
+      await this.ordinanceService.findVersions(name, ordinanceId, '전체버전'),
     )
-    const latest = lastPromulgated(versions)
-    return latest && isAbolished(latest.revisionType) ? latest : null
   }
 
   // 조례명으로 최신 버전을 찾는다. 목록에 없으면 폐지됐는지 먼저 본다. 이름이 바뀌어 나오지 않으면 자치법규ID로 본문을 받아 새 이름으로 다시 찾는다
@@ -291,7 +292,7 @@ export class LegalSyncService {
     return {latest: renamed, names: uniq([name, info.자치법규명])}
   }
 
-  /** 규칙이 가리키는 버전과, 같은 자치법규ID의 최신 버전을 저장한다. */
+  /** 규칙이 가리키는 버전과 그 뒤에 공포된 버전, 오늘 시행 중인 버전을 저장한다. */
   async syncOrdinance(serialNo: string): Promise<(SavedVersion | null)[]> {
     const known = await this.documents.findOneBy({kind: '자치법규', serialNo})
     // 규칙에는 일련번호만 있으므로 그 본문의 기본정보에서 자치법규ID를 얻는다
@@ -312,22 +313,30 @@ export class LegalSyncService {
       listed.length > 0 ? null : await this.findAbolition(name, ordinanceId)
     const latest = abolition ? [abolition] : listed
     LawNotFoundError.assert(latest.length > 0)
-    const isLatest = latest.some((version) => version.serialNo === serialNo)
-    const old = isLatest
-      ? []
-      : await this.ordinanceService
-          .findVersions(name, ordinanceId, '전체버전')
-          .then((versions) =>
-            versions.filter((version) => version.serialNo === serialNo),
-          )
-    LawNotFoundError.assert(isLatest || old.length > 0)
-    const versions = [...latest, ...old]
+    const today = seoulToday()
+    // 규칙이 가리키는 버전이 최신본이고 이미 시행됐으면 다른 버전을 찾을 필요가 없다
+    const isLatestInForce = latest.some(
+      (version) =>
+        version.serialNo === serialNo && version.effectiveDate <= today,
+    )
+    const all = isLatestInForce
+      ? latest
+      : await this.ordinanceService.findVersions(name, ordinanceId, '전체버전')
+    const linked = [...latest, ...all].find(
+      (version) => version.serialNo === serialNo,
+    )
+    LawNotFoundError.assert(linked)
+    const versions = selectOrdinanceVersions({
+      latest,
+      all,
+      knownSerialNos: new Set([serialNo]),
+      promulgatedAfter: linked.promulgationDate,
+      today,
+    })
     await this.documentService.saveVersions(versions)
 
     const results: (SavedVersion | null)[] = []
-    for (const version of await this.findOrdinances(versions, {
-      effectiveDate: 'ASC',
-    })) {
+    for (const version of await this.findOrdinances(versions)) {
       // 자치법규ID를 얻으려고 받은 본문은 다시 받지 않는다
       results.push(
         content && version.serialNo === serialNo && !needsNoContent(version)
@@ -341,16 +350,16 @@ export class LegalSyncService {
     return results
   }
 
+  // 중간에 실패해도 다음 확인에서 이어 받을 수 있게 먼저 공포된 버전부터 준다
   private findOrdinances(
     versions: readonly OrdinanceVersion[],
-    order: FindOptionsOrder<LegalDocument>,
   ): Promise<LegalDocument[]> {
     return this.documents.find({
       where: {
         kind: '자치법규',
         serialNo: In(versions.map(({serialNo}) => serialNo)),
       },
-      order,
+      order: {promulgationDate: 'ASC'},
     })
   }
 

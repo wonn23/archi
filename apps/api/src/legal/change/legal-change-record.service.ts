@@ -17,7 +17,21 @@ interface StoredVersion extends OrderedVersion {
   isAbolished: boolean
   /** 본문을 저장한 일시. 폐지는 본문이 없어 행을 저장한 일시 */
   storedAt: Date
+  /** 목록에서 찾아 행을 넣은 일시. 한 번에 찾은 버전은 모두 같다 */
+  createdAt: Date
 }
+
+// 더 늦게 공포된 버전이 먼저 저장돼 있었으면 뒤늦게 채운 것이다
+const isBackfilled = (
+  version: StoredVersion,
+  versions: readonly StoredVersion[],
+): boolean =>
+  versions.some(
+    ({documentKey, promulgationDate, createdAt}) =>
+      documentKey === version.documentKey &&
+      promulgationDate > version.promulgationDate &&
+      createdAt < version.createdAt,
+  )
 
 /** 저장된 버전끼리 비교해 바뀐 조문을 기록한다. 법제처를 부르지 않는다. */
 @Injectable()
@@ -34,6 +48,7 @@ export class LegalChangeRecordService {
   /**
    * 시행일이 이웃한 두 버전의 차이를 기록한다. 저장된 버전 전체를 보므로 지난 실행이 중간에 멈췄어도 이어서 기록한다.
    * 두 버전 사이에 새 버전이 끼면 그다음 버전의 앞 버전이 달라지므로 다시 비교한다.
+   * 이미 있던 버전의 앞에 뒤늦게 채워 넣은 지난 개정도 알린 것으로 적는다. 새 소식이 아닌데 한꺼번에 알리지 않기 위함이다.
    * firstRunStartedAt이 있으면 처음 확인하는 것이라, 그 전에 저장된 버전은 이미 알린 것으로 적는다.
    */
   async record(firstRunStartedAt: Date | null): Promise<number> {
@@ -54,7 +69,10 @@ export class LegalChangeRecordService {
         this.findProvisions(id),
       ])
       const now = new Date()
-      const isKnown = firstRunStartedAt !== null && storedAt < firstRunStartedAt
+      const isKnown =
+        (firstRunStartedAt !== null && storedAt < firstRunStartedAt) ||
+        next.createdAt < previous.createdAt ||
+        isBackfilled(next, versions)
       await this.changes.save({
         ...existing,
         previousDocumentId: previous.id,
@@ -80,14 +98,16 @@ export class LegalChangeRecordService {
       {revisionType: In(ABOLITION_TYPES)},
     ])
     return documents.map((document) => {
-      const {id, kind, sourceId, effectiveDate, promulgationDate} = document
+      const {id, kind, sourceId, effectiveDate, promulgationDate, createdAt} =
+        document
       return {
         id,
         documentKey: `${kind}|${sourceId}`,
         effectiveDate,
         promulgationDate,
         isAbolished: isAbolished(document.revisionType),
-        storedAt: document.contentFetchedAt ?? document.createdAt,
+        storedAt: document.contentFetchedAt ?? createdAt,
+        createdAt,
       }
     })
   }

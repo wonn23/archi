@@ -124,6 +124,38 @@ describe('LegalChangeRecordService.record', () => {
     expect(saveChange.mock.calls[0]![0].notifiedAt).toBeUndefined()
   })
 
+  it('이미 있던 버전 앞에 뒤늦게 채운 지난 개정은 알린 것으로 적는다', async () => {
+    const {service, saveChange} = setup({
+      versions: [
+        version('1', '2023-05-01'),
+        {...version('2', '2026-01-01', NOW), createdAt: NOW},
+        version('3', '2027-02-01'),
+      ],
+    })
+    await service.record(null)
+    const saved = saveChange.mock.calls.map(([change]) => change)
+    expect(saved).toMatchObject([
+      {documentId: '2', notifiedAt: NOW, effectiveNotifiedAt: NOW},
+      // 시행 전인 버전은 시행일에 규칙을 재확인하지 않았으면 다시 알린다
+      {documentId: '3', notifiedAt: NOW, effectiveNotifiedAt: null},
+    ])
+  })
+
+  it('한 번에 새로 찾은 버전은 사이의 것도 모두 알릴 것으로 남긴다', async () => {
+    const {service, saveChange} = setup({
+      versions: [
+        version('1', '2023-05-01'),
+        {...version('2', '2026-01-01', NOW), createdAt: NOW},
+        {...version('3', '2027-02-01', NOW), createdAt: NOW},
+      ],
+    })
+    await service.record(null)
+    for (const [change] of saveChange.mock.calls) {
+      expect(change.notifiedAt).toBeUndefined()
+    }
+    expect(saveChange).toHaveBeenCalledTimes(2)
+  })
+
   it('폐지는 조문 비교 없이 기록하고, 이미 기록한 폐지는 다시 기록하지 않는다', async () => {
     const versions = [
       version('1', '2023-05-01'),

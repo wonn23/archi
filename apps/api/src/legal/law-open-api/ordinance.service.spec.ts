@@ -1,6 +1,10 @@
 import type {ConfigService} from '@nestjs/config'
 import {afterEach, describe, expect, it, vi} from 'vitest'
-import {LawConfigError, LawResultError} from '@/common/errors/law.error'
+import {
+  LawConfigError,
+  LawResponseError,
+  LawResultError,
+} from '@/common/errors/law.error'
 import type {OrdinanceSearchItem} from '@/legal/law-open-api/utils/ordinance'
 import {OrdinanceService} from './ordinance.service'
 
@@ -45,21 +49,30 @@ afterEach(() => {
 
 describe('OrdinanceService.searchAll', () => {
   it('지자체와 최신공포본(nw=1)으로 좁혀 모든 페이지를 받는다', async () => {
+    const serialNos = Array.from({length: 101}, (_, index) => String(index))
+    const items = serialNos.map((serialNo) => item(serialNo))
     const {service, fetchMock} = setup([
-      page([item('1')], 101),
-      page([item('2')], 101),
+      page(items.slice(0, 100), 101),
+      page(items.slice(100), 101),
     ])
 
-    const items = await service.searchAll(
+    const found = await service.searchAll(
       {keyword: '도시계획', orgCode: '6110000'},
       '최신공포본',
     )
 
-    expect(items.map((one) => one.자치법규일련번호)).toEqual(['1', '2'])
+    expect(found.map((one) => one.자치법규일련번호)).toEqual(serialNos)
     expect(fetchMock).toHaveBeenCalledTimes(2)
     const {searchParams} = new URL(fetchMock.mock.calls[0][0])
     expect(searchParams.get('nw')).toBe('1')
     expect(searchParams.get('org')).toBe('6110000')
+  })
+
+  it('전체 건수보다 적게 받고 끝나면 일부만 돌려주지 않고 실패한다', async () => {
+    const {service} = setup([page([item('1')], 101), page([], 101)])
+    await expect(
+      service.searchAll({keyword: '도시계획'}, '전체버전'),
+    ).rejects.toThrow(LawResponseError)
   })
 
   it('목록 조회가 실패하면 법제처 오류를 던진다', async () => {
