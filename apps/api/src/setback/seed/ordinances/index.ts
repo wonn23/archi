@@ -92,6 +92,7 @@ import 경상북도_포항시 from './경상북도-포항시'
 import 대구광역시 from './대구광역시'
 import 대구광역시_군위군 from './대구광역시-군위군'
 import 대구광역시_달성군 from './대구광역시-달성군'
+import 대전광역시 from './대전광역시'
 import 부산광역시 from './부산광역시'
 import 서울특별시 from './서울특별시'
 import 세종특별자치시 from './세종특별자치시'
@@ -190,6 +191,7 @@ export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
   ...대구광역시,
   ...대구광역시_군위군,
   ...대구광역시_달성군,
+  ...대전광역시,
   ...부산광역시,
   ...서울특별시,
   ...세종특별자치시,
