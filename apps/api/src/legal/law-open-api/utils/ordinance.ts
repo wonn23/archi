@@ -69,7 +69,7 @@ export interface OrdinanceSearchParams {
   subOrgCode?: string
 }
 
-// 주기적으로 저장할 자치법규 조회 대상. 검색어와 지자체(시·도, 시·군·구) 기관코드로 좁힌다
+// 자치법규 조회 대상. 검색어와 지자체(시·도, 시·군·구) 기관코드로 좁힌다
 export interface OrdinanceSyncTarget {
   keyword: string
   orgCode?: string

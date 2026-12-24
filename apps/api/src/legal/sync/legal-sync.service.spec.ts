@@ -99,7 +99,6 @@ const setup = (saved: LegalDocument[] = []) => {
   const ordinanceService = {
     getContent: vi.fn(async (serialNo: string) => content(serialNo)),
     getLatestBody: vi.fn(async () => content('2181629').body),
-    searchAll: vi.fn(async (): Promise<object[]> => []),
     findVersions: vi.fn(
       async (_name: string, _id: string, versionScope: string) =>
         versionScope === '최신공포본' ? [LATEST] : [LATEST, OLD],
@@ -351,52 +350,6 @@ const lawItem = (
   ...overrides,
 })
 
-describe('LegalSyncService.syncLaws', () => {
-  it('법령명이 정확히 일치하는 버전만 한 번씩 저장하고 상세링크에 인증키를 남기지 않는다', async () => {
-    const {service, documentService, lawService} = setup()
-    lawService.searchAll.mockResolvedValue({
-      items: [
-        lawItem('100'),
-        lawItem('100'),
-        lawItem('100', '20270101'),
-        lawItem('200', '20261217', {법령명한글: '건축법 시행령'}),
-      ],
-      isComplete: true,
-    })
-
-    await expect(service.syncLaws(['건축법'])).resolves.toEqual([
-      {lawName: '건축법', savedCount: 2},
-    ])
-    const [[versions]] = documentService.saveVersions.mock.calls
-    expect(
-      versions.map(({serialNo, effectiveDate}) => [serialNo, effectiveDate]),
-    ).toEqual([
-      ['100', '2026-12-17'],
-      ['100', '2027-01-01'],
-    ])
-    expect(versions[0]!.sourceUrl).not.toContain('KEY')
-  })
-
-  it('목록이 비었으면 저장하지 않는다', async () => {
-    const {service, documentService} = setup()
-    await expect(service.syncLaws(['없는 법'])).resolves.toEqual([
-      {lawName: '없는 법', savedCount: 0},
-    ])
-    expect(documentService.saveVersions).not.toHaveBeenCalled()
-  })
-
-  it('목록을 끝까지 받지 못했으면 받은 것만 저장하고 경고를 남긴다', async () => {
-    const {service, documentService, lawService} = setup()
-    lawService.searchAll.mockResolvedValue({
-      items: [lawItem('101')],
-      isComplete: false,
-    })
-    await service.syncLaws(['건축법'])
-    expect(documentService.saveVersions).toHaveBeenCalledTimes(1)
-    expect(Logger.prototype.warn).toHaveBeenCalledTimes(1)
-  })
-})
-
 describe('LegalSyncService.syncAbolition', () => {
   const abolished = lawItem('102', '20261217', {
     제개정구분명: '타법폐지',
@@ -426,34 +379,31 @@ describe('LegalSyncService.syncAbolition', () => {
   })
 })
 
-describe('LegalSyncService.syncOrdinances', () => {
-  it('대상마다 최신공포본을 저장하고 저장 건수를 돌려준다', async () => {
-    const {service, documentService, ordinanceService} = setup()
-    const item = {
-      자치법규ID: '1001',
-      자치법규일련번호: '1',
-      자치법규명: '서울특별시 도시계획 조례',
-      자치법규분야명: '',
-      참조데이터구분: '',
-      자치법규상세링크: '/DRF/lawService.do?OC=KEY&MST=1',
-      시행일자: '20260101',
-      공포일자: '20251231',
-    }
-    ordinanceService.searchAll.mockResolvedValue([item, item])
-    const target = {keyword: '도시계획', orgCode: '6110000'}
-    await expect(service.syncOrdinances([target])).resolves.toEqual([
-      {...target, savedCount: 1},
-    ])
-    expect(ordinanceService.searchAll).toHaveBeenCalledWith(
-      target,
-      '최신공포본',
-    )
-    const [[versions]] = documentService.saveVersions.mock.calls
-    expect(versions).toMatchObject([{kind: '자치법규', serialNo: '1'}])
-  })
-})
-
 describe('LegalSyncService.syncLaw', () => {
+  it('법령명이 정확히 일치하는 버전만 한 번씩 저장하고 상세링크에 인증키를 남기지 않는다', async () => {
+    const {service, documents, documentService, lawService} = setup()
+    documents.find.mockResolvedValue([])
+    lawService.searchAll.mockResolvedValue({
+      items: [
+        lawItem('100'),
+        lawItem('100'),
+        lawItem('100', '20270101'),
+        lawItem('200', '20261217', {법령명한글: '건축법 시행령'}),
+      ],
+      isComplete: true,
+    })
+
+    await service.syncLaw('건축법')
+    const [[versions]] = documentService.saveVersions.mock.calls
+    expect(
+      versions.map(({serialNo, effectiveDate}) => [serialNo, effectiveDate]),
+    ).toEqual([
+      ['100', '2026-12-17'],
+      ['100', '2027-01-01'],
+    ])
+    expect(versions[0]!.sourceUrl).not.toContain('KEY')
+  })
+
   it('현행·시행예정에 없으면 연혁에서 폐지를 확인하고, 폐지가 아니면 실패한다', async () => {
     const {service, lawService} = setup()
     await expect(service.syncLaw('건축법')).rejects.toBeInstanceOf(

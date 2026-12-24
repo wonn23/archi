@@ -1,4 +1,3 @@
-import type {LawSyncResult, OrdinanceSyncResult} from '@archi/types'
 import {ABOLITION_TYPES, isAbolished} from '@/common/constants/revision-types'
 import {LawNotFoundError, LawResponseError} from '@/common/errors/law.error'
 import {toErrorReason} from '@/common/utils/error-reason'
@@ -13,12 +12,7 @@ import {
 import {LawService} from '@/legal/law-open-api/law.service'
 import {OrdinanceService} from '@/legal/law-open-api/ordinance.service'
 import {type LawVersion, toLawVersion} from '@/legal/law-open-api/utils/law'
-import {
-  type OrdinanceSyncTarget,
-  type OrdinanceVersion,
-  toOrdinanceVersion,
-} from '@/legal/law-open-api/utils/ordinance'
-import {LAW_SYNC_TARGETS} from '@/legal/sync/utils/law-sync-targets'
+import {type OrdinanceVersion} from '@/legal/law-open-api/utils/ordinance'
 import {LEGAL_PROVISION_LAWS} from '@/legal/sync/utils/legal-provision-laws'
 import {
   toLawProvisions,
@@ -80,19 +74,7 @@ export class LegalSyncService {
     private readonly documents: Repository<LegalDocument>,
   ) {}
 
-  /** 조회 대상 법령을 시행예정·현행(nw=2,3)으로 조회해 저장한다. */
-  async syncLaws(
-    lawNames: readonly string[] = LAW_SYNC_TARGETS,
-  ): Promise<LawSyncResult[]> {
-    const results: LawSyncResult[] = []
-    // 법제처 서버에 부담을 주지 않도록 한 법령씩 차례로 조회한다
-    for (const lawName of lawNames) {
-      const {versions} = await this.saveLawVersions(lawName)
-      results.push({lawName, savedCount: versions.length})
-    }
-    return results
-  }
-
+  // 법령의 시행예정·현행(nw=2,3) 목록을 저장한다. 본문은 받지 않는다
   private async saveLawVersions(
     lawName: string,
   ): Promise<{versions: LawVersion[]; isComplete: boolean}> {
@@ -123,20 +105,6 @@ export class LegalSyncService {
     if (!abolition) return false
     await this.documentService.saveVersions([abolition])
     return true
-  }
-
-  /** 조회 대상 자치법규의 최신공포본을 저장한다. */
-  async syncOrdinances(
-    targets: readonly OrdinanceSyncTarget[],
-  ): Promise<OrdinanceSyncResult[]> {
-    const results: OrdinanceSyncResult[] = []
-    for (const target of targets) {
-      const items = await this.ordinanceService.searchAll(target, '최신공포본')
-      const versions = uniqBy(items.map(toOrdinanceVersion), 'serialNo')
-      await this.documentService.saveVersions(versions)
-      results.push({...target, savedCount: versions.length})
-    }
-    return results
   }
 
   /**
