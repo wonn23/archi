@@ -2,6 +2,7 @@
 import type {SetbackRuleSeed} from '@/setback/seed/definition'
 import 강원특별자치도_강릉시 from './강원특별자치도-강릉시'
 import 강원특별자치도_고성군 from './강원특별자치도-고성군'
+import 강원특별자치도_동해시 from './강원특별자치도-동해시'
 import 경기도_수원시 from './경기도-수원시'
 import 경상북도_김천시 from './경상북도-김천시'
 import 부산광역시 from './부산광역시'
@@ -12,6 +13,7 @@ import 전북특별자치도_전주시 from './전북특별자치도-전주시'
 export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
   ...강원특별자치도_강릉시,
   ...강원특별자치도_고성군,
+  ...강원특별자치도_동해시,
   ...경기도_수원시,
   ...경상북도_김천시,
   ...부산광역시,
