@@ -189,6 +189,7 @@ const common = {
   jurisdiction: NATIONAL_JURISDICTION,
   conditionFlag: null,
   conditionNote: null,
+  provisos: [],
   sourceTitle: TITLE,
   officialId: null,
   promulgationNo: null,

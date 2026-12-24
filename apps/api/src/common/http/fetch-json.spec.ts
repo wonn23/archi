@@ -36,7 +36,7 @@ afterEach(() => {
 
 describe('fetchJson', () => {
   it('정상 응답이면 JSON 본문을 돌려준다', async () => {
-    stubFetch(async () => ({ok: true, status: 200, text: async () => '{"a":1}'}))
+    stubFetch(async () => new Response('{"a":1}'))
 
     await expect(fetchJson(URL_WITH_KEY, JusoConnectionError)).resolves.toEqual(
       {a: 1},
@@ -71,11 +71,7 @@ describe('fetchJson', () => {
   })
 
   it('호출할 때 타임아웃 신호를 함께 넘긴다', async () => {
-    const fetchMock = vi.fn(async () => ({
-      ok: true,
-      status: 200,
-      text: async () => '{}',
-    }))
+    const fetchMock = vi.fn(async () => new Response('{}'))
     vi.stubGlobal('fetch', fetchMock)
 
     await fetchJson(URL_WITH_KEY, JusoConnectionError)
@@ -107,14 +103,104 @@ describe('fetchJson', () => {
   })
 
   it('본문이 JSON이 아니면 원문 문자열을 돌려준다', async () => {
-    stubFetch(async () => ({
-      ok: true,
-      status: 200,
-      text: async () => '<html><h2>미신청된 접근입니다.</h2></html>',
-    }))
+    stubFetch(
+      async () => new Response('<html><h2>미신청된 접근입니다.</h2></html>'),
+    )
 
     await expect(fetchJson(URL_WITH_KEY, JusoConnectionError)).resolves.toBe(
       '<html><h2>미신청된 접근입니다.</h2></html>',
     )
+  })
+
+  it('응답 헤더의 charset이 EUC-KR이면 한글을 EUC-KR로 읽는다', async () => {
+    const euckrHangul = new Uint8Array([0xc7, 0xd1, 0xb1, 0xdb]) // '한글'
+    stubFetch(
+      async () =>
+        new Response(euckrHangul, {
+          headers: {'content-type': 'text/xml;charset=euc-kr'},
+        }),
+    )
+
+    await expect(fetchJson(URL_WITH_KEY, JusoConnectionError)).resolves.toBe(
+      '한글',
+    )
+  })
+
+  it.each(['application/json', 'application/json;charset=없는이름'])(
+    'charset이 없거나 모르는 이름이면 UTF-8로 읽는다(%s)',
+    async (contentType) => {
+      stubFetch(async () => ({
+        ok: true,
+        status: 200,
+        headers: {get: () => contentType},
+        arrayBuffer: async () => new TextEncoder().encode('{"a":"한글"}'),
+      }))
+
+      await expect(
+        fetchJson(URL_WITH_KEY, JusoConnectionError),
+      ).resolves.toEqual({a: '한글'})
+    },
+  )
+
+  describe('재시도', () => {
+    const OPTIONS = {timeoutMs: 100, retries: 3}
+    const timeout = () => new DOMException('시간 초과', 'TimeoutError')
+
+    it('응답이 없으면 다시 시도해 받은 본문을 돌려준다', async () => {
+      const fetchMock = vi
+        .fn()
+        .mockRejectedValueOnce(timeout())
+        .mockResolvedValueOnce(new Response('', {status: 404}))
+        .mockResolvedValueOnce(new Response('{"a":1}'))
+      vi.stubGlobal('fetch', fetchMock)
+
+      await expect(
+        fetchJson(URL_WITH_KEY, JusoConnectionError, OPTIONS),
+      ).resolves.toEqual({a: 1})
+      expect(fetchMock).toHaveBeenCalledTimes(3)
+    })
+
+    it('첫 시도 뒤 최대 3회까지만 다시 시도하고 마지막 오류를 던진다', async () => {
+      const fetchMock = vi.fn().mockRejectedValue(timeout())
+      vi.stubGlobal('fetch', fetchMock)
+
+      const error = await catchError(
+        fetchJson(URL_WITH_KEY, JusoConnectionError, OPTIONS),
+      )
+
+      expect(error).toMatchObject({reason: 'TimeoutError'})
+      expect(fetchMock).toHaveBeenCalledTimes(4)
+    })
+
+    it('본문을 읽다가 끊겨도 연결 오류로 보고 다시 시도한다', async () => {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce({
+          ok: true,
+          status: 200,
+          headers: new Headers(),
+          arrayBuffer: async () => {
+            throw timeout()
+          },
+        })
+        .mockResolvedValueOnce(new Response('{"a":1}'))
+      vi.stubGlobal('fetch', fetchMock)
+
+      await expect(
+        fetchJson(URL_WITH_KEY, JusoConnectionError, OPTIONS),
+      ).resolves.toEqual({a: 1})
+    })
+
+    it.each([
+      ['다시 시도해도 같은 결과인 상태(400)', 400, OPTIONS],
+      ['재시도를 정하지 않은 호출', 503, {}],
+    ])('%s는 한 번만 부른다', async (_, status, options) => {
+      const fetchMock = vi.fn(async () => new Response('', {status}))
+      vi.stubGlobal('fetch', fetchMock)
+
+      await catchError(fetchJson(URL_WITH_KEY, JusoConnectionError, options))
+
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+    })
   })
 })

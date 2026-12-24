@@ -9,21 +9,33 @@ import type {
   RegulationLimitStatus,
   RegulationMetricLimit,
   RegulationZoneLimit,
+  ZoningSliver,
 } from '@archi/types'
 import Decimal from 'decimal.js'
+import {uniq} from 'lodash'
 import {
   applicableRules,
   type RegulationLimitRuleData,
   type RuleConditionFlag,
 } from './rules'
+import {
+  checkCoverage,
+  toMixedZoning,
+  zoningMismatchReason,
+} from './mixed-zoning'
 import type {SiteContext} from './site-context'
+import {
+  SLIVER_LIMIT_PERCENT,
+  SLIVER_LIMIT_SQM,
+  type ParcelZoningParts,
+} from './zoning-parts'
 
-export const ENGINE_VERSION = 'regulation-limits/1.0.0'
+export const ENGINE_VERSION = 'regulation-limits/1.3.0'
 
-const METRICS: RegulationLimitMetric[] = [
-  '건폐율',
-  '용적률',
-]
+/** 필지·용도지역 도형의 교차 면적, 또는 도형을 가져오지 못한 사유. */
+export type ZoningGeometry = ParcelZoningParts | {failureReason: string}
+
+const METRICS: RegulationLimitMetric[] = ['건폐율', '용적률']
 
 const SEVERITY: Record<RegulationLimitStatus, number> = {
   CONFIRMED: 0,
@@ -51,7 +63,9 @@ const toBasis = (rule: RegulationLimitRuleData): RegulationLimitBasis => ({
   effectiveFrom: rule.effectiveFrom,
   maxPercent: rule.maxPercent,
   minPercent: rule.minPercent,
+  provisos: rule.provisos,
   verificationStatus: rule.verificationStatus,
+  revision: rule.revision,
 })
 
 /** 단서 조건별로 대지가 해당하는지(판별할 수 없으면 null)와 검토 사유. */
@@ -89,6 +103,33 @@ const CONDITIONS: Record<
   },
 }
 
+// '제59조제4호가', '제64조제1항이'
+const subjectParticle = (article: string): string =>
+  /[항목]$/.test(article) ? '이' : '가'
+
+/** 근거 조문이 바뀌었거나 없어졌거나 조례가 폐지됐으면 검토 사유. 그대로거나 조문과 연결되지 않았으면 null */
+const revisionReason = (rule: RegulationLimitRuleData): string | null => {
+  const {sourceTitle, sourceArticle, revision} = rule
+  const {result, effectiveFrom, changes} = revision
+  if (result === '변경없음' || result === '연결안됨') return null
+  const source = `${sourceTitle} ${sourceArticle}`
+  if (result === '폐지됨') {
+    return `${sourceTitle}: ${effectiveFrom}에 폐지됐습니다. 대신 적용할 규정을 확인해야 합니다. 표시한 수치는 폐지 전 기준입니다.`
+  }
+  if (result === '삭제됨') {
+    return `${source}${subjectParticle(sourceArticle)} ${effectiveFrom} 시행본에서 삭제됐거나 자리를 옮겼습니다. 새 조문을 확인해야 합니다.`
+  }
+  // 근거 조문은 그대로이고 상위 항·조나 하위 목만 바뀌었으면 어디가 바뀌었는지 적는다
+  const changed = changes.map(({article}) => article)
+  const relation = uniq(
+    changed.map((path) => (path.startsWith(sourceArticle) ? '하위' : '상위')),
+  ).join('·')
+  const subject = changed.includes(sourceArticle)
+    ? `${source}${subjectParticle(sourceArticle)}`
+    : `${source}의 ${relation} 조문(${changed.join(', ')})이`
+  return `${subject} ${effectiveFrom} 시행본에서 바뀌었습니다. 새 조문을 확인해야 합니다.`
+}
+
 /** 용도지역 하나의 한도. 조례는 시행령 범위 안에서 정해지므로 범위를 확인한 뒤 둘 중 작은(엄격한) 값을 쓴다. */
 const zoneLimit = (
   metric: RegulationLimitMetric,
@@ -105,6 +146,10 @@ const zoneLimit = (
   const decrees = found.filter((rule) => rule.authorityLevel === '시행령')
   const ordinances = found.filter((rule) => rule.authorityLevel === '조례')
   const basis = [...decrees, ...ordinances].map(toBasis)
+  const revisionReasons = [...decrees, ...ordinances]
+    .map(revisionReason)
+    .filter((reason) => reason !== null)
+  const isRevised = revisionReasons.length > 0
   const result = (
     status: RegulationLimitStatus,
     limitPercent: string | null,
@@ -112,11 +157,12 @@ const zoneLimit = (
     isReferenceOnly = false,
   ): RegulationZoneLimit => ({
     zoningDistrictName,
-    status,
+    // 근거 조문이 바뀌었으면 기존 수치는 참고값이다. 수치를 자동으로 바꾸지 않는다
+    status: isRevised ? worstStatus([status, 'NEEDS_REVIEW']) : status,
     limitPercent,
-    isReferenceOnly,
+    isReferenceOnly: isReferenceOnly || (isRevised && limitPercent !== null),
     basis,
-    reasons,
+    reasons: [...reasons, ...revisionReasons],
   })
 
   if (decrees.length > 1 || ordinances.length > 1) {
@@ -167,18 +213,66 @@ const zoneLimit = (
     : result('CONFIRMED', limit, [])
 }
 
+/**
+ * 도형으로 찾은 용도지역이 토지특성·토지이용계획과 다르거나, 하나뿐인 용도지역이 필지를 다 덮지 못하면 그 사유. 대지 전체를 검토필요로 만든다.
+ * 둘 이상이면 비거나 겹친 면적은 mixedZoning이 적는다.
+ */
+const mismatchReasons = (
+  site: SiteContext,
+  geometry: ZoningGeometry | null,
+): string[] => {
+  if (!geometry || 'failureReason' in geometry) return []
+  const mismatch = zoningMismatchReason(
+    geometry.parts.map((part) => part.zoningDistrictName),
+    site.zoningDistricts,
+  )
+  const coverage =
+    geometry.parts.length === 1 ? checkCoverage(geometry).reason : null
+  return [mismatch, coverage].filter((reason) => reason !== null)
+}
+
+const sliversOf = (geometry: ZoningGeometry | null): ZoningSliver[] =>
+  geometry && !('failureReason' in geometry)
+    ? geometry.slivers.map(({zoningDistrictName, geometryAreaSqm}) => ({
+        zoningDistrictName,
+        // 조각은 0.01㎡보다 작을 수 있어 부분 면적보다 자세히 적는다.
+        geometryAreaSqm: geometryAreaSqm.toDecimalPlaces(4).toString(),
+      }))
+    : []
+
+/**
+ * 도형 조회 실패와 판정에서 뺀 조각. 사유로 적기만 하고 상태는 바꾸지 않는다.
+ * 도형 없이 내던 기존 결과를 그대로 주고, 경계 오차 때문에 확정된 한도가 검토필요로 바뀌지 않게 하기 위함이다.
+ * 뺀 용도지역이 토지특성·토지이용계획에는 있으면 mismatchReasons가 검토필요로 만든다.
+ */
+const geometryNotes = (geometry: ZoningGeometry | null): string[] => {
+  if (geometry && 'failureReason' in geometry) return [geometry.failureReason]
+  const slivers = sliversOf(geometry)
+  if (slivers.length === 0) return []
+  const list = slivers
+    .map((part) => `${part.zoningDistrictName} ${part.geometryAreaSqm}㎡`)
+    .join(', ')
+  return [
+    `제외한 조각: ${list}. ${SLIVER_LIMIT_SQM}㎡ 미만이면서 필지의 ${SLIVER_LIMIT_PERCENT}% 미만이라 도형 경계 오차로 보고 용도지역 판정에서 뺐습니다.`,
+  ]
+}
+
+/** geometry가 없으면(null) 복수용도지역 면적을 따지지 않는다. */
 export const computeRegulationLimits = (
   site: SiteContext,
   rules: RegulationLimitRuleData[],
+  geometry: ZoningGeometry | null = null,
 ): RegulationLimits => {
-  const siteReasons =
+  const reasons = [...site.siteReasons, ...mismatchReasons(site, geometry)]
+  const statusReasons =
     site.zoningDistricts.length === 0
-      ? ['대지에 걸린 용도지역을 찾지 못했습니다.', ...site.siteReasons]
-      : site.siteReasons
+      ? ['대지에 걸린 용도지역을 찾지 못했습니다.', ...reasons]
+      : reasons
+  const siteReasons = [...statusReasons, ...geometryNotes(geometry)]
   const siteStatus: RegulationLimitStatus =
     site.zoningDistricts.length === 0
       ? 'UNDETERMINABLE'
-      : siteReasons.length > 0
+      : statusReasons.length > 0
         ? 'NEEDS_REVIEW'
         : 'CONFIRMED'
 
@@ -201,6 +295,16 @@ export const computeRegulationLimits = (
     return {metric, status, limitPercent, maxAreaSqm, zones}
   })
 
+  const mixedZoning =
+    geometry && !('failureReason' in geometry)
+      ? toMixedZoning({
+          geometry,
+          registerAreaSqm: site.siteAreaSqm,
+          limitOf: (metric, zoningDistrictName) =>
+            zoneLimit(metric, zoningDistrictName, site, rules),
+        })
+      : null
+
   return {
     pnu: site.pnu,
     address: site.address,
@@ -209,6 +313,8 @@ export const computeRegulationLimits = (
     siteAreaSqm: site.siteAreaSqm,
     metrics,
     siteReasons,
+    mixedZoning,
+    slivers: sliversOf(geometry),
     engineVersion: ENGINE_VERSION,
   }
 }

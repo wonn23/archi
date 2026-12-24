@@ -29,9 +29,66 @@ export default defineSunlightRule({
       }
     ],
     "exemption": null,
-    "multiFamily": [
-      "③ 영 제86조제3항 단서에 따라 다세대주택의 경우 영 제86조제2항제1호에도 불구하고 채광을 위한 창문 등이 있는 벽면에서 직각방향으로 인접 대지경계선까지의 수평거리는 2.5미터 이상으로 한다.",
-      "④ 영 제86조제3항제2호가목에 따라 같은 대지에서 두 동 이상의 건축물이 서로 마주보고 있는 경우에는 채광을 위한 창문 등이 있는 벽면으로부터 직각방향으로 건축물 각 부분 높이의 1.0배(도시형 생활 주택의 경우에는 0.8배로 한다) 거리 이상을 띄어 건축해야 한다."
+    "clauses": [
+      {
+        "article": "제38조제3항",
+        "kind": "한도",
+        "metric": "채광창이격",
+        "delegatedBy": [
+          "건축법 시행령 제86조제3항",
+          "건축법 시행령 제86조제2항"
+        ],
+        "scope": {
+          "buildingUses": [
+            "다세대주택"
+          ]
+        },
+        "condition": null,
+        "effect": {
+          "minDistanceM": "2.5"
+        },
+        "obligation": "필수",
+        "sourceText": "③ 영 제86조제3항 단서에 따라 다세대주택의 경우 영 제86조제2항제1호에도 불구하고 채광을 위한 창문 등이 있는 벽면에서 직각방향으로 인접 대지경계선까지의 수평거리는 2.5미터 이상으로 한다.<개정 2020.12.21.>",
+        "note": null
+      },
+      {
+        "article": "제38조제4항",
+        "kind": "한도",
+        "metric": "인동거리",
+        "delegatedBy": [
+          "건축법 시행령 제86조제3항"
+        ],
+        "scope": null,
+        "condition": null,
+        "effect": {
+          "baseBuilding": "SELF",
+          "heightRatio": "1/1",
+          "urbanHousingHeightRatio": "4/5",
+          "minDistanceM": null
+        },
+        "obligation": "필수",
+        "sourceText": "영 제86조제3항제2호가목에 따라 같은 대지에서 두 동 이상의 건축물이 서로 마주보고 있는 경우에는 채광을 위한 창문 등이 있는 벽면으로부터 직각방향으로 건축물 각 부분 높이의 1.0배(도시형 생활 주택의 경우에는 0.8배로 한다) 거리 이상을 띄어 건축해야 한다.",
+        "note": null
+      },
+      {
+        "article": "제38조제5항",
+        "kind": "한도",
+        "metric": "인동거리",
+        "delegatedBy": [
+          "건축법 시행령 제86조제3항"
+        ],
+        "scope": null,
+        "condition": null,
+        "effect": {
+          "baseBuilding": "SELF",
+          "heightRatio": "1/1",
+          "urbanHousingHeightRatio": "4/5",
+          "minDistanceM": null
+        },
+        "obligation": "필수",
+        "sourceText": "제4항에도 불구하고 영 제86조제3항제2호나목에서 “건축조례로 정하는 거리”는 1배(도시형 생활 주택은 0.8배)로 한다.",
+        "note": null
+      }
     ],
     "citedProvisions": [
       "영 제86조제1항"

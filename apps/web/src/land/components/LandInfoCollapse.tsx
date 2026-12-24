@@ -1,5 +1,6 @@
 import type {Address} from '@archi/types'
-import {Collapse} from 'antd'
+import {Collapse, Flex, Tag} from 'antd'
+import {sumBy} from 'lodash'
 import type {FunctionComponent} from 'react'
 import {
   useLandCharacteristicQuery,
@@ -10,9 +11,33 @@ import {
 import RegulationReviewTable, {
   RegulationStatusTag,
 } from '@/regulation-limits/components/RegulationReviewTable'
-import NorthSunlightReviewPanel from '@/north-sunlight-review/components/NorthSunlightReviewPanel'
+import NorthSunlightReviewResult from '@/north-sunlight-review/components/NorthSunlightReviewResult'
+import NorthSunlightVerdictTag from '@/north-sunlight-review/components/NorthSunlightVerdictTag'
+import {useNorthSunlightReviewQuery} from '@/north-sunlight-review/northSunlightReview.queries'
 import HeightRegulationPanel from '@/height-regulations/components/HeightRegulationPanel'
 import {useHeightRegulationsQuery} from '@/height-regulations/heightRegulations.queries'
+import {useOpenSpaceReviewQuery} from '@/open-space/openSpaceReview.queries'
+import {
+  PARKING_CATEGORY,
+  PARKING_TITLE,
+  toParkingReviewItem,
+} from '@/parking-requirements/parkingReviewItem'
+import {useParkingRequirementQuery} from '@/parking-requirements/parkingRequirement.queries'
+import ReviewApplicabilityTag from '@/review/components/ReviewApplicabilityTag'
+import ReviewItemLabel from '@/review/components/ReviewItemLabel'
+import ReviewItemPanel from '@/review/components/ReviewItemPanel'
+import {
+  type DesignValues,
+  missingText,
+  northSunlightMissing,
+  openSpaceMissing,
+  parkingMissing,
+  regulationMissing,
+  toNorthSunlightQuery,
+  toOpenSpaceQuery,
+  toParkingQuery,
+} from '@/land/designValues'
+import {groupLandUseLaws} from '@/land/landUseLawGroups'
 import {useRegulationLimitsQuery} from '@/regulation-limits/regulationLimits.queries'
 import LandCharacteristicPanel from './LandCharacteristicPanel'
 import LandUseLawPanel from './LandUseLawPanel'
@@ -22,8 +47,8 @@ import {QueryState, QueryStatusTag} from './QueryState'
 
 interface LandInfoCollapseProps {
   address: Address
-  /** 행위제한정보를 조회할 토지이용행위명. */
-  landUseNm: string
+  /** 입력 카드의 용도·규모. 행위제한정보·주차대수·정북 일조 조회에 쓴다. */
+  design: DesignValues
 }
 
 const WAITING_PLANS = '토지이용계획 조회가 끝나면 조회합니다'
@@ -31,15 +56,22 @@ const WAITING_PLANS = '토지이용계획 조회가 끝나면 조회합니다'
 /** 주소를 고르면 PNU로 토지 정보를 자동 조회해 항목별로 접어 보여 준다. 행위제한정보는 용도를 고른 뒤에 조회한다. */
 const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
   address,
-  landUseNm,
+  design,
 }) => {
   const {pnu} = address
+  const {landUseNm} = design
   const characteristic = useLandCharacteristicQuery(pnu)
   const {plans, areaCd, ucodeList} = useRegulationTarget(pnu)
   const laws = useLandUseLawsQuery(areaCd, ucodeList)
   const regulations = useLandUseRegulationsQuery(areaCd, ucodeList, landUseNm)
   const limits = useRegulationLimitsQuery(pnu)
   const height = useHeightRegulationsQuery(pnu)
+  const openSpace = useOpenSpaceReviewQuery(toOpenSpaceQuery(pnu, design))
+  const parking = useParkingRequirementQuery(toParkingQuery(pnu, design))
+  const parkingItem = parking.data && toParkingReviewItem(parking.data)
+  const sunlight = useNorthSunlightReviewQuery(
+    toNorthSunlightQuery(pnu, design),
+  )
 
   // 걸린 지역지구가 없으면 규제 조회를 하지 않는다.
   const noPlans = plans.data?.length === 0
@@ -73,7 +105,19 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
         {
           key: 'laws',
           label: '토지이용규제 법령정보',
-          extra: <QueryStatusTag query={laws} count={laws.data?.length} />,
+          extra: (
+            <QueryStatusTag
+              query={laws}
+              // 화면에 보이는 조문 수와 맞춘다.
+              count={
+                laws.data &&
+                sumBy(
+                  groupLandUseLaws(laws.data),
+                  ({articles}) => articles.length,
+                )
+              }
+            />
+          ),
           children: (
             <QueryState
               query={laws}
@@ -90,6 +134,7 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
           extra: (
             <QueryStatusTag
               query={regulations}
+              missing={regulationMissing(design)}
               // 카드로 보이는 지역지구 수와 맞춘다.
               count={
                 regulations.data?.filter((item) => item.acts.length > 0).length
@@ -100,7 +145,7 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
             <QueryState
               query={regulations}
               waiting={
-                landUseNm ? regulationWaiting : '용도를 선택하면 조회합니다'
+                missingText(regulationMissing(design)) ?? regulationWaiting
               }
               isEmpty={(data) => data.length === 0}
             >
@@ -112,13 +157,22 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
           key: 'height',
           label: '층수·높이 관련 조문',
           extra: (
-            <QueryStatusTag
-              query={height}
-              count={
-                height.data &&
-                height.data.laws.length + height.data.ordinanceArticles.length
-              }
-            />
+            <Flex gap={4}>
+              {!!height.data?.failures.length && (
+                <Tag color='warning' className='m-0'>
+                  일부 받지 못함
+                </Tag>
+              )}
+              <QueryStatusTag
+                query={height}
+                count={
+                  height.data &&
+                  height.data.laws.length +
+                    height.data.ordinanceArticles.length +
+                    height.data.collectedClauses.length
+                }
+              />
+            </Flex>
           ),
           children: (
             <QueryState query={height}>
@@ -141,10 +195,75 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
           ),
         },
         {
+          key: 'open-space',
+          label: (
+            <ReviewItemLabel
+              category='대지및배치'
+              title='공개공지'
+              headline={openSpace.data?.headline}
+            />
+          ),
+          extra: openSpace.data ? (
+            <ReviewApplicabilityTag
+              applicability={openSpace.data.applicability}
+            />
+          ) : (
+            <QueryStatusTag
+              query={openSpace}
+              missing={openSpaceMissing(design)}
+            />
+          ),
+          children: (
+            <QueryState
+              query={openSpace}
+              waiting={missingText(openSpaceMissing(design))}
+            >
+              {(data) => <ReviewItemPanel item={data} />}
+            </QueryState>
+          ),
+        },
+        {
+          key: 'parking',
+          label: (
+            <ReviewItemLabel
+              category={PARKING_CATEGORY}
+              title={PARKING_TITLE}
+              headline={parkingItem?.headline}
+            />
+          ),
+          extra: parkingItem ? (
+            <ReviewApplicabilityTag applicability={parkingItem.applicability} />
+          ) : (
+            <QueryStatusTag query={parking} missing={parkingMissing(design)} />
+          ),
+          children: (
+            <QueryState
+              query={parking}
+              waiting={missingText(parkingMissing(design))}
+            >
+              {(data) => <ReviewItemPanel item={toParkingReviewItem(data)} />}
+            </QueryState>
+          ),
+        },
+        {
           key: 'north-sunlight',
           label: '정북 일조 높이제한(설계값 판정)',
-          // 주소를 바꾸면 이전 대지의 설계값·판정을 지운다.
-          children: <NorthSunlightReviewPanel key={pnu} pnu={pnu} />,
+          extra: sunlight.data ? (
+            <NorthSunlightVerdictTag verdict={sunlight.data.verdict} />
+          ) : (
+            <QueryStatusTag
+              query={sunlight}
+              missing={northSunlightMissing(design)}
+            />
+          ),
+          children: (
+            <QueryState
+              query={sunlight}
+              waiting={missingText(northSunlightMissing(design))}
+            >
+              {(data) => <NorthSunlightReviewResult data={data} />}
+            </QueryState>
+          ),
         },
       ]}
     />

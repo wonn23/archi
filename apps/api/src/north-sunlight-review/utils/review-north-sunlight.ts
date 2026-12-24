@@ -63,6 +63,9 @@ const CONFIRMED_STATUSES: RegulationRuleVerificationStatus[] = [
   '승인',
 ]
 
+/** 구간·조건을 읽어 판정에 쓰는 레코드 종류 */
+const DECIDABLE_KINDS = ['한도', '조건부한도', '적용제외']
+
 /** 정북 일조 높이제한을 적용하는 용도지역(법 제61조제1항) */
 const RESIDENTIAL = /전용주거|일반주거/
 
@@ -381,7 +384,11 @@ export const reviewNorthSunlight = (
     )
   }
 
-  const evidence: NorthSunlightEvidence[] = evaluated.map(({clause, truth}) => {
+  const evidence: NorthSunlightEvidence[] = evaluated.map((item) => {
+    const {clause} = item
+    // 값·조건을 구조화하지 못한 조문은 조건식이 없어도 적용된다고 보지 않는다
+    const unread = !DECIDABLE_KINDS.includes(clause.kind)
+    const truth: Truth = unread ? 'UNKNOWN' : item.truth
     const tiers = tiersOf(clause)
     const counted =
       clause.kind !== '적용제외' && truth !== 'FALSE' && tiers.length > 0
@@ -405,13 +412,15 @@ export const reviewNorthSunlight = (
           ? clause === governing
             ? '대지가 주거지역이라 적용합니다'
             : '조건부 구간(조건부한도)이 대신 적용됩니다'
-          : truth === 'TRUE'
-            ? clause.kind === '적용제외'
-              ? '면제 조건에 해당합니다'
-              : '조건에 해당해 이 구간을 적용합니다'
-            : truth === 'FALSE'
-              ? '조건에 해당하지 않습니다'
-              : `사실 확인이 필요합니다: ${manualConditions(clause.condition).join(', ') || '입력하지 않은 설계값'}`,
+          : unread
+            ? '자동으로 판정하지 않는 조문입니다. 원문을 확인해야 합니다'
+            : truth === 'TRUE'
+              ? clause.kind === '적용제외'
+                ? '면제 조건에 해당합니다'
+                : '조건에 해당해 이 구간을 적용합니다'
+              : truth === 'FALSE'
+                ? '조건에 해당하지 않습니다'
+                : `사실 확인이 필요합니다: ${manualConditions(clause.condition).join(', ') || '입력하지 않은 설계값'}`,
       criteria: tiers.map(tierSentence),
       calculation: counted
         ? `${requiredDistance(tiers, buildingHeightM).formula} → 필요 ${toText(requiredDistance(tiers, buildingHeightM).value)}m, 실제 ${northBoundaryDistanceM}m`
@@ -423,6 +432,13 @@ export const reviewNorthSunlight = (
     ({clause}) =>
       `${clause.article}: 담장·부속건축물 등은 정북 일조 높이제한을 적용하지 않습니다(이 판정은 주된 건축물 기준)`,
   )
+  for (const clause of selected) {
+    if (clause.kind === '미구조화') {
+      notices.push(
+        `${clause.article}은 자동으로 읽지 못했습니다. 이 판정에 반영하지 않았으니 원문을 확인하세요`,
+      )
+    }
+  }
   if (limit.citesRepealedProvision) {
     notices.push(
       `${limit.ordinanceTitle} ${limit.article}는 2026-11-10 삭제된 건축법 시행령 제86조제1항을 인용합니다. 조례 개정 여부를 확인하세요`,

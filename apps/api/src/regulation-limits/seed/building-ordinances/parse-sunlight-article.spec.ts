@@ -1,8 +1,9 @@
 import {describe, expect, it} from 'vitest'
-import type {OrdinanceSearchItem} from '@/ordinance/utils/ordinance'
+import type {OrdinanceSearchItem} from '@/legal/law-open-api/utils/ordinance'
 import {
   parseTier,
   pickBuildingOrdinance,
+  pickInForceVersion,
   splitItems,
   toSunlightRule,
 } from './parse-sunlight-article'
@@ -48,8 +49,7 @@ describe('기준 4곳의 일조 조를 사람이 대조한 값대로 읽는다',
   })
 
   it('가평군 건축 조례 제31조제1항(삭제된 제1호를 건너뜀)과 면제 제31조제4항', () => {
-    const {article, officialId, tiers, exemption, multiFamily} =
-      resolved('경기도 가평군')
+    const {article, officialId, tiers, exemption} = resolved('경기도 가평군')
     expect(officialId).toBe('2124589')
     expect(article).toBe('제31조제1항')
     expect(tiers).toEqual(STANDARD_TIERS)
@@ -59,7 +59,6 @@ describe('기준 4곳의 일조 조를 사람이 대조한 값대로 읽는다',
       maxHeightM: '8',
     })
     expect(exemption?.conditions).toHaveLength(2)
-    expect(multiFamily).toHaveLength(2)
   })
 
   it('강릉시 건축 조례 제39조제1항과 면제 제39조제4항', () => {
@@ -143,7 +142,9 @@ describe('구간 수', () => {
     return toSunlightRule('경상북도 김천시', {
       LawService: {
         ...body.LawService,
-        조문: {조: [{조제목: '일조 등의 확보를 위한 건축물의 높이 제한', 조내용}]},
+        조문: {
+          조: [{조제목: '일조 등의 확보를 위한 건축물의 높이 제한', 조내용}],
+        },
       },
     })
   }
@@ -157,9 +158,21 @@ describe('구간 수', () => {
       status: 'RESOLVED',
       rule: {
         tiers: [
-          {heightFromM: null, heightToM: '10', distance: {kind: 'FIXED_M', valueM: '1.5'}},
-          {heightFromM: '10', heightToM: '17', distance: {kind: 'FIXED_M', valueM: '5'}},
-          {heightFromM: '17', heightToM: null, distance: {kind: 'HEIGHT_RATIO', ratio: '1/2'}},
+          {
+            heightFromM: null,
+            heightToM: '10',
+            distance: {kind: 'FIXED_M', valueM: '1.5'},
+          },
+          {
+            heightFromM: '10',
+            heightToM: '17',
+            distance: {kind: 'FIXED_M', valueM: '5'},
+          },
+          {
+            heightFromM: '17',
+            heightToM: null,
+            distance: {kind: 'HEIGHT_RATIO', ratio: '1/2'},
+          },
         ],
       },
     })
@@ -170,7 +183,10 @@ describe('구간 수', () => {
       withArticle(
         '제36조(일조 등의 확보를 위한 건축물의 높이 제한)① 정북방향으로의 인접 대지경계선으로부터 띄어야 하는 거리는 다음 각 호와 같다.1. 높이 9미터 이하인 부분: 1.5미터 이상2. 높이 10미터를 초과하는 부분: 높이의 2분의 1 이상',
       ),
-    ).toMatchObject({status: 'UNRESOLVED', unresolved: {reason: '구간이 빈틈이나 겹침 없이 이어지지 않는다'}})
+    ).toMatchObject({
+      status: 'UNRESOLVED',
+      unresolved: {reason: '구간이 빈틈이나 겹침 없이 이어지지 않는다'},
+    })
   })
 })
 
@@ -224,5 +240,36 @@ describe('pickBuildingOrdinance', () => {
     expect(pickBuildingOrdinance('경상북도 김천시', [])).toMatchObject({
       ok: false,
     })
+  })
+})
+
+describe('pickInForceVersion', () => {
+  const version = (시행일자: string, 지자체기관명 = '경상북도 영덕군') =>
+    ({
+      자치법규명: '영덕군 건축 조례',
+      지자체기관명,
+      시행일자,
+      자치법규일련번호: 시행일자,
+    }) as OrdinanceSearchItem
+
+  it('아직 시행하지 않은 버전이면 기준일에 시행 중인 최신 버전을 고른다', () => {
+    const next = version('20270101')
+    const history = [
+      next,
+      version('20231229'),
+      version('20250407'),
+      version('20260101', '다른 지자체'),
+    ]
+    expect(pickInForceVersion(next, history, '20261223').시행일자).toBe(
+      '20250407',
+    )
+    expect(pickInForceVersion(next, history, '20270101').시행일자).toBe(
+      '20270101',
+    )
+  })
+
+  it('시행 중인 버전을 찾지 못하면 받은 버전을 그대로 쓴다', () => {
+    const next = version('20270101')
+    expect(pickInForceVersion(next, [next], '20261223')).toBe(next)
   })
 })

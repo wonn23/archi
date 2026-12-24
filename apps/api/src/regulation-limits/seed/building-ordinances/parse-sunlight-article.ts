@@ -2,7 +2,7 @@
  * 법제처 자치법규 본문 응답에서 건축조례의 일조 높이 제한 조를 찾아 규칙으로 읽는다.
  * 읽을 수 없으면 값을 추측하지 않고 사유와 함께 UNRESOLVED로 돌려준다. 수치는 원문 문자열 그대로 두고 계산하지 않는다.
  */
-import type {OrdinanceSearchItem} from '@/ordinance/utils/ordinance'
+import type {OrdinanceSearchItem} from '@/legal/law-open-api/utils/ordinance'
 import type {
   SunlightDistance,
   SunlightExemption,
@@ -55,6 +55,27 @@ const withoutSpaces = (text: string) => text.replace(/\s/g, '')
 export const localName = (jurisdiction: string) =>
   jurisdiction.split(' ').at(-1) ?? jurisdiction
 
+/**
+ * 전체버전 목록에서 기준일(YYYYMMDD)에 시행 중인 버전을 고른다. 최신공포본은
+ * 공포만 되고 아직 시행하지 않은 버전일 수 있다(예: 2027-01-01 시행 영덕군 건축 조례).
+ */
+export const pickInForceVersion = (
+  item: OrdinanceSearchItem,
+  history: readonly OrdinanceSearchItem[],
+  referenceDate: string,
+): OrdinanceSearchItem =>
+  item.시행일자 <= referenceDate
+    ? item
+    : (history
+        .filter(
+          ({자치법규명, 지자체기관명, 시행일자}) =>
+            withoutSpaces(자치법규명) === withoutSpaces(item.자치법규명) &&
+            지자체기관명 === item.지자체기관명 &&
+            시행일자 <= referenceDate,
+        )
+        .sort((a, b) => a.시행일자.localeCompare(b.시행일자))
+        .at(-1) ?? item)
+
 export type OrdinancePick =
   | {ok: true; item: OrdinanceSearchItem; note: string | null}
   | {ok: false; reason: string}
@@ -68,8 +89,12 @@ export const pickBuildingOrdinance = (
   items: readonly OrdinanceSearchItem[],
 ): OrdinancePick => {
   const name = localName(jurisdiction)
-  const exact = items.filter(
-    (item) => withoutSpaces(item.자치법규명) === `${name}건축조례`,
+  // 광역시의 군은 조례명에 광역시 이름까지 쓴다(예: '대구광역시 군위군 건축 조례')
+  const titles = [name, jurisdiction].map(
+    (value) => `${withoutSpaces(value)}건축조례`,
+  )
+  const exact = items.filter((item) =>
+    titles.includes(withoutSpaces(item.자치법규명)),
   )
   const sameOrg = exact.filter((item) => item.지자체기관명 === jurisdiction)
   if (sameOrg.length === 1) return {ok: true, item: sameOrg[0], note: null}
@@ -217,8 +242,6 @@ const isExemption = (text: string) =>
   text.includes('제61조제4항') ||
   (/\d+\s*층\s*(?:이하|이내)/.test(text) && /적용하지/.test(text))
 
-const isMultiFamily = (text: string) => /다세대|공동주택|마주보/.test(text)
-
 /** 일조 조를 고른다. 정북방향 문구가 있는 조를 먼저 보고, 없으면 영 제86조제1항·법 제61조제1항을 인용한 조를 본다 */
 export const findSunlightArticle = (
   articles: readonly OrdinanceArticle[],
@@ -352,10 +375,6 @@ export const toSunlightRule = (
         }
       })()
     : null
-  const multiFamily = others
-    .filter(([no]) => no !== exemptionEntry?.[0])
-    .map(([, text]) => stripAnnotations(text))
-    .filter(isMultiFamily)
   const cited = citedProvisions(stripAnnotations(first))
   const notes = [
     pickNote,
@@ -382,7 +401,7 @@ export const toSunlightRule = (
       article: `${article}제${tierNo}항`,
       tiers,
       exemption,
-      multiFamily,
+      clauses: [],
       citedProvisions: cited,
       citesRepealedProvision: cited.includes('영 제86조제1항'),
       sourceText: [first, exemptionEntry?.[1]].filter(Boolean).join('\n'),

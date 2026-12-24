@@ -86,7 +86,6 @@ export class EumService {
       eumUrl(operation, params, {id, key}),
       EumConnectionError,
     )
-    console.log('raw:', raw)
     return toEumDocument(raw)
   }
 }

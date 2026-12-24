@@ -1,8 +1,10 @@
-import type {LandUsePlan} from '@archi/types'
+import type {LandUsePlan, ParcelZonings} from '@archi/types'
+import {Logger} from '@nestjs/common'
 import {NotFound} from 'fejl'
 import type {Repository} from 'typeorm'
 import {describe, expect, it, vi} from 'vitest'
 import {VworldConnectionError} from '@/common/errors/vworld.error'
+import type {ProvisionRevisionService} from '@/legal/document/provision-revision.service'
 import type {VworldService} from '@/vworld/vworld.service'
 import type {BuildingOrdinanceClause} from './entities/building-ordinance-clause.entity'
 import type {RegulationLimitRule} from './entities/regulation-limit-rule.entity'
@@ -40,6 +42,19 @@ const DB_RULES = [
   },
 ] as unknown as RegulationLimitRule[]
 
+const SQUARE = {
+  type: 'Polygon' as const,
+  coordinates: [
+    [
+      [0, 0],
+      [40, 0],
+      [40, 25],
+      [0, 25],
+      [0, 0],
+    ] as Array<[number, number]>,
+  ],
+}
+
 const setup = (
   register: () => Promise<unknown>,
   characteristic: () => Promise<unknown> = async () => {
@@ -60,10 +75,36 @@ const setup = (
     ),
     getLandRegister: vi.fn(register),
     getLandCharacteristics: vi.fn(characteristic),
+    // 필지 전체가 제2종일반주거지역 하나인 도형(EPSG:5179 m)
+    getParcelZonings: vi.fn(async (): Promise<ParcelZonings> => ({
+      parcel: {
+        pnu: PNU,
+        jibun: '298-3 대',
+        addr: '',
+        jiga: '',
+        geometry: SQUARE,
+      },
+      zonings: [
+        {
+          layer: '도시지역',
+          uname: '제2종일반주거지역',
+          sidoName: '경상북도',
+          siggName: '김천시',
+          dyear: '2009',
+          dnum: '0361',
+          geometry: SQUARE,
+        },
+      ],
+    })),
   }
   const repository = {find: vi.fn(async () => DB_RULES)}
+  const revisions = {
+    getRevisions: vi.fn(async () => new Map()),
+    getAbolitions: vi.fn(async () => new Map()),
+  }
   const service = new RegulationLimitsService(
     vworld as unknown as VworldService,
+    revisions as unknown as ProvisionRevisionService,
     repository as unknown as Repository<RegulationLimitRule>,
     {
       find: vi.fn(async () => []),
@@ -149,6 +190,42 @@ describe('RegulationLimitsService', () => {
       status: 'CONFIRMED',
       limitPercent: '60',
     })
+  })
+
+  it('용도지역 도형 조회에 실패해도 한도를 산출하고, 실패를 대지 전체 사유로 적는다', async () => {
+    const {service, vworld} = setup(async () => ({lndpclAr: '1000'}))
+    vworld.getParcelZonings.mockRejectedValue(
+      new VworldConnectionError('https://example.test?key=SECRET'),
+    )
+    const warn = vi.spyOn(Logger.prototype, 'warn').mockReturnValue()
+    const result = await service.getRegulationLimits({
+      pnu: PNU,
+      referenceDate: '2026-12-17',
+    })
+    expect(result.metrics[0]).toMatchObject({
+      status: 'CONFIRMED',
+      limitPercent: '60',
+    })
+    expect(result.mixedZoning).toBeNull()
+    expect(result.siteReasons).toEqual([
+      '필지·용도지역 도형을 가져오지 못해 용도지역별 면적을 계산하지 못했습니다(VworldConnectionError).',
+    ])
+    // 오류 이름만 로그에 남기고, 키가 들어 있을 수 있는 메시지는 남기지 않는다.
+    expect(warn.mock.calls).toEqual([
+      ['용도지역별 면적을 계산하지 못했습니다(VworldConnectionError)'],
+    ])
+    warn.mockRestore()
+  })
+
+  it('용도지역 도형이 하나면 mixedZoning은 null이다', async () => {
+    const {service, vworld} = setup(async () => ({lndpclAr: '1000'}))
+    const result = await service.getRegulationLimits({
+      pnu: PNU,
+      referenceDate: '2026-12-17',
+    })
+    expect(vworld.getParcelZonings).toHaveBeenCalledWith({pnu: PNU})
+    expect(result.mixedZoning).toBeNull()
+    expect(result.siteReasons).toEqual([])
   })
 
   it('기준일이 없으면 오늘(한국 시간)을 쓴다', async () => {

@@ -10,8 +10,8 @@ export interface LandUseLawsQuery {
 export interface LandUseLaw {
   ucode: string // 지역지구코드
   uname: string // 지역지구명
-  lawContents: string // 법령 내용(조문 제목, 본문이 있으면 본문까지)
-  lawLevel: string // 법령 내용 표기 순서(0 조, 1 항, 2 호, 3 목)
+  lawContents: string // 법령 내용. 조·항·호·목이 한 건씩이다.
+  lawLevel: string // 법령 내용 표기 순서(0 법령명과 조 번호, 1 조·별표 제목, 2 항, 3 호, 4 목, 5 목의 하위)
   lawFullCd: string // 법령 내용 코드
 }
 

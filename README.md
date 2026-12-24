@@ -37,7 +37,7 @@
 | 2. 대지 선택 | 검색 결과에서 주소를 고르면 PNU(필지 고유번호)를 계산해 바로 조회 | api에서 계산 |
 | 3. 토지특성 | 지목·면적·용도지역·지형·도로접면·공시지가 | 브이월드 |
 | 4. 토지이용계획 | 필지에 걸린 용도지역·지구·구역 목록(포함·저촉·접합) | 브이월드 |
-| 5. 규제 법령정보 | 지역지구별 법률·시행령·시행규칙·조례 조문, 토지e음 확인서와 같은 순서로 정렬 | 공공데이터포털 토지이용규제법령정보서비스 |
+| 5. 규제 법령정보 | 지역지구별 법률·시행령·시행규칙·조례 조문(항·호·목, 별표 내용까지), 토지e음 확인서와 같은 순서로 정렬 | 토지이음 토지이용규제 법령정보 |
 | 6. 행위제한정보 | 고른 건축물 용도가 지역지구마다 가능한지, 조건·예외사항과 근거 법령 | 공공데이터포털 토지이용규제정보서비스 |
 | 7. Excel 내려받기 | 위 네 가지 조회 결과를 항목별 시트로 담은 `.xlsx` | 브라우저에서 생성 |
 
@@ -47,7 +47,7 @@ ARCHI의 최종 목표는 "법규를 찾아 주는 도구"가 아니라 "검토 
 
 - 지구단위계획·개별 고시 수집
 - 건폐율·용적률·높이 제한 같은 계산식을 규칙으로 두고, 건축계획이 적합한지 자동 판정
-- 판정 근거와 개정 이력을 프로젝트별로 저장(MariaDB)
+- 판정 근거와 개정 이력을 프로젝트별로 저장(PostgreSQL)
 - 체크리스트를 넘어선 종합 설계 가이드 출력
 
 ## 기술 스택
@@ -55,7 +55,7 @@ ARCHI의 최종 목표는 "법규를 찾아 주는 도구"가 아니라 "검토 
 | 영역 | 기술 |
 | --- | --- |
 | 공통 | TypeScript, pnpm workspace + Turborepo |
-| api | NestJS(Fastify), class-validator, fejl, Swagger, fast-xml-parser, TypeORM + MariaDB, vitest |
+| api | NestJS(Fastify), class-validator, fejl, Swagger, fast-xml-parser, TypeORM + PostgreSQL, vitest |
 | web | React, Vite, antd, tailwindcss, TanStack Query, zustand, write-excel-file |
 | 배포 | web: Vercel / api: 네이버 클라우드(Nginx + Let's Encrypt + pm2) |
 
@@ -69,11 +69,12 @@ flowchart LR
   A --> J[juso.go.kr]
   A --> V[브이월드]
   A --> D[공공데이터포털]
+  A --> E[토지이음]
 ```
 
 ```
 apps/
-  api/   NestJS. 외부 API마다 도메인 폴더(juso, vworld, data-go)
+  api/   NestJS. 외부 API마다 도메인 폴더(juso, vworld, data-go, eum)
   web/   React. 기능마다 폴더(address, land)
 packages/
   types/ api와 web이 주고받는 타입(@archi/types)
@@ -97,7 +98,7 @@ scripts/
 처음에는 api를 Render(미국 오리건)에 배포했는데, 브이월드 API가 해외 IP의 요청을 502로 막아 토지 조회가 운영 환경에서만 실패했습니다. 국내 IP가 필요해 api를 네이버 클라우드 서버로 옮겼습니다.
 
 - Nginx가 443(HTTPS, Let's Encrypt)으로 받아 서버 안의 api로 넘기고, Vercel의 rewrites가 web의 `/api/*` 요청을 그 주소로 보냅니다. web은 api를 같은 도메인의 상대 경로로 부르므로 CORS 설정이 필요 없습니다.
-- 서버 메모리가 1GB라 빌드는 로컬에서 하고, `pnpm deploy`로 api와 운영 의존성만 묶어 rsync로 보낸 뒤 DB 마이그레이션을 실행하고 pm2로 다시 띄우는 [배포 스크립트](scripts/deploy-api.sh)를 만들었습니다. 마이그레이션이 실패하면 api를 다시 띄우지 않아 실행 중인 api는 이전 코드로 남습니다.
+- 서버 메모리가 1GB라 빌드는 로컬에서 하고, `pnpm deploy`로 api와 운영 의존성만 묶어 rsync로 보낸 뒤 DB 마이그레이션과 규칙·조례 시드를 실행하고 pm2로 다시 띄우는 [배포 스크립트](scripts/deploy-api.sh)를 만들었습니다. 마이그레이션이나 시드가 실패하면 api를 다시 띄우지 않아 실행 중인 api는 이전 코드로 남습니다.
 - 커밋하지 않은 변경이 있으면 배포를 멈춰, 운영에 올라간 코드를 언제나 커밋으로 추적할 수 있게 했습니다. 배포 뒤에는 api가 응답할 때까지 기다려 성공 여부를 확인합니다.
 
 ### 2. 외부 API의 제약을 api 안에서 흡수
@@ -158,8 +159,11 @@ api는 `apps/api/.env.development`에서 다음 값을 읽습니다. 각 키는 
 | `JUSO_GO_KR_ROAD_SEARCH_KEY` | 도로명주소 검색 API 승인키 |
 | `VWORLD_KR_KEY`, `VWORLD_KR_DOMAIN` | 브이월드 인증키와 키에 등록한 도메인 |
 | `DATA_GO_KR_KEY` | 공공데이터포털 인증키 |
-| `DB_HOSTNAME`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` | MariaDB 접속 정보 |
-| `DB_SSL_CA` | (선택) SSL 접속에 쓸 CA 인증서 |
+| `EUM_GO_KR_ID`, `EUM_GO_KR_KEY` | 토지이음 연계 ID와 key |
+| `DB_HOSTNAME`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` | PostgreSQL 18 접속 정보 |
 | `PORT` | api 포트 |
+| `SLACK_WEBHOOK_URL` | 법령 개정을 알릴 슬랙 수신 웹훅 주소. 없으면 보내지 않습니다 |
+| `WEB_URL` | 슬랙 글에 넣을 web 주소. 없으면 링크를 뺍니다 |
+| `LEGAL_SYNC_ENABLED` | `true`인 서버만 매일 04:00(한국 시간)에 법령 개정을 확인합니다 |
 
 개발 중에는 Vite가 web의 `/api` 요청을 api(`127.0.0.1:8000`)로 넘기고, Swagger 문서는 api 서버의 `/document`에서 볼 수 있습니다.

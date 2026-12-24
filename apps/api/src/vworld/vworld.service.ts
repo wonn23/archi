@@ -12,9 +12,13 @@ import type {
   LandRegistersQuery,
   LandUsePlan,
   LandUsePlansQuery,
+  Parcel,
+  ParcelQuery,
+  ParcelZonings,
+  ZoningLayer,
 } from '@archi/types'
 import {NotFound} from 'fejl'
-import {attempt, isError} from 'lodash'
+import {attempt, flatten, isError, keys} from 'lodash'
 import {
   landCharacteristicsUrl,
   latestLandCharacteristic,
@@ -26,6 +30,10 @@ import {
   parseLandRegisters,
 } from './utils/land-registers'
 import {landUsePlansUrl, parseLandUsePlans} from './utils/land-use-plans'
+import {ZONING_LAYERS} from '@/vworld/constants/vworld-url'
+import {parcelUrl, parseParcel} from './utils/continuous-cadastral-map'
+import {bboxOf} from './utils/geometry'
+import {parseZoningAreas, zoningLayerUrl} from './utils/zoning-layer'
 
 // 응답 본문까지 이 시간 안에 받지 못하면 연결 실패로 본다. fetchJson과 같은 10초다.
 const TIMEOUT_MS = 10_000
@@ -60,6 +68,32 @@ export class VworldService {
     return latest
   }
 
+  /** 연속지적도: PNU로 필지 경계와 지번·주소·지가를 찾는다. */
+  async getParcel(query: ParcelQuery): Promise<Parcel> {
+    const url = parcelUrl(query, this.key(), this.domain())
+    const parcel = parseParcel(await this.fetchJson(url))
+    NotFound.assert(parcel, '필지 경계를 찾을 수 없습니다')
+    return parcel
+  }
+
+  /** 필지와, 필지 경계 상자에 걸친 도시·관리·농림·자연환경보전지역 구역. 복수용도지역 면적 비율 계산의 입력. */
+  async getParcelZonings(query: ParcelQuery): Promise<ParcelZonings> {
+    const parcel = await this.getParcel(query)
+    const bbox = bboxOf(parcel.geometry)
+    const key = this.key()
+    const domain = this.domain()
+    const layers = keys(ZONING_LAYERS) as ZoningLayer[]
+    const areas = await Promise.all(
+      layers.map(async (layer) =>
+        parseZoningAreas(
+          layer,
+          await this.fetchJson(zoningLayerUrl(layer, bbox, key, domain)),
+        ),
+      ),
+    )
+    return {parcel, zonings: flatten(areas)}
+  }
+
   /** 응답 본문을 JSON으로 읽는다. JSON이 아니면 null을 돌려 파서가 VworldResponseError로 던지게 한다. */
   private async fetchJson(url: string): Promise<unknown> {
     // 원본 예외에는 키가 든 URL이 담길 수 있어 실패 분류만 남긴다. 제한 시간은 본문을 읽는 동안에도 적용된다.
@@ -88,7 +122,7 @@ export class VworldService {
   }
 
   /** 키 발급 때 등록한 서비스 URL. 키가 도메인에 묶여 있으면 필요하다. */
-  private domain(): string | undefined {
+  private domain(): string {
     const domain = this.config.get<string>('VWORLD_KR_DOMAIN')
     VworldConfigError.assert(
       domain,

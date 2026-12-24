@@ -3,6 +3,8 @@
  * 지자체 하나 = sunlight/ 파일 하나. 이번 단계에서는 DB에 넣지 않고 원문에서 읽은 값만 모은다.
  */
 
+import type {CollectedClause} from './clause'
+
 /** 정북방향 인접 대지경계선에서 띄어야 하는 거리 */
 export type SunlightDistance =
   | {kind: 'FIXED_M'; valueM: string}
@@ -43,8 +45,8 @@ export interface SunlightRule {
   article: string
   tiers: SunlightTier[]
   exemption: SunlightExemption | null
-  /** 다세대주택·공동주택 거리 기준 항의 원문. 1단계 화면에는 쓰지 않는다 */
-  multiFamily: string[]
+  /** 구간·면제 항을 뺀 나머지 항(채광창 거리, 인동거리, 복합형 상가 높이 비율, 적용제외 등)과 일조 특례 조의 레코드 */
+  clauses: CollectedClause[]
   /** 구간 항이 인용한 상위 조문(예: '법 제61조제1항', '영 제86조제1항') */
   citedProvisions: string[]
   /** 영 제86조제1항(2026-11-10 삭제)을 인용하면 true */

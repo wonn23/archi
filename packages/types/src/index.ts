@@ -6,6 +6,24 @@ export type {
   JusoPopupMessage,
 } from './address.ts'
 export type {
+  MixedZoning,
+  MixedZoningBasis,
+  MixedZoningLimit,
+  MixedZoningMethod,
+  MixedZoningPart,
+  ZoningSliver,
+} from './regulation-limit.ts'
+export type {
+  AreaGeometry,
+  Bbox,
+  Parcel,
+  ParcelQuery,
+  ParcelZonings,
+  Position,
+  ZoningArea,
+  ZoningLayer,
+} from './land-geometry.ts'
+export type {
   LandCharacteristic,
   LandCharacteristicsQuery,
   LandRegister,
@@ -46,7 +64,12 @@ export type {
   BuildingOrdinanceClauseKind,
   BuildingOrdinanceClauseRow,
   RegulationAuthorityLevel,
+  ProvisionChange,
+  ProvisionRevision,
+  ProvisionRevisionResult,
   RegulationLimitBasis,
+  RegulationLimitProviso,
+  RegulationLimitProvisoKind,
   RegulationLimitRuleRow,
   RegulationLimitMetric,
   RegulationLimits,
@@ -56,8 +79,7 @@ export type {
   RegulationRuleVerificationStatus,
   RegulationZoneLimit,
 } from './regulation-limit.ts'
-export type {LawDetail, LawSyncResult} from './law.ts'
-export type {OrdinanceSyncResult} from './ordinance.ts'
+export type {LawDetail} from './law.ts'
 export type {
   NorthSunlightApplicability,
   NorthSunlightEvidence,
@@ -69,6 +91,50 @@ export type {
   HeightArticleSource,
   HeightArticleTopic,
   HeightRegulationArticle,
+  HeightRegulationClause,
   HeightRegulations,
   HeightRegulationsQuery,
 } from './height-regulation.ts'
+export type {
+  ParkingRequirement,
+  ParkingRequirementEvidence,
+  ParkingRequirementQuery,
+  ParkingRequirementRuleRow,
+  ParkingRequirementRules,
+  ParkingRequirementStatus,
+  UncollectedParkingOrdinance,
+} from './parking-requirement.ts'
+export type {
+  InterpretationDocument,
+  InterpretationSummary,
+  LawSummary,
+  LegalAnnex,
+  LegalAnnexFile,
+  LegalArticle,
+  LegalBlock,
+  LegalDocumentContent,
+  LegalSearchResult,
+  LegalSupplement,
+  OrdinanceSummary,
+} from './legal-document.ts'
+export type {
+  ReviewApplicability,
+  ReviewAuthorityLevel,
+  ReviewDistrictPlan,
+  ReviewItem,
+  ReviewJudgment,
+  ReviewJudgmentCase,
+  ReviewSource,
+} from './review-item.ts'
+export type {OpenSpaceReviewQuery} from './open-space.ts'
+export type {
+  LegalChange,
+  LegalChangeArticleText,
+  LegalChangedArticle,
+  LegalChangeDetail,
+  LegalChangeKind,
+  LegalChangeRule,
+  LegalChanges,
+  LegalCheck,
+  LegalCheckFailure,
+} from './legal-change.ts'

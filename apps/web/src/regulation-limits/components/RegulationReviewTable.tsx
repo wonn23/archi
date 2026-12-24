@@ -5,7 +5,11 @@ import type {
 } from '@archi/types'
 import {Alert, Descriptions, Table, Tag, Typography} from 'antd'
 import type {FunctionComponent} from 'react'
+import {roundNumber} from '@/lib/roundNumber'
 import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
+import MixedZoningSection from '@/regulation-limits/components/MixedZoningSection'
+import ProvisionRevisionNotice from '@/regulation-limits/components/ProvisionRevisionNotice'
+import {provisoText} from '@/regulation-limits/provisoText'
 import {
   METRIC,
   metricLimitText,
@@ -52,12 +56,19 @@ const ArticleCell: FunctionComponent<{basis: RegulationLimitBasis[]}> = ({
   )
 }
 
-/** 내용 열. '○○지역 : N% 이하' 요약과 근거 원문 발췌를 함께 보여 준다. */
+/** 내용 열. '○○지역 : N% 이하' 요약, 단서 안내, 근거 원문 발췌를 함께 보여 준다. */
 const ContentCell: FunctionComponent<{row: ReviewRow}> = ({row}) => {
   const {summary, decree, ordinance} = row
   return (
     <div className='flex flex-col gap-1'>
       <span className='font-semibold'>∙ {summary}</span>
+      {ordinance
+        .flatMap(({provisos}) => provisos)
+        .map((proviso) => (
+          <Typography.Text key={proviso.condition} className='text-xs'>
+            {provisoText(proviso)}
+          </Typography.Text>
+        ))}
       {[...decree, ...ordinance].map((item) => (
         <Typography.Text key={item.ruleId} type='secondary' className='text-xs'>
           [{item.authorityLevel === '시행령' ? '시행령' : '조례'}]{' '}
@@ -66,6 +77,29 @@ const ContentCell: FunctionComponent<{row: ReviewRow}> = ({row}) => {
       ))}
     </div>
   )
+}
+
+/** 근거 조문이 바뀐 행 바로 아래에 옛 조문과 새 조문을 표 너비로 펼친다. '내용' 열은 좁아 나란히 읽기 어렵다. */
+const RevisionRow: FunctionComponent<{row: ReviewRow}> = ({row}) => {
+  const {decree, ordinance} = row
+  return (
+    <div className='flex flex-col gap-2'>
+      {[...decree, ...ordinance].map((item) => (
+        <ProvisionRevisionNotice
+          key={item.ruleId}
+          previousEffectiveFrom={item.effectiveFrom}
+          revision={item.revision}
+        />
+      ))}
+    </div>
+  )
+}
+
+/** 한도를 확정값이 아니라 참고값으로 보여 주는 이유 */
+const referenceText = ({isAbolished, isRevised}: ReviewRow): string => {
+  if (isAbolished) return '폐지 전 수치 참고값(대신 적용할 규정 확인 필요)'
+  if (isRevised) return '개정 전 수치 참고값(새 조문 확인 필요)'
+  return '시행령 상한 참고값(조례 확인 필요)'
 }
 
 /** 비고 열. 적합 판정은 하지 않고 산출 상태와 검토 사유를 보여 준다. */
@@ -79,7 +113,7 @@ const RemarkCell: FunctionComponent<{row: ReviewRow}> = ({row}) => {
       </div>
       {isReferenceOnly && (
         <Typography.Text type='warning' className='text-xs'>
-          시행령 상한 참고값(조례 확인 필요)
+          {referenceText(row)}
         </Typography.Text>
       )}
       {reasons.map((reason) => (
@@ -95,8 +129,16 @@ const RemarkCell: FunctionComponent<{row: ReviewRow}> = ({row}) => {
 const RegulationReviewTable: FunctionComponent<RegulationReviewTableProps> = ({
   data,
 }) => {
-  const {address, siteAreaSqm, referenceDate, metrics, siteReasons} = data
+  const {
+    address,
+    siteAreaSqm,
+    referenceDate,
+    metrics,
+    siteReasons,
+    mixedZoning,
+  } = data
   const zones = zoneNames(data)
+  const rows = toReviewRows(data)
   return (
     <div className='flex flex-col gap-4'>
       <Descriptions
@@ -123,7 +165,7 @@ const RegulationReviewTable: FunctionComponent<RegulationReviewTableProps> = ({
               ? [
                   {
                     label: METRIC[metric.metric].area,
-                    children: `${metric.maxAreaSqm}㎡`,
+                    children: `${roundNumber(metric.maxAreaSqm)}㎡`,
                   },
                 ]
               : []),
@@ -131,12 +173,20 @@ const RegulationReviewTable: FunctionComponent<RegulationReviewTableProps> = ({
           {label: '법규 기준일', children: referenceDate},
         ]}
       />
+      {mixedZoning && <MixedZoningSection data={mixedZoning} />}
       <Table<ReviewRow>
         size='small'
         bordered
         pagination={false}
         rowKey='key'
-        dataSource={toReviewRows(data)}
+        dataSource={rows}
+        expandable={{
+          expandedRowKeys: rows
+            .filter(({isRevised}) => isRevised)
+            .map(({key}) => key),
+          expandedRowRender: (row) => <RevisionRow row={row} />,
+          showExpandColumn: false,
+        }}
         columns={[
           {title: '항목', dataIndex: 'item', width: 160},
           {

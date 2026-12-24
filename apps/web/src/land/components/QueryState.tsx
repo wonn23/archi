@@ -28,12 +28,24 @@ interface QueryStatusTagProps {
   query: UseQueryResult<unknown>
   /** 성공 시 태그에 적을 건수. 없으면 '완료'로 적는다. */
   count?: number
+  /** 조회하려면 더 넣어야 하는 입력값 이름 */
+  missing?: string[]
 }
 
 /** Collapse 머리글 오른쪽에 붙이는 조회 상태 표시. */
-export const QueryStatusTag: FunctionComponent<QueryStatusTagProps> = ({query, count}) => {
+export const QueryStatusTag: FunctionComponent<QueryStatusTagProps> = ({
+  query,
+  count,
+  missing = [],
+}) => {
   if (query.isError) return <Tag color='error'>오류</Tag>
   if (query.isLoading) return <Spin size='small' />
-  if (!query.data) return <Tag>대기</Tag>
+  if (!query.data) {
+    return missing.length > 0 ? (
+      <Tag color='warning'>입력 필요: {missing.join(', ')}</Tag>
+    ) : (
+      <Tag>대기</Tag>
+    )
+  }
   return <Tag color='success'>{count === undefined ? '완료' : `${count}건`}</Tag>
 }

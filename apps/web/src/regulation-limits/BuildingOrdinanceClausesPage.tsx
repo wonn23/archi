@@ -1,9 +1,10 @@
+import MainNav from '@/components/MainNav'
 import {QueryState} from '@/land/components/QueryState'
 import {useBuildingOrdinanceClausesQuery} from '@/regulation-limits/regulationLimits.queries'
 import BuildingOrdinanceClausesTable from '@/regulation-limits/components/BuildingOrdinanceClausesTable'
 import {Link} from 'react-router'
 
-/** 일조권 조례 테이블을 보는 화면. */
+/** 일조·높이 조례 테이블을 보는 화면. */
 const BuildingOrdinanceClausesPage = () => {
   const query = useBuildingOrdinanceClausesQuery()
 
@@ -21,15 +22,8 @@ const BuildingOrdinanceClausesPage = () => {
               ARCHI
             </div>
           </Link>
-          <div className='text-sm text-gray-500'>일조권 조례 테이블</div>
-          <nav className='ml-auto flex gap-4'>
-            <Link
-              to='/regulation-limit-rules'
-              className='text-sm text-gray-600 hover:text-blue-600'
-            >
-              건폐율·용적률 조례
-            </Link>
-          </nav>
+          <div className='text-sm text-gray-500'>일조·높이 조례 테이블</div>
+          <MainNav />
         </div>
       </header>
       <main className='mx-auto max-w-7xl px-6 py-8'>

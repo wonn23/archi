@@ -1,10 +1,10 @@
 import {EumResponseError, EumResultError} from '@/common/errors/eum.error'
 import {describe, expect, it} from 'vitest'
-import {parseDevPermits} from './utils/dev-permits'
+import {devPermitsParams, parseDevPermits} from './utils/dev-permits'
 import {eumUrl, toEumDocument} from './utils/eum'
 import {parseLandUseNames} from './utils/land-use-names'
 import {parseLaws} from './utils/laws'
-import {parseNotices} from './utils/notices'
+import {noticesParams, parseNotices} from './utils/notices'
 import {parseRegulations, regulationsParams} from './utils/regulations'
 import {parseZones} from './utils/zones'
 
@@ -81,6 +81,13 @@ describe('parseLaws', () => {
         },
       ],
     })
+  })
+
+  it('두 번 이스케이프된 꺾쇠를 원래 글자로 되돌린다', () => {
+    const doc = xml(
+      '<response><EumLaw><LAW_CONTENTS>제83조 &amp;lt;개정 2014.1.14.&amp;gt;</LAW_CONTENTS></EumLaw></response>',
+    )
+    expect(parseLaws(doc).items[0]?.lawContents).toBe('제83조 <개정 2014.1.14.>')
   })
 })
 
@@ -181,6 +188,18 @@ describe('regulationsParams', () => {
   })
 })
 
+describe('noticesParams', () => {
+  const base = {areaCd: '26290', startDt: '20240101', endDt: '20241231'}
+
+  it('쪽 번호를 pageNo로 보낸다', () => {
+    expect(noticesParams({...base, pageNo: 2})).toEqual({...base, pageNo: '2'})
+  })
+
+  it('쪽 번호가 없으면 1쪽을 조회한다', () => {
+    expect(noticesParams(base)).toEqual({...base, pageNo: '1'})
+  })
+})
+
 describe('parseNotices', () => {
   it('고시 제목·기관·일자·링크를 읽는다', () => {
     const doc =
@@ -202,6 +221,18 @@ describe('parseNotices', () => {
         },
       ],
     })
+  })
+})
+
+describe('devPermitsParams', () => {
+  const base = {areaCd: '41630', prmisnDe: '20250429'}
+
+  it('쪽 번호를 pageNo로 보내고, 없으면 1쪽을 조회한다', () => {
+    expect(devPermitsParams({...base, pageNo: 2})).toEqual({
+      ...base,
+      pageNo: '2',
+    })
+    expect(devPermitsParams(base)).toEqual({...base, pageNo: '1'})
   })
 })
 

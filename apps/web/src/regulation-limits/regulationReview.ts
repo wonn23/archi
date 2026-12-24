@@ -29,6 +29,10 @@ export interface ReviewRow {
   isReferenceOnly: boolean
   /** 근거 규칙 중 실무자 승인(승인) 전인 것이 있는지 */
   unapproved: boolean
+  /** 근거 조문이 개정돼 기존 수치를 다시 확인해야 하는지 */
+  isRevised: boolean
+  /** 근거 법령·조례가 기준일에 폐지됐는지 */
+  isAbolished: boolean
   reasons: string[]
 }
 
@@ -74,6 +78,10 @@ const toRow = (
     status,
     isReferenceOnly,
     unapproved: basis.some((item) => item.verificationStatus !== '승인'),
+    isRevised: basis.some(({revision}) =>
+      ['변경됨', '삭제됨'].includes(revision.result),
+    ),
+    isAbolished: basis.some(({revision}) => revision.result === '폐지됨'),
     reasons,
   }
 }

@@ -1,3 +1,4 @@
+import MainNav from '@/components/MainNav'
 import {QueryState} from '@/land/components/QueryState'
 import {useRegulationLimitRulesQuery} from '@/regulation-limits/regulationLimits.queries'
 import RegulationLimitRulesTable from '@/regulation-limits/components/RegulationLimitRulesTable'
@@ -22,14 +23,7 @@ const RegulationLimitRulesPage = () => {
             </div>
           </Link>
           <div className='text-sm text-gray-500'>건폐율·용적률 조례 테이블</div>
-          <nav className='ml-auto flex gap-4'>
-            <Link
-              to='/building-ordinance-clauses'
-              className='text-sm text-gray-600 hover:text-blue-600'
-            >
-              일조권 조례
-            </Link>
-          </nav>
+          <MainNav />
         </div>
       </header>
       <main className='mx-auto max-w-7xl px-6 py-8'>

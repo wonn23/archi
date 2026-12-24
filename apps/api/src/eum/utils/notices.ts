@@ -4,8 +4,7 @@ import {count, eumXmlBody, rows, text} from './eum'
 
 export const noticesParams = (query: EumNoticesQuery) => {
   const {areaCd, startDt, endDt, pageNo = 1} = query
-  // 페이지 번호만 매뉴얼이 PageNo로 적었다.
-  return {areaCd, startDt, endDt, PageNo: String(pageNo)}
+  return {areaCd, startDt, endDt, pageNo: String(pageNo)}
 }
 
 export const parseNotices = (doc: unknown): EumList<EumNotice> => {

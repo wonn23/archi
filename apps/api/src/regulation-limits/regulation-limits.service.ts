@@ -1,18 +1,27 @@
+import {nullIfNotFound} from '@/common/utils/null-if-not-found'
+import {seoulToday} from '@/common/utils/seoul-today'
+import {
+  NOT_LINKED,
+  ProvisionRevisionService,
+} from '@/legal/document/provision-revision.service'
 import {VworldService} from '@/vworld/vworld.service'
 import type {
   BuildingOrdinanceClauseRow,
+  ProvisionRevision,
   RegulationLimitRuleRow,
   RegulationLimits,
   RegulationLimitsQuery,
 } from '@archi/types'
-import {Injectable} from '@nestjs/common'
+import {Injectable, Logger} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
-import {NotFound} from 'fejl'
 import {omit} from 'lodash'
 import {In, Not, Repository} from 'typeorm'
 import {BuildingOrdinanceClause} from './entities/building-ordinance-clause.entity'
 import {RegulationLimitRule} from './entities/regulation-limit-rule.entity'
-import {computeRegulationLimits} from './utils/compute-regulation-limits'
+import {
+  computeRegulationLimits,
+  type ZoningGeometry,
+} from './utils/compute-regulation-limits'
 import {
   jurisdictionCandidates,
   NATIONAL_JURISDICTION,
@@ -21,18 +30,15 @@ import {
   type RegulationLimitRuleData,
 } from './utils/rules'
 import {toSiteContext} from './utils/site-context'
+import {zoningParts} from './utils/zoning-parts'
 
-/** 오늘 날짜(한국 시간, YYYY-MM-DD) */
-const seoulToday = (): string =>
-  new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Seoul'}).format(new Date())
+const errorName = (error: unknown): string =>
+  error instanceof Error ? error.name : '알 수 없는 오류'
 
-/** 찾는 기록이 없으면 null. 연결 오류 등 다른 오류는 그대로 던진다. */
-const nullIfNotFound = (error: unknown): null => {
-  if (error instanceof NotFound) return null
-  throw error
-}
-
-const toRuleData = (rule: RegulationLimitRule): RegulationLimitRuleData => ({
+const toRuleData = (
+  rule: RegulationLimitRule,
+  revision: ProvisionRevision = NOT_LINKED,
+): RegulationLimitRuleData => ({
   id: String(rule.id),
   metric: rule.metric,
   zoningDistrict: rule.zoningDistrict,
@@ -42,6 +48,7 @@ const toRuleData = (rule: RegulationLimitRule): RegulationLimitRuleData => ({
   minPercent: rule.minPercent === null ? null : trimDecimal(rule.minPercent),
   conditionFlag: rule.conditionFlag,
   conditionNote: rule.conditionNote,
+  provisos: rule.provisos,
   sourceTitle: rule.sourceTitle,
   sourceArticle: rule.sourceArticle,
   sourceUrl: rule.sourceUrl,
@@ -49,12 +56,16 @@ const toRuleData = (rule: RegulationLimitRule): RegulationLimitRuleData => ({
   effectiveFrom: rule.effectiveFrom,
   effectiveTo: rule.effectiveTo,
   verificationStatus: rule.verificationStatus,
+  revision,
 })
 
 @Injectable()
 export class RegulationLimitsService {
+  private readonly logger = new Logger(RegulationLimitsService.name)
+
   constructor(
     private readonly vworldService: VworldService,
+    private readonly revisionService: ProvisionRevisionService,
     @InjectRepository(RegulationLimitRule)
     private readonly rules: Repository<RegulationLimitRule>,
     @InjectRepository(BuildingOrdinanceClause)
@@ -66,7 +77,7 @@ export class RegulationLimitsService {
     query: RegulationLimitsQuery,
   ): Promise<RegulationLimits> {
     const referenceDate = query.referenceDate ?? seoulToday()
-    const [plans, characteristic, register] = await Promise.all([
+    const [plans, characteristic, register, geometry] = await Promise.all([
       this.vworldService.getLandUsePlans({pnu: query.pnu}),
       // 토지이용계획에 세분 용도지역이 없는 필지가 있어 토지특성의 용도지역명도 함께 읽는다.
       this.vworldService
@@ -76,6 +87,11 @@ export class RegulationLimitsService {
       this.vworldService
         .getLandRegister({pnu: query.pnu})
         .catch(nullIfNotFound),
+      // 복수용도지역 면적 계산용. 실패해도 한도(%)는 산출하고 실패를 검토 사유로 남긴다.
+      this.vworldService
+        .getParcelZonings({pnu: query.pnu})
+        .then(zoningParts)
+        .catch((error: unknown) => this.geometryFailure(error)),
     ])
     const site = toSiteContext(
       query.pnu,
@@ -93,8 +109,30 @@ export class RegulationLimitsService {
         ]),
         verificationStatus: In(USABLE_STATUSES),
       },
+      order: {id: 'ASC'},
     })
-    return computeRegulationLimits(site, rules.map(toRuleData))
+    const revisions = await this.revisionService.getRevisions(
+      rules.flatMap(({provisionId}) => provisionId ?? []),
+      referenceDate,
+    )
+    const abolitions = await this.revisionService.getAbolitions(
+      rules.flatMap(({authorityLevel, officialId, provisionId}) =>
+        authorityLevel === '조례' && !provisionId ? (officialId ?? []) : [],
+      ),
+      referenceDate,
+    )
+    return computeRegulationLimits(
+      site,
+      rules.map((rule) =>
+        toRuleData(
+          rule,
+          rule.provisionId
+            ? revisions.get(rule.provisionId)
+            : abolitions.get(rule.officialId ?? ''),
+        ),
+      ),
+      geometry,
+    )
   }
 
   /** 규칙 테이블 전체(폐기 제외). 관할·지역·항목 순으로 정렬한다. */
@@ -110,7 +148,7 @@ export class RegulationLimitsService {
     })
     return rules.map((rule) => {
       const data = toRuleData(rule)
-      return omit(data, 'conditionFlag')
+      return omit(data, ['conditionFlag', 'revision'])
     })
   }
 
@@ -124,5 +162,14 @@ export class RegulationLimitsService {
       ...omit(clause, ['officialId', 'createdAt']),
       id: String(clause.id),
     }))
+  }
+
+  /** 도형 조회·면적 계산 실패를 검토 사유로 바꾸고 로그에 남긴다. 원본 예외에는 키가 든 URL이 있을 수 있어 오류 이름만 쓴다. */
+  private geometryFailure(error: unknown): ZoningGeometry {
+    const name = errorName(error)
+    this.logger.warn(`용도지역별 면적을 계산하지 못했습니다(${name})`)
+    return {
+      failureReason: `필지·용도지역 도형을 가져오지 못해 용도지역별 면적을 계산하지 못했습니다(${name}).`,
+    }
   }
 }
