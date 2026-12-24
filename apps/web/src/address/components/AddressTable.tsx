@@ -1,5 +1,5 @@
 import {Address, JusoSearchItem} from '@archi/types'
-import {Card, Empty, GetProp, Table, TableProps, Tag} from 'antd'
+import {Empty, GetProp, Table, TableProps, Tag} from 'antd'
 import clsx from 'clsx'
 import {FunctionComponent} from 'react'
 
@@ -63,34 +63,32 @@ const AddressTable: FunctionComponent<AddressTableProps> = ({
   ]
 
   return (
-    <Card title='검색 결과'>
-      <Table<JusoSearchItem>
-        bordered
-        columns={columns}
-        dataSource={data}
-        rowKey='bdMgtSn'
-        loading={loading}
-        locale={{emptyText: <Empty description='검색 결과가 없습니다' />}}
-        pagination={{
-          ...pagination,
-          onChange: onPageChange,
-        }}
-        rowClassName={() => clsx(`cursor-pointer hover:underline`)}
-        onRow={(record) => ({
-          onClick: () => {
-            const {bdMgtSn, roadAddr, jibunAddr, pnu, zipNo, bdNm} = record
-            onSelect({
-              id: bdMgtSn,
-              roadAddress: roadAddr,
-              jibunAddress: jibunAddr,
-              zipCode: zipNo,
-              buildingName: bdNm ?? '',
-              pnu,
-            })
-          },
-        })}
-      />
-    </Card>
+    <Table<JusoSearchItem>
+      bordered
+      columns={columns}
+      dataSource={data}
+      rowKey='bdMgtSn'
+      loading={loading}
+      locale={{emptyText: <Empty description='검색 결과가 없습니다' />}}
+      pagination={{
+        ...pagination,
+        onChange: onPageChange,
+      }}
+      rowClassName={() => clsx(`cursor-pointer hover:underline`)}
+      onRow={(record) => ({
+        onClick: () => {
+          const {bdMgtSn, roadAddr, jibunAddr, pnu, zipNo, bdNm} = record
+          onSelect({
+            id: bdMgtSn,
+            roadAddress: roadAddr,
+            jibunAddress: jibunAddr,
+            zipCode: zipNo,
+            buildingName: bdNm ?? '',
+            pnu,
+          })
+        },
+      })}
+    />
   )
 }
 

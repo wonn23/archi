@@ -1,52 +1,34 @@
 import MainNav from '@/components/MainNav'
-import AddressSearch from '@/address/components/AddressSearch'
-import AddressTable from '@/address/components/AddressTable'
-import {useSearchJusoQuery} from '@/address/juso.queries'
-import {useSearchHistoryStore} from '@/address/searchHistory.store'
-import NumberInput from '@/components/NumberInput'
+import AddressSearchModal from '@/address/components/AddressSearchModal'
+import BuildingInfoFields from '@/land/components/BuildingInfoFields'
 import LandInfoCollapse from '@/land/components/LandInfoCollapse'
 import LandSummary from '@/land/components/LandSummary'
-import LandUseActivitySelect from '@/land/components/LandUseActivitySelect'
 import {
+  coverageMissing,
   type DesignValues,
   editedSiteArea,
+  farFloorArea,
+  farMissing,
   missingText,
   parkingMissing,
   registerArea,
   toParkingQuery,
+  toRegulationLimitsQuery,
 } from '@/land/designValues'
 import {useLandRegisterQuery} from '@/land/land.queries'
-import {QueryState} from '@/land/components/QueryState'
 import {useDebouncedValue} from '@/lib/useDebouncedValue'
 import ParkingRequirementCard from '@/parking-requirements/components/ParkingRequirementCard'
+import DesignRatioCard from '@/regulation-limits/components/DesignRatioCard'
+import {SearchOutlined} from '@ant-design/icons'
 import type {Address} from '@archi/types'
-import {
-  App as AntdApp,
-  Button,
-  Card,
-  ConfigProvider,
-  Empty,
-  Flex,
-  Form,
-} from 'antd'
+import {Button, Card, ConfigProvider, Empty, Form, Input, Space} from 'antd'
 import {useEffect, useMemo, useState} from 'react'
 
-/** 주소 검색 카드에서 Form이 관리하는 값. */
-interface LandReviewFormValues extends DesignValues {
-  keyword: string
-}
-
-const INITIAL_VALUES: LandReviewFormValues = {keyword: '', landUseNm: ''}
-
-/** 입력칸 label. 카드의 소제목(주소 검색·용도 선택)과 같은 글자 모양을 쓴다. */
-const FieldLabel = ({children}: {children: string}) => (
-  <span className='text-sm font-medium text-gray-900'>{children}</span>
-)
+const INITIAL_VALUES: DesignValues = {landUseNm: ''}
 
 const LandReviewPage = () => {
-  const [form] = Form.useForm<LandReviewFormValues>()
+  const [form] = Form.useForm<DesignValues>()
   const values = Form.useWatch([], form) ?? INITIAL_VALUES
-  // 용도 칸은 주소를 검색한 뒤에 생기므로, 그 전에는 landUseNm이 없다.
   const landUseNm = values.landUseNm ?? ''
   const [address, setAddress] = useState<Address | null>(null)
   const pnu = address?.pnu ?? null
@@ -67,24 +49,8 @@ const LandReviewPage = () => {
     landUseNm,
     siteArea: editedSiteArea(settled.siteArea, registeredArea),
   }
-  const [searchKeyword, setSearchkeyword] = useState('')
-  const [pagination, setPagination] = useState({
-    current: 1,
-    pageSize: 10,
-  })
+  const limitsQuery = toRegulationLimitsQuery(pnu, design)
   const [isAddressSearchOpen, setIsAddressSearchOpen] = useState(false)
-  const {keywords, addKeyword, removeKeyword, clearKeywords} =
-    useSearchHistoryStore()
-  const {message} = AntdApp.useApp()
-  const jusoQuery = useSearchJusoQuery({
-    keyword: searchKeyword,
-    currentPage: pagination.current,
-    countPerPage: pagination.pageSize,
-    hstryYn: 'N',
-    firstSort: 'none',
-    addInfoYn: 'N',
-  })
-  const {data, isFetching, isError, refetch} = jusoQuery
 
   // 토지대장 면적을 처음 값으로 넣는다. 사용자가 먼저 넣은 값은 덮어쓰지 않고, 나중에 지워도 다시 채우지 않는다.
   useEffect(() => {
@@ -93,27 +59,10 @@ const LandReviewPage = () => {
     }
   }, [form, pnu, registeredArea])
 
-  const handleSearchKeyword = (value: string) => {
-    const trimmed = value.trim()
-    if (trimmed) addKeyword(trimmed)
-
-    try {
-      // 실패한 검색을 같은 검색어로 다시 누르면 queryKey가 같아 요청이 나가지 않으므로 직접 다시 조회한다.
-      if (isError && value === searchKeyword && pagination.current === 1) {
-        refetch()
-      }
-      setSearchkeyword(value)
-      setIsAddressSearchOpen(true)
-      // 새 검색은 항상 1페이지부터 보여 준다.
-      setPagination((prev) => ({...prev, current: 1}))
-    } catch (error) {
-      message.error((error as Error).message)
-    }
-  }
+  const openAddressSearch = () => setIsAddressSearchOpen(true)
 
   const handleSelectAddress = (selected: Address) => {
     setIsAddressSearchOpen(false)
-    form.setFieldValue('keyword', selected.roadAddress)
     // 다른 대지로 바꾸면 이전 대지의 거리와 면적으로 판정하지 않게 지운다. 면적은 새 대지의 토지대장 면적으로 다시 채운다.
     if (address && address.pnu !== selected.pnu) {
       form.setFieldValue('northBoundaryDistance', undefined)
@@ -138,18 +87,40 @@ const LandReviewPage = () => {
       </header>
 
       <main className='mx-auto flex max-w-6xl flex-col gap-6 px-6 py-8'>
-        <Card>
-          <div className='flex flex-col gap-3'>
-            <div>
-              <div className='text-base font-semibold text-gray-900'>
-                주소 검색
-              </div>
-              <div className='text-sm text-gray-500'>
-                주소를 고르면 토지특성·토지이용계획·토지이용규제 정보를 자동으로
-                조회합니다.
-              </div>
+        <Card title='1. 대지 조회'>
+          <div className='flex flex-col gap-4'>
+            <div className='text-sm text-gray-500'>
+              주소를 고르면 토지특성·토지이용계획·토지이용규제 정보를 자동으로
+              조회합니다.
             </div>
-            {/* label과 입력칸 사이 간격(기본 8px)을 줄인다. */}
+            <Space.Compact block size='large'>
+              <Input
+                readOnly
+                className='cursor-pointer'
+                aria-label='검토할 주소'
+                prefix={<SearchOutlined />}
+                value={address?.roadAddress || address?.jibunAddress}
+                placeholder='검토할 대지의 주소를 검색하세요'
+                onClick={openAddressSearch}
+                onPressEnter={openAddressSearch}
+              />
+              <Button type='primary' onClick={openAddressSearch}>
+                주소 검색
+              </Button>
+            </Space.Compact>
+            {address && (
+              <LandSummary
+                address={address}
+                landUseNm={landUseNm}
+                limitsQuery={limitsQuery}
+              />
+            )}
+          </div>
+        </Card>
+
+        <Card title='2. 건축 계획 입력'>
+          {address ? (
+            /* label과 입력칸 사이 간격(기본 8px)을 줄인다. */
             <ConfigProvider
               theme={{
                 components: {
@@ -161,135 +132,41 @@ const LandReviewPage = () => {
                 form={form}
                 layout='vertical'
                 initialValues={INITIAL_VALUES}
-                className='flex flex-col gap-3'
               >
-                <Form.Item name='keyword' noStyle>
-                  <AddressSearch
-                    onSearch={handleSearchKeyword}
-                    recentKeywords={keywords}
-                    onRemoveKeyword={removeKeyword}
-                    onClearKeywords={clearKeywords}
-                  />
-                </Form.Item>
-
-                {data && (
-                  <Flex vertical>
-                    <div className='text-base font-semibold text-gray-900'>
-                      용도 선택
-                    </div>
-                    <div className='text-sm text-gray-500'>
-                      <div>
-                        토지이용규제 행위제한을 조회할 용도를 목록에서
-                        선택해주세요.
-                      </div>
-                    </div>
-
-                    <Form.Item
-                      name='landUseNm'
-                      validateStatus={address ? undefined : 'error'}
-                      help={
-                        address
-                          ? undefined
-                          : '주소를 선택한 후 검색할 수 있습니다.'
-                      }
-                    >
-                      <LandUseActivitySelect disabled={!address} />
-                    </Form.Item>
-                  </Flex>
-                )}
-                <div className='grid grid-cols-2 gap-4 md:grid-cols-4'>
-                  <Form.Item
-                    name='groundFloors'
-                    label={<FieldLabel>지상 층수</FieldLabel>}
-                  >
-                    <NumberInput precision={0} />
-                  </Form.Item>
-                  <Form.Item
-                    name='basementFloors'
-                    label={<FieldLabel>지하 층수</FieldLabel>}
-                  >
-                    <NumberInput precision={0} />
-                  </Form.Item>
-                  <Form.Item
-                    name='grossFloorArea'
-                    label={<FieldLabel>연면적</FieldLabel>}
-                  >
-                    <NumberInput suffix='m²' step={100} />
-                  </Form.Item>
-                  <Form.Item
-                    name='parkingFloorArea'
-                    label={<FieldLabel>연면적 중 주차장 면적</FieldLabel>}
-                  >
-                    <NumberInput suffix='m²' step={100} />
-                  </Form.Item>
-                  <Form.Item
-                    name='farExcludedGroundArea'
-                    label={<FieldLabel>용적률 산정 제외 지상 면적</FieldLabel>}
-                  >
-                    <NumberInput suffix='m²' step={100} />
-                  </Form.Item>
-                  <Form.Item
-                    name='siteArea'
-                    label={<FieldLabel>대지면적</FieldLabel>}
-                  >
-                    <NumberInput
-                      suffix='m²'
-                      step={100}
-                      min={0.01}
-                      placeholder={
-                        registeredArea === null
-                          ? undefined
-                          : `토지대장 ${registeredArea.toLocaleString()}`
-                      }
-                    />
-                  </Form.Item>
-                  <Form.Item
-                    name='buildingHeight'
-                    label={<FieldLabel>건물 높이</FieldLabel>}
-                  >
-                    <NumberInput suffix='m' step={0.1} />
-                  </Form.Item>
-                  <Form.Item
-                    name='northBoundaryDistance'
-                    label={<FieldLabel>정북 경계까지 거리</FieldLabel>}
-                  >
-                    <NumberInput suffix='m' step={0.1} />
-                  </Form.Item>
-                </div>
+                <BuildingInfoFields registeredArea={registeredArea} />
               </Form>
             </ConfigProvider>
-          </div>
+          ) : (
+            <Empty
+              className='py-12'
+              description='검토할 대지의 주소를 먼저 검색해 주세요'
+            />
+          )}
         </Card>
 
-        {searchKeyword && isAddressSearchOpen && (
-          <QueryState query={jusoQuery}>
-            {(data) => (
-              <AddressTable
-                data={data.items}
-                loading={isFetching}
-                pagination={{
-                  ...pagination,
-                  total: data.totalCount,
-                  showSizeChanger: true,
-                  pageSizeOptions: [10, 20, 50, 100],
-                  showTotal: (total) => `검색 결과 ${total.toLocaleString()}건`,
-                }}
-                onPageChange={(current, pageSize) =>
-                  setPagination({current, pageSize})
-                }
-                onSelect={handleSelectAddress}
-              />
-            )}
-          </QueryState>
-        )}
-        {data && !isAddressSearchOpen && (
-          <Button onClick={() => setIsAddressSearchOpen(true)}>
-            검색 결과 다시 보기
-          </Button>
-        )}
-        {address ? (
+        <AddressSearchModal
+          open={isAddressSearchOpen}
+          onSelect={handleSelectAddress}
+          onCancel={() => setIsAddressSearchOpen(false)}
+        />
+
+        {address && (
           <>
-            <LandSummary address={address} landUseNm={landUseNm} />
+            <DesignRatioCard
+              query={limitsQuery}
+              areas={[
+                {
+                  metric: '건폐율',
+                  areaSqm: design.buildingArea || null,
+                  waiting: missingText(coverageMissing(design)),
+                },
+                {
+                  metric: '용적률',
+                  areaSqm: farFloorArea(design),
+                  waiting: missingText(farMissing(design)),
+                },
+              ]}
+            />
             <ParkingRequirementCard
               query={toParkingQuery(address.pnu, design)}
               waiting={missingText(parkingMissing(design))}
@@ -301,13 +178,6 @@ const LandReviewPage = () => {
               <LandInfoCollapse address={address} design={design} />
             </section>
           </>
-        ) : (
-          <Card>
-            <Empty
-              className='py-12'
-              description='검토할 대지의 주소를 검색해 주세요'
-            />
-          </Card>
         )}
       </main>
     </div>

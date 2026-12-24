@@ -13,9 +13,13 @@ export interface DesignValues {
   landUseNm: string
   groundFloors?: number | null
   basementFloors?: number | null
+  buildingArea?: number | null
   grossFloorArea?: number | null
   /** 연면적 가운데 주차를 위한 시설의 바닥면적. 비우면 0으로 본다. */
   parkingFloorArea?: number | null
+  /** 연면적 가운데 지하층 면적. 지하 층수를 넣지 않았으면 비워도 된다. */
+  basementFloorArea?: number | null
+  /** 지상층 가운데 용적률을 계산할 때 빼는 면적(지상 주차장 등). 비우면 0으로 본다. */
   farExcludedGroundArea?: number | null
   siteArea?: number | null
   buildingHeight?: number | null
@@ -53,6 +57,40 @@ export const facilityArea = (values: DesignValues): number | null => {
   // 소수 뺄셈의 오차를 api가 받는 넷째 자리에서 없앤다.
   return round(grossFloorArea - (parkingFloorArea ?? 0), 4)
 }
+
+/** 건폐율을 계산하려면 더 필요한 입력값 */
+export const coverageMissing = ({buildingArea}: DesignValues): string[] =>
+  buildingArea ? [] : ['건축면적']
+
+/** 용적률 산정용 연면적 = 연면적 − 지하층 면적 − 제외 지상 면적(건축법 시행령 제119조제1항제4호). 연면적이 없으면 null */
+const farFloorAreaOf = (values: DesignValues): number | null => {
+  const {grossFloorArea, basementFloorArea, farExcludedGroundArea} = values
+  if (!grossFloorArea) return null
+  return round(
+    grossFloorArea - (basementFloorArea ?? 0) - (farExcludedGroundArea ?? 0),
+    4,
+  )
+}
+
+/** 용적률을 계산하려면 더 필요한 입력값 */
+export const farMissing = (values: DesignValues): string[] => {
+  const {basementFloors, basementFloorArea} = values
+  const area = farFloorAreaOf(values)
+  return [
+    area === null ? '연면적' : null,
+    // 지하층이 있는데 면적을 모르면 용적률이 실제보다 크게 나온다.
+    basementFloors && basementFloorArea == null
+      ? '연면적 중 지하층 면적'
+      : null,
+    area !== null && area <= 0
+      ? '연면적보다 작은 지하층·용적률 산정 제외 면적'
+      : null,
+  ].filter((name) => name !== null)
+}
+
+/** 용적률 산정용 연면적(㎡). 입력값이 모자라면 null */
+export const farFloorArea = (values: DesignValues): number | null =>
+  farMissing(values).length === 0 ? farFloorAreaOf(values) : null
 
 /** 행위제한정보를 조회하려면 더 필요한 입력값 */
 export const regulationMissing = ({landUseNm}: DesignValues): string[] =>
@@ -119,7 +157,7 @@ export const northSunlightMissing = (values: DesignValues): string[] => {
 /** 더 필요한 입력값을 알리는 문장. 모두 있으면 undefined */
 export const missingText = (missing: string[]): string | undefined =>
   missing.length > 0
-    ? `위 카드에 다음 값을 입력하세요: ${missing.join(', ')}`
+    ? `건축 계획에 다음 값을 입력하세요: ${missing.join(', ')}`
     : undefined
 
 export const toNorthSunlightQuery = (
