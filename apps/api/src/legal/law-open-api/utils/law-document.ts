@@ -3,7 +3,7 @@ import type {
   LegalAnnexFile,
   LegalArticle,
   LegalBlock,
-  LegalDocument,
+  LegalDocumentContent,
 } from '@archi/types'
 import {LawResponseError} from '@/common/errors/law.error'
 import {
@@ -172,7 +172,7 @@ export const toLawBody = (
 export const toLawDocument = (
   response: unknown,
   lawSerialNo: string,
-): LegalDocument => {
+): LegalDocumentContent => {
   const law = toLawBody(response)
   const info = law.기본정보
   return {

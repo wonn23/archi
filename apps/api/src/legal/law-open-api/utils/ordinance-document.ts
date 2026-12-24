@@ -2,7 +2,7 @@ import type {
   LegalAnnex,
   LegalAnnexFile,
   LegalArticle,
-  LegalDocument,
+  LegalDocumentContent,
 } from '@archi/types'
 import {LawResponseError} from '@/common/errors/law.error'
 import {
@@ -138,7 +138,9 @@ export const toOrdinanceBody = (
 }
 
 // 자치법규 본문 응답을 화면에 보여 줄 문서로 바꾼다
-export const toOrdinanceDocument = (response: unknown): LegalDocument => {
+export const toOrdinanceDocument = (
+  response: unknown,
+): LegalDocumentContent => {
   const body = toOrdinanceBody(parseOrdinance(response))
   const info = body.자치법규기본정보
   return {

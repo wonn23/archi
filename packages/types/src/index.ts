@@ -113,7 +113,7 @@ export type {
   LegalAnnexFile,
   LegalArticle,
   LegalBlock,
-  LegalDocument,
+  LegalDocumentContent,
   LegalSearchResult,
   LegalSupplement,
   OrdinanceSummary,

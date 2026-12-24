@@ -110,7 +110,7 @@ export interface LegalSupplement {
 }
 
 /** 화면에 보여 줄 수 있게 정리한 법령·자치법규 본문. */
-export interface LegalDocument {
+export interface LegalDocumentContent {
   title: string
   /** 소관부처 또는 지자체 */
   organization: string

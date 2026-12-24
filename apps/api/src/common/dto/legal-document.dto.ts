@@ -3,7 +3,7 @@ import type {
   LegalAnnexFile,
   LegalArticle,
   LegalBlock,
-  LegalDocument,
+  LegalDocumentContent,
   LegalSupplement,
 } from '@archi/types'
 import {ApiProperty} from '@nestjs/swagger'
@@ -128,7 +128,7 @@ export class LegalSupplementDto implements LegalSupplement {
   blocks: LegalBlockDto[]
 }
 
-export class LegalDocumentDto implements LegalDocument {
+export class LegalDocumentDto implements LegalDocumentContent {
   @ApiProperty({description: '법령명·자치법규명', example: '주차장법'})
   title: string
 

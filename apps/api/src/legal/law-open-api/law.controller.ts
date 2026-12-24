@@ -1,7 +1,7 @@
 import type {
   LawDetail,
   LawSummary,
-  LegalDocument,
+  LegalDocumentContent,
   LegalSearchResult,
 } from '@archi/types'
 import {Controller, Get, Query} from '@nestjs/common'
@@ -40,7 +40,9 @@ export class LawController {
       '법령 본문을 조문·별표·부칙으로 정리해 돌려준다. 법령 목록(GET /laws)의 법령일련번호와 시행일자를 그대로 넣는다.',
   })
   @ApiOkResponse({type: LegalDocumentDto})
-  getLawDocument(@Query() dto: LawDocumentRequestDto): Promise<LegalDocument> {
+  getLawDocument(
+    @Query() dto: LawDocumentRequestDto,
+  ): Promise<LegalDocumentContent> {
     const {lawSerialNo, effectiveDate} = dto
     return this.lawService.getDocument(lawSerialNo, effectiveDate)
   }

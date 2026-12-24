@@ -1,5 +1,5 @@
 import type {LawStatus} from '@/common/constants/law-statuses'
-import type {LawDetail, LegalDocument} from '@archi/types'
+import type {LawDetail, LegalDocumentContent} from '@archi/types'
 import {LawConfigError, LawConnectionError} from '@/common/errors/law.error'
 import {LAW_FETCH_OPTIONS} from '@/common/constants/law-fetch-options'
 import {fetchJson} from '@/common/http/fetch-json'
@@ -55,7 +55,7 @@ export class LawService {
   async getDocument(
     lawSerialNo: string,
     effectiveDate: string,
-  ): Promise<LegalDocument> {
+  ): Promise<LegalDocumentContent> {
     const detail = await this.getDetail({lawSerialNo, effectiveDate})
     return toLawDocument(detail, lawSerialNo)
   }

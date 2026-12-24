@@ -1,5 +1,5 @@
 import type {
-  LegalDocument,
+  LegalDocumentContent,
   LegalSearchResult,
   OrdinanceSummary,
 } from '@archi/types'
@@ -41,7 +41,7 @@ export class OrdinanceController {
   @ApiOkResponse({type: LegalDocumentDto})
   getOrdinanceDocument(
     @Query() dto: OrdinanceDocumentRequestDto,
-  ): Promise<LegalDocument> {
+  ): Promise<LegalDocumentContent> {
     const {ordinanceSerialNo} = dto
     return this.ordinance.getDocument(ordinanceSerialNo)
   }

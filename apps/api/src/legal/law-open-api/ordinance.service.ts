@@ -1,4 +1,4 @@
-import type {LegalDocument} from '@archi/types'
+import type {LegalDocumentContent} from '@archi/types'
 import {LawConfigError, LawConnectionError} from '@/common/errors/law.error'
 import {LAW_FETCH_OPTIONS} from '@/common/constants/law-fetch-options'
 import {fetchJson} from '@/common/http/fetch-json'
@@ -57,7 +57,7 @@ export class OrdinanceService {
   }
 
   // 화면에 보여 줄 수 있게 정리한 자치법규 본문. 줄바꿈이 남아 있는 XML로 받는다
-  async getDocument(ordinanceSerialNo: string): Promise<LegalDocument> {
+  async getDocument(ordinanceSerialNo: string): Promise<LegalDocumentContent> {
     return toOrdinanceDocument(
       await fetchJson(
         toOrdinanceDetailUrl({ordinanceSerialNo}, this.authKey(), 'XML'),
