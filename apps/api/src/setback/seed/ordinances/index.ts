@@ -123,6 +123,7 @@ import 전남광주통합특별시_장성군 from './전남광주통합특별시
 import 전남광주통합특별시_장흥군 from './전남광주통합특별시-장흥군'
 import 전남광주통합특별시_진도군 from './전남광주통합특별시-진도군'
 import 전남광주통합특별시_함평군 from './전남광주통합특별시-함평군'
+import 전남광주통합특별시_해남군 from './전남광주통합특별시-해남군'
 import 전북특별자치도_전주시 from './전북특별자치도-전주시'
 
 export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
@@ -249,5 +250,6 @@ export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
   ...전남광주통합특별시_장흥군,
   ...전남광주통합특별시_진도군,
   ...전남광주통합특별시_함평군,
+  ...전남광주통합특별시_해남군,
   ...전북특별자치도_전주시,
 ]
