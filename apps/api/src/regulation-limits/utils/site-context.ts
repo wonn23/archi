@@ -92,6 +92,8 @@ export interface SiteContext {
   siteAreaSqm: string | null
   /** 대지에 걸친(포함·저촉) 용도지역 */
   zoningDistricts: ZoningDistrict[]
+  /** 용도지역으로 보이지만 해석하지 못한 표기 */
+  unknownZones: string[]
   /** 성장관리계획구역 여부. 조례 단서 조건에 쓴다. */
   inGrowthManagementPlanArea: boolean
   /** 대지 전체의 검토필요 사유(용도지역 혼재, 지구단위계획 등) */
@@ -172,6 +174,7 @@ export const toSiteContext = (
     // 대장에 면적이 0으로 적힌 필지는 면적을 모르는 것으로 본다.
     siteAreaSqm: DECIMAL.test(area) && Number(area) > 0 ? area : null,
     zoningDistricts,
+    unknownZones,
     inGrowthManagementPlanArea: names.some((name) =>
       GROWTH_MANAGEMENT.test(name),
     ),

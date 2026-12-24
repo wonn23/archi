@@ -1,8 +1,13 @@
 import {nullIfNotFound} from '@/common/utils/null-if-not-found'
 import {seoulToday} from '@/common/utils/seoul-today'
+import {
+  NOT_LINKED,
+  ProvisionRevisionService,
+} from '@/legal/document/provision-revision.service'
 import {VworldService} from '@/vworld/vworld.service'
 import type {
   BuildingOrdinanceClauseRow,
+  ProvisionRevision,
   RegulationLimitRuleRow,
   RegulationLimits,
   RegulationLimitsQuery,
@@ -30,7 +35,10 @@ import {zoningParts} from './utils/zoning-parts'
 const errorName = (error: unknown): string =>
   error instanceof Error ? error.name : '알 수 없는 오류'
 
-const toRuleData = (rule: RegulationLimitRule): RegulationLimitRuleData => ({
+const toRuleData = (
+  rule: RegulationLimitRule,
+  revision: ProvisionRevision = NOT_LINKED,
+): RegulationLimitRuleData => ({
   id: String(rule.id),
   metric: rule.metric,
   zoningDistrict: rule.zoningDistrict,
@@ -40,6 +48,7 @@ const toRuleData = (rule: RegulationLimitRule): RegulationLimitRuleData => ({
   minPercent: rule.minPercent === null ? null : trimDecimal(rule.minPercent),
   conditionFlag: rule.conditionFlag,
   conditionNote: rule.conditionNote,
+  provisos: rule.provisos,
   sourceTitle: rule.sourceTitle,
   sourceArticle: rule.sourceArticle,
   sourceUrl: rule.sourceUrl,
@@ -47,6 +56,7 @@ const toRuleData = (rule: RegulationLimitRule): RegulationLimitRuleData => ({
   effectiveFrom: rule.effectiveFrom,
   effectiveTo: rule.effectiveTo,
   verificationStatus: rule.verificationStatus,
+  revision,
 })
 
 @Injectable()
@@ -55,6 +65,7 @@ export class RegulationLimitsService {
 
   constructor(
     private readonly vworldService: VworldService,
+    private readonly revisionService: ProvisionRevisionService,
     @InjectRepository(RegulationLimitRule)
     private readonly rules: Repository<RegulationLimitRule>,
     @InjectRepository(BuildingOrdinanceClause)
@@ -100,7 +111,28 @@ export class RegulationLimitsService {
       },
       order: {id: 'ASC'},
     })
-    return computeRegulationLimits(site, rules.map(toRuleData), geometry)
+    const revisions = await this.revisionService.getRevisions(
+      rules.flatMap(({provisionId}) => provisionId ?? []),
+      referenceDate,
+    )
+    const abolitions = await this.revisionService.getAbolitions(
+      rules.flatMap(({authorityLevel, officialId, provisionId}) =>
+        authorityLevel === '조례' && !provisionId ? (officialId ?? []) : [],
+      ),
+      referenceDate,
+    )
+    return computeRegulationLimits(
+      site,
+      rules.map((rule) =>
+        toRuleData(
+          rule,
+          rule.provisionId
+            ? revisions.get(rule.provisionId)
+            : abolitions.get(rule.officialId ?? ''),
+        ),
+      ),
+      geometry,
+    )
   }
 
   /** 규칙 테이블 전체(폐기 제외). 관할·지역·항목 순으로 정렬한다. */
@@ -116,7 +148,7 @@ export class RegulationLimitsService {
     })
     return rules.map((rule) => {
       const data = toRuleData(rule)
-      return omit(data, 'conditionFlag')
+      return omit(data, ['conditionFlag', 'revision'])
     })
   }
 

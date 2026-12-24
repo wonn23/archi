@@ -1,6 +1,6 @@
 import {difference, groupBy, intersection, uniq, uniqBy} from 'lodash'
 import {describe, expect, it} from 'vitest'
-import {isKnownUse} from '@/parking-requirements/utils/building-uses'
+import {isKnownUse} from '@/common/utils/building-uses'
 import {OTHER_USES} from '@/parking-requirements/utils/rules'
 import {PARKING_REQUIREMENT_RULE_SEEDS as SEEDS} from './parking-requirement-rules'
 

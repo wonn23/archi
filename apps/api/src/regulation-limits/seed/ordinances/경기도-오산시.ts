@@ -6,6 +6,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
  * 오산시는 전역이 도시지역이라 16개 용도지역만 있다.
  * 제51조제1항제4호의 "(단, 지구단위계획을 수립하는 경우 250퍼센트 이하)"는 지구단위계획구역에만 적용되며, 그 대지는 이미 검토필요로 처리하므로 조건으로 걸지 않았다.
  * 제50조(성장관리방안 수립지역 자연녹지 30퍼센트), 제51조제2항·별표 18(상업지역 주상복합), 제51조제10항(정비사업은 정비기본계획 용적률)은 반영하지 않았다.
+ * 호 안에서 한도를 달리 정한 단서는 계산에 쓰지 않고 안내(provisos)로만 보여 준다.
  */
 export default defineOrdinance({
   jurisdiction: '경기도 오산시',
@@ -145,5 +146,14 @@ export default defineOrdinance({
       '100',
       '16. 자연녹지지역: 100퍼센트 이하',
     ],
+  ],
+  provisos: [
+    {
+      zone: '제2종일반주거지역',
+      metric: '용적률',
+      condition: '지구단위계획 수립 구역',
+      maxPercent: '250',
+      text: '단, 지구단위계획을 수립하는 경우 250퍼센트 이하',
+    },
   ],
 })

@@ -5,6 +5,7 @@ import type {
 } from '@archi/types'
 import Decimal from 'decimal.js'
 import {describe, expect, it} from 'vitest'
+import {NOT_LINKED} from '@/legal/document/provision-revision.service'
 import {REGULATION_LIMIT_RULE_SEEDS} from './seed/regulation-limit-rules'
 import {computeRegulationLimits} from './utils/compute-regulation-limits'
 import {
@@ -622,12 +623,14 @@ const SEED_RULES: RegulationLimitRuleData[] = REGULATION_LIMIT_RULE_SEEDS.map(
     id: String(index + 1),
     effectiveTo: null,
     verificationStatus: '원문대조',
+    revision: NOT_LINKED,
   }),
 )
 const site = (overrides: Partial<SiteContext> = {}): SiteContext => ({
   pnu: '4715010500102980003',
   address: '경상북도 김천시 평화동',
   siteAreaSqm: '5859.6',
+  unknownZones: [],
   zoningDistricts: ['준주거지역', '제2종일반주거지역'],
   inGrowthManagementPlanArea: false,
   siteReasons: [],

@@ -5,6 +5,7 @@ import type {
   RegulationLimits,
 } from '@archi/types'
 import {describe, expect, it} from 'vitest'
+import {NOT_LINKED} from '@/legal/document/provision-revision.service'
 import {REGULATION_LIMIT_RULE_SEEDS} from './seed/regulation-limit-rules'
 import {computeRegulationLimits} from './utils/compute-regulation-limits'
 import {
@@ -22,6 +23,7 @@ const SEED_RULES: RegulationLimitRuleData[] = REGULATION_LIMIT_RULE_SEEDS.map(
     id: String(index + 1),
     effectiveTo: null,
     verificationStatus: '원문대조',
+    revision: NOT_LINKED,
   }),
 )
 
@@ -32,6 +34,7 @@ const site = (overrides: Partial<SiteContext> = {}): SiteContext => ({
   address: '경상북도 김천시 평화동',
   siteAreaSqm: '1000',
   zoningDistricts: ['제2종일반주거지역'],
+  unknownZones: [],
   inGrowthManagementPlanArea: false,
   siteReasons: [],
   referenceDate: '2026-12-17',
@@ -89,9 +92,7 @@ describe('시드 규칙', () => {
           d.metric === r.metric &&
           d.zoningDistrict === r.zoningDistrict,
       )!
-    for (const r of SEED_RULES.filter(
-      (x) => x.authorityLevel === '조례',
-    )) {
+    for (const r of SEED_RULES.filter((x) => x.authorityLevel === '조례')) {
       const d = decree(r)
       expect(Number(r.maxPercent)).toBeLessThanOrEqual(Number(d.maxPercent))
       if (d.minPercent)
@@ -576,4 +577,102 @@ describe('toSiteContext', () => {
       ).toBeNull()
     },
   )
+})
+
+describe('근거 조문의 개정', () => {
+  const kimcheonCoverage = SEED_RULES.find(
+    (r) =>
+      r.jurisdiction === '경상북도 김천시' &&
+      r.metric === '건폐율' &&
+      r.zoningDistrict === '제2종일반주거지역',
+  )!
+  const compute = (revision: RegulationLimitRuleData['revision']) =>
+    coverage(
+      computeRegulationLimits(
+        site(),
+        SEED_RULES.map((r) => (r === kimcheonCoverage ? {...r, revision} : r)),
+      ),
+    )
+  const revised = {
+    effectiveFrom: '2027-03-01',
+    sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=9',
+  }
+  const change = (article: string) => ({
+    article,
+    previousText: '옛 글',
+    currentText: '새 글',
+  })
+
+  it('바뀌었으면 기존 수치를 참고값으로 두고 검토필요와 이유를 준다', () => {
+    const revision = {
+      ...revised,
+      result: '변경됨' as const,
+      changes: [change('제59조제4호')],
+    }
+    const result = compute(revision)
+    expect(result).toMatchObject({status: 'NEEDS_REVIEW', limitPercent: null})
+    expect(result.zones[0]).toMatchObject({
+      status: 'NEEDS_REVIEW',
+      limitPercent: '60',
+      isReferenceOnly: true,
+      reasons: [
+        '김천시 도시계획 조례 제59조제4호가 2027-03-01 시행본에서 바뀌었습니다. 새 조문을 확인해야 합니다.',
+      ],
+    })
+    expect(result.zones[0]!.basis[1]!.revision).toEqual(revision)
+  })
+
+  it('상위 조문만 바뀌었으면 어디가 바뀌었는지 적는다', () => {
+    const result = compute({
+      ...revised,
+      result: '변경됨',
+      changes: [change('제59조')],
+    })
+    expect(result.zones[0]!.reasons).toEqual([
+      '김천시 도시계획 조례 제59조제4호의 상위 조문(제59조)이 2027-03-01 시행본에서 바뀌었습니다. 새 조문을 확인해야 합니다.',
+    ])
+  })
+
+  it('하위 목만 바뀌었으면 하위 조문이라고 적는다', () => {
+    const result = compute({
+      ...revised,
+      result: '변경됨',
+      changes: [change('제59조제4호가목')],
+    })
+    expect(result.zones[0]!.reasons).toEqual([
+      '김천시 도시계획 조례 제59조제4호의 하위 조문(제59조제4호가목)이 2027-03-01 시행본에서 바뀌었습니다. 새 조문을 확인해야 합니다.',
+    ])
+  })
+
+  it('삭제됐으면 참고값으로 둔다', () => {
+    const result = compute({...revised, result: '삭제됨', changes: []})
+    expect(result.zones[0]).toMatchObject({
+      status: 'NEEDS_REVIEW',
+      limitPercent: '60',
+      isReferenceOnly: true,
+    })
+  })
+
+  it('조례가 폐지됐으면 확정하지 않고 폐지 전 수치를 참고값으로 준다', () => {
+    const result = compute({...revised, result: '폐지됨', changes: []})
+    expect(result).toMatchObject({status: 'NEEDS_REVIEW', limitPercent: null})
+    expect(result.zones[0]).toMatchObject({
+      limitPercent: '60',
+      isReferenceOnly: true,
+      reasons: [
+        '김천시 도시계획 조례: 2027-03-01에 폐지됐습니다. 대신 적용할 규정을 확인해야 합니다. 표시한 수치는 폐지 전 기준입니다.',
+      ],
+    })
+  })
+
+  it('새 버전이 나왔어도 조문이 그대로거나, 연결되지 않은 규칙이면 결과가 그대로다', () => {
+    const unchanged = compute({...revised, result: '변경없음', changes: []})
+    for (const result of [unchanged, compute(NOT_LINKED)]) {
+      expect(result).toMatchObject({status: 'CONFIRMED', limitPercent: '60'})
+      expect(result.zones[0]).toMatchObject({
+        isReferenceOnly: false,
+        reasons: [],
+      })
+    }
+  })
 })

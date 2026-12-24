@@ -24,7 +24,16 @@ export const roundSpaces = (rawSpaces: string): string => {
 export const spacesText = (spaces: number | null): string =>
   spaces === null ? '산출 못 함' : `${spaces.toLocaleString('ko-KR')}대`
 
-/** 끝수 처리 안내. 화면에서는 CalculationNotes가 근거와 함께 한 번만 적는다. */
+/**
+ * 산정식을 읽는 데 필요한 끝수·시설면적 규정.
+ * 끝수를 모두 1대로 보는 조례는 api가 산정식 뒤에 그 사실을 적는다.
+ */
+export const CALCULATION_NOTES = [
+  '끝수: 소수점 이하 0.5 이상은 1대, 미만은 버림. 총 1대 미만은 0대(주차장법 시행령 별표 1 비고 제6호). 조례가 달리 정하면 산정식에 적습니다.',
+  '시설면적: 공용면적을 포함한 바닥면적 합계 − 주차장 면적(같은 비고 제2호). 여기서는 연면적 − 주차장 면적으로 계산합니다.',
+]
+
+/** 끝수 처리 안내. 화면에서는 CALCULATION_NOTES가 근거와 함께 한 번만 적는다. */
 const ROUNDING_NOTE = / \((소수점 이하|총 1대 미만)[^)]*\)$/
 
 /** api 계산식을 화면용으로 바꾼다. 실제값은 반올림하고 면적에는 천 단위 쉼표를 붙인다. */

@@ -1,7 +1,6 @@
 import {Module} from '@nestjs/common'
 import {TypeOrmModule} from '@nestjs/typeorm'
-import {LawModule} from '@/law/law.module'
-import {OrdinanceModule} from '@/ordinance/ordinance.module'
+import {LawOpenApiModule} from '@/legal/law-open-api/law-open-api.module'
 import {BuildingOrdinanceClause} from '@/regulation-limits/entities/building-ordinance-clause.entity'
 import {VworldModule} from '@/vworld/vworld.module'
 import {HeightRegulationSnapshot} from './entities/height-regulation-snapshot.entity'
@@ -11,8 +10,7 @@ import {HeightRegulationsService} from './height-regulations.service'
 @Module({
   imports: [
     VworldModule,
-    LawModule,
-    OrdinanceModule,
+    LawOpenApiModule,
     TypeOrmModule.forFeature([
       BuildingOrdinanceClause,
       HeightRegulationSnapshot,

@@ -1,6 +1,7 @@
 import type {
   RegulationAuthorityLevel,
   RegulationLimitMetric,
+  RegulationLimitProviso,
 } from '@archi/types'
 import type {RuleConditionFlag} from '@/regulation-limits/utils/rules'
 
@@ -15,6 +16,8 @@ export interface RegulationLimitRuleSeed {
   minPercent: string | null
   conditionFlag: RuleConditionFlag | null
   conditionNote: string | null
+  /** 안내로만 보여 주는 단서. 계산에는 쓰지 않는다 */
+  provisos: RegulationLimitProviso[]
   sourceTitle: string
   sourceArticle: string
   sourceUrl: string

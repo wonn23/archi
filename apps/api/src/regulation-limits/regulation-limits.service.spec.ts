@@ -4,6 +4,7 @@ import {NotFound} from 'fejl'
 import type {Repository} from 'typeorm'
 import {describe, expect, it, vi} from 'vitest'
 import {VworldConnectionError} from '@/common/errors/vworld.error'
+import type {ProvisionRevisionService} from '@/legal/document/provision-revision.service'
 import type {VworldService} from '@/vworld/vworld.service'
 import type {BuildingOrdinanceClause} from './entities/building-ordinance-clause.entity'
 import type {RegulationLimitRule} from './entities/regulation-limit-rule.entity'
@@ -97,8 +98,13 @@ const setup = (
     })),
   }
   const repository = {find: vi.fn(async () => DB_RULES)}
+  const revisions = {
+    getRevisions: vi.fn(async () => new Map()),
+    getAbolitions: vi.fn(async () => new Map()),
+  }
   const service = new RegulationLimitsService(
     vworld as unknown as VworldService,
+    revisions as unknown as ProvisionRevisionService,
     repository as unknown as Repository<RegulationLimitRule>,
     {
       find: vi.fn(async () => []),

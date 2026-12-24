@@ -64,7 +64,12 @@ export type {
   BuildingOrdinanceClauseKind,
   BuildingOrdinanceClauseRow,
   RegulationAuthorityLevel,
+  ProvisionChange,
+  ProvisionRevision,
+  ProvisionRevisionResult,
   RegulationLimitBasis,
+  RegulationLimitProviso,
+  RegulationLimitProvisoKind,
   RegulationLimitRuleRow,
   RegulationLimitMetric,
   RegulationLimits,
@@ -74,8 +79,7 @@ export type {
   RegulationRuleVerificationStatus,
   RegulationZoneLimit,
 } from './regulation-limit.ts'
-export type {LawDetail, LawSyncResult} from './law.ts'
-export type {OrdinanceSyncResult} from './ordinance.ts'
+export type {LawDetail} from './law.ts'
 export type {
   NorthSunlightApplicability,
   NorthSunlightEvidence,
@@ -108,8 +112,29 @@ export type {
   LegalAnnexFile,
   LegalArticle,
   LegalBlock,
-  LegalDocument,
+  LegalDocumentContent,
   LegalSearchResult,
   LegalSupplement,
   OrdinanceSummary,
 } from './legal-document.ts'
+export type {
+  ReviewApplicability,
+  ReviewAuthorityLevel,
+  ReviewDistrictPlan,
+  ReviewItem,
+  ReviewJudgment,
+  ReviewJudgmentCase,
+  ReviewSource,
+} from './review-item.ts'
+export type {OpenSpaceReviewQuery} from './open-space.ts'
+export type {
+  LegalChange,
+  LegalChangeArticleText,
+  LegalChangedArticle,
+  LegalChangeDetail,
+  LegalChangeKind,
+  LegalChangeRule,
+  LegalChanges,
+  LegalCheck,
+  LegalCheckFailure,
+} from './legal-change.ts'

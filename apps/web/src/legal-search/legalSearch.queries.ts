@@ -43,7 +43,7 @@ export const useLawsQuery = (
   })
 }
 
-/** 자치법규 검색. 현행만 찾는다. */
+/** 자치법규 검색. 가장 최근에 공포된 버전만 찾는다. 시행 전일 수 있다. */
 export const useOrdinancesQuery = (query: LegalSearchQuery) => {
   return useQuery({
     queryKey: ['ordinances', query],

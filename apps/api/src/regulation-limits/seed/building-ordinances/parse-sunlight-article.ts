@@ -2,7 +2,7 @@
  * 법제처 자치법규 본문 응답에서 건축조례의 일조 높이 제한 조를 찾아 규칙으로 읽는다.
  * 읽을 수 없으면 값을 추측하지 않고 사유와 함께 UNRESOLVED로 돌려준다. 수치는 원문 문자열 그대로 두고 계산하지 않는다.
  */
-import type {OrdinanceSearchItem} from '@/ordinance/utils/ordinance'
+import type {OrdinanceSearchItem} from '@/legal/law-open-api/utils/ordinance'
 import type {
   SunlightDistance,
   SunlightExemption,
@@ -56,8 +56,8 @@ export const localName = (jurisdiction: string) =>
   jurisdiction.split(' ').at(-1) ?? jurisdiction
 
 /**
- * 연혁 목록에서 기준일(YYYYMMDD)에 시행 중인 버전을 고른다. 법제처 '현행' 목록은
- * 공포만 되고 아직 시행하지 않은 버전을 주기도 한다(예: 2027-01-01 시행 영덕군 건축 조례).
+ * 전체버전 목록에서 기준일(YYYYMMDD)에 시행 중인 버전을 고른다. 최신공포본은
+ * 공포만 되고 아직 시행하지 않은 버전일 수 있다(예: 2027-01-01 시행 영덕군 건축 조례).
  */
 export const pickInForceVersion = (
   item: OrdinanceSearchItem,

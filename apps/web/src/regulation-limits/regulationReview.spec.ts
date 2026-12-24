@@ -22,7 +22,14 @@ const basis = (
   effectiveFrom: '2026-02-26',
   maxPercent,
   minPercent: null,
+  provisos: [],
   verificationStatus,
+  revision: {
+    result: '변경없음',
+    effectiveFrom: '2026-02-26',
+    sourceUrl: 'https://example.test',
+    changes: [],
+  },
 })
 
 const zone = (
@@ -154,6 +161,24 @@ describe('toReviewRows', () => {
     expect(
       toReviewRows({...mixed, metrics: [mixed.metrics[0]!]})[0]!.unapproved,
     ).toBe(true)
+  })
+
+  it('근거 조문이 바뀐 규칙이 있으면 개정으로 표시한다', () => {
+    const item = basis('조례', '제59조제4호', '60')
+    const revised = {
+      ...item,
+      revision: {...item.revision, result: '변경됨' as const},
+    }
+    const rows = toReviewRows({
+      ...mixed,
+      metrics: [
+        {
+          ...mixed.metrics[0]!,
+          zones: [zone('가', '60', [revised]), zone('나', '60', [item])],
+        },
+      ],
+    })
+    expect(rows.map(({isRevised}) => isRevised)).toEqual([true, false])
   })
 })
 

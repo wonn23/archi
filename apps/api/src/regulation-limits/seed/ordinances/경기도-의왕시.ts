@@ -6,6 +6,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
  * 의왕시는 전역이 도시지역이라 16개 용도지역만 있다. 녹지지역 호의 "(취락지구인 경우 40퍼센트 이하)"는 취락지구 대지가 이미 검토필요라 조건으로 걸지 않았다.
  * 제58조제2항(준주거지역 공동주택은 3종일주 비율 이하)은 다른 항이지만 한도를 낮추는 규정이라 준주거 용적률에 건축물용도 조건으로 걸었다.
  * 제55조제2항~제4항, 제58조제3항·별표 17(일반상업 주거복합), 제5항·제6항은 반영하지 않았다.
+ * 호 안에서 한도를 달리 정한 단서는 계산에 쓰지 않고 안내(provisos)로만 보여 준다.
  */
 export default defineOrdinance({
   jurisdiction: '경기도 의왕시',
@@ -152,6 +153,29 @@ export default defineOrdinance({
       metric: '용적률',
       flag: '건축물용도',
       note: '제58조제2항: 준주거지역에서 공동주택을 건축하는 경우 제3종일반주거지역 비율(300퍼센트)을 초과할 수 없음(위원회 심의 시 120퍼센트까지 완화)',
+    },
+  ],
+  provisos: [
+    {
+      zone: '보전녹지지역',
+      metric: '건폐율',
+      condition: '취락지구',
+      maxPercent: '40',
+      text: '취락지구인 경우에는 40퍼센트 이하',
+    },
+    {
+      zone: '생산녹지지역',
+      metric: '건폐율',
+      condition: '취락지구',
+      maxPercent: '40',
+      text: '취락지구인 경우에는 40퍼센트 이하',
+    },
+    {
+      zone: '자연녹지지역',
+      metric: '건폐율',
+      condition: '취락지구',
+      maxPercent: '40',
+      text: '취락지구인 경우에는 40퍼센트 이하',
     },
   ],
 })
