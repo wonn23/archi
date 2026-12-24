@@ -4,36 +4,15 @@
  * 법제처를 수백 번 부르므로 배포 스크립트에는 넣지 않는다.
  * 실행: pnpm --filter @archi/api sync:legal-provisions
  */
-import {resolve} from 'node:path'
-import {Logger, Module} from '@nestjs/common'
-import {ConfigModule} from '@nestjs/config'
-import {NestFactory} from '@nestjs/core'
+import {type INestApplicationContext, Logger} from '@nestjs/common'
 import {sumBy} from 'lodash'
+import {runCommand} from '@/common/run-command'
 import {DatabaseModule} from '@/database/database.module'
-import {LegalDocumentCollectorService} from './legal-document-collector.service'
-import {SyncTargetService} from './sync-target.service'
-import {SyncModule} from './sync.module'
+import {LegalDocumentCollectorService} from '@/legal/sync/legal-document-collector.service'
+import {SyncTargetService} from '@/legal/sync/sync-target.service'
+import {SyncModule} from '@/legal/sync/sync.module'
 
-@Module({
-  imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: resolve(
-        __dirname,
-        '..',
-        '..',
-        '..',
-        `.env.${process.env.NODE_ENV || 'development'}`,
-      ),
-    }),
-    DatabaseModule,
-    SyncModule,
-  ],
-})
-class CommandModule {}
-
-const sync = async () => {
-  const app = await NestFactory.createApplicationContext(CommandModule)
+const sync = async (app: INestApplicationContext) => {
   const logger = new Logger('SyncLegalProvisions')
   const serialNos = await app.get(SyncTargetService).findOrdinanceSerialNos()
   const {saved, skippedCount, failures} = await app
@@ -45,7 +24,6 @@ const sync = async () => {
   for (const {target, reason} of failures) logger.error(`${target}: ${reason}`)
   // 일부가 실패했음을 셸에서도 알 수 있게 한다
   if (failures.length > 0) process.exitCode = 1
-  await app.close()
 }
 
-void sync()
+void runCommand([DatabaseModule, SyncModule], sync)

@@ -4,38 +4,17 @@
  * 이미 채운 버전은 건너뛰므로, 실패한 것이 있으면 다시 실행하면 된다.
  * 실행: pnpm --filter @archi/api fill:legal-documents [일련번호 ...]   일련번호를 주면 그 버전만 채운다
  */
-import {resolve} from 'node:path'
-import {Logger, Module} from '@nestjs/common'
-import {ConfigModule} from '@nestjs/config'
-import {NestFactory} from '@nestjs/core'
+import {type INestApplicationContext, Logger} from '@nestjs/common'
 import {getRepositoryToken} from '@nestjs/typeorm'
 import {In, IsNull, Not, type Repository} from 'typeorm'
 import {toErrorReason} from '@/common/utils/error-reason'
+import {runCommand} from '@/common/run-command'
 import {DatabaseModule} from '@/database/database.module'
 import {LegalDocument} from '@/legal/document/entities/legal-document.entity'
-import {LegalDocumentCollectorService} from './legal-document-collector.service'
-import {SyncModule} from './sync.module'
+import {LegalDocumentCollectorService} from '@/legal/sync/legal-document-collector.service'
+import {SyncModule} from '@/legal/sync/sync.module'
 
-@Module({
-  imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: resolve(
-        __dirname,
-        '..',
-        '..',
-        '..',
-        `.env.${process.env.NODE_ENV || 'development'}`,
-      ),
-    }),
-    DatabaseModule,
-    SyncModule,
-  ],
-})
-class CommandModule {}
-
-const fill = async () => {
-  const app = await NestFactory.createApplicationContext(CommandModule)
+const fill = async (app: INestApplicationContext) => {
   const logger = new Logger('FillLegalDocuments')
   const collector = app.get(LegalDocumentCollectorService)
   const serialNos = process.argv.slice(2)
@@ -78,7 +57,6 @@ const fill = async () => {
   )
   // 일부가 실패했음을 셸에서도 알 수 있게 한다
   if (filledCount < documents.length) process.exitCode = 1
-  await app.close()
 }
 
-void fill()
+void runCommand([DatabaseModule, SyncModule], fill)

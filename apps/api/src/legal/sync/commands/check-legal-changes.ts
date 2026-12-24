@@ -3,34 +3,13 @@
  * SLACK_WEBHOOK_URL이 있으면 실제 채널에 글이 올라간다. 보내지 않으려면 SLACK_WEBHOOK_URL= 을 앞에 붙여 실행한다.
  * 실행: pnpm --filter @archi/api check:legal-changes
  */
-import {resolve} from 'node:path'
-import {Logger, Module} from '@nestjs/common'
-import {ConfigModule} from '@nestjs/config'
-import {NestFactory} from '@nestjs/core'
+import {type INestApplicationContext, Logger} from '@nestjs/common'
+import {runCommand} from '@/common/run-command'
 import {DatabaseModule} from '@/database/database.module'
-import {LegalChangeJobService} from './legal-change-job.service'
-import {SyncModule} from './sync.module'
+import {LegalChangeJobService} from '@/legal/sync/legal-change-job.service'
+import {SyncModule} from '@/legal/sync/sync.module'
 
-@Module({
-  imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: resolve(
-        __dirname,
-        '..',
-        '..',
-        '..',
-        `.env.${process.env.NODE_ENV || 'development'}`,
-      ),
-    }),
-    DatabaseModule,
-    SyncModule,
-  ],
-})
-class CheckModule {}
-
-const check = async () => {
-  const app = await NestFactory.createApplicationContext(CheckModule)
+const check = async (app: INestApplicationContext) => {
   const logger = new Logger('CheckLegalChanges')
   const run = await app
     .get(LegalChangeJobService)
@@ -53,7 +32,6 @@ const check = async () => {
     if (!finishedAt || failures.length > 0 || slackResult === '전송실패')
       process.exitCode = 1
   }
-  await app.close()
 }
 
-void check()
+void runCommand([DatabaseModule, SyncModule], check)
