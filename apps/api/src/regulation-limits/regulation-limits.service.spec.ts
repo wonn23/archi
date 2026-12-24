@@ -160,6 +160,27 @@ describe('RegulationLimitsService', () => {
     })
   })
 
+  it('입력한 대지면적이 있으면 토지대장 면적 대신 그 면적으로 상한을 계산한다', async () => {
+    const {service} = setup(async () => ({lndpclAr: '1000'}))
+    const entered = await service.getRegulationLimits({
+      pnu: PNU,
+      siteArea: '500.5',
+    })
+    expect(entered).toMatchObject({
+      siteAreaSqm: '500.5',
+      siteAreaSource: '입력',
+    })
+    expect(entered.metrics[0]).toMatchObject({
+      limitPercent: '60',
+      maxAreaSqm: '300.3',
+    })
+    const registered = await service.getRegulationLimits({pnu: PNU})
+    expect(registered).toMatchObject({
+      siteAreaSqm: '1000',
+      siteAreaSource: '토지대장',
+    })
+  })
+
   it('토지대장 조회의 연결 오류는 그대로 던진다', async () => {
     const {service} = setup(async () => {
       throw new VworldConnectionError()

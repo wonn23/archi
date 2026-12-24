@@ -1,6 +1,10 @@
-/* preflight는 antd reset.css와 겹치므로 넣지 않고 theme·utilities만 쓴다. */
-@layer theme, base, components, utilities;
+/*
+ * 뒤에 적은 레이어가 이긴다. antd(main.tsx의 StyleProvider layer)를 utilities보다 앞에 두어 Tailwind 클래스가 !important 없이 적용되게 한다.
+ * preflight는 antd reset.css와 겹치므로 넣지 않고 theme·utilities만 쓴다.
+ */
+@layer theme, reset, antd, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
+@import 'antd/dist/reset.css' layer(reset);
 @import 'tailwindcss/utilities.css' layer(utilities);
 
 /* 법령 별표의 글자 그림 표를 칸에 맞춰 그리는 고정폭 한글 글꼴(font-law). 글꼴 파일은 main.tsx에서 d2coding 패키지로 불러온다. */

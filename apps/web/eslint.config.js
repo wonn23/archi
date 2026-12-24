@@ -19,9 +19,12 @@ export default defineConfig(globalIgnores(['dist']), {
     globals: globals.browser,
     // 모노레포에서 tsconfig를 찾는 기준을 이 앱 폴더로 고정한다.
     parserOptions: {tsconfigRootDir: import.meta.dirname},
+    projectService: {allowDefaultProject: ['*.config.ts']},
   },
   rules: {
     // any를 허용한다.
     '@typescript-eslint/no-explicit-any': 'off',
+    // 라이브러리를 올릴 때, 깨질 코드를 미리 알린다.
+    '@typescript-eslint/no-deprecated': 'warn',
   },
 })

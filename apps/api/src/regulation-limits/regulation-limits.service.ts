@@ -132,6 +132,7 @@ export class RegulationLimitsService {
         ),
       ),
       geometry,
+      query.siteArea ?? null,
     )
   }
 

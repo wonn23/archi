@@ -20,18 +20,23 @@ const ExcelDownloadButton: FunctionComponent<ExcelDownloadButtonProps> = ({
   const {message} = AntdApp.useApp()
   const download = useMutation({
     mutationFn: () => downloadLandExcel(address, landUseNm, detail!),
-    onError: (error) => message.error(`Excel 파일을 만들지 못했습니다: ${error.message}`),
+    onError: (error) =>
+      message.error(`Excel 파일을 만들지 못했습니다: ${error.message}`),
   })
 
   return (
-    <Tooltip title={detail ? undefined : '상세 조회 결과가 모두 조회되면 받을 수 있습니다'}>
+    <Tooltip
+      title={
+        detail ? undefined : '상세 조회 결과가 모두 조회되면 받을 수 있습니다'
+      }
+    >
       <Button
         size='large'
         color='green'
         variant='solid'
         iconPlacement='end'
         icon={<DownloadOutlined />}
-        className='font-semibold shadow-md transition-transform enabled:hover:-translate-y-0.5 enabled:hover:shadow-lg'
+        className='enabled:hover:-translate-y-0.5'
         disabled={!detail}
         loading={download.isPending}
         onClick={() => download.mutate()}

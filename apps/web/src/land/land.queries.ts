@@ -1,6 +1,8 @@
 import type {
   LandCharacteristic,
   LandCharacteristicsQuery,
+  LandRegister,
+  LandRegistersQuery,
   LandUseLaw,
   LandUseLawsQuery,
   LandUsePlan,
@@ -22,6 +24,20 @@ export const useLandCharacteristicQuery = (pnu: string | null) => {
       getApi<LandCharacteristic>('/api/land-characteristics', {
         pnu: pnu!,
       } satisfies LandCharacteristicsQuery),
+    enabled: !!pnu,
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: RETRY,
+  })
+}
+
+export const useLandRegisterQuery = (pnu: string | null) => {
+  return useQuery({
+    queryKey: ['land-registers', pnu],
+    queryFn: () =>
+      getApi<LandRegister>('/api/land-registers', {
+        pnu: pnu!,
+      } satisfies LandRegistersQuery),
     enabled: !!pnu,
     staleTime: Infinity,
     gcTime: Infinity,

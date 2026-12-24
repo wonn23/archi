@@ -36,14 +36,11 @@ const ResultRow: FunctionComponent<{row: SearchResultRow}> = ({row}) => {
         target='_blank'
         rel='noreferrer'
         onClick={openLawSourcePopup}
-        className='text-base font-medium text-gray-900 hover:text-blue-600'
+        className='text-base font-medium'
       >
         {tag && <Tag color='orange'>{tag}</Tag>}
         {title}{' '}
-        <ExportOutlined
-          aria-label='새 창에서 열기'
-          className='text-xs text-gray-400'
-        />
+        <ExportOutlined aria-label='새 창에서 열기' className='text-[12px]' />
       </a>
       <div className='mt-1 text-sm text-gray-500'>
         {details.filter(Boolean).join(' · ')}

@@ -1,38 +1,56 @@
-import type {Address} from '@archi/types'
-import {Card, Flex, Statistic, Tag} from 'antd'
+import type {
+  Address,
+  RegulationLimitMetric,
+  RegulationLimitsQuery,
+} from '@archi/types'
+import {Card, Descriptions, Flex, Spin, Tag} from 'antd'
 import type {FunctionComponent} from 'react'
-import {formatNumber} from '@/land/landFormat'
+import {formatNumber, orDash} from '@/land/landFormat'
 import {
   useLandCharacteristicQuery,
   useLandUsePlansQuery,
 } from '@/land/land.queries'
+import {roundNumber} from '@/lib/roundNumber'
+import {useRegulationLimitsQuery} from '@/regulation-limits/regulationLimits.queries'
+import {metricLimitText, zoneNames} from '@/regulation-limits/regulationReview'
 import ExcelDownloadButton from './ExcelDownloadButton'
 
 interface LandSummaryProps {
   address: Address
   /** Excel에 담을 행위제한정보의 토지이용행위명. */
   landUseNm: string
+  /** 건폐율·용적률 한도 조회. 상세 조회와 같은 요청이라 결과를 함께 쓴다. */
+  limitsQuery: RegulationLimitsQuery | null
 }
 
-/** 고른 대지의 주소와 검토에 먼저 보는 지표(지목·면적·용도지역 등)를 카드로 요약한다. 상세 조회와 같은 조회 결과를 쓴다. */
+/** 고른 대지의 주소와 규제를 요약한다. 상세 조회와 같은 조회 결과를 쓴다. */
 const LandSummary: FunctionComponent<LandSummaryProps> = ({
   address,
   landUseNm,
+  limitsQuery,
 }) => {
   const characteristic = useLandCharacteristicQuery(address.pnu)
   const plans = useLandUsePlansQuery(address.pnu)
+  const limits = useRegulationLimitsQuery(limitsQuery)
   const land = characteristic.data
+  const zones = limits.data ? zoneNames(limits.data) : []
 
-  const stats = [
-    {title: '지목', value: land?.lndcgrCodeNm ?? '-'},
-    {title: '토지면적', value: land ? formatNumber(land.lndpclAr, '㎡') : '-'},
-    {title: '용도지역', value: land?.prposArea1Nm ?? '-'},
-    {title: '도로접면', value: land?.roadSideCodeNm ?? '-'},
-    {
-      title: '공시지가',
-      value: land ? formatNumber(land.pblntfPclnd, '원/㎡') : '-',
-    },
-  ]
+  const limitText = (name: RegulationLimitMetric) => {
+    if (limits.isLoading) return <Spin size='small' />
+    const metric = limits.data?.metrics.find((item) => item.metric === name)
+    if (!metric) return '-'
+    const {maxAreaSqm} = metric
+    const area = maxAreaSqm === null ? '' : ` = ${roundNumber(maxAreaSqm)}㎡`
+    return `${metricLimitText(metric)}${area}`
+  }
+
+  const siteAreaText = () => {
+    if (limits.data?.siteAreaSqm) {
+      const {siteAreaSqm, siteAreaSource} = limits.data
+      return `${roundNumber(siteAreaSqm)}㎡ (${siteAreaSource})`
+    }
+    return land ? formatNumber(land.lndpclAr, '㎡') : '-'
+  }
 
   return (
     <div className='flex flex-col gap-4'>
@@ -50,27 +68,31 @@ const LandSummary: FunctionComponent<LandSummaryProps> = ({
         </div>
         <ExcelDownloadButton address={address} landUseNm={landUseNm} />
       </Flex>
-      <div className='grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6'>
-        {stats.map((stat) => (
-          <Card key={stat.title} size='small'>
-            <Statistic
-              title={stat.title}
-              value={stat.value}
-              loading={characteristic.isLoading}
-              classNames={{content: '!text-lg'}}
-            />
-          </Card>
-        ))}
-        <Card size='small'>
-          <Statistic
-            title='걸린 용도지역·지구'
-            value={plans.data?.length ?? '-'}
-            suffix={plans.data ? '건' : undefined}
-            loading={plans.isLoading}
-            classNames={{content: '!text-lg'}}
-          />
-        </Card>
-      </div>
+      <Card size='small' title='대지' loading={characteristic.isLoading}>
+        <Descriptions
+          size='small'
+          column={{xs: 1, md: 2}}
+          items={[
+            {label: '대지면적', children: siteAreaText()},
+            {
+              label: '용도지역',
+              children: zones.join(', ') || orDash(land?.prposArea1Nm),
+            },
+            {label: '건폐율 한도', children: limitText('건폐율')},
+            {label: '용적률 한도', children: limitText('용적률')},
+            {label: '지목', children: orDash(land?.lndcgrCodeNm)},
+            {label: '도로접면', children: orDash(land?.roadSideCodeNm)},
+            {
+              label: '공시지가',
+              children: land ? formatNumber(land.pblntfPclnd, '원/㎡') : '-',
+            },
+            {
+              label: '걸린 용도지역·지구',
+              children: plans.data ? `${plans.data.length}건` : '-',
+            },
+          ]}
+        />
+      </Card>
     </div>
   )
 }

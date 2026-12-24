@@ -37,16 +37,22 @@ const ActView: FunctionComponent<{act: LandUseAct}> = ({act}) => (
         <Typography.Text type='secondary'>토지이용: </Typography.Text>
         {landUse.nodeDesc}
         {landUse.refLaws.length > 0 && (
-          <div className='text-xs text-gray-500'>참조 법령: {landUse.refLaws.join(', ')}</div>
+          <div className='text-xs text-gray-500'>
+            참조 법령: {landUse.refLaws.join(', ')}
+          </div>
         )}
-        {landUse.defRef && <LawText text={landUse.defRef} className='text-xs text-gray-500' />}
+        {landUse.defRef && (
+          <LawText text={landUse.defRef} className='text-xs text-gray-500' />
+        )}
       </div>
     ))}
   </div>
 )
 
 /** 규제 정보가 있는 지역지구만 카드로 보여 준다. 정보가 없는 곳은 제한이 없다는 뜻이 아니므로 이름을 남겨 따로 확인하게 한다. */
-const LandUseRegulationPanel: FunctionComponent<LandUseRegulationPanelProps> = ({data}) => {
+const LandUseRegulationPanel: FunctionComponent<
+  LandUseRegulationPanelProps
+> = ({data}) => {
   const regulated = data.filter((regulation) => regulation.acts.length > 0)
   const unknown = data.filter((regulation) => regulation.acts.length === 0)
 
@@ -68,7 +74,8 @@ const LandUseRegulationPanel: FunctionComponent<LandUseRegulationPanelProps> = (
       ))}
       {unknown.length > 0 && (
         <Typography.Text type='secondary'>
-          규제 정보가 없어 별도 확인이 필요한 지역지구: {unknown.map((regulation) => regulation.uname).join(', ')}
+          규제 정보가 없어 별도 확인이 필요한 지역지구:{' '}
+          {unknown.map((regulation) => regulation.uname).join(', ')}
         </Typography.Text>
       )}
     </div>

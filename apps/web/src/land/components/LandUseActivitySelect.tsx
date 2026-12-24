@@ -21,7 +21,7 @@ const LandUseActivitySelect: FunctionComponent<LandUseActivitySelectProps> = ({
 
   return (
     <Cascader
-      style={{width: '100%'}}
+      className='w-full'
       size='large'
       disabled={disabled}
       options={LAND_USE_OPTIONS}
@@ -37,7 +37,7 @@ const LandUseActivitySelect: FunctionComponent<LandUseActivitySelectProps> = ({
         setPath(next)
         onChange?.(next[next.length - 1])
       }}
-      placeholder='용도 선택(예: 공동주택 > 아파트)'
+      placeholder='용도 선택'
     />
   )
 }
