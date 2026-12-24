@@ -104,6 +104,7 @@ import 인천광역시_강화군 from './인천광역시-강화군'
 import 인천광역시_옹진군 from './인천광역시-옹진군'
 import 전남광주통합특별시 from './전남광주통합특별시'
 import 전남광주통합특별시_강진군 from './전남광주통합특별시-강진군'
+import 전남광주통합특별시_고흥군 from './전남광주통합특별시-고흥군'
 import 전북특별자치도_전주시 from './전북특별자치도-전주시'
 
 export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
@@ -211,5 +212,6 @@ export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
   ...인천광역시_옹진군,
   ...전남광주통합특별시,
   ...전남광주통합특별시_강진군,
+  ...전남광주통합특별시_고흥군,
   ...전북특별자치도_전주시,
 ]
