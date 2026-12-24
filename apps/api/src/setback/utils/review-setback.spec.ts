@@ -6,7 +6,8 @@ const GIMCHEON = '경상북도 김천시 평화동'
 const SEOUL = '서울특별시 종로구 청운동'
 const SUWON = '경기도 수원시 장안구 파장동'
 const GANGNEUNG = '강원특별자치도 강릉시 교동'
-const UNCOLLECTED = '충청북도 청주시 상당구 북문로'
+/** 건축조례를 수집한 지자체가 아닌 곳 */
+const UNCOLLECTED = '가상도 미수집시 북문로'
 
 const zones = (...names: string[]) =>
   names.map((name) => ({name, areaSqm: null}))
@@ -442,5 +443,49 @@ describe('확인필요', () => {
     )
     expect(item.reasons.join()).toContain('한옥 등 건축자산의 진흥에 관한 법률')
     expect(item.districtPlan?.message).toContain('건축한계선·벽면선')
+  })
+})
+
+describe('전국 조례', () => {
+  it('면적에 따라 거리 열이 나뉜 표는 열마다 다른 면적 기준을 쓴다', () => {
+    const headline = (area: string) =>
+      review('경상북도 안동시 당북동', '판매시설', area, {groundFloors: 3})
+        .headline
+    expect(headline('1500')).toBe('건축선 3m 이상 · 인접 대지 1.5m 이상')
+    expect(headline('2500')).toBe('건축선 3m 이상 · 인접 대지 3m 이상')
+    expect(headline('3500')).toBe('건축선 5m 이상 · 인접 대지 3m 이상')
+  })
+
+  it("'200㎡ 초과 330㎡ 이하'는 경계의 면적을 원문대로 나눈다", () => {
+    const summary = (area: string) =>
+      review('충청남도 홍성군 홍성읍', '도축장', area).legalBasis[0]!.summary
+    expect(summary('200')[0]).toContain('200㎡ 이하인')
+    expect(summary('330')[0]).toContain('200㎡ 초과 330㎡ 이하인')
+    expect(summary('331')[0]).toContain('330㎡ 초과인')
+  })
+
+  it('같은 이름의 군은 도까지 보고 조례를 고른다', () => {
+    const law = (address: string) =>
+      review(address, '아파트', '3000').legalBasis[0]!.sourceUrl
+    expect(law('강원특별자치도 고성군 간성읍')).not.toBe(
+      law('경상남도 고성군 고성읍'),
+    )
+  })
+
+  it.each([
+    ['경상북도 영덕군 영덕읍', '영덕군 건축 조례'],
+    ['전남광주통합특별시 영암군 영암읍', '영암군 건축 조례'],
+  ])('%s은 2027-01-01 조례를 시행 전부터 쓰고 알린다', (address, law) => {
+    const on = (referenceDate: string) =>
+      review(address, '판매시설', '1500', {referenceDate})
+    const before = on('2026-12-25')
+    const after = on('2027-01-01')
+    expect(before.applicability).toBe('해당')
+    expect(before.headline).toBe(after.headline)
+    expect(before.legalBasis[0]!.effectiveFrom).toBe('2027-01-01')
+    expect(before.notices[0]).toBe(
+      `${law}는 2027-01-01에 시행합니다. 아직 시행 전이지만 이 조례로 판정했습니다.`,
+    )
+    expect(after.notices.join()).not.toContain('시행 전')
   })
 })

@@ -40,6 +40,34 @@ const decreeRanges = (rule: SetbackRuleSeed): SetbackRuleSeed[] => {
       )
 }
 
+const UNITS: Record<string, number> = {만: 10000, 천: 1000, 백: 100}
+
+/** 원문에 적힌 면적(㎡). '1,000제곱미터', '1천㎡', '2만 제곱미터'를 모두 읽는다. */
+const areasIn = (text: string): number[] =>
+  [
+    ...text
+      .replace(/[\s,]/g, '')
+      .matchAll(/(\d+)([만천백])?(?=제곱|㎡|m²|m2|미만제곱|~)/g),
+  ].map(([, digits, unit]) => Number(digits) * (UNITS[unit ?? ''] ?? 1))
+
+const BORROWED_AREA =
+  /다중이용건[축출]물|다중이이용하는건축물|제2조제?의?17|제5조의5|해당하지않는숙박/
+
+const OUTSIDE_DECREE = [
+  '강원특별자치도 고성군 제1호바목-1 1m',
+  '강원특별자치도 고성군 제1호바목-2 1m',
+  '강원특별자치도 양구군 제1호바목-1 1m',
+  '강원특별자치도 양구군 제1호바목-2 1m',
+  '강원특별자치도 철원군 제1호바목-1 1m',
+  '강원특별자치도 철원군 제1호바목-2 1m',
+  '경상남도 거제시 제1호바목-1 2m',
+  '경상남도 거제시 제1호바목-2 2m',
+  '경상남도 거제시 제1호사목-1 1m',
+  '경상남도 거제시 제1호사목-2 1m',
+  '경상북도 울릉군 제1호사목 0.5m',
+  '전북특별자치도 완주군 제1호나목-1 1m',
+]
+
 describe('대지 안의 공지 시드', () => {
   it('지자체·시행일·별표 위치가 겹치지 않는다', () => {
     const keys = SETBACK_RULE_SEEDS.map(
@@ -64,24 +92,26 @@ describe('대지 안의 공지 시드', () => {
       expect(
         [...uses, ...excludedUses].filter((use) => !isKnownUse(use)),
       ).toEqual([])
-      for (const line of `${facilityText}\n${criteriaText}`.split('\n')) {
+      const text = `${facilityText}\n${criteriaText}`
+      for (const line of text.split('\n')) {
         expect(sourceText).toContain(line)
       }
       for (const meters of [rule.distanceM, rule.maxDistanceM]) {
         if (meters === null) continue
-        // 도시형생활주택처럼 단서의 거리는 '1.0미터'로 적히기도 한다.
-        expect(criteriaText).toMatch(
+        // '1.0미터', '1. 5미터', 단위 없이 적은 '1.5', 오타인 '2터 이상'도 있다.
+        expect(text).toMatch(
           new RegExp(
-            `(?<![\\d.])${meters.replace('.', '\\.')}(\\.0)?\\s?(미터|m)`,
+            `(?<![\\d.])${meters.replace('.', '\\. ?')}(\\.0)?\\s*(미터|m|M|터|$)`,
+            'm',
           ),
         )
       }
       for (const area of [rule.minFloorAreaSqm, rule.maxFloorAreaSqm]) {
         if (area === null) continue
-        const commas = Number(area).toLocaleString('en-US')
-        expect(facilityText.replace(/\s/g, '')).toMatch(
-          new RegExp(`(?<![\\d,])(${commas}|${area})(제곱미터|㎡)`),
-        )
+        // 면적이 없으면 다중이용 건축물처럼 다른 조문이나 다른 목의 면적을 빌려 쓴 것이다.
+        if (!areasIn(text).includes(Math.trunc(Number(area)))) {
+          expect(text.replace(/\s/g, '')).toMatch(BORROWED_AREA)
+        }
       }
     },
   )
@@ -90,12 +120,15 @@ describe('대지 안의 공지 시드', () => {
     const outside = ORDINANCES.filter((rule) => {
       const {distanceM, measuredFrom} = rule
       if (distanceM === null || measuredFrom !== '건축물각부분') return false
+      // 시장정비사업 상가건물처럼 다른 법이 거리의 범위를 따로 정한 건축물
+      if (isSpecialBuilding(rule)) return false
       return !decreeRanges(rule).some(
         ({distanceM: min, maxDistanceM: max}) =>
           new Decimal(distanceM).gte(min!) && new Decimal(distanceM).lte(max!),
       )
     }).map((rule) => `${nameOf(rule)} ${rule.distanceM}m`)
-    expect(outside).toEqual([])
+    // 원문이 범위를 벗어나게 적은 것이다. 옮겨 적다 틀린 것이 아닌지 하나씩 확인했다.
+    expect(outside).toEqual(OUTSIDE_DECREE)
   })
 
   it('한 지자체에 시행 기간이 겹치는 버전이 없다', () => {

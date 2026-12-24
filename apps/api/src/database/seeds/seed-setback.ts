@@ -5,28 +5,29 @@
  */
 import {type INestApplicationContext, Logger} from '@nestjs/common'
 import {getRepositoryToken, TypeOrmModule} from '@nestjs/typeorm'
+import {chunk} from 'lodash'
 import {IsNull, type Repository} from 'typeorm'
 import {runCommand} from '@/common/run-command'
 import {DatabaseModule} from '@/database/database.module'
 import {SetbackRule} from '@/setback/entities/setback-rule.entity'
 import {SETBACK_RULE_SEEDS} from '@/setback/seed/setback-rules'
 
+// PostgreSQL은 쿼리 하나에 파라미터를 65,535개까지만 받으므로 나눠 넣는다.
+const INSERT_CHUNK_SIZE = 1000
+
 const seed = async (app: INestApplicationContext) => {
   const repository = app.get<Repository<SetbackRule>>(
     getRepositoryToken(SetbackRule),
   )
   const before = await repository.count()
-  await repository
-    .createQueryBuilder()
-    .insert()
-    .values(
-      SETBACK_RULE_SEEDS.map((rule) => ({
-        ...rule,
-        extractedBy: 'AI',
-      })),
-    )
-    .orIgnore()
-    .execute()
+  for (const rules of chunk(SETBACK_RULE_SEEDS, INSERT_CHUNK_SIZE)) {
+    await repository
+      .createQueryBuilder()
+      .insert()
+      .values(rules.map((rule) => ({...rule, extractedBy: 'AI'})))
+      .orIgnore()
+      .execute()
+  }
   for (const rule of SETBACK_RULE_SEEDS) {
     const {jurisdiction, effectiveFrom, itemKey, effectiveTo} = rule
     if (effectiveTo === null) continue
