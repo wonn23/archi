@@ -1,5 +1,6 @@
 /** 공개공지 규칙을 화면에 보일 문장으로 바꾼다. */
 import type {ReviewSource} from '@archi/types'
+import {sqm} from '@/common/review/format-area'
 import type {
   OpenSpaceBand,
   OpenSpaceInstallation,
@@ -8,15 +9,6 @@ import type {
   OpenSpaceRelaxation,
   OpenSpaceRuleData,
 } from './rules'
-
-/** 10진 문자열에 천 단위 쉼표를 붙인다. 자릿수는 바꾸지 않는다. */
-export const withCommas = (value: string): string => {
-  const [integer = '', fraction] = value.split('.')
-  const grouped = integer.replace(/\B(?=(\d{3})+$)/g, ',')
-  return fraction === undefined ? grouped : `${grouped}.${fraction}`
-}
-
-export const sqm = (value: string): string => `${withCommas(value)}㎡`
 
 const describeTargets = ({targets, areaBase}: OpenSpaceRuleData): string[] => {
   const base = areaBase === '연면적합계' ? '연면적 합계' : '바닥면적 합계'

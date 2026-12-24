@@ -12,6 +12,7 @@
     "seed:building-ordinance-clauses": "nest build && node dist/database/seeds/seed-building-ordinance-clauses.js",
     "seed:parking-requirements": "nest build && node dist/database/seeds/seed-parking-requirements.js",
     "seed:open-space": "nest build && node dist/database/seeds/seed-open-space.js",
+    "seed:setback": "nest build && node dist/database/seeds/seed-setback.js",
     "sync:legal-provisions": "nest build && node dist/legal/sync/commands/sync-legal-provisions.js",
     "rehash:legal-provisions": "nest build && node dist/legal/sync/commands/rehash-legal-provisions.js",
     "fill:legal-documents": "nest build && node dist/legal/sync/commands/fill-legal-documents.js",
