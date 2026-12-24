@@ -20,7 +20,7 @@ const AddressSearchEmpty: FunctionComponent<{search: AddressSearchState}> = ({
   if (keyword.length < MIN_KEYWORD_LENGTH) {
     return <Guide>두 글자 이상 입력하세요</Guide>
   }
-  if (isLoading) return <Spin className='block py-4' />
+  if (isLoading) return <Spin />
   if (isKeywordError(query.error)) return <Guide>{query.error?.message}</Guide>
   if (query.isError) {
     return (

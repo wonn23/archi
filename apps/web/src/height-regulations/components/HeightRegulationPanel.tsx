@@ -146,7 +146,7 @@ const HeightRegulationPanel: FunctionComponent<HeightRegulationPanelProps> = ({
           showIcon
           title='일부 조문을 지금 받지 못했습니다'
           description={
-            <ul className='!m-0 list-disc pl-4'>
+            <ul className='m-0 list-disc pl-4'>
               {failures.map((failure) => (
                 <li key={failure}>{failure}</li>
               ))}
@@ -201,7 +201,7 @@ const HeightRegulationPanel: FunctionComponent<HeightRegulationPanelProps> = ({
         showIcon
         message='확인할 사항'
         description={
-          <ul className='!m-0 list-disc pl-4'>
+          <ul className='m-0 list-disc pl-4'>
             {notes.map((note) => (
               <li key={note}>{note}</li>
             ))}

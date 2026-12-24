@@ -13,7 +13,7 @@ const AddressSearchFooter: FunctionComponent<{search: AddressSearchState}> = ({
   const {isSearching, results, query, loadMore} = search
   if (!isSearching || results.length === 0) return null
   if (query.isFetchingNextPage) {
-    return <Spin size='small' className='block py-2' />
+    return <Spin size='small' />
   }
   if (isKeywordError(query.error)) {
     return (

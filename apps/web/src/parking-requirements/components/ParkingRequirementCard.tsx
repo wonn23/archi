@@ -59,7 +59,7 @@ const Summary: FunctionComponent<{data: ParkingRequirement}> = ({data}) => {
                       ? `${area} 조례`
                       : '주차장법 시행령'}
                     {index === 0 && basisLevel !== null && (
-                      <Tag color='blue' className='!ml-2'>
+                      <Tag color='blue' className='ml-2'>
                         적용
                       </Tag>
                     )}
@@ -86,7 +86,7 @@ const Summary: FunctionComponent<{data: ParkingRequirement}> = ({data}) => {
           type='warning'
           showIcon
           title={
-            <ul className='!m-0 list-none p-0'>
+            <ul className='m-0 list-none p-0'>
               {reasons.map((reason) => (
                 <li key={reason}>{reason}</li>
               ))}

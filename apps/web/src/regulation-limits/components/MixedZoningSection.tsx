@@ -115,7 +115,7 @@ const MixedZoningSection: FunctionComponent<{data: MixedZoning}> = ({data}) => {
         showIcon
         title='확인이 필요한 사유'
         description={
-          <ul className='!m-0 pl-5'>
+          <ul className='m-0 pl-5'>
             {reasons.map((reason) => (
               <li key={reason}>{reason}</li>
             ))}

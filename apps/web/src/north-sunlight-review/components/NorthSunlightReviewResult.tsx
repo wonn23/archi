@@ -58,7 +58,7 @@ const EvidenceCard: FunctionComponent<{evidence: NorthSunlightEvidence}> = ({
           <Typography.Link href={sourceUrl} target='_blank' rel='noreferrer'>
             {ordinanceTitle} {article}
           </Typography.Link>
-          <Typography.Text type='secondary' className='text-xs'>
+          <Typography.Text type='secondary'>
             시행 {effectiveFrom}
           </Typography.Text>
         </div>
@@ -75,7 +75,7 @@ const EvidenceCard: FunctionComponent<{evidence: NorthSunlightEvidence}> = ({
     >
       <div className='flex flex-col gap-2'>
         {criteria.length > 0 && (
-          <ul className='!m-0 pl-5'>
+          <ul className='m-0 pl-5'>
             {criteria.map((line) => (
               <li key={line}>{line}</li>
             ))}
@@ -84,12 +84,12 @@ const EvidenceCard: FunctionComponent<{evidence: NorthSunlightEvidence}> = ({
         {calculation && (
           <Typography.Text strong>계산: {calculation}</Typography.Text>
         )}
-        <Typography.Text type='secondary' className='text-xs'>
+        <Typography.Text type='secondary'>
           {applicabilityReason}
         </Typography.Text>
         <Typography.Paragraph
           type='secondary'
-          className='mb-0 whitespace-pre-wrap text-xs'
+          className='whitespace-pre-wrap'
           ellipsis={{rows: 3, expandable: true, symbol: '원문 더 보기'}}
         >
           {sourceText}
@@ -179,7 +179,7 @@ const NorthSunlightReviewResult: FunctionComponent<{
           showIcon
           message='판정 사유'
           description={
-            <ul className='!m-0 pl-5'>
+            <ul className='m-0 pl-5'>
               {reasons.map((reason) => (
                 <li key={reason}>{reason}</li>
               ))}
@@ -195,7 +195,7 @@ const NorthSunlightReviewResult: FunctionComponent<{
           type='info'
           message='참고'
           description={
-            <ul className='!m-0 pl-5'>
+            <ul className='m-0 pl-5'>
               {notices.map((notice) => (
                 <li key={notice}>{notice}</li>
               ))}

@@ -9,7 +9,7 @@ const formatThousands = (value?: number | string): string => {
 
 const NumberInput: FunctionComponent<InputNumberProps<number>> = (props) => (
   <InputNumber
-    style={{width: '100%'}}
+    className='w-full'
     min={0}
     size='large'
     formatter={formatThousands}

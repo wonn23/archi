@@ -65,12 +65,12 @@ const ContentCell: FunctionComponent<{row: ReviewRow}> = ({row}) => {
       {ordinance
         .flatMap(({provisos}) => provisos)
         .map((proviso) => (
-          <Typography.Text key={proviso.condition} className='text-xs'>
+          <Typography.Text key={proviso.condition}>
             {provisoText(proviso)}
           </Typography.Text>
         ))}
       {[...decree, ...ordinance].map((item) => (
-        <Typography.Text key={item.ruleId} type='secondary' className='text-xs'>
+        <Typography.Text key={item.ruleId} type='secondary'>
           [{item.authorityLevel === '시행령' ? '시행령' : '조례'}]{' '}
           {item.sourceText} ({item.effectiveFrom} 시행)
         </Typography.Text>
@@ -109,15 +109,13 @@ const RemarkCell: FunctionComponent<{row: ReviewRow}> = ({row}) => {
     <div className='flex flex-col gap-1'>
       <div>
         <RegulationStatusTag status={status} />
-        {unapproved && <Tag className='ml-1'>실무자 승인 전</Tag>}
+        {unapproved && <Tag>실무자 승인 전</Tag>}
       </div>
       {isReferenceOnly && (
-        <Typography.Text type='warning' className='text-xs'>
-          {referenceText(row)}
-        </Typography.Text>
+        <Typography.Text type='warning'>{referenceText(row)}</Typography.Text>
       )}
       {reasons.map((reason) => (
-        <Typography.Text key={reason} type='warning' className='text-xs'>
+        <Typography.Text key={reason} type='warning'>
           {reason}
         </Typography.Text>
       ))}
