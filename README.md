@@ -1,6 +1,6 @@
 # ARCHI
 
-<img src="apps/web/public/logo.png" alt="ARCHI 로고" width="96" />
+<img src="apps/web/public/archi-mark.png" alt="ARCHI 로고" width="96" />
 
 **건축 법규 검토를 근거와 함께 관리하는 실무 자동화 도구**
 

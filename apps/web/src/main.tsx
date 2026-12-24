@@ -11,21 +11,13 @@ import {BrowserRouter} from 'react-router'
 import ModalProvider from '@/components/ModalProvider'
 import {ReactQueryDevtools} from '@tanstack/react-query-devtools'
 import {queryClient} from '@/lib/queryClient'
+import {theme} from '@/lib/theme'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <StyleProvider layer>
-        <ConfigProvider
-          locale={koKR}
-          theme={{
-            components: {
-              Form: {
-                itemMarginBottom: 0,
-              },
-            },
-          }}
-        >
+        <ConfigProvider locale={koKR} theme={theme}>
           <AntdApp>
             <ModalProvider>
               <BrowserRouter>
