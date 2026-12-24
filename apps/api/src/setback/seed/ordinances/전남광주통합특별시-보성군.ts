@@ -3,11 +3,16 @@ import {
   byIndustrialZone,
   defineSetbackRules,
   excludes,
+  floorsFrom,
 } from '@/setback/seed/definition'
 import {
   COMMERCIAL_ZONES,
   EXCLUSIVE_RESIDENTIAL_ZONES,
 } from '@/setback/utils/zone-groups'
+
+/** 라목(다중이 이용하는 건축물)과 바목(그 밖의 건축물)을 가른 기준. 어느 쪽으로 판정해도 이 해석에 따른 것이다. */
+const PUBLIC_BUILDING_NOTE =
+  '조례가 "다중이 이용하는 건축물"의 용도를 적지 않아 건축법 시행령 제2조제17호의 다중이용 건축물 정의를 적용한 해석입니다. 보성군에 확인하세요.'
 
 /** 보성군 건축조례 제33조, 별표 4. 2026-12-25 법제처 원문(2026-08-04 시행본)과 대조했다. */
 export default defineSetbackRules({
@@ -106,10 +111,23 @@ export default defineSetbackRules({
       criteriaText: '• 3미터 이상',
       rules: [
         {
+          uses: ['운수시설'],
           minFloorAreaSqm: '5000',
-          conditions: [applies('해석', '다중이 이용하는 건축물')],
-          isFallback: true,
+          conditions: [applies('기타', '여객용 시설')],
           distanceM: '3',
+          notes: [PUBLIC_BUILDING_NOTE],
+        },
+        {
+          uses: ['전시장'],
+          minFloorAreaSqm: '5000',
+          distanceM: '3',
+          notes: [PUBLIC_BUILDING_NOTE],
+        },
+        {
+          minFloorAreaSqm: '5000',
+          conditions: [floorsFrom(16)],
+          distanceM: '3',
+          notes: [PUBLIC_BUILDING_NOTE],
         },
       ],
     },
@@ -131,7 +149,14 @@ export default defineSetbackRules({
       facilityText:
         '바. 그 밖에 건축조례로 정하는 건축물\n• 5,000제곱미터 이상',
       criteriaText: '• 1미터 이상',
-      rules: [{minFloorAreaSqm: '5000', isFallback: true, distanceM: '1'}],
+      rules: [
+        {
+          minFloorAreaSqm: '5000',
+          isFallback: true,
+          distanceM: '1',
+          notes: [PUBLIC_BUILDING_NOTE],
+        },
+      ],
     },
     {
       key: '제1호바목 2번째',
@@ -201,11 +226,26 @@ export default defineSetbackRules({
       criteriaText: '• 1.5미터 이상',
       rules: [
         {
+          uses: ['운수시설'],
           minFloorAreaSqm: '5000',
           excludedZones: COMMERCIAL_ZONES,
-          conditions: [applies('해석', '다중이 이용하는 건축물')],
-          isFallback: true,
+          conditions: [applies('기타', '여객용 시설')],
           distanceM: '1.5',
+          notes: [PUBLIC_BUILDING_NOTE],
+        },
+        {
+          uses: ['종합병원', '전시장'],
+          minFloorAreaSqm: '5000',
+          excludedZones: COMMERCIAL_ZONES,
+          distanceM: '1.5',
+          notes: [PUBLIC_BUILDING_NOTE],
+        },
+        {
+          minFloorAreaSqm: '5000',
+          excludedZones: COMMERCIAL_ZONES,
+          conditions: [floorsFrom(16)],
+          distanceM: '1.5',
+          notes: [PUBLIC_BUILDING_NOTE],
         },
       ],
     },
@@ -227,7 +267,14 @@ export default defineSetbackRules({
       facilityText:
         '바. 그 밖에 건축조례로 정하는 건축물\n• 5,000제곱미터 이상',
       criteriaText: '• 1미터 이상',
-      rules: [{minFloorAreaSqm: '5000', isFallback: true, distanceM: '1'}],
+      rules: [
+        {
+          minFloorAreaSqm: '5000',
+          isFallback: true,
+          distanceM: '1',
+          notes: [PUBLIC_BUILDING_NOTE],
+        },
+      ],
     },
     {
       key: '제2호바목 2번째',
