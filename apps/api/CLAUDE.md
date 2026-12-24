@@ -4,7 +4,7 @@
 - 법령·자치법규·법령해석례는 `src/legal/`에 모은다. `law-open-api`(법제처 호출과 응답 변환), `document`(`legal_document`·`legal_provision` 저장과 조회), `change`(개정 비교, 개정 화면 API, 슬랙), `sync`(수집, 매일 실행, 명령)로 나눈다.
 - 외부 API 응답 해석·변환 같은 순수 로직은 NestJS에 의존하지 않는 파일로 분리하고 vitest로 단위 테스트한다. 서비스는 HTTP 호출과 설정 조회만 맡는다.
 - 입력은 class-validator DTO로 검증한다. 컨트롤러에서 직접 검사하지 않는다.
-- TypeORM 엔티티의 설명은 코드 주석(`//`, `/** */`)이 아니라 `@Column`의 `comment` 옵션에 쓴다. 설명이 DB 컬럼 주석으로 남아 DB에서도 바로 보이게 하기 위함이다. `@Entity`에는 `comment`를 쓰지 않는다.
+- TypeORM 엔티티의 설명은 코드 주석(`//`, `/** */`)이 아니라 `@Column`의 `comment` 옵션에 쓴다. 설명이 DB 컬럼 주석으로 남아 DB에서도 바로 보이게 하기 위함이다.
   ```ts
   @Entity({name: 'legal_document'})
   export class LegalDocument {
