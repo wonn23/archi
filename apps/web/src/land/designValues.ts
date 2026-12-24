@@ -5,6 +5,7 @@ import type {
   OpenSpaceReviewQuery,
   ParkingRequirementQuery,
   RegulationLimitsQuery,
+  SetbackReviewQuery,
 } from '@archi/types'
 import {round} from 'lodash'
 
@@ -102,6 +103,25 @@ export const toOpenSpaceQuery = (
     grossFloorArea: String(round(grossFloorArea, 4)),
     ...(groundFloors ? {groundFloors: String(groundFloors)} : {}),
     ...siteAreaParam(values),
+  }
+}
+
+/** 대지 안의 공지를 검토하려면 더 필요한 입력값 */
+export const setbackMissing = openSpaceMissing
+
+/** 연면적은 주차장 면적을 빼지 않고 넘긴다. */
+export const toSetbackQuery = (
+  pnu: string | null,
+  values: DesignValues,
+): SetbackReviewQuery | null => {
+  const {landUseNm, grossFloorArea, groundFloors} = values
+  if (!pnu || !grossFloorArea || setbackMissing(values).length > 0) return null
+  return {
+    pnu,
+    buildingUse: landUseNm,
+    // api는 소수점 넷째 자리까지 받는다.
+    grossFloorArea: String(round(grossFloorArea, 4)),
+    ...(groundFloors ? {groundFloors: String(groundFloors)} : {}),
   }
 }
 
