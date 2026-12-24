@@ -1,5 +1,6 @@
 import {ABOLITION_TYPES} from '@/common/constants/revision-types'
 import {toErrorReason} from '@/common/utils/error-reason'
+import {withAdvisoryLock} from '@/database/advisory-lock'
 import {LegalSyncRun} from '@/legal/change/entities/legal-sync-run.entity'
 import {LegalChangeRecordService} from '@/legal/change/legal-change-record.service'
 import {LegalDocument} from '@/legal/document/entities/legal-document.entity'
@@ -39,21 +40,13 @@ export class LegalChangeCheckService {
 
   /** 법제처에서 새 버전을 찾아 저장하고 바뀐 조문을 기록한다. 앞선 실행이 끝나지 않았으면 null */
   async check(): Promise<LegalSyncRun | null> {
-    const runner = this.runs.manager.connection.createQueryRunner()
-    await runner.connect()
-    const [{locked}] = (await runner.query(
-      'SELECT pg_try_advisory_lock($1) AS locked',
-      [LOCK_KEY],
-    )) as [{locked: boolean}]
-    if (!locked) {
-      await runner.release()
-      this.logger.warn('앞선 확인이 끝나지 않아 시작하지 않습니다')
-      return null
-    }
-    return this.checkAll().finally(async () => {
-      await runner.query('SELECT pg_advisory_unlock($1)', [LOCK_KEY])
-      await runner.release()
-    })
+    const run = await withAdvisoryLock(
+      this.runs.manager.connection,
+      LOCK_KEY,
+      () => this.checkAll(),
+    )
+    if (!run) this.logger.warn('앞선 확인이 끝나지 않아 시작하지 않습니다')
+    return run
   }
 
   private async checkAll(): Promise<LegalSyncRun> {
