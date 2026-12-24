@@ -1,7 +1,7 @@
 /** 공개공지등의 최소 면적 = 대지면적 × 비율. */
 import Decimal from 'decimal.js'
+import {sqm} from '@/common/review/format-area'
 import {isKnownUse, type UsePath} from '@/common/utils/building-uses'
-import {sqm} from './describe-rule'
 import type {OpenSpaceBand, OpenSpaceRatio} from './rules'
 
 export interface MinimumArea {

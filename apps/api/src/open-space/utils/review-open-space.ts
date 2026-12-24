@@ -6,12 +6,13 @@ import type {
 } from '@archi/types'
 import Decimal from 'decimal.js'
 import {partition, uniqBy} from 'lodash'
+import {sqm} from '@/common/review/format-area'
+import type {SiteZone} from '@/common/review/site-zones'
 import {classifyUse, type UsePath} from '@/common/utils/building-uses'
 import {
   describeInstallation,
   describeLandscaping,
   describeRelaxation,
-  sqm,
   toSource,
 } from './describe-rule'
 import {
@@ -25,17 +26,11 @@ import type {OpenSpaceRuleData, OpenSpaceTarget} from './rules'
 import {selectRules, type SelectedRules} from './select-rules'
 import {isTargetZone} from './target-zones'
 
-export interface OpenSpaceZone {
-  name: string
-  /** 도형으로 추정한 교차 면적(㎡). 모르면 null */
-  areaSqm: string | null
-}
-
 export interface OpenSpaceInput {
   /** 법정동명(예: '경상북도 김천시 평화동'). 모르면 null */
   address: string | null
   /** 대지에 걸친 용도지역 */
-  zones: OpenSpaceZone[]
+  zones: SiteZone[]
   /** 해석하지 못한 용도지역 표기 */
   unknownZones: string[]
   inDistrictPlanArea: boolean
@@ -314,7 +309,7 @@ const useJudgment = (
 }
 
 const zoneJudgment = (
-  zones: OpenSpaceZone[],
+  zones: SiteZone[],
   cases: AreaCase[],
 ): ReviewJudgment => ({
   question: '어느 용도지역 기준으로 볼지',

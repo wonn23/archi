@@ -7,7 +7,9 @@ import {
   parkingMissing,
   registerArea,
   toNorthSunlightQuery,
+  setbackMissing,
   toOpenSpaceQuery,
+  toSetbackQuery,
   toParkingQuery,
   toRegulationLimitsQuery,
 } from './designValues'
@@ -90,6 +92,32 @@ describe('toOpenSpaceQuery', () => {
     expect(toOpenSpaceQuery(PNU, values)).not.toHaveProperty('siteArea')
     expect(openSpaceMissing({landUseNm: ''})).toEqual(['용도', '연면적'])
     expect(toOpenSpaceQuery(PNU, {landUseNm: '업무시설'})).toBeNull()
+  })
+})
+
+describe('toSetbackQuery', () => {
+  it('연면적과 지상 층수를 넘기고, 결과에 쓰지 않는 대지면적은 넘기지 않는다', () => {
+    expect(
+      toSetbackQuery(PNU, {
+        landUseNm: '판매시설',
+        grossFloorArea: 1500,
+        parkingFloorArea: 300,
+        groundFloors: 3,
+        siteArea: 5859.6,
+      }),
+    ).toEqual({
+      pnu: PNU,
+      buildingUse: '판매시설',
+      grossFloorArea: '1500',
+      groundFloors: '3',
+    })
+  })
+
+  it('층수는 없어도 조회하고, 용도나 연면적이 없으면 조회하지 않는다', () => {
+    const values = {landUseNm: '판매시설', grossFloorArea: 1500}
+    expect(toSetbackQuery(PNU, values)).not.toHaveProperty('groundFloors')
+    expect(setbackMissing({landUseNm: ''})).toEqual(['용도', '연면적'])
+    expect(toSetbackQuery(PNU, {landUseNm: '판매시설'})).toBeNull()
   })
 })
 

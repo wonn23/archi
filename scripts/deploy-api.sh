@@ -113,6 +113,7 @@ else
     node dist/database/seeds/seed-building-ordinance-clauses.js
     node dist/database/seeds/seed-parking-requirements.js
     node dist/database/seeds/seed-open-space.js
+    node dist/database/seeds/seed-setback.js
   " || fail '시드가 실패해 api를 다시 띄우지 않았습니다. 위 오류를 고친 뒤 다시 배포해 주세요. 이미 들어간 규칙은 다시 넣지 않습니다.'
 fi
 
