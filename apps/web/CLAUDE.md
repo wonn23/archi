@@ -27,3 +27,20 @@
    수정: `useUpdateProfileMutation`, `useEditPostMutation`
    삭제: `useDeletePostMutation`, `useRemoveTodoMutation`
    특수 액션: `useLoginMutation`, `useLikePostMutation`
+
+## Ant Design
+
+- UI 디자인 및 구현 전 https://ant.design/llms-full.txt를 읽고 Ant Design 컴포넌트를 이해한다. Ant Design으로 코드를 작성할 때 이 지식을 활용한다.
+- 프로젝트에 설피된 antd 버전을 기준으로 구현한다.
+- Deprecated API와 속성은 사용하지 않는다.
+- 컴포넌트는 antd, 레이아웃과 간격은 Tailwind CSS를 사용한다.
+- 색상, 모서리, 그림자 등은 Ant Design 디자인 토큰을 우선 사용한다.
+
+### Ant Design 공식 문서
+
+- 디자인 지침: https://ant.design/design.md
+- 개발 지침: https://ant.design/docs/react/for-agents.md
+- 문서 목차: https://ant.design/llms.txt
+- 전체 API: https://ant.design/llms-full.txt
+- 컴포넌트 API: https://ant.design/components/{component}.md
+- 컴포넌트 구조: https://ant.design/components/{component}/semantic.md
