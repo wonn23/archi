@@ -150,6 +150,7 @@ import 충청남도_부여군 from './충청남도-부여군'
 import 충청남도_서산시 from './충청남도-서산시'
 import 충청남도_서천군 from './충청남도-서천군'
 import 충청남도_아산시 from './충청남도-아산시'
+import 충청남도_예산군 from './충청남도-예산군'
 
 export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
   ...강원특별자치도_강릉시,
@@ -302,4 +303,5 @@ export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
   ...충청남도_서산시,
   ...충청남도_서천군,
   ...충청남도_아산시,
+  ...충청남도_예산군,
 ]
