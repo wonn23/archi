@@ -74,6 +74,7 @@ import 경상북도_구미시 from './경상북도-구미시'
 import 경상북도_김천시 from './경상북도-김천시'
 import 경상북도_문경시 from './경상북도-문경시'
 import 경상북도_봉화군 from './경상북도-봉화군'
+import 경상북도_상주시 from './경상북도-상주시'
 import 부산광역시 from './부산광역시'
 import 서울특별시 from './서울특별시'
 import 세종특별자치시 from './세종특별자치시'
@@ -154,6 +155,7 @@ export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
   ...경상북도_김천시,
   ...경상북도_문경시,
   ...경상북도_봉화군,
+  ...경상북도_상주시,
   ...부산광역시,
   ...서울특별시,
   ...세종특별자치시,
