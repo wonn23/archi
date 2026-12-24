@@ -22,6 +22,7 @@ import {
   toParkingReviewItem,
 } from '@/parking-requirements/parkingReviewItem'
 import {useParkingRequirementQuery} from '@/parking-requirements/parkingRequirement.queries'
+import {useSetbackReviewQuery} from '@/setback/setbackReview.queries'
 import ReviewApplicabilityTag from '@/review/components/ReviewApplicabilityTag'
 import ReviewItemLabel from '@/review/components/ReviewItemLabel'
 import ReviewItemPanel from '@/review/components/ReviewItemPanel'
@@ -32,10 +33,12 @@ import {
   openSpaceMissing,
   parkingMissing,
   regulationMissing,
+  setbackMissing,
   toNorthSunlightQuery,
   toOpenSpaceQuery,
   toParkingQuery,
   toRegulationLimitsQuery,
+  toSetbackQuery,
 } from '@/land/designValues'
 import {groupLandUseLaws} from '@/land/landUseLawGroups'
 import {useRegulationLimitsQuery} from '@/regulation-limits/regulationLimits.queries'
@@ -47,7 +50,7 @@ import {QueryState, QueryStatusTag} from './QueryState'
 
 interface LandInfoCollapseProps {
   address: Address
-  /** 입력 카드의 용도·규모. 행위제한정보·법정 한도·공개공지·주차대수·정북 일조 조회에 쓴다. */
+  /** 입력 카드의 용도·규모. 행위제한정보·법정 한도·공개공지·대지 안의 공지·주차대수·정북 일조 조회에 쓴다. */
   design: DesignValues
 }
 
@@ -67,6 +70,7 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
   const limits = useRegulationLimitsQuery(toRegulationLimitsQuery(pnu, design))
   const height = useHeightRegulationsQuery(pnu)
   const openSpace = useOpenSpaceReviewQuery(toOpenSpaceQuery(pnu, design))
+  const setback = useSetbackReviewQuery(toSetbackQuery(pnu, design))
   const parking = useParkingRequirementQuery(toParkingQuery(pnu, design))
   const parkingItem = parking.data && toParkingReviewItem(parking.data)
   const sunlight = useNorthSunlightReviewQuery(
@@ -216,6 +220,30 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
             <QueryState
               query={openSpace}
               waiting={missingText(openSpaceMissing(design))}
+            >
+              {(data) => <ReviewItemPanel item={data} />}
+            </QueryState>
+          ),
+        },
+        {
+          key: 'setback',
+          label: (
+            <ReviewItemLabel
+              title='대지 안의 공지'
+              headline={setback.data?.headline}
+            />
+          ),
+          extra: setback.data ? (
+            <ReviewApplicabilityTag
+              applicability={setback.data.applicability}
+            />
+          ) : (
+            <QueryStatusTag query={setback} missing={setbackMissing(design)} />
+          ),
+          children: (
+            <QueryState
+              query={setback}
+              waiting={missingText(setbackMissing(design))}
             >
               {(data) => <ReviewItemPanel item={data} />}
             </QueryState>

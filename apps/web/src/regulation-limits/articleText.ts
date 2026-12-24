@@ -86,8 +86,7 @@ const markerAt = (
   return null
 }
 
-/** 본문을 항·호·목 줄로 나눈다. 표지가 하나도 없으면 한 줄로 돌려준다. */
-export const splitArticleText = (text: string): ArticleLine[] => {
+const splitProvisionText = (text: string): ArticleLine[] => {
   // 이미 줄바꿈이 있는 본문(법령 본문)도 같은 규칙으로 다시 나누려고 공백을 하나로 접는다.
   const source = text.replace(/\s*\n\s*/g, ' ').trim()
   const lines: ArticleLine[] = []
@@ -118,4 +117,32 @@ export const splitArticleText = (text: string): ArticleLine[] => {
   }
   closeLine(source.length)
   return lines
+}
+
+/** 별표가 시작하는 줄. 예: '[별표 4] <개정 2025. 5. 19.>', '■ 건축법 시행령 [별표 2]' */
+const TABLE_HEADING = /^(?:■[^\n]*)?[[【]\s*별표/m
+
+/** 별표의 줄 깊이. 제목과 호는 0, 목과 대상 칸(▪)은 1, 그 아래 기준은 2 */
+const tableLevel = (line: string): ArticleLevel => {
+  if (/^(?:\d+\. |[[【■]|비고)/.test(line)) return 0
+  return /^(?:[가-하]\. |▪|\d+\) )/.test(line) ? 1 : 2
+}
+
+/** 별표는 표의 칸마다 줄이 나뉘어 있어, 번호로 다시 나누지 않고 원래 줄을 그대로 쓴다. */
+const splitTableText = (text: string): ArticleLine[] =>
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line !== '')
+    .map((line) => ({level: tableLevel(line), text: line}))
+
+/** 본문을 항·호·목 줄로 나눈다. 표지가 하나도 없으면 한 줄로 돌려준다. 뒤에 별표가 붙어 있으면 별표는 원래 줄대로 둔다. */
+export const splitArticleText = (text: string): ArticleLine[] => {
+  const tableStart = text.search(TABLE_HEADING)
+  return tableStart === -1
+    ? splitProvisionText(text)
+    : [
+        ...splitProvisionText(text.slice(0, tableStart)),
+        ...splitTableText(text.slice(tableStart)),
+      ]
 }

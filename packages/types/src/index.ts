@@ -128,6 +128,7 @@ export type {
   ReviewSource,
 } from './review-item.ts'
 export type {OpenSpaceReviewQuery} from './open-space.ts'
+export type {SetbackReviewQuery} from './setback.ts'
 export type {
   LegalChange,
   LegalChangeArticleText,
