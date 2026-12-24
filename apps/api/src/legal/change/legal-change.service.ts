@@ -51,7 +51,7 @@ export class LegalChangeService {
     @InjectRepository(LegalChange)
     private readonly changes: Repository<LegalChange>,
     @InjectRepository(LegalSyncRun)
-    private readonly runs: Repository<LegalSyncRun>,
+    private readonly syncRun: Repository<LegalSyncRun>,
     @InjectRepository(LegalProvision)
     private readonly provisions: Repository<LegalProvision>,
     @InjectRepository(LegalDocument)
@@ -63,11 +63,11 @@ export class LegalChangeService {
   async getLegalChanges(): Promise<LegalChanges> {
     const [lastCheck, lastFinished, lastSent, changes] = await Promise.all([
       this.findLastCheck(),
-      this.runs.findOne({
+      this.syncRun.findOne({
         where: {finishedAt: Not(IsNull())},
         order: {id: 'DESC'},
       }),
-      this.runs.findOne({
+      this.syncRun.findOne({
         where: {slackResult: In(['전송함', '전송실패'])},
         order: {id: 'DESC'},
       }),
@@ -125,7 +125,7 @@ export class LegalChangeService {
 
   // 지금 확인하는 중인 실행은 결과가 없으므로 건너뛴다
   private async findLastCheck(): Promise<LegalCheck | null> {
-    const runs = await this.runs.find({order: {id: 'DESC'}, take: 2})
+    const runs = await this.syncRun.find({order: {id: 'DESC'}, take: 2})
     const run = runs.find(
       ({finishedAt, failures}) => finishedAt !== null || failures.length > 0,
     )

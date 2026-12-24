@@ -1,7 +1,7 @@
 import {toErrorReason} from '@/common/utils/error-reason'
 import {LegalDocumentService} from '@/legal/document/legal-document.service'
 import {Injectable, Logger, type OnApplicationBootstrap} from '@nestjs/common'
-import {Cron} from '@nestjs/schedule'
+import {Cron, CronExpression} from '@nestjs/schedule'
 
 @Injectable()
 export class EnforcementStatusScheduler implements OnApplicationBootstrap {
@@ -15,7 +15,10 @@ export class EnforcementStatusScheduler implements OnApplicationBootstrap {
   }
 
   /** 날짜가 바뀌면 시행 상태를 다시 계산한다. 법제처를 부르지 않으므로 LEGAL_SYNC_ENABLED와 관계없이 실행한다. */
-  @Cron('0 0 * * *', {name: 'enforcement-status', timeZone: 'Asia/Seoul'})
+  @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT, {
+    name: 'enforcement-status',
+    timeZone: 'Asia/Seoul',
+  })
   async run(): Promise<void> {
     // 실패해도 서버는 켜져야 한다. 다음 실행에서 다시 계산한다
     await this.documentService
