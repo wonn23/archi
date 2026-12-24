@@ -114,6 +114,7 @@ import 전남광주통합특별시_목포시 from './전남광주통합특별시
 import 전남광주통합특별시_무안군 from './전남광주통합특별시-무안군'
 import 전남광주통합특별시_보성군 from './전남광주통합특별시-보성군'
 import 전남광주통합특별시_순천시 from './전남광주통합특별시-순천시'
+import 전남광주통합특별시_신안군 from './전남광주통합특별시-신안군'
 import 전북특별자치도_전주시 from './전북특별자치도-전주시'
 
 export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
@@ -231,5 +232,6 @@ export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
   ...전남광주통합특별시_무안군,
   ...전남광주통합특별시_보성군,
   ...전남광주통합특별시_순천시,
+  ...전남광주통합특별시_신안군,
   ...전북특별자치도_전주시,
 ]
