@@ -1,8 +1,10 @@
 /** 주소 검색 카드에서 넣는 설계값과, 그 값으로 만드는 조회 요청. */
 import type {
+  LandRegister,
   NorthSunlightReviewQuery,
   OpenSpaceReviewQuery,
   ParkingRequirementQuery,
+  RegulationLimitsQuery,
 } from '@archi/types'
 import {round} from 'lodash'
 
@@ -19,6 +21,30 @@ export interface DesignValues {
   buildingHeight?: number | null
   northBoundaryDistance?: number | null
 }
+
+/** 토지대장 면적(㎡). 대장에 면적이 없거나 0이면 모르는 것으로 보고 null */
+export const registerArea = (register?: LandRegister): number | null => {
+  const area = Number(register?.lndpclAr)
+  return area > 0 ? area : null
+}
+
+/** 토지대장 면적을 그대로 두었으면 넘기지 않는다. 같은 조회를 되풀이하지 않고, 화면에 출처가 토지대장으로 나오게 하기 위함이다. */
+export const editedSiteArea = (
+  siteArea: number | null | undefined,
+  registered: number | null,
+): number | undefined =>
+  siteArea && siteArea !== registered ? siteArea : undefined
+
+// api는 면적을 소수점 넷째 자리까지 받는다.
+const siteAreaParam = ({siteArea}: DesignValues): {siteArea?: string} =>
+  siteArea ? {siteArea: String(round(siteArea, 4))} : {}
+
+/** 대지면적이 비면 api가 토지대장 면적을 쓴다. */
+export const toRegulationLimitsQuery = (
+  pnu: string | null,
+  values: DesignValues,
+): RegulationLimitsQuery | null =>
+  pnu ? {pnu, ...siteAreaParam(values)} : null
 
 /** 시설면적 = 연면적 − 주차장 면적(주차장법 시행령 별표 1 비고). 연면적이 없으면 null */
 export const facilityArea = (values: DesignValues): number | null => {
@@ -66,7 +92,7 @@ export const toOpenSpaceQuery = (
   pnu: string | null,
   values: DesignValues,
 ): OpenSpaceReviewQuery | null => {
-  const {landUseNm, grossFloorArea, groundFloors, siteArea} = values
+  const {landUseNm, grossFloorArea, groundFloors} = values
   if (!pnu || !grossFloorArea || openSpaceMissing(values).length > 0) {
     return null
   }
@@ -76,7 +102,7 @@ export const toOpenSpaceQuery = (
     // api는 소수점 넷째 자리까지 받는다.
     grossFloorArea: String(round(grossFloorArea, 4)),
     ...(groundFloors ? {groundFloors: String(groundFloors)} : {}),
-    ...(siteArea ? {siteArea: String(round(siteArea, 4))} : {}),
+    ...siteAreaParam(values),
   }
 }
 

@@ -2,9 +2,14 @@
 export interface RegulationLimitsQuery {
   /** 필지고유번호(19자리) */
   pnu: string
+  /** 대지면적(㎡). 없으면 토지대장 면적 */
+  siteArea?: string
   /** 법규 기준일(YYYY-MM-DD). 없으면 오늘(한국 시간)이다. */
   referenceDate?: string
 }
+
+/** 계산에 쓴 대지면적의 출처 */
+export type SiteAreaSource = '입력' | '토지대장'
 
 /** 건폐율, 용적률 */
 export type RegulationLimitMetric = '건폐율' | '용적률'
@@ -134,7 +139,7 @@ export interface MixedZoningPart {
   geometryAreaSqm: string
   /** 교차 면적 ÷ 필지 도형 면적 × 100 */
   ratioPercent: string
-  /** 비율 × 토지대장 면적(㎡, 0.01㎡ 반올림). 대장 면적이 없으면 null */
+  /** 비율 × 대지면적(㎡, 0.01㎡ 반올림). 대지면적을 모르면 null */
   areaSqm: string | null
   limits: MixedZoningLimit[]
 }
@@ -149,7 +154,7 @@ export interface MixedZoning {
   /** 검토 사유(추정 면적, 미분류 비율, 대장 면적 차이 등) */
   reasons: string[]
   basis: MixedZoningBasis[]
-  /** 가장 작은 부분. 면적은 대장 환산 면적(없으면 도형 면적) */
+  /** 가장 작은 부분. 면적은 대지면적으로 환산한 면적(대지면적을 모르면 도형 면적) */
   smallestPart: {zoningDistrictName: string; areaSqm: string}
   /** 넓은 순 */
   parts: MixedZoningPart[]
@@ -161,6 +166,8 @@ export interface MixedZoning {
   unassignedPercent: string
   /** 용도지역 도형끼리 겹쳐 두 번 센 면적의 필지 비율(%) */
   overlapPercent: string
+  /** 부분 면적과 상한을 계산한 대지면적(㎡). 입력한 면적, 없으면 토지대장 면적. 둘 다 없으면 null */
+  siteAreaSqm: string | null
   /** 토지대장 면적(㎡). 없으면 null */
   registerAreaSqm: string | null
   /** (필지 도형 면적 - 토지대장 면적) ÷ 토지대장 면적 × 100. 대장 면적이 없으면 null */
@@ -180,7 +187,8 @@ export interface RegulationLimits {
   address: string | null // 법정동명. 적용할 조례를 정한다. 못 가져오면 null
   referenceDate: string
   status: RegulationLimitStatus
-  siteAreaSqm: string | null // 토지대장 면적. 못 가져오면 null
+  siteAreaSqm: string | null // 계산에 쓴 대지면적. 입력한 면적, 없으면 토지대장 면적. 둘 다 없으면 null
+  siteAreaSource: SiteAreaSource | null // 대지면적을 모르면 null
   metrics: RegulationMetricLimit[]
   /** 대지 전체에 걸친 검토필요 사유 */
   siteReasons: string[]

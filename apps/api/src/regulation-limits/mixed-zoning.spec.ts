@@ -282,6 +282,37 @@ describe('toMixedZoning 적용 방식(법 제84조, 영 제94조)', () => {
     )
   })
 
+  it('입력한 대지면적이 있으면 용도지역 비율로 나누고, 도형과의 차이는 토지대장 면적으로 본다', () => {
+    const input = {
+      geometry: geometry([
+        ['준주거지역', '700'],
+        ['제2종일반주거지역', '300'],
+      ]),
+      registerAreaSqm: '1000',
+      limitOf,
+    }
+    const registered = toMixedZoning(input)!
+    const entered = toMixedZoning({...input, enteredAreaSqm: '2000'})!
+    expect(registered.method).toBe('가중평균')
+    // 가장 작은 부분이 600㎡가 되어 330㎡ 기준을 넘는다
+    expect(entered.method).toBe('각각적용')
+    expect(entered.parts.map((part) => part.areaSqm)).toEqual(['1400', '600'])
+    expect(entered).toMatchObject({
+      siteAreaSqm: '2000',
+      registerAreaSqm: '1000',
+      areaDiffPercent: '0',
+    })
+    expect(entered.reasons.join()).toContain('입력한 대지면적(2000㎡)')
+    expect(registered.reasons.join()).not.toContain('입력한 대지면적')
+
+    const smaller = toMixedZoning({...input, enteredAreaSqm: '500'})!
+    const maxAreas = (result: typeof smaller) =>
+      result.weightedAverage!.map(({maxAreaSqm}) => Number(maxAreaSqm))
+    expect(maxAreas(smaller)).toEqual(
+      maxAreas(registered).map((area) => area / 2),
+    )
+  })
+
   it('면적 차이가 5% 미만이면 차이를 사유로 적지 않는다', () => {
     const result = toMixedZoning({
       geometry: geometry([

@@ -17,6 +17,7 @@ import type {
   RegulationMetricLimit,
   RegulationRuleVerificationStatus,
   RegulationZoneLimit,
+  SiteAreaSource,
   ZoningSliver,
 } from '@archi/types'
 import {ApiProperty} from '@nestjs/swagger'
@@ -338,8 +339,7 @@ export class MixedZoningPartDto implements MixedZoningPart {
   ratioPercent: string
 
   @ApiProperty({
-    description:
-      '비율 × 토지대장 면적(㎡, 0.01㎡ 반올림). 대장 면적이 없으면 null',
+    description: '비율 × 대지면적(㎡, 0.01㎡ 반올림). 대지면적을 모르면 null',
     example: '4811.3',
     nullable: true,
     type: String,
@@ -356,7 +356,8 @@ export class MixedZoningSmallestPartDto {
   zoningDistrictName: string
 
   @ApiProperty({
-    description: '면적(㎡). 대장 환산 면적, 없으면 도형 면적',
+    description:
+      '면적(㎡). 대지면적으로 환산한 면적, 대지면적을 모르면 도형 면적',
     example: '1048.3',
   })
   areaSqm: string
@@ -428,6 +429,15 @@ export class MixedZoningDto implements MixedZoning {
   overlapPercent: string
 
   @ApiProperty({
+    description:
+      '부분 면적과 상한을 계산한 대지면적(㎡). 입력한 면적, 없으면 토지대장 면적. 둘 다 없으면 null',
+    example: '5859.6',
+    nullable: true,
+    type: String,
+  })
+  siteAreaSqm: string | null
+
+  @ApiProperty({
     description: '토지대장 면적(㎡). 없으면 null',
     example: '5859.6',
     nullable: true,
@@ -480,12 +490,22 @@ export class RegulationLimitsDto implements RegulationLimits {
   status: RegulationLimitStatus
 
   @ApiProperty({
-    description: '토지대장 면적(㎡). 못 가져오면 null',
+    description:
+      '계산에 쓴 대지면적(㎡). 입력한 면적, 없으면 토지대장 면적. 둘 다 없으면 null',
     example: '5859.6',
     nullable: true,
     type: String,
   })
   siteAreaSqm: string | null
+
+  @ApiProperty({
+    description: '대지면적의 출처. 대지면적을 모르면 null',
+    enum: ['입력', '토지대장'],
+    example: '토지대장',
+    nullable: true,
+    type: String,
+  })
+  siteAreaSource: SiteAreaSource | null
 
   @ApiProperty({description: '건폐율·용적률', type: [RegulationMetricLimitDto]})
   metrics: RegulationMetricLimitDto[]
@@ -510,7 +530,7 @@ export class RegulationLimitsDto implements RegulationLimits {
 
   @ApiProperty({
     description: '산출 엔진 버전',
-    example: 'regulation-limits/1.2.0',
+    example: 'regulation-limits/1.4.0',
   })
   engineVersion: string
 }

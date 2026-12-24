@@ -9,10 +9,13 @@ import LandSummary from '@/land/components/LandSummary'
 import LandUseActivitySelect from '@/land/components/LandUseActivitySelect'
 import {
   type DesignValues,
+  editedSiteArea,
   missingText,
   parkingMissing,
+  registerArea,
   toParkingQuery,
 } from '@/land/designValues'
+import {useLandRegisterQuery} from '@/land/land.queries'
 import {QueryState} from '@/land/components/QueryState'
 import {useDebouncedValue} from '@/lib/useDebouncedValue'
 import ParkingRequirementCard from '@/parking-requirements/components/ParkingRequirementCard'
@@ -26,7 +29,7 @@ import {
   Flex,
   Form,
 } from 'antd'
-import {useState} from 'react'
+import {useEffect, useMemo, useState} from 'react'
 
 /** 주소 검색 카드에서 Form이 관리하는 값. */
 interface LandReviewFormValues extends DesignValues {
@@ -45,14 +48,31 @@ const LandReviewPage = () => {
   const values = Form.useWatch([], form) ?? INITIAL_VALUES
   // 용도 칸은 주소를 검색한 뒤에 생기므로, 그 전에는 landUseNm이 없다.
   const landUseNm = values.landUseNm ?? ''
-  const design = {...useDebouncedValue(values), landUseNm}
+  const [address, setAddress] = useState<Address | null>(null)
+  const pnu = address?.pnu ?? null
+  const registeredArea = registerArea(useLandRegisterQuery(pnu).data)
+  const input = useMemo(() => ({pnu, values}), [pnu, values])
+  const debounced = useDebouncedValue(input)
+  // 대지를 바꾼 직후에는 이전 대지의 면적·거리가 아직 남아 있다. 그 값으로 새 대지를 조회하지 않게 뺀다.
+  const isMoved = debounced.pnu !== null && debounced.pnu !== pnu
+  const settled = isMoved
+    ? {
+        ...debounced.values,
+        siteArea: undefined,
+        northBoundaryDistance: undefined,
+      }
+    : debounced.values
+  const design = {
+    ...settled,
+    landUseNm,
+    siteArea: editedSiteArea(settled.siteArea, registeredArea),
+  }
   const [searchKeyword, setSearchkeyword] = useState('')
   const [pagination, setPagination] = useState({
     current: 1,
     pageSize: 10,
   })
   const [isAddressSearchOpen, setIsAddressSearchOpen] = useState(false)
-  const [address, setAddress] = useState<Address | null>(null)
   const {keywords, addKeyword, removeKeyword, clearKeywords} =
     useSearchHistoryStore()
   const {message} = AntdApp.useApp()
@@ -65,6 +85,13 @@ const LandReviewPage = () => {
     addInfoYn: 'N',
   })
   const {data, isFetching, isError, refetch} = jusoQuery
+
+  // 토지대장 면적을 처음 값으로 넣는다. 사용자가 먼저 넣은 값은 덮어쓰지 않고, 나중에 지워도 다시 채우지 않는다.
+  useEffect(() => {
+    if (registeredArea !== null && form.getFieldValue('siteArea') == null) {
+      form.setFieldValue('siteArea', registeredArea)
+    }
+  }, [form, pnu, registeredArea])
 
   const handleSearchKeyword = (value: string) => {
     const trimmed = value.trim()
@@ -87,9 +114,10 @@ const LandReviewPage = () => {
   const handleSelectAddress = (selected: Address) => {
     setIsAddressSearchOpen(false)
     form.setFieldValue('keyword', selected.roadAddress)
-    // 다른 대지로 바꾸면 이전 대지에서 잰 거리로 판정하지 않게 지운다.
+    // 다른 대지로 바꾸면 이전 대지의 거리와 면적으로 판정하지 않게 지운다. 면적은 새 대지의 토지대장 면적으로 다시 채운다.
     if (address && address.pnu !== selected.pnu) {
       form.setFieldValue('northBoundaryDistance', undefined)
+      form.setFieldValue('siteArea', undefined)
     }
     setAddress(selected)
   }
@@ -204,7 +232,16 @@ const LandReviewPage = () => {
                     name='siteArea'
                     label={<FieldLabel>대지면적</FieldLabel>}
                   >
-                    <NumberInput suffix='m²' step={100} />
+                    <NumberInput
+                      suffix='m²'
+                      step={100}
+                      min={0.01}
+                      placeholder={
+                        registeredArea === null
+                          ? undefined
+                          : `토지대장 ${registeredArea.toLocaleString()}`
+                      }
+                    />
                   </Form.Item>
                   <Form.Item
                     name='buildingHeight'

@@ -1,14 +1,40 @@
 import {describe, expect, it} from 'vitest'
+import type {LandRegister} from '@archi/types'
 import {
+  editedSiteArea,
   northSunlightMissing,
   openSpaceMissing,
   parkingMissing,
+  registerArea,
   toNorthSunlightQuery,
   toOpenSpaceQuery,
   toParkingQuery,
+  toRegulationLimitsQuery,
 } from './designValues'
 
 const PNU = '1138010500101980003'
+
+describe('대지면적', () => {
+  it('토지대장 면적을 숫자로 읽고, 없거나 0이면 null로 본다', () => {
+    const register = (lndpclAr: string) => ({lndpclAr}) as LandRegister
+    expect(registerArea(register('5859.6'))).toBe(5859.6)
+    expect(registerArea(register('0'))).toBeNull()
+    expect(registerArea(register(''))).toBeNull()
+    expect(registerArea()).toBeNull()
+  })
+
+  it('고친 면적만 법정 한도 조회에 넘기고, 토지대장 면적 그대로거나 비었으면 넘기지 않는다', () => {
+    const query = (siteArea?: number | null) =>
+      toRegulationLimitsQuery(PNU, {
+        landUseNm: '',
+        siteArea: editedSiteArea(siteArea, 5859.6),
+      })
+    expect(query(500.5)).toEqual({pnu: PNU, siteArea: '500.5'})
+    expect(query(5859.6)).toEqual({pnu: PNU})
+    expect(query(null)).toEqual({pnu: PNU})
+    expect(toRegulationLimitsQuery(null, {landUseNm: ''})).toBeNull()
+  })
+})
 
 describe('toParkingQuery', () => {
   it('연면적에서 주차장 면적을 뺀 시설면적으로 조회한다', () => {

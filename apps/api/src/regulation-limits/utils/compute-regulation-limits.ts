@@ -30,7 +30,7 @@ import {
   type ParcelZoningParts,
 } from './zoning-parts'
 
-export const ENGINE_VERSION = 'regulation-limits/1.3.0'
+export const ENGINE_VERSION = 'regulation-limits/1.4.0'
 
 /** 필지·용도지역 도형의 교차 면적, 또는 도형을 가져오지 못한 사유. */
 export type ZoningGeometry = ParcelZoningParts | {failureReason: string}
@@ -257,12 +257,18 @@ const geometryNotes = (geometry: ZoningGeometry | null): string[] => {
   ]
 }
 
-/** geometry가 없으면(null) 복수용도지역 면적을 따지지 않는다. */
+/**
+ * geometry가 없으면(null) 복수용도지역 면적을 따지지 않는다.
+ * enteredAreaSqm은 입력한 대지면적(㎡)이다. 있으면 토지대장 면적 대신 쓴다. 한도(%)는 대지면적과 관계없다.
+ */
 export const computeRegulationLimits = (
   site: SiteContext,
   rules: RegulationLimitRuleData[],
   geometry: ZoningGeometry | null = null,
+  enteredAreaSqm: string | null = null,
 ): RegulationLimits => {
+  const siteAreaSqm = enteredAreaSqm ?? site.siteAreaSqm
+  const registerSource = site.siteAreaSqm === null ? null : '토지대장'
   const reasons = [...site.siteReasons, ...mismatchReasons(site, geometry)]
   const statusReasons =
     site.zoningDistricts.length === 0
@@ -289,8 +295,8 @@ export const computeRegulationLimits = (
         ? zones[0]!.limitPercent
         : null
     const maxAreaSqm =
-      limitPercent !== null && site.siteAreaSqm !== null
-        ? new Decimal(site.siteAreaSqm).mul(limitPercent).div(100).toString()
+      limitPercent !== null && siteAreaSqm !== null
+        ? new Decimal(siteAreaSqm).mul(limitPercent).div(100).toString()
         : null
     return {metric, status, limitPercent, maxAreaSqm, zones}
   })
@@ -300,6 +306,7 @@ export const computeRegulationLimits = (
       ? toMixedZoning({
           geometry,
           registerAreaSqm: site.siteAreaSqm,
+          enteredAreaSqm,
           limitOf: (metric, zoningDistrictName) =>
             zoneLimit(metric, zoningDistrictName, site, rules),
         })
@@ -310,7 +317,8 @@ export const computeRegulationLimits = (
     address: site.address,
     referenceDate: site.referenceDate,
     status: worstStatus(metrics.map((metric) => metric.status)),
-    siteAreaSqm: site.siteAreaSqm,
+    siteAreaSqm,
+    siteAreaSource: enteredAreaSqm === null ? registerSource : '입력',
     metrics,
     siteReasons,
     mixedZoning,

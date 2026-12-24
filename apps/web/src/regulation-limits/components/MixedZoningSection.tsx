@@ -28,7 +28,7 @@ const valueText = (value: string | null | undefined, unit: string): string =>
 
 /** 용도지역별 부분에, 가중평균이면 대지 전체 행을 더한다. */
 const toRows = (data: MixedZoning): MixedZoningRow[] => {
-  const {parts, weightedAverage, registerAreaSqm, method} = data
+  const {parts, weightedAverage, siteAreaSqm, method} = data
   const rows = parts.map((part): MixedZoningRow => {
     const {zoningDistrictName, areaSqm, ratioPercent, limits} = part
     return {
@@ -48,7 +48,7 @@ const toRows = (data: MixedZoning): MixedZoningRow[] => {
         method === '확인필요'
           ? '대지 전체(가중평균일 때)'
           : '대지 전체(가중평균)',
-      areaSqm: registerAreaSqm,
+      areaSqm: siteAreaSqm,
       ratioPercent: null,
       limits: weightedAverage,
     },

@@ -54,6 +54,7 @@ const mixed: RegulationLimits = {
   referenceDate: '2026-12-20',
   status: 'NEEDS_REVIEW',
   siteAreaSqm: '5861.1',
+  siteAreaSource: '토지대장',
   siteReasons: ['대지가 둘 이상의 용도지역에 걸쳐 있습니다.'],
   mixedZoning: null,
   slivers: [],

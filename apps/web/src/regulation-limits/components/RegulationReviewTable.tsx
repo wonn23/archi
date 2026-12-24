@@ -132,6 +132,7 @@ const RegulationReviewTable: FunctionComponent<RegulationReviewTableProps> = ({
   const {
     address,
     siteAreaSqm,
+    siteAreaSource,
     referenceDate,
     metrics,
     siteReasons,
@@ -154,7 +155,9 @@ const RegulationReviewTable: FunctionComponent<RegulationReviewTableProps> = ({
           },
           {
             label: '대지면적',
-            children: siteAreaSqm ? `${siteAreaSqm}㎡` : '확인 못 함',
+            children: siteAreaSqm
+              ? `${roundNumber(siteAreaSqm)}㎡(${siteAreaSource})`
+              : '확인 못 함',
           },
           ...metrics.flatMap((metric) => [
             {
