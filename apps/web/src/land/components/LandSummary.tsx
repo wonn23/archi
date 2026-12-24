@@ -3,7 +3,7 @@ import type {
   RegulationLimitMetric,
   RegulationLimitsQuery,
 } from '@archi/types'
-import {Card, Descriptions, Empty, Flex, Spin, Tag} from 'antd'
+import {Card, Descriptions, Flex, Spin, Tag} from 'antd'
 import type {FunctionComponent} from 'react'
 import {formatNumber, orDash} from '@/land/landFormat'
 import {
@@ -23,7 +23,7 @@ interface LandSummaryProps {
   limitsQuery: RegulationLimitsQuery | null
 }
 
-/** 고른 대지의 주소, 대지의 규제, 기존 건물을 나란히 요약한다. 상세 조회와 같은 조회 결과를 쓴다. */
+/** 고른 대지의 주소와 규제를 요약한다. 상세 조회와 같은 조회 결과를 쓴다. */
 const LandSummary: FunctionComponent<LandSummaryProps> = ({
   address,
   landUseNm,
@@ -68,39 +68,31 @@ const LandSummary: FunctionComponent<LandSummaryProps> = ({
         </div>
         <ExcelDownloadButton address={address} landUseNm={landUseNm} />
       </Flex>
-      <div className='grid gap-4 md:grid-cols-2'>
-        <Card size='small' title='대지' loading={characteristic.isLoading}>
-          <Descriptions
-            size='small'
-            column={1}
-            items={[
-              {label: '대지면적', children: siteAreaText()},
-              {
-                label: '용도지역',
-                children: zones.join(', ') || orDash(land?.prposArea1Nm),
-              },
-              {label: '건폐율 한도', children: limitText('건폐율')},
-              {label: '용적률 한도', children: limitText('용적률')},
-              {label: '지목', children: orDash(land?.lndcgrCodeNm)},
-              {label: '도로접면', children: orDash(land?.roadSideCodeNm)},
-              {
-                label: '공시지가',
-                children: land ? formatNumber(land.pblntfPclnd, '원/㎡') : '-',
-              },
-              {
-                label: '걸린 용도지역·지구',
-                children: plans.data ? `${plans.data.length}건` : '-',
-              },
-            ]}
-          />
-        </Card>
-        <Card size='small' title='기존 건물' extra={<Tag>준비 중</Tag>}>
-          <Empty
-            image={Empty.PRESENTED_IMAGE_SIMPLE}
-            description='건축물대장을 아직 조회하지 않습니다. 기존 건물이 있는지 직접 확인해 주세요.'
-          />
-        </Card>
-      </div>
+      <Card size='small' title='대지' loading={characteristic.isLoading}>
+        <Descriptions
+          size='small'
+          column={{xs: 1, md: 2}}
+          items={[
+            {label: '대지면적', children: siteAreaText()},
+            {
+              label: '용도지역',
+              children: zones.join(', ') || orDash(land?.prposArea1Nm),
+            },
+            {label: '건폐율 한도', children: limitText('건폐율')},
+            {label: '용적률 한도', children: limitText('용적률')},
+            {label: '지목', children: orDash(land?.lndcgrCodeNm)},
+            {label: '도로접면', children: orDash(land?.roadSideCodeNm)},
+            {
+              label: '공시지가',
+              children: land ? formatNumber(land.pblntfPclnd, '원/㎡') : '-',
+            },
+            {
+              label: '걸린 용도지역·지구',
+              children: plans.data ? `${plans.data.length}건` : '-',
+            },
+          ]}
+        />
+      </Card>
     </div>
   )
 }

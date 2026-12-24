@@ -4,11 +4,8 @@ import BuildingInfoFields from '@/land/components/BuildingInfoFields'
 import LandInfoCollapse from '@/land/components/LandInfoCollapse'
 import LandSummary from '@/land/components/LandSummary'
 import {
-  coverageMissing,
   type DesignValues,
   editedSiteArea,
-  farFloorArea,
-  farMissing,
   missingText,
   parkingMissing,
   registerArea,
@@ -18,7 +15,6 @@ import {
 import {useLandRegisterQuery} from '@/land/land.queries'
 import {useDebouncedValue} from '@/lib/useDebouncedValue'
 import ParkingRequirementCard from '@/parking-requirements/components/ParkingRequirementCard'
-import DesignRatioCard from '@/regulation-limits/components/DesignRatioCard'
 import type {Address} from '@archi/types'
 import {Card, ConfigProvider, Empty, Form} from 'antd'
 import {useEffect, useMemo, useState} from 'react'
@@ -114,6 +110,10 @@ const LandReviewPage = () => {
                 layout='vertical'
                 initialValues={INITIAL_VALUES}
               >
+                <div className='mb-4 text-sm text-gray-500'>
+                  신축 기준으로 검토합니다. 기존 건물은 조회하지 않으므로 대지에
+                  건물이 있는지 직접 확인해 주세요.
+                </div>
                 <BuildingInfoFields registeredArea={registeredArea} />
               </Form>
             </ConfigProvider>
@@ -127,21 +127,6 @@ const LandReviewPage = () => {
 
         {address && (
           <>
-            <DesignRatioCard
-              query={limitsQuery}
-              areas={[
-                {
-                  metric: '건폐율',
-                  areaSqm: design.buildingArea || null,
-                  waiting: missingText(coverageMissing(design)),
-                },
-                {
-                  metric: '용적률',
-                  areaSqm: farFloorArea(design),
-                  waiting: missingText(farMissing(design)),
-                },
-              ]}
-            />
             <ParkingRequirementCard
               query={toParkingQuery(address.pnu, design)}
               waiting={missingText(parkingMissing(design))}

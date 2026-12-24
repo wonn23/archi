@@ -18,7 +18,6 @@ import HeightRegulationPanel from '@/height-regulations/components/HeightRegulat
 import {useHeightRegulationsQuery} from '@/height-regulations/heightRegulations.queries'
 import {useOpenSpaceReviewQuery} from '@/open-space/openSpaceReview.queries'
 import {
-  PARKING_CATEGORY,
   PARKING_TITLE,
   toParkingReviewItem,
 } from '@/parking-requirements/parkingReviewItem'
@@ -199,7 +198,6 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
           key: 'open-space',
           label: (
             <ReviewItemLabel
-              category='대지및배치'
               title='공개공지'
               headline={openSpace.data?.headline}
             />
@@ -227,7 +225,6 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
           key: 'parking',
           label: (
             <ReviewItemLabel
-              category={PARKING_CATEGORY}
               title={PARKING_TITLE}
               headline={parkingItem?.headline}
             />

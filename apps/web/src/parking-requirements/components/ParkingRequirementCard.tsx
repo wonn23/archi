@@ -23,60 +23,70 @@ const Summary: FunctionComponent<{data: ParkingRequirement}> = ({data}) => {
     buildingUse,
     facilityAreaSqm,
   } = data
+  // 조례와 시행령 모두 산출하지 못했으면 표에 볼 값이 없으므로 이유만 안내한다.
+  const isCalculated = evidence.some(({spaces}) => spaces !== null)
   return (
     <div className='flex flex-col gap-3'>
       <div className='flex flex-wrap items-baseline gap-2'>
-        <span className='text-3xl font-bold text-blue-600'>
-          {spacesText(minSpaces)}
-        </span>
         {minSpaces !== null && (
-          <span className='text-gray-900'>
-            필요 ({jurisdiction ? `${jurisdiction} 조례` : '시행령 참고값'})
-          </span>
+          <>
+            <span className='text-3xl font-bold text-blue-600'>
+              {spacesText(minSpaces)}
+            </span>
+            <span className='text-gray-900'>
+              필요 ({jurisdiction ? `${jurisdiction} 조례` : '시행령 참고값'})
+            </span>
+          </>
         )}
         <Tag color={status === '확정' ? 'success' : 'warning'}>{status}</Tag>
         <Typography.Text type='secondary'>
           {buildingUse} · 시설면적 {roundNumber(facilityAreaSqm)}㎡
         </Typography.Text>
       </div>
-      <Table
-        size='small'
-        pagination={false}
-        rowKey='ruleId'
-        dataSource={evidence}
-        columns={[
-          {
-            title: '기준',
-            render: (_, {authorityLevel, jurisdiction: area}, index) => (
-              <>
-                {authorityLevel === '조례' ? `${area} 조례` : '주차장법 시행령'}
-                {index === 0 && basisLevel !== null && (
-                  <Tag color='blue' className='!ml-2'>
-                    적용
-                  </Tag>
-                )}
-              </>
-            ),
-          },
-          {
-            title: '산정식',
-            render: (_, {calculation, rawSpaces}) =>
-              calculation ? calculationText(calculation, rawSpaces) : '-',
-          },
-          {
-            title: '대수',
-            align: 'right',
-            render: (_, {spaces}) => <b>{spacesText(spaces)}</b>,
-          },
-        ]}
-      />
-      <CalculationNotes />
+      {isCalculated && (
+        <>
+          <Table
+            size='small'
+            pagination={false}
+            rowKey='ruleId'
+            dataSource={evidence}
+            columns={[
+              {
+                title: '기준',
+                render: (_, {authorityLevel, jurisdiction: area}, index) => (
+                  <>
+                    {authorityLevel === '조례'
+                      ? `${area} 조례`
+                      : '주차장법 시행령'}
+                    {index === 0 && basisLevel !== null && (
+                      <Tag color='blue' className='!ml-2'>
+                        적용
+                      </Tag>
+                    )}
+                  </>
+                ),
+              },
+              {
+                title: '산정식',
+                render: (_, {calculation, rawSpaces}) =>
+                  calculation ? calculationText(calculation, rawSpaces) : '-',
+              },
+              {
+                title: '대수',
+                align: 'right',
+                render: (_, {spaces}) => <b>{spacesText(spaces)}</b>,
+              },
+            ]}
+          />
+          <CalculationNotes />
+        </>
+      )}
       {reasons.length > 0 && (
         <Alert
           type='warning'
           showIcon
           title={
-            <ul className='m-0 list-none p-0'>
+            <ul className='!m-0 list-none p-0'>
               {reasons.map((reason) => (
                 <li key={reason}>{reason}</li>
               ))}
@@ -95,7 +105,7 @@ const ParkingRequirementCard: FunctionComponent<
   const requirement = useParkingRequirementQuery(query)
   const {data, error, isFetching} = requirement
   return (
-    <Card title='주차대수 산정' size='small'>
+    <Card title='주차대수 산정'>
       {waiting && (
         <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={waiting} />
       )}

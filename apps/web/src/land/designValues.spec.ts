@@ -1,10 +1,7 @@
 import {describe, expect, it} from 'vitest'
 import type {LandRegister} from '@archi/types'
 import {
-  coverageMissing,
   editedSiteArea,
-  farFloorArea,
-  farMissing,
   northSunlightMissing,
   openSpaceMissing,
   parkingMissing,
@@ -36,41 +33,6 @@ describe('대지면적', () => {
     expect(query(5859.6)).toEqual({pnu: PNU})
     expect(query(null)).toEqual({pnu: PNU})
     expect(toRegulationLimitsQuery(null, {landUseNm: ''})).toBeNull()
-  })
-})
-
-describe('건폐율·용적률 면적', () => {
-  it('연면적에서 지하층과 용적률 산정 제외 지상 면적을 뺀다', () => {
-    expect(
-      farFloorArea({
-        landUseNm: '',
-        grossFloorArea: 1000.3,
-        basementFloors: 1,
-        basementFloorArea: 200.1,
-        farExcludedGroundArea: 100,
-      }),
-    ).toBe(700.2)
-    expect(farFloorArea({landUseNm: '', grossFloorArea: 1000})).toBe(1000)
-  })
-
-  it('지하 층수가 있는데 지하층 면적이 없으면 용적률을 계산하지 않는다', () => {
-    const values = {landUseNm: '', grossFloorArea: 1000, basementFloors: 1}
-    expect(farMissing(values)).toEqual(['연면적 중 지하층 면적'])
-    expect(farFloorArea(values)).toBeNull()
-  })
-
-  it('빠진 입력과 연면적보다 큰 제외 면적을 알려 준다', () => {
-    expect(coverageMissing({landUseNm: ''})).toEqual(['건축면적'])
-    expect(farMissing({landUseNm: ''})).toEqual(['연면적'])
-    const over = {
-      landUseNm: '',
-      grossFloorArea: 100,
-      farExcludedGroundArea: 100,
-    }
-    expect(farMissing(over)).toEqual([
-      '연면적보다 작은 지하층·용적률 산정 제외 면적',
-    ])
-    expect(farFloorArea(over)).toBeNull()
   })
 })
 
