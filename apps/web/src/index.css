@@ -42,6 +42,11 @@
     color: var(--ant-color-link-active);
   }
 
+  .brand,
+  .nav-link {
+    text-decoration: none;
+  }
+
   .nav-link[aria-current='page'],
   .nav-link:hover,
   .article-toggle:hover {

@@ -3,7 +3,6 @@
 - 기능 단위 폴더(`src/<기능>/`)에 컴포넌트·Provider·변환 로직을 함께 둔다.
 - api는 항상 상대 경로 `/api/...`로 호출한다. 개발 중에는 Vite가, 배포(Vercel)에서는 `vercel.json`의 rewrites가 api 서버로 넘긴다.
 - 한 화면에서만 쓰는 모달은 `open`·`onSelect`·`onCancel` props로 제어하는 컴포넌트로 둔다. 여러 화면에서 여는 모달만 Context + Promise 패턴(여는 함수가 선택 결과, 취소 시 `null`을 Promise로 반환)으로 연다.
-- 컴포넌트는 antd, 레이아웃·간격은 tailwindcss로 한다.
 - deprecated된 API를 쓰지 않는다. antd 속성은 기억에 의존하지 말고 `node_modules/antd/es/<컴포넌트>/*.d.ts`의 `@deprecated`를 확인해 안내된 대체 속성을 쓴다(예: Alert는 `message`가 아니라 `title`). 작업을 마치기 전에 `pnpm --filter @archi/web lint`를 실행해 고친 파일에 `no-deprecated` 경고가 없게 한다.
 - `!important`, Tailwind의 `!` 표시(`!m-0`, `m-0!`), 인라인 `style`로 antd 스타일을 덮지 않는다. antd 스타일은 `src/index.css`의 `@layer`에서 utilities보다 앞이라 `className`의 Tailwind 클래스가 그대로 이긴다. 새 전역 CSS도 레이어 안에 넣는다(레이어 밖 CSS는 Tailwind보다 우선한다).
 - `@ant-design/cssinjs`는 antd가 요구하는 버전과 같게 둔다. 다르면 `main.tsx`의 `StyleProvider`가 오류 없이 무시되어 antd가 레이어 밖으로 나간다. antd를 올린 뒤에는 `pnpm-lock.yaml`에 cssinjs가 한 버전만 있는지 확인한다.
@@ -28,13 +27,28 @@
    삭제: `useDeletePostMutation`, `useRemoveTodoMutation`
    특수 액션: `useLoginMutation`, `useLikePostMutation`
 
-## Ant Design
+## Ant Design과 getdesign
 
-- UI 디자인 및 구현 전 https://ant.design/llms-full.txt를 읽고 Ant Design 컴포넌트를 이해한다. Ant Design으로 코드를 작성할 때 이 지식을 활용한다.
-- 프로젝트에 설피된 antd 버전을 기준으로 구현한다.
-- Deprecated API와 속성은 사용하지 않는다.
-- 컴포넌트는 antd, 레이아웃과 간격은 Tailwind CSS를 사용한다.
-- 색상, 모서리, 그림자 등은 Ant Design 디자인 토큰을 우선 사용한다.
+### 디자인 기준
+
+- UI 작업 전 `DESIGN.md`와 `src/lib/theme.ts`를 확인한다. 시각적 방향은 `DESIGN.md`를 참고하고, 실제 적용값이 다르면 `src/lib/theme.ts`를 우선한다.
+- 현재 Cal.com 참고 자료에서 색상·서체의 위계·모서리 등을 선별해 적용한다. 마케팅 페이지의 큰 제목·여백·브랜드 전용 글꼴을 법규 검토 화면에 그대로 옮기지 않는다.
+- 판정 결과의 성공·경고·오류·안내 색상은 antd의 의미별 토큰을 유지하고 상태를 텍스트로도 표시한다. 법령 별표의 고정폭 글꼴과 줄 맞춤을 보존한다.
+
+### MCP 활용
+
+- 기존 화면을 수정할 때는 로컬 디자인 기준을 사용한다. 새 디자인 탐색이나 비교가 필요할 때만 getdesign MCP의 `search_designs`로 후보를 찾고 `get_design`으로 상세 규칙을 확인한다. 사용자가 지정한 디자인이 있으면 바로 조회한다.
+- 외부 디자인을 조회해도 기존 `DESIGN.md`와 전역 테마를 자동으로 교체하지 않는다. 디자인 변경 요청이 있으면 적용할 규칙을 antd 토큰에 대응시킨다.
+- antd MCP에서 필요한 항목만 조회한다. 컴포넌트 속성은 `antd_info`, 문서·예제는 `antd_doc`·`antd_demo`, 내부 구조는 `antd_semantic`, 버전별 변경은 `antd_changelog`로 확인한다.
+- 테마 작업에는 `antd_token`과 `antd_design_md`를 참고한다. MCP를 사용할 수 없으면 로컬 디자인 파일과 설치된 타입 정의, 아래 공식 문서를 사용한다. API 지원 여부는 프로젝트에 설치된 antd 버전을 기준으로 판단한다.
+
+### 구현과 검증
+
+- UI 컴포넌트와 상호작용은 antd로 구현한다. Tailwind CSS는 배치·크기·간격·반응형 레이아웃에만 사용한다.
+- 공통 디자인 값은 `src/lib/theme.ts`의 `token`, 컴포넌트별 값은 `components`에 정의한다. 화면별로 색상·모서리·그림자·글꼴 값을 하드코딩하지 않는다.
+- 추가 스타일은 antd의 Semantic DOM `classNames`와 `src/index.css`의 `@layer archi`에서 `var(--ant-...)`를 사용한다. React에서 토큰 값이 필요하면 `theme.useToken()`을 사용한다. 내부 `.ant-*` 선택자에 의존하지 않는다.
+- UI 변경 후 모바일(320px·390px)과 데스크톱(1280px)에서 변경 화면을 확인한다. 넓은 표는 표 안에서만 가로 스크롤되게 하고, 키보드 포커스·입력 라벨 연결·일반 텍스트 명암비(4.5:1 이상)를 확인한다.
+- 웹 린트와 함께 `pnpm --filter @archi/web check-types`, `pnpm --filter @archi/web test`를 실행한다. 검증하지 못한 항목은 결과에 명시한다.
 
 ### Ant Design 공식 문서
 
