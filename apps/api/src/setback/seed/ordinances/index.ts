@@ -68,6 +68,7 @@ import 경상남도_함안군 from './경상남도-함안군'
 import 경상남도_함양군 from './경상남도-함양군'
 import 경상남도_합천군 from './경상남도-합천군'
 import 경상북도_경산시 from './경상북도-경산시'
+import 경상북도_경주시 from './경상북도-경주시'
 import 경상북도_김천시 from './경상북도-김천시'
 import 부산광역시 from './부산광역시'
 import 서울특별시 from './서울특별시'
@@ -143,6 +144,7 @@ export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
   ...경상남도_함양군,
   ...경상남도_합천군,
   ...경상북도_경산시,
+  ...경상북도_경주시,
   ...경상북도_김천시,
   ...부산광역시,
   ...서울특별시,
