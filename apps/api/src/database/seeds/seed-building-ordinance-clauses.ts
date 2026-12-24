@@ -4,37 +4,16 @@
  * 조례가 개정되어 새 버전을 넣으면 옛 버전의 종료일을 새 시행일 전날로 적는다.
  * 실행: pnpm --filter @archi/api seed:building-ordinance-clauses (여러 번 실행해도 결과가 같다)
  */
-import {resolve} from 'node:path'
-import {Logger, Module} from '@nestjs/common'
-import {ConfigModule} from '@nestjs/config'
-import {NestFactory} from '@nestjs/core'
+import {type INestApplicationContext, Logger} from '@nestjs/common'
 import {getRepositoryToken, TypeOrmModule} from '@nestjs/typeorm'
 import type {Repository} from 'typeorm'
+import {runCommand} from '@/common/run-command'
 import {DatabaseModule} from '@/database/database.module'
 import {BuildingOrdinanceClause} from '@/regulation-limits/entities/building-ordinance-clause.entity'
-import {BUILDING_ORDINANCE_CLAUSE_SEEDS} from './building-ordinances/clauses'
-import {planClauseSeed} from './plan-clause-seed'
+import {BUILDING_ORDINANCE_CLAUSE_SEEDS} from '@/regulation-limits/seed/building-ordinances/clauses'
+import {planClauseSeed} from '@/regulation-limits/seed/plan-clause-seed'
 
-@Module({
-  imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: resolve(
-        __dirname,
-        '..',
-        '..',
-        '..',
-        `.env.${process.env.NODE_ENV || 'development'}`,
-      ),
-    }),
-    DatabaseModule,
-    TypeOrmModule.forFeature([BuildingOrdinanceClause]),
-  ],
-})
-class SeedModule {}
-
-const seed = async () => {
-  const app = await NestFactory.createApplicationContext(SeedModule)
+const seed = async (app: INestApplicationContext) => {
   const repository = app.get<Repository<BuildingOrdinanceClause>>(
     getRepositoryToken(BuildingOrdinanceClause),
   )
@@ -52,7 +31,9 @@ const seed = async () => {
   new Logger('Seed').log(
     `건축조례 조문 시드 ${BUILDING_ORDINANCE_CLAUSE_SEEDS.length}건: 새로 넣음 ${inserts.length}, 초안 고침 ${updates.length}, 옛 버전 닫음 ${closes.length}(전체 ${await repository.count()}건)`,
   )
-  await app.close()
 }
 
-void seed()
+void runCommand(
+  [DatabaseModule, TypeOrmModule.forFeature([BuildingOrdinanceClause])],
+  seed,
+)

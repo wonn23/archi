@@ -3,36 +3,15 @@
  * DB에서 바꾼 검증 상태(승인 등)를 시드가 되돌리지 않게 하기 위함이다. 시행 종료일이 비어 있으면 시드의 종료일만 채운다.
  * 실행: pnpm --filter @archi/api seed:open-space
  */
-import {resolve} from 'node:path'
-import {Logger, Module} from '@nestjs/common'
-import {ConfigModule} from '@nestjs/config'
-import {NestFactory} from '@nestjs/core'
+import {type INestApplicationContext, Logger} from '@nestjs/common'
 import {getRepositoryToken, TypeOrmModule} from '@nestjs/typeorm'
 import {IsNull, type Repository} from 'typeorm'
+import {runCommand} from '@/common/run-command'
 import {DatabaseModule} from '@/database/database.module'
 import {OpenSpaceRule} from '@/open-space/entities/open-space-rule.entity'
-import {OPEN_SPACE_RULE_SEEDS} from './open-space-rules'
+import {OPEN_SPACE_RULE_SEEDS} from '@/open-space/seed/open-space-rules'
 
-@Module({
-  imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: resolve(
-        __dirname,
-        '..',
-        '..',
-        '..',
-        `.env.${process.env.NODE_ENV || 'development'}`,
-      ),
-    }),
-    DatabaseModule,
-    TypeOrmModule.forFeature([OpenSpaceRule]),
-  ],
-})
-class SeedModule {}
-
-const seed = async () => {
-  const app = await NestFactory.createApplicationContext(SeedModule)
+const seed = async (app: INestApplicationContext) => {
   const repository = app.get<Repository<OpenSpaceRule>>(
     getRepositoryToken(OpenSpaceRule),
   )
@@ -60,7 +39,9 @@ const seed = async () => {
   new Logger('Seed').log(
     `공개공지 규칙 시드 ${OPEN_SPACE_RULE_SEEDS.length}건 중 ${after - before}건을 새로 넣었습니다(전체 ${after}건)`,
   )
-  await app.close()
 }
 
-void seed()
+void runCommand(
+  [DatabaseModule, TypeOrmModule.forFeature([OpenSpaceRule])],
+  seed,
+)

@@ -4,41 +4,20 @@
  * 수치·조건이 시드와 같은 원문대조 규칙은 근거 표기(조문 위치, 원문 발췌)와 단서 안내를 시드에 맞춘다. 표기를 고쳤으면 link:regulation-limits를 다시 실행한다.
  * 실행: pnpm --filter @archi/api seed:regulation-limits
  */
-import {resolve} from 'node:path'
-import {Logger, Module} from '@nestjs/common'
-import {ConfigModule} from '@nestjs/config'
-import {NestFactory} from '@nestjs/core'
+import {type INestApplicationContext, Logger} from '@nestjs/common'
 import {getRepositoryToken, TypeOrmModule} from '@nestjs/typeorm'
 import {chunk} from 'lodash'
 import {IsNull, type Repository} from 'typeorm'
+import {runCommand} from '@/common/run-command'
 import {DatabaseModule} from '@/database/database.module'
 import {RegulationLimitRule} from '@/regulation-limits/entities/regulation-limit-rule.entity'
-import {REGULATION_LIMIT_RULE_SEEDS} from './regulation-limit-rules'
-import {findSourceNotationChanges} from './source-notation'
-
-@Module({
-  imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: resolve(
-        __dirname,
-        '..',
-        '..',
-        '..',
-        `.env.${process.env.NODE_ENV || 'development'}`,
-      ),
-    }),
-    DatabaseModule,
-    TypeOrmModule.forFeature([RegulationLimitRule]),
-  ],
-})
-class SeedModule {}
+import {REGULATION_LIMIT_RULE_SEEDS} from '@/regulation-limits/seed/regulation-limit-rules'
+import {findSourceNotationChanges} from '@/regulation-limits/seed/source-notation'
 
 // PostgreSQL은 쿼리 하나에 파라미터를 65,535개까지만 받으므로 나눠 넣는다.
 const INSERT_CHUNK_SIZE = 1000
 
-const seed = async () => {
-  const app = await NestFactory.createApplicationContext(SeedModule)
+const seed = async (app: INestApplicationContext) => {
   const repository = app.get<Repository<RegulationLimitRule>>(
     getRepositoryToken(RegulationLimitRule),
   )
@@ -101,7 +80,9 @@ const seed = async () => {
   logger.log(
     `규칙 시드 ${REGULATION_LIMIT_RULE_SEEDS.length}건 중 ${after - before}건을 새로 넣었습니다(전체 ${after}건)`,
   )
-  await app.close()
 }
 
-void seed()
+void runCommand(
+  [DatabaseModule, TypeOrmModule.forFeature([RegulationLimitRule])],
+  seed,
+)

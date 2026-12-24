@@ -3,40 +3,19 @@
  * DB에서 바꾼 검증 상태(승인 등)를 시드가 되돌리지 않게 하기 위함이다. 시행 종료일이 비어 있으면 시드의 종료일만 채운다.
  * 실행: pnpm --filter @archi/api seed:parking-requirements
  */
-import {resolve} from 'node:path'
-import {Logger, Module} from '@nestjs/common'
-import {ConfigModule} from '@nestjs/config'
-import {NestFactory} from '@nestjs/core'
+import {type INestApplicationContext, Logger} from '@nestjs/common'
 import {getRepositoryToken, TypeOrmModule} from '@nestjs/typeorm'
 import {chunk} from 'lodash'
 import {IsNull, type Repository} from 'typeorm'
+import {runCommand} from '@/common/run-command'
 import {DatabaseModule} from '@/database/database.module'
 import {ParkingRequirementRule} from '@/parking-requirements/entities/parking-requirement-rule.entity'
-import {PARKING_REQUIREMENT_RULE_SEEDS} from './parking-requirement-rules'
-
-@Module({
-  imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: resolve(
-        __dirname,
-        '..',
-        '..',
-        '..',
-        `.env.${process.env.NODE_ENV || 'development'}`,
-      ),
-    }),
-    DatabaseModule,
-    TypeOrmModule.forFeature([ParkingRequirementRule]),
-  ],
-})
-class SeedModule {}
+import {PARKING_REQUIREMENT_RULE_SEEDS} from '@/parking-requirements/seed/parking-requirement-rules'
 
 // PostgreSQL은 쿼리 하나에 파라미터를 65,535개까지만 받으므로 나눠 넣는다.
 const INSERT_CHUNK_SIZE = 1000
 
-const seed = async () => {
-  const app = await NestFactory.createApplicationContext(SeedModule)
+const seed = async (app: INestApplicationContext) => {
   const repository = app.get<Repository<ParkingRequirementRule>>(
     getRepositoryToken(ParkingRequirementRule),
   )
@@ -70,7 +49,9 @@ const seed = async () => {
   new Logger('Seed').log(
     `부설주차장 규칙 시드 ${PARKING_REQUIREMENT_RULE_SEEDS.length}건 중 ${after - before}건을 새로 넣었습니다(전체 ${after}건)`,
   )
-  await app.close()
 }
 
-void seed()
+void runCommand(
+  [DatabaseModule, TypeOrmModule.forFeature([ParkingRequirementRule])],
+  seed,
+)
