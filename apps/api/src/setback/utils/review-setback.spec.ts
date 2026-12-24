@@ -445,3 +445,30 @@ describe('확인필요', () => {
     expect(item.districtPlan?.message).toContain('건축한계선·벽면선')
   })
 })
+
+describe('전국 조례', () => {
+  it('면적에 따라 거리 열이 나뉜 표는 열마다 다른 면적 기준을 쓴다', () => {
+    const headline = (area: string) =>
+      review('경상북도 안동시 당북동', '판매시설', area, {groundFloors: 3})
+        .headline
+    expect(headline('1500')).toBe('건축선 3m 이상 · 인접 대지 1.5m 이상')
+    expect(headline('2500')).toBe('건축선 3m 이상 · 인접 대지 3m 이상')
+    expect(headline('3500')).toBe('건축선 5m 이상 · 인접 대지 3m 이상')
+  })
+
+  it("'200㎡ 초과 330㎡ 이하'는 경계의 면적을 원문대로 나눈다", () => {
+    const summary = (area: string) =>
+      review('충청남도 홍성군 홍성읍', '도축장', area).legalBasis[0]!.summary
+    expect(summary('200')[0]).toContain('200㎡ 이하인')
+    expect(summary('330')[0]).toContain('200㎡ 초과 330㎡ 이하인')
+    expect(summary('331')[0]).toContain('330㎡ 초과인')
+  })
+
+  it('같은 이름의 군은 도까지 보고 조례를 고른다', () => {
+    const law = (address: string) =>
+      review(address, '아파트', '3000').legalBasis[0]!.sourceUrl
+    expect(law('강원특별자치도 고성군 간성읍')).not.toBe(
+      law('경상남도 고성군 고성읍'),
+    )
+  })
+})
