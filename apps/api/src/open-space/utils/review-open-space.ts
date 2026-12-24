@@ -5,7 +5,7 @@ import type {
   ReviewJudgment,
 } from '@archi/types'
 import Decimal from 'decimal.js'
-import {partition} from 'lodash'
+import {partition, uniqBy} from 'lodash'
 import {classifyUse, type UsePath} from '@/common/utils/building-uses'
 import {
   describeInstallation,
@@ -21,7 +21,7 @@ import {
   type UseMatch,
 } from './match-use'
 import {minimumArea, ratioPercent, type MinimumArea} from './minimum-area'
-import type {OpenSpaceRuleData} from './rules'
+import type {OpenSpaceRuleData, OpenSpaceTarget} from './rules'
 import {selectRules, type SelectedRules} from './select-rules'
 import {isTargetZone} from './target-zones'
 
@@ -168,6 +168,98 @@ const computeArea = (
   return {minimum: minimumArea(siteArea.sqm, percent), reason: null}
 }
 
+/** 대상이 되는 경우 하나와 그 면적 */
+interface AreaCase extends AreaResult {
+  /** 경우가 하나뿐이면 null */
+  label: string | null
+}
+
+const isLargeEnough = (
+  targets: OpenSpaceTarget[],
+  {grossFloorArea}: OpenSpaceInput,
+): boolean => new Decimal(grossFloorArea).gte(smallestFloorArea(targets))
+
+/**
+ * 입력한 연면적에서 결과를 가르는 경우만 남긴다.
+ * 조건을 가리지 못한 대상은, 그 조건이 맞을 때 대상이 되거나 비율이 달라지면 일부대상으로 본다.
+ */
+const narrowMatch = (
+  match: UseMatch,
+  ordinance: OpenSpaceRuleData | null,
+  input: OpenSpaceInput,
+): UseMatch => {
+  if (match.kind === '대상아님') return match
+  const options = match.options.filter(({targets}) =>
+    isLargeEnough(targets, input),
+  )
+  if (match.kind === '대상' && isLargeEnough(match.targets, input)) {
+    const percentOf = (uses: UsePath) =>
+      ordinance?.ratio
+        ? ratioPercent(ordinance.ratio, uses, input.grossFloorArea)
+        : null
+    const base = percentOf(match.uses)
+    const differing = options.filter(({uses}) => percentOf(uses) !== base)
+    return differing.length > 0
+      ? {
+          kind: '일부대상',
+          targets: match.targets,
+          options: differing,
+          otherwise: match.uses,
+        }
+      : match
+  }
+  if (options.length === 0) return match
+  return {
+    kind: '일부대상',
+    targets: options.flatMap(({targets}) => targets),
+    options,
+    otherwise: null,
+  }
+}
+
+const otherLabel = ({buildingUse}: OpenSpaceInput) => `그 밖의 ${buildingUse}`
+
+/** 대상이 되는 경우마다 최소 면적을 낸다. */
+const areaCases = (
+  match: UseMatch | null,
+  ordinance: OpenSpaceRuleData | null,
+  input: OpenSpaceInput,
+): AreaCase[] => {
+  if (match === null || match.kind === '대상아님') return []
+  if (match.kind === '대상') {
+    return [{label: null, ...computeArea(ordinance, match.uses, input)}]
+  }
+  const {options, otherwise} = match
+  return [
+    ...options.map(({label, uses}) => ({
+      label,
+      ...computeArea(ordinance, uses, input),
+    })),
+    ...(otherwise
+      ? [
+          {
+            label: otherLabel(input),
+            ...computeArea(ordinance, otherwise, input),
+          },
+        ]
+      : []),
+  ]
+}
+
+/** 모든 경우의 면적이 같으면 그 면적. 다르거나 내지 못한 경우가 있으면 null */
+const commonMinimum = (cases: AreaCase[]): MinimumArea | null => {
+  const [first, ...others] = uniqBy(cases, ({minimum}) => minimum?.percent)
+  return others.length === 0 ? (first?.minimum ?? null) : null
+}
+
+/** 경우마다 면적이 다를 때 하나만 고르지 않고 모두 적는다. 낸 면적이 없으면 null */
+const describeCases = (cases: AreaCase[]): string | null => {
+  const texts = cases.flatMap(({label, minimum}) =>
+    minimum ? [`${label} ${minimum.areaText} 이상`] : [],
+  )
+  return texts.length > 0 ? texts.join(', ') : null
+}
+
 /** 대상인 경우의 결과 문장 */
 const targetCase = (
   minimum: MinimumArea | null,
@@ -184,41 +276,46 @@ const targetCase = (
 
 const useJudgment = (
   match: UseMatch,
-  ordinance: OpenSpaceRuleData | null,
+  cases: AreaCase[],
   input: OpenSpaceInput,
 ): ReviewJudgment[] => {
   if (match.kind !== '일부대상') return []
-  const {buildingUse, grossFloorArea} = input
-  const options = match.options.filter(({targets}) =>
-    new Decimal(grossFloorArea).gte(smallestFloorArea(targets)),
-  )
+  const {buildingUse} = input
+  const {options, otherwise} = match
   const names = options.map(({label}) => label).join(', ')
   const isUseOnly = options.every(({kind}) => kind === '세부용도')
   const needsFloors = options.some(({targets}) =>
     targets.some(({condition}) => typeof condition?.minFloors === 'number'),
   )
+  const subject = `${isUseOnly ? '용도' : '건축물'}(${names})`
   return [
     {
-      question: `조례의 대상 ${isUseOnly ? '용도' : '건축물'}(${names})인지`,
+      question: otherwise
+        ? `조례가 면적 비율을 다르게 정한 ${subject}인지`
+        : `조례의 대상 ${subject}인지`,
       cases: [
-        ...options.map(({label, uses}) => ({
-          label,
-          ...targetCase(computeArea(ordinance, uses, input).minimum),
+        ...cases.map(({label, minimum}) => ({
+          label: label ?? buildingUse,
+          ...targetCase(minimum),
         })),
-        {
-          label: `그 밖의 ${buildingUse}`,
-          applicability: '해당없음',
-          result: `설치 대상 ${isUseOnly ? '용도가' : '건축물이'} 아닙니다.`,
-        },
+        ...(otherwise
+          ? []
+          : [
+              {
+                label: otherLabel(input),
+                applicability: '해당없음' as const,
+                result: `설치 대상 ${isUseOnly ? '용도가' : '건축물이'} 아닙니다.`,
+              },
+            ]),
       ],
-      reference: `조례는 ${buildingUse} 가운데 ${names}만 대상으로 정합니다.${needsFloors ? ' 지상 층수를 입력하면 층수 조건을 가립니다.' : ''}`,
+      reference: `${otherwise ? `조례는 ${names}의 면적 비율을 다르게 정합니다.` : `조례는 이 규모의 ${buildingUse} 가운데 ${names}만 대상으로 정합니다.`}${needsFloors ? ' 지상 층수를 입력하면 층수 조건을 가립니다.' : ''}`,
     },
   ]
 }
 
 const zoneJudgment = (
   zones: OpenSpaceZone[],
-  minimum: MinimumArea | null,
+  cases: AreaCase[],
 ): ReviewJudgment => ({
   question: '어느 용도지역 기준으로 볼지',
   cases: zones.map(({name, areaSqm}) => {
@@ -230,11 +327,14 @@ const zoneJudgment = (
         result: '대상 지역이 아닙니다.',
       }
     }
+    const minimum = commonMinimum(cases)
+    const varied = minimum ? null : describeCases(cases)
     const {applicability, result} = targetCase(minimum)
     return {
       label,
-      applicability,
-      result: `대상 지역입니다. ${minimum ? `대지면적 전체로 계산하면 ${result}` : result}`,
+      applicability:
+        varied && cases.every((item) => item.minimum) ? '해당' : applicability,
+      result: `대상 지역입니다. ${minimum || varied ? `대지면적 전체로 계산하면 ${varied ?? result}` : result}`,
     }
   }),
   reference: ZONE_REFERENCE,
@@ -269,9 +369,13 @@ const standards = ({ordinance, decree}: SelectedRules): string[] => {
 const conclude = (
   applicability: ReviewApplicability,
   checks: Check[],
-  minimum: MinimumArea | null,
+  cases: AreaCase[],
   selected: SelectedRules,
+  /** 설치 대상인 것은 정해졌고 면적만 갈리는지 */
+  isAreaOnly: boolean,
 ): string[] => {
+  const minimum = commonMinimum(cases)
+  const varied = describeCases(cases)
   switch (applicability) {
     case '해당없음':
       return checks
@@ -284,13 +388,16 @@ const conclude = (
       ]
     case '직접판단':
       return [
-        '설치 의무가 있는지는 아래 직접 판단할 것에 따라 달라집니다.',
+        isAreaOnly
+          ? '설치 대상입니다. 최소 면적은 아래 직접 판단할 것에 따라 달라집니다.'
+          : '설치 의무가 있는지는 아래 직접 판단할 것에 따라 달라집니다.',
         ...standards(selected),
       ]
     case '확인필요':
-      return checks.every(({verdict}) => verdict === '충족')
+      return isAreaOnly || checks.every(({verdict}) => verdict === '충족')
         ? [
             '용도·규모·지역은 설치 대상입니다. 최소 면적은 확인하지 못했습니다.',
+            ...(varied ? [`면적을 확인한 경우: ${varied}.`] : []),
             ...standards(selected),
           ]
         : minimum
@@ -298,7 +405,12 @@ const conclude = (
               `설치 대상으로 확인되면 ${minimum.areaText} 이상입니다(${minimum.calculation}).`,
               ...standards(selected),
             ]
-          : []
+          : varied
+            ? [
+                `설치 대상으로 확인되면 경우에 따라 다릅니다: ${varied}.`,
+                ...standards(selected),
+              ]
+            : []
   }
 }
 
@@ -339,10 +451,14 @@ export const reviewOpenSpace = (
   const path = classifyUse(buildingUse, grossFloorArea)
   const match =
     path &&
-    matchUse(
-      path,
-      [ordinance, decree].filter((rule) => rule !== null),
-      groundFloors,
+    narrowMatch(
+      matchUse(
+        path,
+        [ordinance, decree].filter((rule) => rule !== null),
+        groundFloors,
+      ),
+      ordinance,
+      input,
     )
   const checks = {
     use: checkUse(match, selected, input),
@@ -351,18 +467,14 @@ export const reviewOpenSpace = (
   }
   const list = Object.values(checks)
   const excluded = list.some(({verdict}) => verdict === '불충족')
-  // 일부만 대상이면 대상인 경우의 비율로 계산한다.
-  const uses =
-    match?.kind === '일부대상'
-      ? match.options[0]!.uses
-      : match?.kind === '대상'
-        ? match.uses
-        : []
   const isCandidate = match !== null && match.kind !== '대상아님'
-  const {minimum, reason: areaReason} =
-    isCandidate && !excluded
-      ? computeArea(ordinance, uses, input)
-      : {minimum: null, reason: null}
+  const cases = excluded ? [] : areaCases(match, ordinance, input)
+  const minimum = commonMinimum(cases)
+  const areaReason = cases.find(({reason}) => reason !== null)?.reason ?? null
+  const isAreaOnly =
+    match?.kind === '일부대상' &&
+    match.otherwise !== null &&
+    checks.zones.verdict === '충족'
   const applicability = overall(
     list.map(({verdict}) => verdict),
     missingOrdinance !== null || areaReason !== null,
@@ -374,7 +486,7 @@ export const reviewOpenSpace = (
     title: '공개공지',
     applicability,
     headline: isConfirmed ? `${minimum!.areaText} 이상` : null,
-    conclusions: conclude(applicability, list, minimum, selected),
+    conclusions: conclude(applicability, list, cases, selected, isAreaOnly),
     calculation: isConfirmed ? minimum!.calculation : null,
     legalBasis: [ordinance, decree, act]
       .filter((rule) => rule !== null)
@@ -391,9 +503,9 @@ export const reviewOpenSpace = (
       excluded || !match
         ? []
         : [
-            ...useJudgment(match, ordinance, input),
+            ...useJudgment(match, cases, input),
             ...(checks.zones.verdict === '갈림' && isCandidate
-              ? [zoneJudgment(zones, minimum)]
+              ? [zoneJudgment(zones, cases)]
               : []),
           ],
     reasons: [

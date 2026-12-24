@@ -3,9 +3,9 @@ import type {Repository} from 'typeorm'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {LawConnectionError} from '@/common/errors/law.error'
 import {VworldConnectionError} from '@/common/errors/vworld.error'
-import type {LawService} from '@/law/law.service'
-import type {OrdinanceService} from '@/ordinance/ordinance.service'
-import type {OrdinanceVersion} from '@/ordinance/utils/ordinance'
+import type {LawService} from '@/legal/law-open-api/law.service'
+import type {OrdinanceService} from '@/legal/law-open-api/ordinance.service'
+import type {OrdinanceVersion} from '@/legal/law-open-api/utils/ordinance'
 import type {BuildingOrdinanceClause} from '@/regulation-limits/entities/building-ordinance-clause.entity'
 import type {VworldService} from '@/vworld/vworld.service'
 import type {HeightRegulationSnapshot} from './entities/height-regulation-snapshot.entity'
@@ -154,7 +154,7 @@ describe('HeightRegulationsService', () => {
       effectiveDate: string,
       overrides: Partial<OrdinanceVersion> = {},
     ): Partial<OrdinanceVersion> => ({
-      ordinanceSerialNo,
+      serialNo: ordinanceSerialNo,
       effectiveDate,
       promulgationDate: effectiveDate,
       promulgationNo: ordinanceSerialNo,

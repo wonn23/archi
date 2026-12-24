@@ -13,7 +13,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm'
-import {LegalProvision} from '@/legal-provision/entities/legal-provision.entity'
+import {LegalProvision} from '@/legal/document/entities/legal-provision.entity'
 import type {RuleConditionFlag} from '../utils/rules'
 
 @Entity({

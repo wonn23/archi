@@ -1,6 +1,6 @@
 /** 입력한 용도와 층수가 설치 대상인지 가린다. */
 import Decimal from 'decimal.js'
-import {partition, uniq} from 'lodash'
+import {uniq} from 'lodash'
 import {narrowerUses, type UsePath} from '@/common/utils/building-uses'
 import type {OpenSpaceRuleData, OpenSpaceTarget} from './rules'
 
@@ -14,10 +14,21 @@ export interface UseOption {
 }
 
 export type UseMatch =
-  /** 대상 용도에 속한다 */
-  | {kind: '대상'; targets: OpenSpaceTarget[]; uses: UsePath}
+  /** 대상 용도에 속한다. options는 입력으로 가리지 못했지만 맞으면 규모나 비율이 달라질 수 있는 조건이다 */
+  | {
+      kind: '대상'
+      targets: OpenSpaceTarget[]
+      uses: UsePath
+      options: UseOption[]
+    }
   /** 일부 세부 용도이거나 조건에 맞을 때만 대상이다(예: 의료시설 가운데 종합병원, 16층 이상) */
-  | {kind: '일부대상'; targets: OpenSpaceTarget[]; options: UseOption[]}
+  | {
+      kind: '일부대상'
+      targets: OpenSpaceTarget[]
+      options: UseOption[]
+      /** 어느 경우도 아닐 때도 대상이면 비율을 찾을 때 쓰는 이름. 대상이 아니면 null */
+      otherwise: UsePath | null
+    }
   | {kind: '대상아님'}
 
 const covers = (
@@ -76,34 +87,26 @@ export const matchUse = (
   const all = rules.flatMap(({targets}) => targets)
   const covering = all.filter((target) => covers(target, path))
   const met = covering.filter((target) => isMet(target, floors) === true)
-  if (met.length > 0) {
-    return {
-      kind: '대상',
-      targets: met,
-      uses: [...path, ...conditionLabels(met)],
-    }
-  }
-  const [conditional, plain] = partition(
-    all,
-    ({condition}) => condition !== undefined,
-  )
-  const unsure = conditional.filter(
-    (target) => covers(target, path) && isMet(target, floors) === null,
-  )
-  const options: UseOption[] = [
-    ...narrowerOption(path, plain),
-    ...unsure.map((target) => ({
-      kind: '조건' as const,
+  const uses = [...path, ...conditionLabels(met)]
+  const unsure = covering
+    .filter((target) => isMet(target, floors) === null)
+    .map((target): UseOption => ({
+      kind: '조건',
       label: target.condition!.label,
-      uses: [...path, target.condition!.label],
+      uses: [...uses, target.condition!.label],
       targets: [target],
-    })),
-  ]
+    }))
+  if (met.length > 0) {
+    return {kind: '대상', targets: met, uses, options: unsure}
+  }
+  const plain = all.filter(({condition}) => condition === undefined)
+  const options = [...narrowerOption(path, plain), ...unsure]
   return options.length > 0
     ? {
         kind: '일부대상',
         options,
         targets: options.flatMap(({targets}) => targets),
+        otherwise: null,
       }
     : {kind: '대상아님'}
 }

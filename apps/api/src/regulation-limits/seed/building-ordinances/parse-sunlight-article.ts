@@ -2,7 +2,7 @@
  * 법제처 자치법규 본문 응답에서 건축조례의 일조 높이 제한 조를 찾아 규칙으로 읽는다.
  * 읽을 수 없으면 값을 추측하지 않고 사유와 함께 UNRESOLVED로 돌려준다. 수치는 원문 문자열 그대로 두고 계산하지 않는다.
  */
-import type {OrdinanceSearchItem} from '@/ordinance/utils/ordinance'
+import type {OrdinanceSearchItem} from '@/legal/law-open-api/utils/ordinance'
 import type {
   SunlightDistance,
   SunlightExemption,

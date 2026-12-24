@@ -3,7 +3,7 @@ import {seoulToday} from '@/common/utils/seoul-today'
 import {
   NOT_LINKED,
   ProvisionRevisionService,
-} from '@/legal-provision/provision-revision.service'
+} from '@/legal/document/provision-revision.service'
 import {VworldService} from '@/vworld/vworld.service'
 import type {
   BuildingOrdinanceClauseRow,

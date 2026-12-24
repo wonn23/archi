@@ -391,6 +391,92 @@ describe('용도별 면적구간과 층수 조건', () => {
       {label: '그 밖의 공장', applicability: '해당없음'},
     ])
   })
+
+  it('층수를 모르면 규모가 작아도 층수 조건으로 대상이 될 수 있어 해당없음으로 정하지 않는다', () => {
+    const anySize = ordinance({
+      targets: [{...highRise, minFloorAreaSqm: '0'}],
+    })
+    const small = {grossFloorArea: '3000'}
+    const result = review(small, anySize)
+    expect(result.applicability).toBe('직접판단')
+    expect(result.judgments[0]!.cases).toMatchObject([
+      {label: HIGH_RISE, applicability: '해당'},
+      {label: '그 밖의 업무시설', applicability: '해당없음'},
+    ])
+    expect(review({...small, groundFloors: 5}, anySize).applicability).toBe(
+      '해당없음',
+    )
+    // 비율이 5,000㎡부터 정해져 있으면 면적은 내지 못한다
+    expect(review(small, {...anySize, ratio: BANDS}).applicability).toBe(
+      '확인필요',
+    )
+  })
+
+  it('층수에 따라 비율이 다르면 층수를 모르는 채로 면적을 확정하지 않는다', () => {
+    const result = review({}, withHighRise)
+    expect(result).toMatchObject({applicability: '직접판단', headline: null})
+    expect(result.conclusions[0]).toContain('설치 대상입니다')
+    expect(result.judgments[0]!.question).toBe(
+      `조례가 면적 비율을 다르게 정한 건축물(${HIGH_RISE})인지`,
+    )
+    const [high, other] = result.judgments[0]!.cases
+    expect(high!.result).toContain('100㎡ 이상')
+    expect(other).toMatchObject({
+      label: '그 밖의 업무시설',
+      applicability: '해당',
+    })
+    expect(other!.result).toContain('50㎡ 이상')
+    // 비율이 같으면 층수를 몰라도 확정한다
+    expect(review({}, ordinance({targets: [highRise]})).applicability).toBe(
+      '해당',
+    )
+  })
+
+  it('층수와 대지면적을 모두 몰라도 설치 대상인 것은 알린다', () => {
+    const result = review({siteArea: null}, withHighRise)
+    expect(result.applicability).toBe('확인필요')
+    expect(result.conclusions[0]).toBe(
+      '용도·규모·지역은 설치 대상입니다. 최소 면적은 확인하지 못했습니다.',
+    )
+  })
+
+  it('일부 경우의 면적만 확인했으면 확인한 면적을 함께 적는다', () => {
+    const rule = ordinance({
+      targets: [target(['업무시설']), highRise],
+      ratio: {kind: '용도별', items: [{use: HIGH_RISE, percent: '10'}]},
+    })
+    const {applicability, conclusions} = review({}, rule)
+    expect(applicability).toBe('확인필요')
+    expect(conclusions[0]).toContain('설치 대상입니다')
+    expect(conclusions[1]).toBe(`면적을 확인한 경우: ${HIGH_RISE} 100㎡ 이상.`)
+  })
+
+  it('경우마다 비율이 다르면 용도지역별 결과에 모든 경우의 면적을 적는다', () => {
+    const rule = ordinance({
+      targets: [target(['종합병원']), highRise],
+      ratio: {
+        kind: '용도별',
+        items: [
+          {use: '종합병원', percent: '8'},
+          {use: HIGH_RISE, percent: '10'},
+        ],
+      },
+    })
+    const {judgments} = review(
+      {
+        buildingUse: '의료시설',
+        zones: [
+          {name: '일반상업지역', areaSqm: null},
+          {name: '자연녹지지역', areaSqm: null},
+        ],
+      },
+      rule,
+    )
+    const [inside] = judgments[1]!.cases
+    expect(inside!.applicability).toBe('해당')
+    expect(inside!.result).toContain('종합병원 80㎡ 이상')
+    expect(inside!.result).toContain(`${HIGH_RISE} 100㎡ 이상`)
+  })
 })
 
 describe('조례를 모으지 못한 곳', () => {

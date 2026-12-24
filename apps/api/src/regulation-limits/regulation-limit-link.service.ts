@@ -1,7 +1,6 @@
-import {Law} from '@/law/entities/laws.entity'
-import {LegalProvision} from '@/legal-provision/entities/legal-provision.entity'
-import {descendantsOf} from '@/legal-provision/utils/descendants'
-import {Ordinance} from '@/ordinance/entities/ordinance.entity'
+import {LegalDocument} from '@/legal/document/entities/legal-document.entity'
+import {LegalProvision} from '@/legal/document/entities/legal-provision.entity'
+import {descendantsOf} from '@/legal/document/utils/descendants'
 import type {RegulationLimitMetric} from '@archi/types'
 import {Injectable} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
@@ -32,10 +31,8 @@ export class RegulationLimitLinkService {
     private readonly rules: Repository<RegulationLimitRule>,
     @InjectRepository(LegalProvision)
     private readonly provisions: Repository<LegalProvision>,
-    @InjectRepository(Law)
-    private readonly laws: Repository<Law>,
-    @InjectRepository(Ordinance)
-    private readonly ordinances: Repository<Ordinance>,
+    @InjectRepository(LegalDocument)
+    private readonly documents: Repository<LegalDocument>,
   ) {}
 
   async linkAll(): Promise<LinkResult> {
@@ -70,25 +67,26 @@ export class RegulationLimitLinkService {
     const {authorityLevel, officialId, sourceTitle, effectiveFrom} = rule
     if (authorityLevel === '조례') {
       const version = officialId
-        ? await this.ordinances.findOneBy({ordinanceSerialNo: officialId})
+        ? await this.documents.findOneBy({
+            kind: '자치법규',
+            serialNo: officialId,
+          })
         : null
-      return version && this.toSource(version, {ordinanceVersionId: version.id})
+      return version && this.toSource(version)
     }
-    const version = await this.laws.findOneBy({
+    const version = await this.documents.findOneBy({
+      kind: '법령',
       name: sourceTitle,
       effectiveDate: effectiveFrom,
     })
-    return version && this.toSource(version, {lawVersionId: version.id})
+    return version && this.toSource(version)
   }
 
-  private async toSource(
-    version: Law | Ordinance,
-    where: {lawVersionId: string} | {ordinanceVersionId: string},
-  ): Promise<ProvisionSource> {
-    const {effectiveDate, contentFetchedAt} = version
+  private async toSource(document: LegalDocument): Promise<ProvisionSource> {
+    const {id: documentId, effectiveDate, contentFetchedAt} = document
     const rows = await this.provisions.find({
       select: {id: true, path: true, text: true, parentId: true},
-      where,
+      where: {documentId},
       order: {sortOrder: 'ASC'},
     })
     const childrenByParentId = new Map(

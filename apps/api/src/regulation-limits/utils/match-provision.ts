@@ -1,4 +1,4 @@
-import {toComparableText} from '@/legal-provision/utils/content-hash'
+import {toComparableText} from '@/legal/document/utils/content-hash'
 
 // 규칙이 수치를 확인한 버전의 조문을 찾는다. 하나라도 다르면 연결하지 않고 이유를 남긴다
 
