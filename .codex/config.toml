@@ -1,0 +1,3 @@
+[mcp_servers.antd]
+command = "antd"
+args = ["mcp"]

@@ -18,8 +18,10 @@ export default defineConfig(globalIgnores(['dist']), {
   languageOptions: {
     globals: globals.browser,
     // 모노레포에서 tsconfig를 찾는 기준을 이 앱 폴더로 고정한다.
-    parserOptions: {tsconfigRootDir: import.meta.dirname},
-    projectService: {allowDefaultProject: ['*.config.ts']},
+    parserOptions: {
+      tsconfigRootDir: import.meta.dirname,
+      projectService: {allowDefaultProject: ['*.config.ts']},
+    },
   },
   rules: {
     // any를 허용한다.
