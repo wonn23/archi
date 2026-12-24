@@ -39,6 +39,7 @@ import 경기도_양주시 from './경기도-양주시'
 import 경기도_양평군 from './경기도-양평군'
 import 경기도_여주시 from './경기도-여주시'
 import 경기도_연천군 from './경기도-연천군'
+import 경기도_오산시 from './경기도-오산시'
 import 경상북도_김천시 from './경상북도-김천시'
 import 부산광역시 from './부산광역시'
 import 서울특별시 from './서울특별시'
@@ -85,6 +86,7 @@ export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
   ...경기도_양평군,
   ...경기도_여주시,
   ...경기도_연천군,
+  ...경기도_오산시,
   ...경상북도_김천시,
   ...부산광역시,
   ...서울특별시,
