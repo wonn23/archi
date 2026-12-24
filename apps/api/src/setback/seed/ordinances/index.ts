@@ -109,6 +109,7 @@ import 전남광주통합특별시_곡성군 from './전남광주통합특별시
 import 전남광주통합특별시_광양시 from './전남광주통합특별시-광양시'
 import 전남광주통합특별시_구례군 from './전남광주통합특별시-구례군'
 import 전남광주통합특별시_나주시 from './전남광주통합특별시-나주시'
+import 전남광주통합특별시_담양군 from './전남광주통합특별시-담양군'
 import 전북특별자치도_전주시 from './전북특별자치도-전주시'
 
 export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
@@ -221,5 +222,6 @@ export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
   ...전남광주통합특별시_광양시,
   ...전남광주통합특별시_구례군,
   ...전남광주통합특별시_나주시,
+  ...전남광주통합특별시_담양군,
   ...전북특별자치도_전주시,
 ]
