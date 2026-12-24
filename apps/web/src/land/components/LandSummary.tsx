@@ -54,12 +54,12 @@ const LandSummary: FunctionComponent<LandSummaryProps> = ({
 
   return (
     <div className='flex flex-col gap-4'>
-      <Flex justify='space-between' align='center'>
+      <Flex justify='space-between' align='center' wrap gap='small'>
         <div className='flex flex-col gap-1'>
-          <div className='text-xl font-semibold text-gray-900'>
+          <div className='address-title strong body-copy'>
             {address.roadAddress || address.jibunAddress}
           </div>
-          <div className='flex flex-wrap items-center gap-2 text-sm text-gray-500'>
+          <div className='flex flex-wrap items-center gap-2 secondary'>
             {address.roadAddress && <span>{address.jibunAddress}</span>}
             <Tag color={address.pnu ? 'blue' : 'error'}>
               PNU {address.pnu ?? '확인할 수 없음'}

@@ -177,7 +177,7 @@ const NorthSunlightReviewResult: FunctionComponent<{
         <Alert
           type='warning'
           showIcon
-          message='판정 사유'
+          title='판정 사유'
           description={
             <ul className='m-0 pl-5'>
               {reasons.map((reason) => (
@@ -193,7 +193,7 @@ const NorthSunlightReviewResult: FunctionComponent<{
       {notices.length > 0 && (
         <Alert
           type='info'
-          message='참고'
+          title='참고'
           description={
             <ul className='m-0 pl-5'>
               {notices.map((notice) => (

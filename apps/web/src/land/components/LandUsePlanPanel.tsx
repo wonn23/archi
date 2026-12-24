@@ -14,15 +14,20 @@ const CONFLICT_COLOR: Record<LandUsePlan['cnflcAt'], string> = {
 
 const LandUsePlanPanel: FunctionComponent<LandUsePlanPanelProps> = ({data}) => (
   <Table<LandUsePlan>
+    scroll={{x: 760}}
     size='small'
     pagination={false}
-    rowKey={(plan) => `${plan.prposAreaDstrcCode}-${plan.cnflcAt}-${plan.manageNo}`}
+    rowKey={(plan) =>
+      `${plan.prposAreaDstrcCode}-${plan.cnflcAt}-${plan.manageNo}`
+    }
     dataSource={data}
     columns={[
       {
         title: '저촉여부',
         dataIndex: 'cnflcAtNm',
-        render: (name: string, plan) => <Tag color={CONFLICT_COLOR[plan.cnflcAt]}>{name}</Tag>,
+        render: (name: string, plan) => (
+          <Tag color={CONFLICT_COLOR[plan.cnflcAt]}>{name}</Tag>
+        ),
       },
       {title: '용도지역지구명', dataIndex: 'prposAreaDstrcCodeNm'},
       {title: '코드', dataIndex: 'prposAreaDstrcCode'},

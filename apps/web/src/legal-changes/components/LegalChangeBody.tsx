@@ -42,6 +42,7 @@ const LegalChangeBody: FunctionComponent<LegalChangeBodyProps> = ({change}) => {
       )}
       {rules.length > 0 && (
         <Table
+          scroll={{x: 680}}
           size='small'
           rowKey='ruleId'
           columns={isAbolished ? RULE_COLUMNS : COLUMNS}
@@ -57,7 +58,7 @@ const LegalChangeBody: FunctionComponent<LegalChangeBodyProps> = ({change}) => {
         />
       )}
       {!isAbolished && <LegalChangeArticles change={change} />}
-      <div className='flex flex-wrap items-center gap-3 text-sm text-gray-500'>
+      <div className='flex flex-wrap items-center gap-3 secondary'>
         <Typography.Link href={sourceUrl} target='_blank' rel='noreferrer'>
           원문 보기
         </Typography.Link>

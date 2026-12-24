@@ -2,12 +2,140 @@
  * 뒤에 적은 레이어가 이긴다. antd(main.tsx의 StyleProvider layer)를 utilities보다 앞에 두어 Tailwind 클래스가 !important 없이 적용되게 한다.
  * preflight는 antd reset.css와 겹치므로 넣지 않고 theme·utilities만 쓴다.
  */
-@layer theme, reset, antd, utilities;
+@layer theme, reset, antd, archi, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'antd/dist/reset.css' layer(reset);
 @import 'tailwindcss/utilities.css' layer(utilities);
 
-/* 법령 별표의 글자 그림 표를 칸에 맞춰 그리는 고정폭 한글 글꼴(font-law). 글꼴 파일은 main.tsx에서 d2coding 패키지로 불러온다. */
-@theme {
-  --font-law: 'D2Coding', ui-monospace, monospace;
+/* antd가 현재 테마에서 생성하는 CSS 변수를 사용한다. */
+@layer archi {
+  .page-shell {
+    background: var(--ant-color-bg-layout);
+    overflow-wrap: anywhere;
+  }
+
+  .page-header {
+    background: var(--ant-color-bg-container);
+    border-bottom: var(--ant-line-width) solid var(--ant-color-border-secondary);
+  }
+
+  .brand {
+    color: var(--ant-color-text);
+    font-size: var(--ant-font-size-heading-4);
+    font-weight: var(--ant-font-weight-strong);
+  }
+
+  .brand img {
+    border-radius: var(--ant-border-radius-lg);
+  }
+
+  .page-title {
+    color: var(--ant-color-text-secondary);
+    font-size: var(--ant-font-size);
+    font-weight: normal;
+    word-break: keep-all;
+  }
+
+  .nav-link,
+  .accent,
+  .skip-link {
+    color: var(--ant-color-link-active);
+  }
+
+  .nav-link[aria-current='page'],
+  .nav-link:hover,
+  .article-toggle:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .skip-link {
+    position: absolute;
+    inset-inline-start: var(--ant-padding);
+    top: 0;
+    z-index: var(--ant-z-index-popup-base);
+    padding: var(--ant-padding-sm);
+    background: var(--ant-color-bg-container);
+    transform: translateY(-120%);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+
+  .page-shell :where(a, button, summary, [role='region']):focus-visible,
+  .nav-link:focus-visible {
+    outline: var(--ant-line-width-bold) solid var(--ant-color-primary);
+    outline-offset: var(--ant-line-width-bold);
+  }
+
+  .surface {
+    border: var(--ant-line-width) solid var(--ant-color-border-secondary);
+    border-radius: var(--ant-border-radius);
+    background: var(--ant-color-bg-container);
+  }
+
+  .separated + .separated {
+    border-top: var(--ant-line-width) solid var(--ant-color-split);
+  }
+
+  .body-copy {
+    color: var(--ant-color-text);
+  }
+
+  .secondary {
+    color: var(--ant-color-text-secondary);
+  }
+
+  .danger {
+    color: var(--ant-color-error-active);
+  }
+
+  .caption {
+    font-size: var(--ant-font-size-sm);
+  }
+
+  .strong,
+  .nav-link[aria-current='page'] {
+    font-weight: var(--ant-font-weight-strong);
+  }
+
+  .regular {
+    font-weight: normal;
+  }
+
+  .section-title {
+    font-size: var(--ant-font-size-lg);
+  }
+
+  .address-title {
+    font-size: var(--ant-font-size-heading-4);
+  }
+
+  .metric-value {
+    color: var(--ant-color-primary-active);
+    font-size: var(--ant-font-size-heading-2);
+    font-weight: var(--ant-font-weight-strong);
+  }
+
+  .article-toggle {
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+  }
+
+  /* 법령 별표는 고정폭 글꼴과 두 칸 너비의 상자 문자로 표를 맞춘다. */
+  .law-table {
+    font-family: 'D2Coding', ui-monospace, monospace;
+    font-size: var(--ant-font-size);
+    line-height: 1.2;
+  }
+
+  .law-line {
+    transform-origin: left;
+    transform: scaleX(2);
+  }
 }

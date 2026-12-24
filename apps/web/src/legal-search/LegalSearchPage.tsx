@@ -5,7 +5,7 @@ import type {
 } from '@archi/types'
 import {Checkbox, Empty, Input, Segmented, Tabs} from 'antd'
 import {useSearchParams} from 'react-router'
-import LegalSearchLayout from '@/legal-search/components/LegalSearchLayout'
+import PageLayout from '@/components/PageLayout'
 import SearchResultList, {
   type SearchResultRow,
 } from '@/legal-search/components/SearchResultList'
@@ -112,22 +112,22 @@ const LegalSearchPage = () => {
   }
 
   return (
-    <LegalSearchLayout>
+    <PageLayout title='법규 검색'>
       <div className='flex flex-col gap-4'>
         <div className='flex flex-wrap items-center gap-3'>
           <Segmented
+            aria-label='검색 범위'
             size='large'
             options={SCOPES}
             value={searchScope}
             onChange={(value) => update({searchScope: value})}
           />
-          <div className='min-w-72 flex-1'>
+          <div className='min-w-0 basis-full sm:flex-1'>
             {/* 주소가 바뀌면(뒤로 가기 등) 입력칸도 그 검색어로 다시 그린다. */}
             <Input.Search
               key={keyword}
               size='large'
               allowClear
-              autoFocus
               enterButton='검색'
               aria-label='법규 검색어'
               placeholder='예: 건축법, 강남구 주차장, 층수'
@@ -198,7 +198,7 @@ const LegalSearchPage = () => {
           />
         )}
       </div>
-    </LegalSearchLayout>
+    </PageLayout>
   )
 }
 

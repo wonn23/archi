@@ -12,21 +12,21 @@ interface ArticleTextsProps {
 }
 
 const ArticleTexts: FunctionComponent<ArticleTextsProps> = ({articles}) => (
-  <div className='flex flex-col divide-y divide-gray-100'>
+  <div className='flex flex-col'>
     {articles.map(({article, kind, previousText, currentText}) => (
-      <div key={article} className='py-3'>
-        <div className='mb-1 font-semibold'>
+      <div key={article} className='separated py-3'>
+        <div className='mb-1 strong'>
           {article} <Tag color={KIND_COLORS[kind]}>{kind}</Tag>
         </div>
-        <div className='grid grid-cols-2 gap-4 text-sm'>
+        <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
           <div>
-            <div className='text-xs text-gray-500'>옛 조문</div>
+            <div className='caption secondary'>옛 조문</div>
             <div className='whitespace-pre-wrap'>
               {previousText ?? '없음(새로 생긴 조문)'}
             </div>
           </div>
           <div>
-            <div className='text-xs text-gray-500'>새 조문</div>
+            <div className='caption secondary'>새 조문</div>
             <div className='whitespace-pre-wrap'>
               {currentText ?? '없음(없어진 조문)'}
             </div>
@@ -53,7 +53,7 @@ const LegalChangeArticles: FunctionComponent<LegalChangeArticlesProps> = ({
       {({articles}) => {
         if (articles.length === 0) {
           return (
-            <div className='text-sm text-gray-500'>
+            <div className='secondary'>
               바뀐 조문이 없습니다. 부칙이나 서식만 바뀐 개정입니다.
             </div>
           )

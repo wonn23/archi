@@ -127,10 +127,10 @@ const BuildingOrdinanceClausesTable: FunctionComponent<
       bordered
       expandable={{
         expandedRowRender: (clause) => (
-          <div className='space-y-3 text-sm text-gray-700'>
+          <div className='space-y-3 body-copy'>
             <ArticleText text={clause.sourceText} />
             <ClauseStructure clause={clause} />
-            <div className='text-xs text-gray-500'>
+            <div className='caption secondary'>
               위임:{' '}
               {clause.delegatedBy.length === 0
                 ? '-'

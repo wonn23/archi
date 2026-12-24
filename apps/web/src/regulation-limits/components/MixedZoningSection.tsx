@@ -82,9 +82,7 @@ const MixedZoningSection: FunctionComponent<{data: MixedZoning}> = ({data}) => {
   return (
     <section className='flex flex-col gap-2'>
       <div className='flex items-center gap-2'>
-        <span className='text-base font-semibold'>
-          용도지역별 건폐율·용적률
-        </span>
+        <span className='section-title strong'>용도지역별 건폐율·용적률</span>
         <Tag color={METHOD[method].color}>{METHOD[method].label}</Tag>
       </div>
       <Typography.Text>{methodReason}</Typography.Text>

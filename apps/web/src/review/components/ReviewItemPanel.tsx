@@ -10,7 +10,7 @@ const Section: FunctionComponent<{title: string; children: ReactNode}> = ({
   children,
 }) => (
   <section className='flex flex-col gap-2'>
-    <div className='text-sm font-semibold text-gray-900'>{title}</div>
+    <div className='strong body-copy'>{title}</div>
     {children}
   </section>
 )
@@ -35,15 +35,12 @@ const JudgmentCard: FunctionComponent<{judgment: ReviewJudgment}> = ({
       <div className='flex flex-col gap-2'>
         <div className='grid grid-cols-1 gap-2 md:grid-cols-2'>
           {cases.map(({label, applicability, result}) => (
-            <div
-              key={label}
-              className='flex flex-col gap-1 rounded border border-solid border-gray-200 p-3'
-            >
+            <div key={label} className='flex flex-col gap-1 surface p-3'>
               <div className='flex items-start justify-between gap-2'>
-                <span className='font-medium'>{label}</span>
+                <span className='strong'>{label}</span>
                 <ReviewApplicabilityTag applicability={applicability} />
               </div>
-              <span className='text-sm'>{result}</span>
+              <span>{result}</span>
             </div>
           ))}
         </div>

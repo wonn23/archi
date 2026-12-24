@@ -11,13 +11,20 @@ interface LawTextProps {
  * 상자 문자는 가로로 두 배 늘려 그리고, 늘어난 만큼 뒤에 공백을 두어 다음 글자를 민다(transform은 자리를 차지하지 않으므로).
  */
 const LawText: FunctionComponent<LawTextProps> = ({text, className = ''}) => {
-  if (!isTextTable(text)) return <div className={`whitespace-pre-wrap ${className}`}>{text}</div>
+  if (!isTextTable(text))
+    return <div className={`whitespace-pre-wrap ${className}`}>{text}</div>
 
   return (
-    <div className={`overflow-x-auto ${className}`}>
-      <div className='w-max whitespace-pre font-law text-[13px] leading-[1.2]'>
+    <div
+      role='region'
+      aria-label='법령 별표'
+      tabIndex={0}
+      className={`overflow-x-auto ${className}`}
+    >
+      <div className='w-max whitespace-pre law-table'>
         {splitLawText(text).map((part, index) => {
-          if (part.kind === 'text') return <Fragment key={index}>{part.text}</Fragment>
+          if (part.kind === 'text')
+            return <Fragment key={index}>{part.text}</Fragment>
           if (part.kind === 'narrow') {
             return (
               <span key={index} className='inline-block w-[2ch] text-center'>
@@ -27,7 +34,7 @@ const LawText: FunctionComponent<LawTextProps> = ({text, className = ''}) => {
           }
           return (
             <Fragment key={index}>
-              <span className='inline-block origin-left scale-x-200'>{part.text}</span>
+              <span className='inline-block law-line'>{part.text}</span>
               {' '.repeat(part.text.length)}
             </Fragment>
           )

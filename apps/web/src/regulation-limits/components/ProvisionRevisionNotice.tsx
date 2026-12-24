@@ -15,11 +15,11 @@ const ProvisionRevisionNotice: FunctionComponent<
   const {changes, effectiveFrom, sourceUrl} = revision
   if (changes.length === 0) return null
   return (
-    <div className='flex flex-col gap-2 text-xs'>
+    <div className='flex flex-col gap-2 caption'>
       {changes.map(({article, previousText, currentText}) => (
-        <div key={article} className='grid grid-cols-2 gap-2'>
+        <div key={article} className='grid grid-cols-1 md:grid-cols-2 gap-2'>
           <div>
-            <div className='font-semibold'>
+            <div className='strong'>
               옛 조문 {article} ({previousEffectiveFrom} 시행)
             </div>
             <div className='whitespace-pre-wrap'>
@@ -27,7 +27,7 @@ const ProvisionRevisionNotice: FunctionComponent<
             </div>
           </div>
           <div>
-            <div className='font-semibold'>
+            <div className='strong'>
               새 조문 {article} ({effectiveFrom} 시행)
             </div>
             <div className='whitespace-pre-wrap'>

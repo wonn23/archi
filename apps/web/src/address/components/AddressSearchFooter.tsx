@@ -17,9 +17,7 @@ const AddressSearchFooter: FunctionComponent<{search: AddressSearchState}> = ({
   }
   if (isKeywordError(query.error)) {
     return (
-      <div className='px-3 py-2 text-xs text-gray-500'>
-        {query.error?.message}
-      </div>
+      <div className='px-3 py-2 caption secondary'>{query.error?.message}</div>
     )
   }
   if (query.isFetchNextPageError) {

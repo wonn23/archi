@@ -3,6 +3,7 @@ import {type FunctionComponent, useState} from 'react'
 import {findLandUsePath, LAND_USE_OPTIONS} from '@/land/landUseCategories'
 
 interface LandUseActivitySelectProps {
+  id?: string
   value?: string
   onChange?: (landUseNm: string) => void
   disabled?: boolean
@@ -10,6 +11,7 @@ interface LandUseActivitySelectProps {
 
 /** 행위제한정보 조회에 넘길 토지이용행위명(용도)을 목록에서 고른다. 분류에 마우스를 올리면 세부 시설이 열린다. */
 const LandUseActivitySelect: FunctionComponent<LandUseActivitySelectProps> = ({
+  id,
   value,
   onChange,
   disabled,
@@ -21,10 +23,16 @@ const LandUseActivitySelect: FunctionComponent<LandUseActivitySelectProps> = ({
 
   return (
     <Cascader
+      id={id}
       className='w-full'
       size='large'
       disabled={disabled}
       options={LAND_USE_OPTIONS}
+      optionRender={({label}) => (
+        <div className='max-w-[28vw] whitespace-normal sm:max-w-56'>
+          {label}
+        </div>
+      )}
       expandTrigger='hover'
       // 분류만 골라도 그 이름으로 조회할 수 있다.
       changeOnSelect

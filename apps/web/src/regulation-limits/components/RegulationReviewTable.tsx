@@ -61,7 +61,7 @@ const ContentCell: FunctionComponent<{row: ReviewRow}> = ({row}) => {
   const {summary, decree, ordinance} = row
   return (
     <div className='flex flex-col gap-1'>
-      <span className='font-semibold'>∙ {summary}</span>
+      <span className='strong'>∙ {summary}</span>
       {ordinance
         .flatMap(({provisos}) => provisos)
         .map((proviso) => (
@@ -176,6 +176,7 @@ const RegulationReviewTable: FunctionComponent<RegulationReviewTableProps> = ({
       />
       {mixedZoning && <MixedZoningSection data={mixedZoning} />}
       <Table<ReviewRow>
+        scroll={{x: 1100}}
         size='small'
         bordered
         pagination={false}

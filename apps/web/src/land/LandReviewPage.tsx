@@ -1,4 +1,4 @@
-import MainNav from '@/components/MainNav'
+import PageLayout from '@/components/PageLayout'
 import AddressSearch from '@/address/components/AddressSearch'
 import BuildingInfoFields from '@/land/components/BuildingInfoFields'
 import LandInfoCollapse from '@/land/components/LandInfoCollapse'
@@ -63,84 +63,63 @@ const LandReviewPage = () => {
   }
 
   return (
-    <div className='min-h-screen bg-gray-50'>
-      <header className='border-b border-gray-200 bg-white'>
-        <div className='mx-auto flex max-w-6xl items-center gap-3 px-6 py-4'>
-          <img src='/favicon.png' alt='ARCHI' className='h-9 w-9 rounded-lg' />
-          <div>
-            <div className='text-lg font-bold leading-tight text-gray-900'>
-              ARCHI
-            </div>
-            <div className='text-xs text-gray-500'>대지·건축 법규 검토</div>
+    <PageLayout title='대지·건축 법규 검토' compact>
+      <Card title='1. 대지 조회'>
+        <div className='flex flex-col gap-4'>
+          <div className='secondary'>
+            주소를 고르면 토지특성·토지이용계획·토지이용규제 정보를 자동으로
+            조회합니다.
           </div>
-          <MainNav />
-        </div>
-      </header>
-
-      <main className='mx-auto flex max-w-6xl flex-col gap-6 px-6 py-8'>
-        <Card title='1. 대지 조회'>
-          <div className='flex flex-col gap-4'>
-            <div className='text-sm text-gray-500'>
-              주소를 고르면 토지특성·토지이용계획·토지이용규제 정보를 자동으로
-              조회합니다.
-            </div>
-            <AddressSearch onSelect={handleSelectAddress} />
-            {address && (
-              <LandSummary
-                address={address}
-                landUseNm={landUseNm}
-                limitsQuery={limitsQuery}
-              />
-            )}
-          </div>
-        </Card>
-
-        <Card title='2. 건축 계획 입력'>
-          {address ? (
-            /* label과 입력칸 사이 간격(기본 8px)을 줄인다. */
-            <ConfigProvider
-              theme={{
-                components: {
-                  Form: {verticalLabelPadding: '0 0 4px'},
-                },
-              }}
-            >
-              <Form
-                form={form}
-                layout='vertical'
-                initialValues={INITIAL_VALUES}
-              >
-                <div className='mb-4 text-sm text-gray-500'>
-                  신축 기준으로 검토합니다. 기존 건물은 조회하지 않으므로 대지에
-                  건물이 있는지 직접 확인해 주세요.
-                </div>
-                <BuildingInfoFields registeredArea={registeredArea} />
-              </Form>
-            </ConfigProvider>
-          ) : (
-            <Empty
-              className='py-12'
-              description='검토할 대지의 주소를 먼저 검색해 주세요'
+          <AddressSearch onSelect={handleSelectAddress} />
+          {address && (
+            <LandSummary
+              address={address}
+              landUseNm={landUseNm}
+              limitsQuery={limitsQuery}
             />
           )}
-        </Card>
+        </div>
+      </Card>
 
-        {address && (
-          <>
-            <ParkingRequirementCard
-              query={toParkingQuery(address.pnu, design)}
-              waiting={missingText(parkingMissing(design))}
-            />
-            <section className='flex flex-col gap-3'>
-              <div className='text-base font-semibold text-gray-900'>
-                상세 조회 결과
+      <Card title='2. 건축 계획 입력'>
+        {address ? (
+          /* label과 입력칸 사이 간격(기본 8px)을 줄인다. */
+          <ConfigProvider
+            theme={{
+              components: {
+                Form: {verticalLabelPadding: '0 0 4px'},
+              },
+            }}
+          >
+            <Form form={form} layout='vertical' initialValues={INITIAL_VALUES}>
+              <div className='mb-4 secondary'>
+                신축 기준으로 검토합니다. 기존 건물은 조회하지 않으므로 대지에
+                건물이 있는지 직접 확인해 주세요.
               </div>
-              <LandInfoCollapse address={address} design={design} />
-            </section>
-          </>
+              <BuildingInfoFields registeredArea={registeredArea} />
+            </Form>
+          </ConfigProvider>
+        ) : (
+          <Empty
+            className='py-12'
+            description='검토할 대지의 주소를 먼저 검색해 주세요'
+          />
         )}
-      </main>
-    </div>
+      </Card>
+
+      {address && (
+        <>
+          <ParkingRequirementCard
+            query={toParkingQuery(address.pnu, design)}
+            waiting={missingText(parkingMissing(design))}
+          />
+          <section className='flex flex-col gap-3'>
+            <div className='section-title strong body-copy'>상세 조회 결과</div>
+            <LandInfoCollapse address={address} design={design} />
+          </section>
+        </>
+      )}
+    </PageLayout>
   )
 }
 

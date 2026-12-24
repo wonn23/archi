@@ -30,10 +30,8 @@ const Summary: FunctionComponent<{data: ParkingRequirement}> = ({data}) => {
       <div className='flex flex-wrap items-baseline gap-2'>
         {minSpaces !== null && (
           <>
-            <span className='text-3xl font-bold text-blue-600'>
-              {spacesText(minSpaces)}
-            </span>
-            <span className='text-gray-900'>
+            <span className='metric-value'>{spacesText(minSpaces)}</span>
+            <span className='body-copy'>
               필요 ({jurisdiction ? `${jurisdiction} 조례` : '시행령 참고값'})
             </span>
           </>
@@ -46,6 +44,7 @@ const Summary: FunctionComponent<{data: ParkingRequirement}> = ({data}) => {
       {isCalculated && (
         <>
           <Table
+            scroll={{x: 460}}
             size='small'
             pagination={false}
             rowKey='ruleId'

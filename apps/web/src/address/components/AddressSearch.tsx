@@ -112,7 +112,7 @@ const AddressSearch: FunctionComponent<AddressSearchProps> = ({onSelect}) => {
         isSearching ? <AddressSearchEmpty search={search} /> : null
       }
       // 항목을 고를 때도 불리는 onChange 대신, 직접 입력할 때만 불리는 onSearch로 받는다.
-      onSearch={search.typeText}
+      showSearch={{onSearch: search.typeText, filterOption: false}}
       onClear={search.clearText}
       onSelect={handlePick}
       onPopupScroll={handleScroll}
