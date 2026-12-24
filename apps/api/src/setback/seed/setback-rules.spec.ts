@@ -53,7 +53,10 @@ const areasIn = (text: string): number[] =>
 const BORROWED_AREA =
   /다중이용건[축출]물|다중이이용하는건축물|제2조제?의?17|제5조의5|해당하지않는숙박/
 
-const OUTSIDE_DECREE: string[] = []
+const OUTSIDE_DECREE = [
+  '강원특별자치도 고성군 제1호바목-1 1m',
+  '강원특별자치도 고성군 제1호바목-2 1m',
+]
 
 describe('대지 안의 공지 시드', () => {
   it('지자체·시행일·별표 위치가 겹치지 않는다', () => {
