@@ -489,3 +489,86 @@ describe('전국 조례', () => {
     expect(after.notices.join()).not.toContain('시행 전')
   })
 })
+
+describe('사용자 확인을 받아 원문과 다르게 넣은 기준', () => {
+  it('거제시 전용주거지역은 인접 대지에서 1m 띄우고 까닭을 안내한다', () => {
+    const item = review('경상남도 거제시 고현동', '업무시설', '800', {
+      zones: zones('제1종전용주거지역'),
+      groundFloors: 2,
+    })
+    expect(item.headline).toContain('인접 대지 1m 이상')
+    expect(item.notices.join()).toContain('사용자 확인에 따라 1m')
+  })
+
+  it('속초시 창고는 500㎡부터 3m를 띄운다', () => {
+    const headline = (area: string) =>
+      review('강원특별자치도 속초시 조양동', '창고시설', area, {
+        groundFloors: 1,
+      }).headline
+    expect(headline('499')).not.toContain('건축선 3m')
+    expect(headline('500')).toContain('건축선 3m 이상')
+  })
+
+  it.each(['공장', '창고시설'])(
+    '울릉군의 %s은 공업지역과 산업단지에서 3m 기준을 빼고, 다른 용도는 그대로 둔다',
+    (use) => {
+      const headline = (
+        zone: string,
+        buildingUse = use,
+        inIndustrialComplex = false,
+      ) =>
+        review('경상북도 울릉군 울릉읍', buildingUse, '1500', {
+          zones: zones(zone),
+          groundFloors: 2,
+          inIndustrialComplex,
+        }).headline
+      expect(headline('자연녹지지역')).toContain('건축선 3m 이상')
+      expect(headline('전용공업지역')).toContain('건축선 0.5m 이상')
+      expect(headline('일반공업지역')).toContain('건축선 0.5m 이상')
+      expect(headline('자연녹지지역', use, true)).toContain('건축선 0.5m 이상')
+      expect(headline('일반공업지역', '판매시설')).toContain('건축선 3m 이상')
+    },
+  )
+
+  it('안양시 다중이용 건축물은 건축선에서 3m, 1만㎡부터 4m를 띄우고 인접 대지는 3m 그대로다', () => {
+    const headline = (area: string, use = '종합병원', groundFloors = 5) =>
+      review('경기도 안양시 만안구 안양동', use, area, {groundFloors}).headline
+    expect(headline('4999')).toContain('건축선 1.5m 이상')
+    expect(headline('5000')).toBe('건축선 3m 이상 · 인접 대지 3m 이상')
+    expect(headline('9999')).toBe('건축선 3m 이상 · 인접 대지 3m 이상')
+    expect(headline('10000')).toBe('건축선 4m 이상 · 인접 대지 3m 이상')
+    expect(headline('10000', '판매시설')).toContain('건축선 4m 이상')
+    expect(headline('10000', '업무시설')).toContain('건축선 1.5m 이상')
+    expect(headline('10000', '업무시설', 16)).toContain('건축선 4m 이상')
+  })
+
+  it('보성군은 시행령의 다중이용 건축물 정의로 가르고 보성군에 확인하라고 안내한다', () => {
+    const item = (
+      use: string,
+      groundFloors = 5,
+      zone = '제2종일반주거지역',
+      area = '6000',
+    ) =>
+      review('전남광주통합특별시 보성군 보성읍', use, area, {
+        groundFloors,
+        zones: zones(zone),
+      })
+    expect(item('업무시설').headline).toBe('건축선 1m 이상 · 인접 대지 1m 이상')
+    expect(item('업무시설', 16).headline).toBe(
+      '건축선 3m 이상 · 인접 대지 1.5m 이상',
+    )
+    expect(item('전시장').headline).toBe('건축선 3m 이상 · 인접 대지 1.5m 이상')
+    expect(item('종합병원').headline).toBe(
+      '건축선 3m 이상 · 인접 대지 1.5m 이상',
+    )
+    expect(item('종합병원', 5, '일반상업지역').headline).toBe(
+      '건축선 3m 이상 · 인접 대지 1m 이상',
+    )
+    expect(item('운수시설').applicability).toBe('직접판단')
+    expect(item('업무시설').applicability).toBe('해당')
+    for (const use of ['업무시설', '전시장', '종합병원', '운수시설']) {
+      expect(item(use).notices.join()).toContain('보성군에 확인하세요')
+    }
+    expect(item('아파트').notices.join()).not.toContain('보성군에 확인하세요')
+  })
+})

@@ -3,6 +3,7 @@ import {
   defineSetbackRules,
   exceptSprinkledInCommercial,
   floorsFrom,
+  NOT_INDUSTRIAL_COMPLEX,
 } from '@/setback/seed/definition'
 import {COMMERCIAL_ZONES} from '@/setback/utils/zone-groups'
 
@@ -30,10 +31,11 @@ export default defineSetbackRules({
         {
           uses: ['공장'],
           minFloorAreaSqm: '500',
-          excludedZones: ['일반공업지역'],
+          excludedZones: ['전용공업지역', '일반공업지역'],
+          conditions: [NOT_INDUSTRIAL_COMPLEX],
           distanceM: '3',
           notes: [
-            '별표가 일반공업지역의 공장을 제외하면서 일반공업지역의 거리도 적고 있습니다. 조례를 확인하세요.',
+            '별표 원문은 일반공업지역만 제외하지만, 사용자 확인에 따라 전용공업지역과 산업단지의 공장도 제외합니다.',
           ],
         },
       ],
@@ -49,10 +51,11 @@ export default defineSetbackRules({
         {
           uses: ['창고시설'],
           minFloorAreaSqm: '500',
-          excludedZones: ['일반공업지역'],
+          excludedZones: ['전용공업지역', '일반공업지역'],
+          conditions: [NOT_INDUSTRIAL_COMPLEX],
           distanceM: '3',
           notes: [
-            '별표가 일반공업지역의 창고를 제외하면서 일반공업지역의 거리도 적고 있습니다. 조례를 확인하세요.',
+            '별표 원문은 일반공업지역만 제외하지만, 사용자 확인에 따라 전용공업지역과 산업단지의 창고도 제외합니다.',
           ],
         },
       ],
@@ -147,10 +150,11 @@ export default defineSetbackRules({
         {
           uses: ['공장'],
           minFloorAreaSqm: '500',
-          excludedZones: ['일반공업지역'],
+          excludedZones: ['전용공업지역', '일반공업지역'],
+          conditions: [NOT_INDUSTRIAL_COMPLEX],
           distanceM: '1.5',
           notes: [
-            '별표가 일반공업지역의 공장을 제외하면서 일반공업지역의 거리도 적고 있습니다. 조례를 확인하세요.',
+            '별표 원문은 일반공업지역만 제외하지만, 사용자 확인에 따라 전용공업지역과 산업단지의 공장도 제외합니다.',
           ],
         },
       ],

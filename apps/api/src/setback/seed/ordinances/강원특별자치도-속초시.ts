@@ -49,7 +49,10 @@ export default defineSetbackRules({
         ...byIndustrialZone(
           {
             uses: ['창고시설'],
-            minFloorAreaSqm: '50',
+            minFloorAreaSqm: '500',
+            notes: [
+              '별표 원문은 "50제곱미터 이상"이지만 500의 오기로 보아, 사용자 확인에 따라 500㎡ 이상에 적용합니다.',
+            ],
             excludedZones: ['일반공업지역'],
           },
           '1.5',

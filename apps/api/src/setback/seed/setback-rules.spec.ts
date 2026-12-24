@@ -53,6 +53,17 @@ const areasIn = (text: string): number[] =>
 const BORROWED_AREA =
   /다중이용건[축출]물|다중이이용하는건축물|제2조제?의?17|제5조의5|해당하지않는숙박/
 
+/** 원문의 숫자가 빠졌거나 잘못 적혀 사용자 확인을 받아 다르게 넣은 값. 화면에도 까닭을 안내한다. */
+const USER_CONFIRMED = [
+  '경상남도 거제시 제2호가목 1m',
+  '강원특별자치도 속초시 제1호나목-1 500㎡',
+  '강원특별자치도 속초시 제1호나목-2 500㎡',
+]
+
+const isUserConfirmed = (rule: SetbackRuleSeed, value: string): boolean =>
+  USER_CONFIRMED.includes(`${nameOf(rule)} ${value}`) &&
+  rule.notes.some((note) => note.includes('사용자 확인'))
+
 const OUTSIDE_DECREE = [
   '강원특별자치도 고성군 제1호바목-1 1m',
   '강원특별자치도 고성군 제1호바목-2 1m',
@@ -97,7 +108,7 @@ describe('대지 안의 공지 시드', () => {
         expect(sourceText).toContain(line)
       }
       for (const meters of [rule.distanceM, rule.maxDistanceM]) {
-        if (meters === null) continue
+        if (meters === null || isUserConfirmed(rule, `${meters}m`)) continue
         // '1.0미터', '1. 5미터', 단위 없이 적은 '1.5', 오타인 '2터 이상'도 있다.
         expect(text).toMatch(
           new RegExp(
@@ -107,7 +118,7 @@ describe('대지 안의 공지 시드', () => {
         )
       }
       for (const area of [rule.minFloorAreaSqm, rule.maxFloorAreaSqm]) {
-        if (area === null) continue
+        if (area === null || isUserConfirmed(rule, `${area}㎡`)) continue
         // 면적이 없으면 다중이용 건축물처럼 다른 조문이나 다른 목의 면적을 빌려 쓴 것이다.
         if (!areasIn(text).includes(Math.trunc(Number(area)))) {
           expect(text.replace(/\s/g, '')).toMatch(BORROWED_AREA)

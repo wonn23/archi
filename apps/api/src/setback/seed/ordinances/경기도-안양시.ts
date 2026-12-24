@@ -11,6 +11,10 @@ import {
   EXCLUSIVE_RESIDENTIAL_ZONES,
 } from '@/setback/utils/zone-groups'
 
+/** 제1호다목의 괄호를 읽은 방법. 용도와 5,000㎡·16층은 건축법 시행령 제2조제17호의 다중이용 건축물 정의다. */
+const PUBLIC_BUILDING_NOTE =
+  '별표의 "3미터 이상 (4미터 이상)"은 사용자 확인에 따라 다중이용 건축물 3m, 해당 용도 바닥면적 1만㎡ 이상 4m로 적용합니다.'
+
 /** 안양시 건축 조례 제32조, 별표 3. 2026-12-25 법제처 원문(2024-12-31 시행본)과 대조했다. */
 export default defineSetbackRules({
   authorityLevel: '조례',
@@ -73,35 +77,53 @@ export default defineSetbackRules({
         {
           uses: ['문화 및 집회시설'],
           excludedUses: ['동식물원'],
-          minFloorAreaSqm: '10000',
+          minFloorAreaSqm: '5000',
           distanceM: '3',
-          notes: [
-            '조례 별표의 거리 칸에 "3m(4m)"로 적혀 있습니다. 4m가 적용되는 경우를 확인하세요.',
-          ],
+          notes: [PUBLIC_BUILDING_NOTE],
+        },
+        {
+          uses: ['종교시설', '판매시설', '종합병원', '관광숙박시설'],
+          minFloorAreaSqm: '5000',
+          distanceM: '3',
+          notes: [PUBLIC_BUILDING_NOTE],
+        },
+        {
+          uses: ['운수시설'],
+          minFloorAreaSqm: '5000',
+          conditions: [applies('기타', '여객용 시설')],
+          distanceM: '3',
+          notes: [PUBLIC_BUILDING_NOTE],
+        },
+        {
+          conditions: [floorsFrom(16)],
+          distanceM: '3',
+          notes: [PUBLIC_BUILDING_NOTE],
+        },
+        {
+          uses: ['문화 및 집회시설'],
+          excludedUses: ['동식물원'],
+          minFloorAreaSqm: '10000',
+          distanceM: '4',
+          notes: [PUBLIC_BUILDING_NOTE],
         },
         {
           uses: ['종교시설', '판매시설', '종합병원', '관광숙박시설'],
           minFloorAreaSqm: '10000',
-          distanceM: '3',
-          notes: [
-            '조례 별표의 거리 칸에 "3m(4m)"로 적혀 있습니다. 4m가 적용되는 경우를 확인하세요.',
-          ],
+          distanceM: '4',
+          notes: [PUBLIC_BUILDING_NOTE],
         },
         {
           uses: ['운수시설'],
           minFloorAreaSqm: '10000',
           conditions: [applies('기타', '여객용 시설')],
-          distanceM: '3',
-          notes: [
-            '조례 별표의 거리 칸에 "3m(4m)"로 적혀 있습니다. 4m가 적용되는 경우를 확인하세요.',
-          ],
+          distanceM: '4',
+          notes: [PUBLIC_BUILDING_NOTE],
         },
         {
+          minFloorAreaSqm: '10000',
           conditions: [floorsFrom(16)],
-          distanceM: '3',
-          notes: [
-            '조례 별표의 거리 칸에 "3m(4m)"로 적혀 있습니다. 4m가 적용되는 경우를 확인하세요.',
-          ],
+          distanceM: '4',
+          notes: [PUBLIC_BUILDING_NOTE],
         },
       ],
     },
