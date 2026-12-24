@@ -6,9 +6,9 @@ import {LawOpenApiModule} from '@/legal/law-open-api/law-open-api.module'
 import {RegulationLimitRule} from '@/regulation-limits/entities/regulation-limit-rule.entity'
 import {Module} from '@nestjs/common'
 import {TypeOrmModule} from '@nestjs/typeorm'
-import {LegalChangeCheckService} from './legal-change-check.service'
 import {LegalChangeJobService} from './legal-change-job.service'
 import {LegalSyncService} from './legal-sync.service'
+import {SyncTargetService} from './sync-target.service'
 
 @Module({
   imports: [
@@ -21,7 +21,7 @@ import {LegalSyncService} from './legal-sync.service'
       RegulationLimitRule,
     ]),
   ],
-  providers: [LegalSyncService, LegalChangeCheckService, LegalChangeJobService],
-  exports: [LegalSyncService, LegalChangeJobService],
+  providers: [SyncTargetService, LegalSyncService, LegalChangeJobService],
+  exports: [SyncTargetService, LegalSyncService, LegalChangeJobService],
 })
 export class SyncModule {}

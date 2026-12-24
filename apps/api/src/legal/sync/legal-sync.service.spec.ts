@@ -213,6 +213,23 @@ describe('LegalSyncService.sync', () => {
   })
 })
 
+describe('LegalSyncService.syncTarget', () => {
+  it('대상의 종류에 맞는 방법으로 수집한다', async () => {
+    const {service} = setup()
+    const [law, saved, added] = [
+      vi.spyOn(service, 'syncLaw').mockResolvedValue([]),
+      vi.spyOn(service, 'syncNewOrdinanceVersions').mockResolvedValue([]),
+      vi.spyOn(service, 'syncOrdinance').mockResolvedValue([]),
+    ]
+    await service.syncTarget({kind: '법령', key: '건축법', label: ''})
+    await service.syncTarget({kind: '저장된조례', key: '2152964', label: ''})
+    await service.syncTarget({kind: '새조례', key: '1932763', label: ''})
+    expect(law.mock.calls).toEqual([['건축법']])
+    expect(saved.mock.calls).toEqual([['2152964']])
+    expect(added.mock.calls).toEqual([['1932763']])
+  })
+})
+
 describe('LegalSyncService.syncNewOrdinanceVersions', () => {
   const SAVED = {...OLD, contentFetchedAt: new Date()}
 

@@ -8,12 +8,10 @@ import {resolve} from 'node:path'
 import {Logger, Module} from '@nestjs/common'
 import {ConfigModule} from '@nestjs/config'
 import {NestFactory} from '@nestjs/core'
-import {getRepositoryToken, TypeOrmModule} from '@nestjs/typeorm'
 import {sumBy} from 'lodash'
-import {IsNull, Not, type Repository} from 'typeorm'
 import {DatabaseModule} from '@/database/database.module'
-import {RegulationLimitRule} from '@/regulation-limits/entities/regulation-limit-rule.entity'
 import {LegalSyncService} from './legal-sync.service'
+import {SyncTargetService} from './sync-target.service'
 import {SyncModule} from './sync.module'
 
 @Module({
@@ -30,7 +28,6 @@ import {SyncModule} from './sync.module'
     }),
     DatabaseModule,
     SyncModule,
-    TypeOrmModule.forFeature([RegulationLimitRule]),
   ],
 })
 class CommandModule {}
@@ -38,18 +35,10 @@ class CommandModule {}
 const sync = async () => {
   const app = await NestFactory.createApplicationContext(CommandModule)
   const logger = new Logger('SyncLegalProvisions')
-  const rules = await app
-    .get<Repository<RegulationLimitRule>>(
-      getRepositoryToken(RegulationLimitRule),
-    )
-    .find({
-      select: {id: true, officialId: true},
-      where: {authorityLevel: '조례', officialId: Not(IsNull())},
-      order: {id: 'ASC'},
-    })
+  const serialNos = await app.get(SyncTargetService).findOrdinanceSerialNos()
   const {saved, skippedCount, failures} = await app
     .get(LegalSyncService)
-    .sync(rules.flatMap(({officialId}) => officialId ?? []))
+    .sync(serialNos)
   logger.log(
     `새로 저장한 버전 ${saved.length}개(조문 ${sumBy(saved, 'provisionCount')}행), 이미 있던 버전 ${skippedCount}개, 실패 ${failures.length}건`,
   )

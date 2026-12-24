@@ -12,7 +12,7 @@ import {
 import {LawService} from '@/legal/law-open-api/law.service'
 import {OrdinanceService} from '@/legal/law-open-api/ordinance.service'
 import {type LawVersion, toLawVersion} from '@/legal/law-open-api/utils/law'
-import {type OrdinanceVersion} from '@/legal/law-open-api/utils/ordinance'
+import type {OrdinanceVersion} from '@/legal/law-open-api/utils/ordinance'
 import {LEGAL_PROVISION_LAWS} from '@/legal/sync/utils/legal-provision-laws'
 import {
   toLawProvisions,
@@ -26,6 +26,7 @@ import {Injectable, Logger} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
 import {uniq, uniqBy} from 'lodash'
 import {In, IsNull, Not, Repository} from 'typeorm'
+import type {SyncTarget} from './sync-target.service'
 
 /** 저장하지 못한 법령·조례. 오류는 종류만 남긴다. 원본 예외에는 인증키가 든 URL이 있을 수 있다. */
 export interface SyncFailure {
@@ -73,6 +74,14 @@ export class LegalSyncService {
     @InjectRepository(LegalDocument)
     private readonly documents: Repository<LegalDocument>,
   ) {}
+
+  /** 대상 하나의 새 버전을 저장한다. 이미 있던 버전은 null로 알린다. */
+  syncTarget(target: SyncTarget): Promise<(SavedVersion | null)[]> {
+    const {kind, key} = target
+    if (kind === '법령') return this.syncLaw(key)
+    if (kind === '저장된조례') return this.syncNewOrdinanceVersions(key)
+    return this.syncOrdinance(key)
+  }
 
   // 법령의 시행예정·현행(nw=2,3) 목록을 저장한다. 본문은 받지 않는다
   private async saveLawVersions(
