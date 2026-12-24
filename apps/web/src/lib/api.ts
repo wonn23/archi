@@ -1,13 +1,24 @@
 import type {ApiErrorResponse} from '@archi/types'
 import axios from 'axios'
 
+/** api가 응답한 오류. code는 api의 오류 클래스 이름이라 오류마다 다르게 안내할 때 쓴다. */
+export class ApiError extends Error {
+  readonly code?: string
+
+  constructor(message: string, code?: string) {
+    super(message)
+    this.name = 'ApiError'
+    this.code = code
+  }
+}
+
 /** 오류 응답의 message를 Error 메시지로 옮긴다. 검증 오류는 메시지가 배열로 온다. */
 const toError = (error: unknown): Error => {
   if (axios.isAxiosError<ApiErrorResponse>(error)) {
     if (!error.response) return new Error('서버에 연결하지 못했습니다')
-    const message = error.response.data?.message
-    if (Array.isArray(message)) return new Error(message.join(', '))
-    if (message) return new Error(message)
+    const {message, error: code} = error.response.data ?? {}
+    if (Array.isArray(message)) return new ApiError(message.join(', '), code)
+    if (message) return new ApiError(message, code)
   }
   return error instanceof Error ? error : new Error(String(error))
 }
@@ -23,10 +34,7 @@ export const postApi = async <T>(path: string, body: unknown): Promise<T> => {
 }
 
 /** api에 GET으로 조회하고 응답 본문을 돌려준다. params는 쿼리 문자열로 붙는다. */
-export const getApi = async <T>(
-  path: string,
-  params?: object,
-): Promise<T> => {
+export const getApi = async <T>(path: string, params?: object): Promise<T> => {
   try {
     const {data} = await axios.get<T>(path, {
       params,

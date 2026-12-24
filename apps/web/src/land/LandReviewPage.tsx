@@ -1,5 +1,5 @@
 import MainNav from '@/components/MainNav'
-import AddressSearchModal from '@/address/components/AddressSearchModal'
+import AddressSearch from '@/address/components/AddressSearch'
 import BuildingInfoFields from '@/land/components/BuildingInfoFields'
 import LandInfoCollapse from '@/land/components/LandInfoCollapse'
 import LandSummary from '@/land/components/LandSummary'
@@ -19,9 +19,8 @@ import {useLandRegisterQuery} from '@/land/land.queries'
 import {useDebouncedValue} from '@/lib/useDebouncedValue'
 import ParkingRequirementCard from '@/parking-requirements/components/ParkingRequirementCard'
 import DesignRatioCard from '@/regulation-limits/components/DesignRatioCard'
-import {SearchOutlined} from '@ant-design/icons'
 import type {Address} from '@archi/types'
-import {Button, Card, ConfigProvider, Empty, Form, Input, Space} from 'antd'
+import {Card, ConfigProvider, Empty, Form} from 'antd'
 import {useEffect, useMemo, useState} from 'react'
 
 const INITIAL_VALUES: DesignValues = {landUseNm: ''}
@@ -50,7 +49,6 @@ const LandReviewPage = () => {
     siteArea: editedSiteArea(settled.siteArea, registeredArea),
   }
   const limitsQuery = toRegulationLimitsQuery(pnu, design)
-  const [isAddressSearchOpen, setIsAddressSearchOpen] = useState(false)
 
   // 토지대장 면적을 처음 값으로 넣는다. 사용자가 먼저 넣은 값은 덮어쓰지 않고, 나중에 지워도 다시 채우지 않는다.
   useEffect(() => {
@@ -59,10 +57,7 @@ const LandReviewPage = () => {
     }
   }, [form, pnu, registeredArea])
 
-  const openAddressSearch = () => setIsAddressSearchOpen(true)
-
   const handleSelectAddress = (selected: Address) => {
-    setIsAddressSearchOpen(false)
     // 다른 대지로 바꾸면 이전 대지의 거리와 면적으로 판정하지 않게 지운다. 면적은 새 대지의 토지대장 면적으로 다시 채운다.
     if (address && address.pnu !== selected.pnu) {
       form.setFieldValue('northBoundaryDistance', undefined)
@@ -93,21 +88,7 @@ const LandReviewPage = () => {
               주소를 고르면 토지특성·토지이용계획·토지이용규제 정보를 자동으로
               조회합니다.
             </div>
-            <Space.Compact block size='large'>
-              <Input
-                readOnly
-                className='cursor-pointer'
-                aria-label='검토할 주소'
-                prefix={<SearchOutlined />}
-                value={address?.roadAddress || address?.jibunAddress}
-                placeholder='검토할 대지의 주소를 검색하세요'
-                onClick={openAddressSearch}
-                onPressEnter={openAddressSearch}
-              />
-              <Button type='primary' onClick={openAddressSearch}>
-                주소 검색
-              </Button>
-            </Space.Compact>
+            <AddressSearch onSelect={handleSelectAddress} />
             {address && (
               <LandSummary
                 address={address}
@@ -143,12 +124,6 @@ const LandReviewPage = () => {
             />
           )}
         </Card>
-
-        <AddressSearchModal
-          open={isAddressSearchOpen}
-          onSelect={handleSelectAddress}
-          onCancel={() => setIsAddressSearchOpen(false)}
-        />
 
         {address && (
           <>
