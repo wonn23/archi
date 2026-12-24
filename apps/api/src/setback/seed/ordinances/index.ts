@@ -143,6 +143,7 @@ import 제주특별자치도 from './제주특별자치도'
 import 충청남도_계룡시 from './충청남도-계룡시'
 import 충청남도_공주시 from './충청남도-공주시'
 import 충청남도_금산군 from './충청남도-금산군'
+import 충청남도_논산시 from './충청남도-논산시'
 
 export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
   ...강원특별자치도_강릉시,
@@ -288,4 +289,5 @@ export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
   ...충청남도_계룡시,
   ...충청남도_공주시,
   ...충청남도_금산군,
+  ...충청남도_논산시,
 ]
