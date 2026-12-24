@@ -57,6 +57,7 @@ export class LegalChangeJobService {
       this.runs.create({startedAt: new Date(), finishedAt: null}),
     )
     const {startedAt} = run
+    const firstRunStartedAt = isFirst ? await this.findFirstStart() : null
     const failures: LegalCheckFailure[] = []
     const fail = (target: string) => (error: unknown) => {
       const reason = toErrorReason(error)
@@ -75,7 +76,7 @@ export class LegalChangeJobService {
     }
     // 3. 앞 버전과 비교해 바뀐 조문을 기록한다
     const recorded = await this.recorder
-      .record(isFirst ? startedAt : null)
+      .record(firstRunStartedAt)
       .catch(fail(WHOLE_CHECK))
     // 알리다가 멈춰도 확인한 결과가 남도록 먼저 저장한다
     const isCompleted = targets !== null && recorded !== null
@@ -91,6 +92,12 @@ export class LegalChangeJobService {
       ...checked,
       ...(await this.notifier.notify(checked)),
     })
+  }
+
+  // 처음 확인이 중간에 멈춰 다시 실행했어도 맨 처음 시작한 일시를 쓴다. 멈춘 실행이 찾은 새 버전을 알린 것으로 적지 않기 위함이다
+  private async findFirstStart(): Promise<Date | null> {
+    const [first] = await this.runs.find({order: {id: 'ASC'}, take: 1})
+    return first?.startedAt ?? null
   }
 
   private countNewVersions(startedAt: Date): Promise<number> {

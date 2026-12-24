@@ -178,6 +178,7 @@ describe('LegalChangeRecorderService.record', () => {
           id: '7',
           previousDocumentId: '1',
           documentId: '2',
+          effectiveDate: '2026-12-17',
           notifiedAt: BEFORE,
         },
       ],
@@ -186,12 +187,36 @@ describe('LegalChangeRecorderService.record', () => {
     expect(again.saveChange).not.toHaveBeenCalled()
   })
 
+  it('법제처가 시행일을 고치면 기록의 시행일도 고치고, 시행 전이면 그날 다시 알린다', async () => {
+    const {service, saveChange} = setup({
+      versions: [version('1', '2023-05-01'), version('2', '2027-03-01')],
+      recorded: [
+        {
+          id: '7',
+          previousDocumentId: '1',
+          documentId: '2',
+          effectiveDate: '2026-12-18',
+          notifiedAt: BEFORE,
+          effectiveNotifiedAt: BEFORE,
+        },
+      ],
+    })
+    await service.record(null)
+    expect(saveChange.mock.calls[0]![0]).toMatchObject({
+      id: '7',
+      effectiveDate: '2027-03-01',
+      notifiedAt: BEFORE,
+      effectiveNotifiedAt: null,
+    })
+  })
+
   it('이미 기록한 짝은 다시 기록하지 않고, 사이에 새 버전이 끼면 그다음 버전도 다시 비교한다', async () => {
     const recorded = [
       {
         id: '7',
         previousDocumentId: '1',
         documentId: '3',
+        effectiveDate: '2027-02-01',
         notifiedAt: BEFORE,
       },
     ]

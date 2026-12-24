@@ -19,7 +19,7 @@ const TARGETS: SyncTarget[] = [
 
 const SENT = {slackResult: '전송함', slackError: null}
 
-const setup = ({isFirst = false, locked = true} = {}) => {
+const setup = ({isFirst = false, locked = true, firstStart = NOW} = {}) => {
   const runner = {
     connect: vi.fn(),
     release: vi.fn(),
@@ -41,6 +41,7 @@ const setup = ({isFirst = false, locked = true} = {}) => {
     {
       manager: {connection: {createQueryRunner: () => runner}},
       existsBy: async () => !isFirst,
+      find: async () => [{startedAt: firstStart}],
       create: (run: object) => run,
       save,
     } as unknown as Repository<LegalSyncRun>,
@@ -99,6 +100,13 @@ describe('LegalChangeJobService.run', () => {
     const next = setup()
     await next.service.run()
     expect(next.record).toHaveBeenCalledWith(null)
+  })
+
+  it('처음 확인이 멈춰 다시 실행하면 맨 처음 시작한 일시를 넘긴다', async () => {
+    const firstStart = new Date('2026-12-23T04:00:00+09:00')
+    const {service, record} = setup({isFirst: true, firstStart})
+    await service.run()
+    expect(record).toHaveBeenCalledWith(firstStart)
   })
 
   it('하나가 실패해도 나머지를 확인하고, 실패 목록에 인증키가 든 URL을 남기지 않는다', async () => {

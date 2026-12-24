@@ -3,7 +3,7 @@ import type {ProvisionRevisionService} from '@/legal/document/provision-revision
 import type {LegalDocument} from '@/legal/document/entities/legal-document.entity'
 import type {RegulationLimitRule} from '@/regulation-limits/entities/regulation-limit-rule.entity'
 import type {ProvisionRevision} from '@archi/types'
-import type {Repository} from 'typeorm'
+import type {FindOperator, Repository} from 'typeorm'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import type {LegalChange} from './entities/legal-change.entity'
 import type {LegalSyncRun} from './entities/legal-sync-run.entity'
@@ -52,6 +52,21 @@ const CHANGED: ProvisionRevision = {
   changes: [{article: ARTICLE, previousText: '옛 글', currentText: '새 글'}],
 }
 
+interface RunWhere {
+  finishedAt?: FindOperator<Date>
+  failures?: FindOperator<unknown>
+}
+
+// where의 조건을 하나씩 따져, 조건이 빠지거나 바뀌면 테스트가 실패하게 한다
+const matchesRun = (run: LegalSyncRun, where: RunWhere): boolean => {
+  const {finishedAt, failures} = where
+  if (finishedAt) return run.finishedAt !== null
+  return (
+    failures?.getSql?.('failures') === 'jsonb_array_length(failures) > 0' &&
+    run.failures.length > 0
+  )
+}
+
 interface SetupOptions {
   changes?: object[]
   rules?: object[]
@@ -73,9 +88,10 @@ const setup = (options: SetupOptions = {}) => {
     {getRevisions} as unknown as ProvisionRevisionService,
     {find: async () => changes} as unknown as Repository<LegalChange>,
     {
-      find: async () => runs,
-      findOne: async () =>
-        runs.find((run) => (run as LegalSyncRun).finishedAt) ?? null,
+      findOne: async ({where}: {where: RunWhere | RunWhere[]}) =>
+        runs.find((run) =>
+          [where].flat().some((item) => matchesRun(run as LegalSyncRun, item)),
+        ) ?? null,
     } as unknown as Repository<LegalSyncRun>,
     {} as unknown as Repository<LegalProvision>,
     {
@@ -189,9 +205,26 @@ describe('LegalChangeQueryService.getLegalChanges', () => {
       failures: [],
     }
     const running = {...run, finishedAt: null}
-    const {service} = setup({runs: [running, run]})
+    const {service} = setup({runs: [running, running, run]})
     const {lastCheck, lastFinishedAt} = await service.getLegalChanges()
     expect(lastFinishedAt).toBe('2026-12-23T19:01:00.000Z')
     expect(lastCheck).toMatchObject({finishedAt: lastFinishedAt})
+  })
+
+  it('끝까지 확인하지 못했어도 실패가 적힌 실행이면 마지막 결과로 준다', async () => {
+    const failed = {
+      startedAt: new Date('2026-12-23T19:00:00Z'),
+      finishedAt: null,
+      checkedCount: 0,
+      newVersionCount: 0,
+      failures: [{target: '법령 개정 확인 전체', reason: 'Error'}],
+    }
+    const running = {...failed, failures: []}
+    const {service} = setup({runs: [running, failed]})
+    const {lastCheck} = await service.getLegalChanges()
+    expect(lastCheck).toMatchObject({
+      finishedAt: null,
+      failures: failed.failures,
+    })
   })
 })

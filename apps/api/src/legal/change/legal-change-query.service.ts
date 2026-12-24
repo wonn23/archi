@@ -21,7 +21,7 @@ import {Injectable} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
 import {NotFound} from 'fejl'
 import {orderBy, partition, uniq} from 'lodash'
-import {In, IsNull, Not, Repository} from 'typeorm'
+import {In, IsNull, Not, Raw, Repository} from 'typeorm'
 
 /** 같은 법령·자치법규의 모든 버전이 공유하는 값 */
 const documentKeyOf = ({kind, sourceId}: LegalDocument) => `${kind}|${sourceId}`
@@ -123,12 +123,15 @@ export class LegalChangeQueryService {
     }
   }
 
-  // 지금 확인하는 중인 실행은 결과가 없으므로 건너뛴다
+  // 지금 확인하는 중이거나 도중에 꺼진 실행은 결과가 없으므로 건너뛴다
   private async findLastCheck(): Promise<LegalCheck | null> {
-    const runs = await this.syncRun.find({order: {id: 'DESC'}, take: 2})
-    const run = runs.find(
-      ({finishedAt, failures}) => finishedAt !== null || failures.length > 0,
-    )
+    const run = await this.syncRun.findOne({
+      where: [
+        {finishedAt: Not(IsNull())},
+        {failures: Raw((column) => `jsonb_array_length(${column}) > 0`)},
+      ],
+      order: {id: 'DESC'},
+    })
     if (!run) return null
     const {startedAt, finishedAt, checkedCount, newVersionCount, failures} = run
     return {

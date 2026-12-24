@@ -20,6 +20,7 @@ import {
 } from '@/legal/sync/utils/split-provisions'
 import {
   findAbolished,
+  findMovedLawVersions,
   selectOrdinanceVersions,
 } from '@/legal/sync/utils/select-versions'
 import {Injectable, Logger} from '@nestjs/common'
@@ -63,6 +64,8 @@ const toOrdinanceContents = (
 
 const INCOMPLETE_LIST = {reason: '목록이 끝까지 오지 않음'}
 
+const UNRESOLVED_DATE = {reason: '시행일이 바뀐 옛 버전이 남음'}
+
 @Injectable()
 export class LegalDocumentCollectorService {
   private readonly logger = new Logger(LegalDocumentCollectorService.name)
@@ -84,9 +87,12 @@ export class LegalDocumentCollectorService {
   }
 
   // 법령의 시행예정·현행(nw=2,3) 목록을 저장한다. 본문은 받지 않는다
-  private async saveLawVersions(
-    lawName: string,
-  ): Promise<{versions: LawVersion[]; isComplete: boolean}> {
+  private async saveLawVersions(lawName: string): Promise<{
+    versions: LawVersion[]
+    isComplete: boolean
+    /** 시행일이 바뀐 옛 버전을 모두 정리했는지 */
+    isResolved: boolean
+  }> {
     const {items, isComplete} = await this.lawService.searchAll(lawName)
     if (!isComplete) this.logger.warn(`${lawName} 목록을 끝까지 받지 못함`)
     // 페이지가 겹쳐 온 중복을 뺀다
@@ -94,8 +100,38 @@ export class LegalDocumentCollectorService {
       items.filter((item) => item.법령명한글 === lawName).map(toLawVersion),
       versionKey,
     )
+    // 일부만 받은 목록으로는 시행일이 바뀌어 빠진 것인지 알 수 없다
+    const isResolved = isComplete ? await this.moveLawVersions(versions) : true
     if (versions.length > 0) await this.documentService.saveVersions(versions)
-    return {versions, isComplete}
+    return {versions, isComplete, isResolved}
+  }
+
+  // 시행 전에 시행일이 바뀐 버전은 새 행을 넣지 않고 있던 행의 시행일을 고친다. 옛 행이 남으면 옛 시행일부터 시행 중으로 본다
+  private async moveLawVersions(
+    versions: readonly LawVersion[],
+  ): Promise<boolean> {
+    if (versions.length === 0) return true
+    const stored = await this.documents.find({
+      where: {
+        kind: '법령',
+        sourceId: In(uniq(versions.map(({sourceId}) => sourceId))),
+      },
+    })
+    const {moved, unresolved} = findMovedLawVersions(
+      stored,
+      versions,
+      seoulToday(),
+    )
+    for (const {id, effectiveDate} of moved) {
+      await this.documents.update({id}, {effectiveDate})
+    }
+    // 사람이 고쳐야 하므로 어느 행인지 남긴다
+    for (const {id, serialNo, effectiveDate} of unresolved) {
+      this.logger.warn(
+        `시행일이 바뀐 옛 버전을 정리하지 못함(legal_document.id ${id}, 법령일련번호 ${serialNo}, 저장된 시행일 ${effectiveDate})`,
+      )
+    }
+    return unresolved.length === 0
   }
 
   /**
@@ -158,10 +194,14 @@ export class LegalDocumentCollectorService {
 
   /**
    * 법령의 현행과 시행예정 버전을 모두 저장한다. 이미 있던 버전과 폐지는 null로 알린다.
-   * 목록을 일부만 받았으면 받은 것은 저장하고 실패로 알린다.
+   * 목록을 일부만 받았거나 시행일이 바뀐 옛 버전을 정리하지 못했으면, 받은 것은 저장하고 실패로 알린다.
    */
   async collectLaw(lawName: string): Promise<(SavedVersion | null)[]> {
-    const {versions: listed, isComplete} = await this.saveLawVersions(lawName)
+    const {
+      versions: listed,
+      isComplete,
+      isResolved,
+    } = await this.saveLawVersions(lawName)
     LawResponseError.assert(
       isComplete || listed.length > 0,
       undefined,
@@ -188,6 +228,7 @@ export class LegalDocumentCollectorService {
       ),
     )
     LawResponseError.assert(isComplete, undefined, INCOMPLETE_LIST)
+    LawResponseError.assert(isResolved, undefined, UNRESOLVED_DATE)
     return results
   }
 
@@ -211,10 +252,29 @@ export class LegalDocumentCollectorService {
     LawNotFoundError.assert(newest)
     const knownSerialNos = new Set(known.map(({serialNo}) => serialNo))
     const {latest, names} = await this.findLatest(newest.name, ordinanceId)
-    if (latest.every(({serialNo}) => knownSerialNos.has(serialNo))) {
+    // 이미 저장한 버전이라도 법제처가 시행일을 고쳤으면 다시 저장한다
+    const knownKeys = new Set(known.map(versionKey))
+    if (latest.every((version) => knownKeys.has(versionKey(version)))) {
       return known.map(() => null)
     }
 
+    const all = await this.findAllVersions(names, ordinanceId)
+    const versions = selectOrdinanceVersions({
+      latest,
+      all,
+      knownSerialNos,
+      promulgatedFrom: newest.promulgationDate,
+      today: seoulToday(),
+    })
+    await this.documentService.saveVersions(versions)
+    return this.saveContents(await this.findOrdinances(versions))
+  }
+
+  // 이름이 바뀐 조례는 옛 이름과 새 이름으로 모두 찾아야 전체버전이 나온다
+  private async findAllVersions(
+    names: readonly string[],
+    ordinanceId: string,
+  ): Promise<OrdinanceVersion[]> {
     const all: OrdinanceVersion[] = []
     for (const name of names) {
       all.push(
@@ -225,15 +285,7 @@ export class LegalDocumentCollectorService {
         )),
       )
     }
-    const versions = selectOrdinanceVersions({
-      latest,
-      all,
-      knownSerialNos,
-      promulgatedAfter: newest.promulgationDate,
-      today: seoulToday(),
-    })
-    await this.documentService.saveVersions(versions)
-    return this.saveContents(await this.findOrdinances(versions))
+    return all
   }
 
   // 최신공포본 목록에 없는 조례의 폐지 행. 시행 전인 폐지는 최신공포본에 나오지만, 폐지일이 지나면 전체버전에만 나온다.
@@ -269,7 +321,7 @@ export class LegalDocumentCollectorService {
     return {latest: renamed, names: uniq([name, info.자치법규명])}
   }
 
-  /** 규칙이 가리키는 버전과 그 뒤에 공포된 버전, 오늘 시행 중인 버전을 저장한다. */
+  /** 규칙이 가리키는 버전과 그날부터 공포된 버전, 오늘 시행 중인 버전을 저장한다. */
   async collectOrdinance(serialNo: string): Promise<(SavedVersion | null)[]> {
     const known = await this.documents.findOneBy({kind: '자치법규', serialNo})
     // 규칙에는 일련번호만 있으므로 그 본문의 기본정보에서 자치법규ID를 얻는다
@@ -281,15 +333,7 @@ export class LegalDocumentCollectorService {
     const name = info?.자치법규명 ?? known?.name
     LawNotFoundError.assert(ordinanceId && name)
 
-    const listed = await this.ordinanceService.findVersions(
-      name,
-      ordinanceId,
-      '최신공포본',
-    )
-    const abolition =
-      listed.length > 0 ? null : await this.findAbolition(name, ordinanceId)
-    const latest = abolition ? [abolition] : listed
-    LawNotFoundError.assert(latest.length > 0)
+    const {latest, names} = await this.findLatest(name, ordinanceId)
     const today = seoulToday()
     // 규칙이 가리키는 버전이 최신본이고 이미 시행됐으면 다른 버전을 찾을 필요가 없다
     const isLatestInForce = latest.some(
@@ -298,7 +342,7 @@ export class LegalDocumentCollectorService {
     )
     const all = isLatestInForce
       ? latest
-      : await this.ordinanceService.findVersions(name, ordinanceId, '전체버전')
+      : await this.findAllVersions(names, ordinanceId)
     const linked = [...latest, ...all].find(
       (version) => version.serialNo === serialNo,
     )
@@ -307,7 +351,7 @@ export class LegalDocumentCollectorService {
       latest,
       all,
       knownSerialNos: new Set([serialNo]),
-      promulgatedAfter: linked.promulgationDate,
+      promulgatedFrom: linked.promulgationDate,
       today,
     })
     await this.documentService.saveVersions(versions)

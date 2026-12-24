@@ -1,6 +1,10 @@
 import type {OrdinanceVersion} from '@/legal/law-open-api/utils/ordinance'
 import {describe, expect, it} from 'vitest'
-import {findAbolished, selectOrdinanceVersions} from './select-versions'
+import {
+  findAbolished,
+  findMovedLawVersions,
+  selectOrdinanceVersions,
+} from './select-versions'
 
 const TODAY = '2026-12-24'
 
@@ -28,7 +32,7 @@ const select = (
     latest: [latest],
     all,
     knownSerialNos: new Set([known.serialNo]),
-    promulgatedAfter: known.promulgationDate,
+    promulgatedFrom: known.promulgationDate,
     today: TODAY,
   }).map(({serialNo}) => serialNo)
 
@@ -69,6 +73,60 @@ describe('selectOrdinanceVersions', () => {
     const sibling = version('9', '2024-05-17')
     expect(select(rule, [sibling, rule], rule)).toEqual(['2'])
     expect(select(latest, [latest, sibling, rule], rule)).toEqual(['4', '2'])
+  })
+})
+
+describe('같은 날 공포되고 시행일이 다른 버전', () => {
+  it('최신공포본도 시행 중인 버전도 아니어도 고른다', () => {
+    const rule = version('1', '2026-05-01')
+    const sibling = version('2', '2026-05-01', '2027-01-01')
+    const latest = version('3', '2026-10-01', '2027-07-01')
+    expect(select(latest, [latest, sibling, rule], rule)).toEqual([
+      '3',
+      '2',
+      '1',
+    ])
+  })
+})
+
+describe('findMovedLawVersions', () => {
+  const stored = (id: string, effectiveDate: string, serialNo = '100') => ({
+    id,
+    serialNo,
+    effectiveDate,
+    contentFetchedAt: new Date(),
+  })
+  const listed = (effectiveDate: string, serialNo = '100') => ({
+    serialNo,
+    effectiveDate,
+  })
+
+  it('시행 전에 목록에서 빠진 버전을 같은 일련번호의 새 시행일로 옮긴다', () => {
+    expect(
+      findMovedLawVersions(
+        [stored('1', '2026-01-01'), stored('2', '2027-01-01')],
+        [listed('2027-07-01')],
+        TODAY,
+      ),
+    ).toEqual({moved: [{id: '2', effectiveDate: '2027-07-01'}], unresolved: []})
+  })
+
+  it('새 시행일이 이미 저장돼 있거나 하나로 정해지지 않으면 옮기지 않고 알린다', () => {
+    const old = stored('1', '2027-01-01')
+    expect(
+      findMovedLawVersions(
+        [old, stored('2', '2027-07-01')],
+        [listed('2027-07-01')],
+        TODAY,
+      ),
+    ).toEqual({moved: [], unresolved: [old]})
+    expect(
+      findMovedLawVersions(
+        [old],
+        [listed('2027-07-01'), listed('2027-09-01')],
+        TODAY,
+      ),
+    ).toEqual({moved: [], unresolved: [old]})
   })
 })
 

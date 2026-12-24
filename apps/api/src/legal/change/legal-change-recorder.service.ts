@@ -48,6 +48,7 @@ export class LegalChangeRecorderService {
   /**
    * 시행일이 이웃한 두 버전의 차이를 기록한다. 저장된 버전 전체를 보므로 지난 실행이 중간에 멈췄어도 이어서 기록한다.
    * 두 버전 사이에 새 버전이 끼면 그다음 버전의 앞 버전이 달라지므로 다시 비교한다.
+   * 법제처가 시행일을 고쳤으면 기록의 시행일도 고친다. 새 시행일이 아직 오지 않았으면 그날 다시 알린다.
    * 이미 있던 버전의 앞에 뒤늦게 채워 넣은 지난 개정도 알린 것으로 적는다. 새 소식이 아닌데 한꺼번에 알리지 않기 위함이다.
    * firstRunStartedAt이 있으면 처음 확인하는 것이라, 그 전에 저장된 버전은 이미 알린 것으로 적는다.
    */
@@ -62,8 +63,9 @@ export class LegalChangeRecorderService {
     let count = 0
     for (const {previous, next} of adjacentVersions(versions)) {
       const existing = recordedByVersion.get(next.id)
-      if (existing?.previousDocumentId === previous.id) continue
       const {id, effectiveDate, storedAt} = next
+      const isMoved = !!existing && existing.effectiveDate !== effectiveDate
+      if (existing?.previousDocumentId === previous.id && !isMoved) continue
       const [before, after] = await Promise.all([
         this.findProvisions(previous.id),
         this.findProvisions(id),
@@ -80,6 +82,8 @@ export class LegalChangeRecorderService {
         effectiveDate,
         // 폐지는 조문이 바뀐 것이 아니다. 폐지인지는 새 버전의 제개정구분으로 안다
         changes: next.isAbolished ? [] : diffVersions(before, after),
+        ...(isMoved &&
+          effectiveDate > toSeoulDate(now) && {effectiveNotifiedAt: null}),
         ...(!existing &&
           isKnown && {
             notifiedAt: now,

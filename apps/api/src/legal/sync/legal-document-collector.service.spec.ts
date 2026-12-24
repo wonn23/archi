@@ -70,6 +70,7 @@ const setup = (saved: LegalDocument[] = []) => {
         : sortBy([...rows.values()], 'effectiveDate'),
     ),
   }
+  const update = vi.fn(async () => undefined)
   const documentService = {
     saveVersions: vi.fn(async (versions: LegalDocument[]) => {
       for (const row of versions) {
@@ -108,11 +109,12 @@ const setup = (saved: LegalDocument[] = []) => {
     lawService as unknown as LawService,
     ordinanceService as unknown as OrdinanceService,
     documentService as unknown as LegalDocumentService,
-    documents as unknown as Repository<LegalDocument>,
+    {...documents, update} as unknown as Repository<LegalDocument>,
   )
   return {
     service,
     documents,
+    update,
     documentService,
     lawService,
     ordinanceService,
@@ -189,6 +191,28 @@ describe('LegalDocumentCollectorService.collectAll', () => {
     ])
   })
 
+  it('규칙이 가리키는 버전 뒤에 이름이 바뀐 조례도 새 이름으로 찾아 저장한다', async () => {
+    const {service, ordinanceService} = setup()
+    const former = '천안시 옛 도시계획 조례'
+    ordinanceService.getContent.mockImplementation(async (serialNo) => {
+      const {body, ...rest} = content(serialNo)
+      const info = {...body.자치법규기본정보, 자치법규명: former}
+      return {...rest, body: {...body, 자치법규기본정보: info}}
+    })
+    ordinanceService.findVersions.mockImplementation(
+      async (name, _id, versionScope) => {
+        if (name === former) return versionScope === '전체버전' ? [OLD] : []
+        return [LATEST]
+      },
+    )
+    const {saved, failures} = await service.collectAll(['1932763'])
+    expect(failures).toEqual([])
+    expect(saved.map(({effectiveDate}) => effectiveDate)).toEqual([
+      '2024-05-17',
+      '2027-02-01',
+    ])
+  })
+
   it('이미 본문을 저장한 버전은 다시 받지 않는다', async () => {
     const contentFetchedAt = new Date()
     const {service, documentService, ordinanceService} = setup([
@@ -244,6 +268,15 @@ describe('LegalDocumentCollectorService.collectNewOrdinanceVersions', () => {
     expect(ordinanceService.findVersions).toHaveBeenCalledTimes(1)
     expect(ordinanceService.getContent).not.toHaveBeenCalled()
     expect(documentService.saveVersions).not.toHaveBeenCalled()
+  })
+
+  it('이미 저장한 최신본의 시행일을 법제처가 고쳤으면 다시 저장한다', async () => {
+    const {service, documentService} = setup([
+      {...LATEST, effectiveDate: '2027-01-01', contentFetchedAt: new Date()},
+    ])
+    await service.collectNewOrdinanceVersions('2152964')
+    const [[versions]] = documentService.saveVersions.mock.calls
+    expect(versions).toContainEqual(LATEST)
   })
 
   it('지난 확인 뒤 두 번 개정됐으면 사이의 버전도 먼저 공포된 순서로 저장한다', async () => {
@@ -469,6 +502,39 @@ describe('LegalDocumentCollectorService.collectLaw', () => {
       LawResponseError,
     )
     expect(documentService.saveVersions).toHaveBeenCalledTimes(1)
+  })
+
+  it('시행 전에 시행일이 바뀐 버전은 있던 행의 시행일을 고치고, 정하지 못하면 실패로 알린다', async () => {
+    const {service, documents, lawService, update} = setup()
+    const row = {
+      id: '7',
+      serialNo: '100',
+      revisionType: '일부개정',
+      contentFetchedAt: new Date(),
+    }
+    const old = {...row, effectiveDate: '2999-01-01'} as LegalDocument
+    lawService.searchAll.mockResolvedValue({
+      items: [lawItem('100', '29990701')],
+      isComplete: true,
+    })
+    documents.find.mockResolvedValue([old])
+    await service.collectLaw('건축법')
+    expect(update).toHaveBeenCalledWith(
+      {id: '7'},
+      {effectiveDate: '2999-07-01'},
+    )
+
+    const added = {...row, id: '8', effectiveDate: '2999-07-01'}
+    documents.find.mockResolvedValue([old, added as LegalDocument])
+    await expect(service.collectLaw('건축법')).rejects.toBeInstanceOf(
+      LawResponseError,
+    )
+    expect(update).toHaveBeenCalledTimes(1)
+    expect(Logger.prototype.warn).toHaveBeenCalledWith(
+      expect.stringContaining(
+        'legal_document.id 7, 법령일련번호 100, 저장된 시행일 2999-01-01',
+      ),
+    )
   })
 
   it('일련번호가 같아도 법제처 목록에 없는 시행일의 버전은 본문을 받지 않는다', async () => {
