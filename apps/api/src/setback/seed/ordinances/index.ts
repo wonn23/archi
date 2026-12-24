@@ -134,6 +134,7 @@ import 전북특별자치도_부안군 from './전북특별자치도-부안군'
 import 전북특별자치도_순창군 from './전북특별자치도-순창군'
 import 전북특별자치도_완주군 from './전북특별자치도-완주군'
 import 전북특별자치도_익산시 from './전북특별자치도-익산시'
+import 전북특별자치도_임실군 from './전북특별자치도-임실군'
 import 전북특별자치도_전주시 from './전북특별자치도-전주시'
 
 export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
@@ -271,5 +272,6 @@ export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
   ...전북특별자치도_순창군,
   ...전북특별자치도_완주군,
   ...전북특별자치도_익산시,
+  ...전북특별자치도_임실군,
   ...전북특별자치도_전주시,
 ]
