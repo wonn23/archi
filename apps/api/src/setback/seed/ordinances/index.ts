@@ -139,6 +139,7 @@ import 전북특별자치도_장수군 from './전북특별자치도-장수군'
 import 전북특별자치도_전주시 from './전북특별자치도-전주시'
 import 전북특별자치도_정읍시 from './전북특별자치도-정읍시'
 import 전북특별자치도_진안군 from './전북특별자치도-진안군'
+import 제주특별자치도 from './제주특별자치도'
 
 export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
   ...강원특별자치도_강릉시,
@@ -280,4 +281,5 @@ export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
   ...전북특별자치도_전주시,
   ...전북특별자치도_정읍시,
   ...전북특별자치도_진안군,
+  ...제주특별자치도,
 ]
