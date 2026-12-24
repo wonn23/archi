@@ -48,9 +48,9 @@ export interface SetbackRuleData {
   /** 건축법 시행령 별표 1의 이름. 비면 모든 용도 */
   uses: string[]
   excludedUses: string[]
-  /** 이상(㎡) */
+  /** 이상(㎡). 조례가 '200㎡ 초과'로 적었으면 200.01 */
   minFloorAreaSqm: string | null
-  /** 미만(㎡) */
+  /** 미만(㎡). 조례가 '200㎡ 이하'로 적었으면 200.01 */
   maxFloorAreaSqm: string | null
   /** 비면 제한 없음 */
   zones: ZoningDistrict[]

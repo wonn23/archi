@@ -73,13 +73,21 @@ const facilityName = (rule: SetbackRuleData, uses: UsePath): string =>
   uses.find((use) => rule.uses.includes(use)) ??
   (rule.isFallback ? '그 밖의 건축물' : '건축물')
 
+/** 규칙은 '초과'와 '이하'를 0.01㎡ 큰 값으로 적으므로 원문의 말로 되돌린다. */
+const limitText = (area: string, whole: string, stepped: string): string => {
+  const limit = new Decimal(area)
+  return limit.isInteger()
+    ? `${sqm(limit.toFixed())} ${whole}`
+    : `${sqm(limit.floor().toFixed())} ${stepped}`
+}
+
 const areaText = ({
   minFloorAreaSqm,
   maxFloorAreaSqm,
 }: SetbackRuleData): string => {
   const limits = [
-    minFloorAreaSqm && `${sqm(new Decimal(minFloorAreaSqm).toFixed())} 이상`,
-    maxFloorAreaSqm && `${sqm(new Decimal(maxFloorAreaSqm).toFixed())} 미만`,
+    minFloorAreaSqm && limitText(minFloorAreaSqm, '이상', '초과'),
+    maxFloorAreaSqm && limitText(maxFloorAreaSqm, '미만', '이하'),
   ].filter(Boolean)
   return limits.length > 0 ? `바닥면적 합계 ${limits.join(' ')}인 ` : ''
 }
