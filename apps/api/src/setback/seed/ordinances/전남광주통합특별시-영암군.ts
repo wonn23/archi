@@ -8,18 +8,18 @@ import {
   EXCLUSIVE_RESIDENTIAL_ZONES,
 } from '@/setback/utils/zone-groups'
 
-/** 영암군 건축 조례 제32조, 별표 3. 2026-12-25 법제처 원문(2026-08-06 시행본)과 대조했다. */
+/** 영암군 건축 조례 제32조, 별표 3. 2026-12-25 법제처 원문(2027-01-01 시행본)과 대조했다. 시행 전부터 쓴다(early-ordinances.ts). */
 export default defineSetbackRules({
   authorityLevel: '조례',
   jurisdiction: '전남광주통합특별시 영암군',
   sourceTitle: '영암군 건축 조례',
   sourceArticle: '제32조, 별표 3',
-  officialId: '2158047',
-  promulgationNo: '3022',
-  effectiveFrom: '2026-08-06',
+  officialId: '2193759',
+  promulgationNo: '3067',
+  effectiveFrom: '2027-01-01',
   effectiveTo: null,
   verificationStatus: '원문대조',
-  sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2158047',
+  sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2193759',
   items: [
     {
       key: '제1호가목',

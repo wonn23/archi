@@ -10,18 +10,18 @@ import {
   EXCLUSIVE_RESIDENTIAL_ZONES,
 } from '@/setback/utils/zone-groups'
 
-/** 영덕군 건축 조례 제23조, 별표 2. 2026-12-25 법제처 원문(2025-04-07 시행본)과 대조했다. */
+/** 영덕군 건축 조례 제23조, 별표 2. 2026-12-25 법제처 원문(2027-01-01 시행본)과 대조했다. 시행 전부터 쓴다(early-ordinances.ts). */
 export default defineSetbackRules({
   authorityLevel: '조례',
   jurisdiction: '경상북도 영덕군',
   sourceTitle: '영덕군 건축 조례',
   sourceArticle: '제23조, 별표 2',
-  officialId: '2027583',
-  promulgationNo: '2417',
-  effectiveFrom: '2025-04-07',
+  officialId: '2183551',
+  promulgationNo: '2472',
+  effectiveFrom: '2027-01-01',
   effectiveTo: null,
   verificationStatus: '원문대조',
-  sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2027583',
+  sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2183551',
   items: [
     {
       key: '제1호가목',

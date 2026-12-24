@@ -471,4 +471,21 @@ describe('전국 조례', () => {
       law('경상남도 고성군 고성읍'),
     )
   })
+
+  it.each([
+    ['경상북도 영덕군 영덕읍', '영덕군 건축 조례'],
+    ['전남광주통합특별시 영암군 영암읍', '영암군 건축 조례'],
+  ])('%s은 2027-01-01 조례를 시행 전부터 쓰고 알린다', (address, law) => {
+    const on = (referenceDate: string) =>
+      review(address, '판매시설', '1500', {referenceDate})
+    const before = on('2026-12-25')
+    const after = on('2027-01-01')
+    expect(before.applicability).toBe('해당')
+    expect(before.headline).toBe(after.headline)
+    expect(before.legalBasis[0]!.effectiveFrom).toBe('2027-01-01')
+    expect(before.notices[0]).toBe(
+      `${law}는 2027-01-01에 시행합니다. 아직 시행 전이지만 이 조례로 판정했습니다.`,
+    )
+    expect(after.notices.join()).not.toContain('시행 전')
+  })
 })

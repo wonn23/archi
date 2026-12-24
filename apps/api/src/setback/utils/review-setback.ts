@@ -35,6 +35,7 @@ import {
   toSource,
   type DecreeMatch,
 } from './describe-rule'
+import {ordinanceDate} from './early-ordinances'
 import {toJudgments} from './judgments'
 import type {SetbackBoundary, SetbackRuleData} from './rules'
 import {COMMERCIAL_ZONES} from './zone-groups'
@@ -372,7 +373,8 @@ const toNotices = (
   uses: UsePath | null,
   input: SetbackInput,
 ): string[] => {
-  const {buildingUse, grossFloorArea} = input
+  const {buildingUse, grossFloorArea, referenceDate} = input
+  const [ordinance] = ordinances
   const isNone = (boundary: SetbackBoundary) =>
     results.some(
       (result) => result.boundary === boundary && result.state === '해당없음',
@@ -381,6 +383,9 @@ const toNotices = (
   const hasRoadException =
     uses !== null && !uses.some((use) => NO_ROAD_EXCEPTION.includes(use))
   return [
+    ordinance && ordinance.effectiveFrom > referenceDate
+      ? `${ordinance.sourceTitle}는 ${ordinance.effectiveFrom}에 시행합니다. 아직 시행 전이지만 이 조례로 판정했습니다.`
+      : null,
     isNone('인접대지경계선')
       ? '인접 대지경계선은 민법 제242조의 0.5m 이상 거리와 정북 일조 거리를 따로 확인하세요.'
       : null,
@@ -409,10 +414,11 @@ export const reviewSetback = (
     inDistrictPlanArea,
     referenceDate,
   } = input
-  const {acts, decrees, ordinances, missing} = selectRulesByLevel(
+  const {acts, decrees} = selectRulesByLevel(allRules, address, referenceDate)
+  const {ordinances, missing} = selectRulesByLevel(
     allRules,
     address,
-    referenceDate,
+    ordinanceDate(address, referenceDate),
   )
   const uses = classifyUse(buildingUse, grossFloorArea)
   const results = BOUNDARIES.map((boundary) =>
