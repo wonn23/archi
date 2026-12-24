@@ -11,9 +11,8 @@ import {NestFactory} from '@nestjs/core'
 import {TypeOrmModule} from '@nestjs/typeorm'
 import {countBy} from 'lodash'
 import {DatabaseModule} from '@/database/database.module'
-import {Law} from '@/law/entities/laws.entity'
-import {LegalProvision} from '@/legal-provision/entities/legal-provision.entity'
-import {Ordinance} from '@/ordinance/entities/ordinance.entity'
+import {LegalDocument} from '@/legal/document/entities/legal-document.entity'
+import {LegalProvision} from '@/legal/document/entities/legal-provision.entity'
 import {RegulationLimitRule} from './entities/regulation-limit-rule.entity'
 import {RegulationLimitLinkService} from './regulation-limit-link.service'
 
@@ -32,8 +31,7 @@ import {RegulationLimitLinkService} from './regulation-limit-link.service'
     TypeOrmModule.forFeature([
       RegulationLimitRule,
       LegalProvision,
-      Law,
-      Ordinance,
+      LegalDocument,
     ]),
   ],
   providers: [RegulationLimitLinkService],

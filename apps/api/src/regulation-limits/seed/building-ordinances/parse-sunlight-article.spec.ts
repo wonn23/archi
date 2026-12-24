@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import type {OrdinanceSearchItem} from '@/ordinance/utils/ordinance'
+import type {OrdinanceSearchItem} from '@/legal/law-open-api/utils/ordinance'
 import {
   parseTier,
   pickBuildingOrdinance,

@@ -9,14 +9,14 @@ import {config} from 'dotenv'
 import {LawConfigError, LawConnectionError} from '@/common/errors/law.error'
 import {fetchJson} from '@/common/http/fetch-json'
 import {parseOpenLawXml} from '@/common/utils/open-law-xml'
-import type {OrdinanceVersionScope} from '@/ordinance/dto/ordinance-search-request.dto'
+import type {OrdinanceVersionScope} from '@/legal/law-open-api/dto/ordinance-search-request.dto'
 import {
   ORDINANCE_SEARCH_MAX_PAGE_SIZE,
   type OrdinanceSearchItem,
   toOrdinanceDetailUrl,
   toOrdinanceSearchPage,
   toOrdinanceSearchUrl,
-} from '@/ordinance/utils/ordinance'
+} from '@/legal/law-open-api/utils/ordinance'
 import {
   BUILDING_ORDINANCE_JURISDICTIONS,
   FORMER_ORDINANCE_ORGANIZATIONS,

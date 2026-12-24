@@ -1,0 +1,103 @@
+import type {LawStatus} from '@/common/constants/law-statuses'
+import type {LawDetail, LegalDocument} from '@archi/types'
+import {LawConfigError, LawConnectionError} from '@/common/errors/law.error'
+import {LAW_FETCH_OPTIONS} from '@/common/constants/law-fetch-options'
+import {fetchJson} from '@/common/http/fetch-json'
+import {
+  LAW_SEARCH_MAX_PAGE_SIZE,
+  type LawSearchItem,
+  type LawSearchPage,
+  type LawSearchParams,
+  type LawDetailParams,
+  lawDetailUrl,
+  lawSearchUrl,
+  toLawDetail,
+  toLawSearchPage,
+} from '@/legal/law-open-api/utils/law'
+import {
+  type DocumentContent,
+  toDocumentContent,
+} from '@/legal/law-open-api/utils/document-content'
+import {
+  type LawBody,
+  toLawBody,
+  toLawDocument,
+} from '@/legal/law-open-api/utils/law-document'
+import {Injectable} from '@nestjs/common'
+import {ConfigService} from '@nestjs/config'
+
+@Injectable()
+export class LawService {
+  constructor(private readonly config: ConfigService) {}
+
+  async search(params: LawSearchParams): Promise<LawSearchPage> {
+    return toLawSearchPage(
+      await fetchJson(
+        lawSearchUrl(params, this.authKey()),
+        LawConnectionError,
+        LAW_FETCH_OPTIONS,
+      ),
+    )
+  }
+
+  // 법령일련번호·시행일자, 또는 법령ID로 해당 버전의 본문을 조회한다. 조 번호가 있으면 그 조만 받는다
+  async getDetail(params: LawDetailParams): Promise<LawDetail> {
+    return toLawDetail(
+      await fetchJson(
+        lawDetailUrl(params, this.authKey()),
+        LawConnectionError,
+        LAW_FETCH_OPTIONS,
+      ),
+    )
+  }
+
+  // 화면에 보여 줄 수 있게 정리한 법령 본문
+  async getDocument(
+    lawSerialNo: string,
+    effectiveDate: string,
+  ): Promise<LegalDocument> {
+    const detail = await this.getDetail({lawSerialNo, effectiveDate})
+    return toLawDocument(detail, lawSerialNo)
+  }
+
+  // 조문으로 나눠 저장할 때 쓰는 법령 본문. 원본 응답을 함께 준다
+  async getContent(
+    serialNo: string,
+    effectiveDate: string,
+  ): Promise<DocumentContent<LawBody>> {
+    const body = toLawBody(
+      await this.getDetail({lawSerialNo: serialNo, effectiveDate}),
+    )
+    return toDocumentContent(body, body, this.authKey())
+  }
+
+  private authKey(): string {
+    const key = this.config.get<string>('OPEN_LAW_GO_KR_KEY')
+    LawConfigError.assert(key, undefined, {env: 'OPEN_LAW_GO_KR_KEY'})
+    return key
+  }
+
+  // 검색어로 나온 모든 페이지를 받는다. 검색어를 포함하는 다른 법령도 함께 나온다.
+  // 전체 건수만큼 받지 못하고 끝났으면 isComplete가 false다
+  async searchAll(
+    keyword: string,
+    statuses?: LawStatus[],
+  ): Promise<{items: LawSearchItem[]; isComplete: boolean}> {
+    const items: LawSearchItem[] = []
+    for (let page = 1; ; page++) {
+      const result = await this.search({
+        keyword,
+        statuses,
+        currentPage: page,
+        pageSize: LAW_SEARCH_MAX_PAGE_SIZE,
+      })
+      items.push(...result.items)
+      if (
+        result.items.length === 0 ||
+        page * LAW_SEARCH_MAX_PAGE_SIZE >= result.totalCount
+      ) {
+        return {items, isComplete: items.length >= result.totalCount}
+      }
+    }
+  }
+}

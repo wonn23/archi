@@ -14,13 +14,11 @@ import {OpenSpaceModule} from '@/open-space/open-space.module'
 import {ParkingRequirementsModule} from '@/parking-requirements/parking-requirements.module'
 import {VworldModule} from '@/vworld/vworld.module'
 import {AppController} from './app.controller'
-import {LawModule} from '@/law/law.module'
+import {LawOpenApiModule} from '@/legal/law-open-api/law-open-api.module'
 import {NorthSunlightReviewModule} from '@/north-sunlight-review/north-sunlight-review.module'
-import {OrdinanceModule} from './ordinance/ordinance.module'
-import {InterpretationModule} from '@/interpretation/interpretation.module'
 import {EumModule} from '@/eum/eum.module'
 import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'
-import {LegalChangeScheduleModule} from '@/legal-change/legal-change-schedule.module'
+import {LegalChangeScheduleModule} from '@/legal/sync/legal-change-schedule.module'
 
 @Module({
   imports: [
@@ -55,9 +53,7 @@ import {LegalChangeScheduleModule} from '@/legal-change/legal-change-schedule.mo
     NorthSunlightReviewModule,
     ParkingRequirementsModule,
     OpenSpaceModule,
-    LawModule,
-    OrdinanceModule,
-    InterpretationModule,
+    LawOpenApiModule,
     EumModule,
     LandUseLawsModule,
     LegalChangeScheduleModule,

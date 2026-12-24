@@ -14,14 +14,14 @@ import {isAbolished} from '@/common/constants/revision-types'
 import {nullIfNotFound} from '@/common/utils/null-if-not-found'
 import {seoulToday, toSeoulDate} from '@/common/utils/seoul-today'
 import {createTtlCache} from '@/common/utils/ttl-cache'
-import {LawService} from '@/law/law.service'
-import {versionInForce} from '@/legal-provision/utils/provision-revision'
-import {OrdinanceService} from '@/ordinance/ordinance.service'
+import {LawService} from '@/legal/law-open-api/law.service'
+import {versionInForce} from '@/legal/document/utils/provision-revision'
+import {OrdinanceService} from '@/legal/law-open-api/ordinance.service'
 import {
   type OrdinanceSearchItem,
   type OrdinanceVersion,
-  toOrdinanceEntity,
-} from '@/ordinance/utils/ordinance'
+  toOrdinanceVersion,
+} from '@/legal/law-open-api/utils/ordinance'
 import {BuildingOrdinanceClause} from '@/regulation-limits/entities/building-ordinance-clause.entity'
 import {
   localName,
@@ -354,7 +354,7 @@ export class HeightRegulationsService {
     overtaken: OtherVersion | null
   }> {
     const {자치법규명, 자치법규ID, 시행일자} = item
-    const latest = toOrdinanceEntity(item)
+    const latest = toOrdinanceVersion(item)
     const found = await this.ordinanceService.findVersions(
       자치법규명,
       자치법규ID,
@@ -363,7 +363,7 @@ export class HeightRegulationsService {
         ? {effectiveFrom: 시행일자, effectiveTo: '99991231'}
         : {},
     )
-    const versions = uniqBy([latest, ...found], 'ordinanceSerialNo')
+    const versions = uniqBy([latest, ...found], 'serialNo')
     const inForce = versionInForce(versions, referenceDate)
     const toOther = (version: OrdinanceVersion): OtherVersion =>
       pick(version, ['effectiveDate', 'promulgationNo', 'revisionType'])
@@ -419,9 +419,8 @@ export class HeightRegulationsService {
         )
         break
       }
-      const {ordinanceSerialNo} = inForce
       const body = (await this.ordinanceService.getDetail({
-        ordinanceSerialNo,
+        ordinanceSerialNo: inForce.serialNo,
       })) as unknown as OrdinanceDetailBody
       const {자치법규명, 공포번호, 시행일자} = body.LawService.자치법규기본정보
       const found = {
