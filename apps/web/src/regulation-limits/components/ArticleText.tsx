@@ -12,10 +12,7 @@ interface ArticleTextProps {
   collapsedLines?: number
 }
 
-/**
- * 항·호·목은 들여쓰기로 구분한다.
- * 줄은 <p>가 아니라 <div>로 그린다. antd reset.css가 p에 아래 여백(1em)을 주는데 tailwind 유틸리티(@layer)보다 우선해 m-0이 먹지 않기 때문이다.
- */
+/** 항·호·목은 들여쓰기로 구분한다. */
 const INDENT: Record<ArticleLevel, string> = {
   0: '',
   1: 'pl-4',
@@ -46,7 +43,6 @@ const ArticleText: FunctionComponent<ArticleTextProps> = ({
         <Button
           type='link'
           size='small'
-          className='px-0'
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
         >

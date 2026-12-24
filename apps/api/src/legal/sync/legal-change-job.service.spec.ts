@@ -19,12 +19,7 @@ const TARGETS: SyncTarget[] = [
 
 const SENT = {slackResult: '전송함', slackError: null}
 
-const setup = ({isFirst = false, locked = true, firstStart = NOW} = {}) => {
-  const runner = {
-    connect: vi.fn(),
-    release: vi.fn(),
-    query: vi.fn(async () => [{locked}]),
-  }
+const setup = ({isFirst = false, firstStart = NOW} = {}) => {
   const save = vi.fn(async (run: object) => ({id: '1', ...run}))
   const findTargets = vi.fn(async () => TARGETS)
   const collectTarget = vi.fn(
@@ -39,7 +34,6 @@ const setup = ({isFirst = false, locked = true, firstStart = NOW} = {}) => {
     {record} as unknown as LegalChangeRecorderService,
     {notify, notifyFailure} as unknown as LegalChangeNotifierService,
     {
-      manager: {connection: {createQueryRunner: () => runner}},
       existsBy: async () => !isFirst,
       find: async () => [{startedAt: firstStart}],
       create: (run: object) => run,
@@ -49,7 +43,6 @@ const setup = ({isFirst = false, locked = true, firstStart = NOW} = {}) => {
   )
   return {
     service,
-    runner,
     save,
     findTargets,
     collectTarget,
@@ -141,14 +134,6 @@ describe('LegalChangeJobService.run', () => {
       checkedCount: 0,
     })
     expect(finding.collectTarget).not.toHaveBeenCalled()
-  })
-
-  it('앞선 실행이 끝나지 않았으면 시작하지도 알리지도 않는다', async () => {
-    const {service, runner, findTargets, notify} = setup({locked: false})
-    expect(await service.run()).toBeNull()
-    expect(findTargets).not.toHaveBeenCalled()
-    expect(notify).not.toHaveBeenCalled()
-    expect(runner.release).toHaveBeenCalledTimes(1)
   })
 
   it('확인 작업 전체가 실패하면 오류 종류를 알리고 오류를 그대로 던진다', async () => {

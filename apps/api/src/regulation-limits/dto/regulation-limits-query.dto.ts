@@ -2,6 +2,8 @@ import type {RegulationLimitsQuery} from '@archi/types'
 import {ApiProperty, ApiPropertyOptional} from '@nestjs/swagger'
 import {IsDateString, IsOptional, Matches} from 'class-validator'
 
+const POSITIVE_DECIMAL = /^(?!0+(\.0+)?$)\d{1,9}(\.\d{1,4})?$/
+
 /** 법정 한도 조회 요청. */
 export class RegulationLimitsQueryDto implements RegulationLimitsQuery {
   @ApiProperty({
@@ -10,6 +12,16 @@ export class RegulationLimitsQueryDto implements RegulationLimitsQuery {
   })
   @Matches(/^\d{19}$/, {message: 'PNU는 19자리 숫자여야 합니다'})
   pnu: string
+
+  @ApiPropertyOptional({
+    description: '대지면적(㎡). 없으면 토지대장 면적을 쓴다',
+    example: '5859.6',
+  })
+  @IsOptional()
+  @Matches(POSITIVE_DECIMAL, {
+    message: '대지면적은 0보다 큰 숫자(㎡, 소수점 넷째 자리까지)여야 합니다',
+  })
+  siteArea?: string
 
   @ApiPropertyOptional({
     description: '법규 기준일(YYYY-MM-DD). 없으면 오늘(한국 시간)이다.',

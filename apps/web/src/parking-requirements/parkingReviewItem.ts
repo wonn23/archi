@@ -13,7 +13,7 @@ import {
   spacesText,
 } from '@/parking-requirements/parkingFormat'
 
-export const PARKING_CATEGORY = '주차'
+const PARKING_CATEGORY = '주차'
 export const PARKING_TITLE = '부설주차장 최소 대수'
 
 /** 확정된 0대(면제이거나 설치기준에 못 미침)는 설치 의무가 없다는 뜻이다. */

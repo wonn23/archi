@@ -21,7 +21,7 @@ const LegalChangeList: FunctionComponent<LegalChangeListProps> = ({
   return (
     <div className='flex flex-col gap-6'>
       <section className='flex flex-col gap-3'>
-        <h2 className='text-base font-semibold'>
+        <h2 className='text-base font-medium'>
           재확인이 필요한 개정 {reviews.length}건
         </h2>
         {reviews.length === 0 && (
@@ -41,7 +41,7 @@ const LegalChangeList: FunctionComponent<LegalChangeListProps> = ({
       </section>
       {others.length > 0 && (
         <section className='flex flex-col gap-3'>
-          <h2 className='text-base font-semibold'>
+          <h2 className='text-base font-medium'>
             규칙과 관계없는 개정 {others.length}건
           </h2>
           <Collapse

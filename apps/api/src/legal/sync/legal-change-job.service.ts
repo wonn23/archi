@@ -1,6 +1,5 @@
 import {ABOLITION_TYPES} from '@/common/constants/revision-types'
 import {toErrorReason} from '@/common/utils/error-reason'
-import {withAdvisoryLock} from '@/database/advisory-lock'
 import {LegalSyncRun} from '@/legal/change/entities/legal-sync-run.entity'
 import {LegalChangeNotifierService} from '@/legal/change/legal-change-notifier.service'
 import {LegalChangeRecorderService} from '@/legal/change/legal-change-recorder.service'
@@ -14,9 +13,6 @@ import {SyncTargetService} from './sync-target.service'
 
 /** 확인 작업 전체가 멈췄을 때 실패 목록에 적는 대상 이름 */
 export const WHOLE_CHECK = '법령 개정 확인 전체'
-
-// 서버와 명령이 동시에 확인하지 않게 하는 PostgreSQL 권고 잠금 번호. 프로세스가 죽으면 잠금도 풀린다
-const LOCK_KEY = 20261224
 
 /** 법령 개정 확인의 전체 순서. 예약 실행과 check:legal-changes 명령이 함께 쓴다. */
 @Injectable()
@@ -34,21 +30,15 @@ export class LegalChangeJobService {
     private readonly documents: Repository<LegalDocument>,
   ) {}
 
-  /** 앞선 실행이 끝나지 않아 시작하지 않았으면 null. 작업 전체가 실패하면 알린 뒤 오류를 그대로 던진다 */
-  async run(): Promise<LegalSyncRun | null> {
-    const run = await withAdvisoryLock(
-      this.runs.manager.connection,
-      LOCK_KEY,
-      () => this.runSteps(),
-    ).catch(async (error: unknown) => {
+  /** 작업 전체가 실패하면 알린 뒤 오류를 그대로 던진다 */
+  async run(): Promise<LegalSyncRun> {
+    return this.runSteps().catch(async (error: unknown) => {
       const reason = toErrorReason(error)
       this.logger.error(`${WHOLE_CHECK} 실패: ${reason}`)
       // 확인 작업 전체가 실패해도 알린다. 알리지 않으면 개정이 없는 날과 구분할 수 없다
       await this.notifier.notifyFailure({target: WHOLE_CHECK, reason})
       throw error
     })
-    if (!run) this.logger.warn('앞선 확인이 끝나지 않아 시작하지 않습니다')
-    return run
   }
 
   private async runSteps(): Promise<LegalSyncRun> {

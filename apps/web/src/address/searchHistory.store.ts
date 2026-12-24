@@ -1,31 +1,38 @@
-import _ from 'lodash'
+import type {Address} from '@archi/types'
 import {create} from 'zustand'
 import {persist} from 'zustand/middleware'
 
 const MAX_HISTORY = 5
-export const SEARCH_HISTORY_KEY = 'address-search-history'
 
 interface SearchHistoryState {
-  /** 최근 대지 검색어. 앞이 최신이다. */
-  keywords: string[]
-  addKeyword: (keyword: string) => void
-  removeKeyword: (keyword: string) => void
-  clearKeywords: () => void
+  /** 최근 조회한 주소. 앞이 최신이다. */
+  addresses: Address[]
+  addAddress: (address: Address) => void
+  removeAddress: (id: string) => void
+  clearAddresses: () => void
 }
 
-/** 대지 검색 기록. localStorage에 저장해 새로고침 뒤에도 남는다. */
+/**
+ * 최근 조회한 주소. localStorage에 저장해 새로고침 뒤에도 남는다.
+ * 주소만 저장하고 규제 정보는 고를 때마다 다시 조회한다.
+ */
 export const useSearchHistoryStore = create<SearchHistoryState>()(
   persist(
     (set) => ({
-      keywords: [],
-      addKeyword: (keyword) =>
-        set(({keywords}) => ({
-          keywords: _.take(_.uniq([keyword, ...keywords]), MAX_HISTORY),
+      addresses: [],
+      addAddress: (address) =>
+        set(({addresses}) => ({
+          addresses: [
+            address,
+            ...addresses.filter(({id}) => id !== address.id),
+          ].slice(0, MAX_HISTORY),
         })),
-      removeKeyword: (keyword) =>
-        set(({keywords}) => ({keywords: _.without(keywords, keyword)})),
-      clearKeywords: () => set({keywords: []}),
+      removeAddress: (id) =>
+        set(({addresses}) => ({
+          addresses: addresses.filter((address) => address.id !== id),
+        })),
+      clearAddresses: () => set({addresses: []}),
     }),
-    {name: SEARCH_HISTORY_KEY},
+    {name: 'recent-addresses'},
   ),
 )
