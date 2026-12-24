@@ -101,6 +101,7 @@ import 울산광역시 from './울산광역시'
 import 울산광역시_울주군 from './울산광역시-울주군'
 import 인천광역시 from './인천광역시'
 import 인천광역시_강화군 from './인천광역시-강화군'
+import 인천광역시_옹진군 from './인천광역시-옹진군'
 import 전북특별자치도_전주시 from './전북특별자치도-전주시'
 
 export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
@@ -205,5 +206,6 @@ export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
   ...울산광역시_울주군,
   ...인천광역시,
   ...인천광역시_강화군,
+  ...인천광역시_옹진군,
   ...전북특별자치도_전주시,
 ]
