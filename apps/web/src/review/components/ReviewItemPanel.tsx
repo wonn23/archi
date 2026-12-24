@@ -16,8 +16,7 @@ const Section: FunctionComponent<{title: string; children: ReactNode}> = ({
 )
 
 const TextList: FunctionComponent<{items: string[]}> = ({items}) => (
-  // antd reset.css의 ul 아래 여백이 tailwind보다 우선하므로 !로 지운다.
-  <ul className='!m-0 list-disc pl-5'>
+  <ul className='m-0 list-disc pl-5'>
     {items.map((item) => (
       <li key={item} className='whitespace-pre-wrap'>
         {item}
@@ -49,9 +48,7 @@ const JudgmentCard: FunctionComponent<{judgment: ReviewJudgment}> = ({
           ))}
         </div>
         {reference && (
-          <Typography.Text type='secondary' className='text-xs'>
-            참고: {reference}
-          </Typography.Text>
+          <Typography.Text type='secondary'>참고: {reference}</Typography.Text>
         )}
       </div>
     </Card>
@@ -80,7 +77,7 @@ const SourceCard: FunctionComponent<{source: ReviewSource}> = ({source}) => {
           <Typography.Link href={sourceUrl} target='_blank' rel='noreferrer'>
             {sourceTitle} {formatArticle(sourceArticle)}
           </Typography.Link>
-          <Typography.Text type='secondary' className='text-xs'>
+          <Typography.Text type='secondary'>
             시행 {effectiveFrom}
           </Typography.Text>
         </div>

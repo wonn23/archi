@@ -58,7 +58,7 @@ const EvidenceCard: FunctionComponent<{evidence: NorthSunlightEvidence}> = ({
           <Typography.Link href={sourceUrl} target='_blank' rel='noreferrer'>
             {ordinanceTitle} {article}
           </Typography.Link>
-          <Typography.Text type='secondary' className='text-xs'>
+          <Typography.Text type='secondary'>
             시행 {effectiveFrom}
           </Typography.Text>
         </div>
@@ -84,12 +84,12 @@ const EvidenceCard: FunctionComponent<{evidence: NorthSunlightEvidence}> = ({
         {calculation && (
           <Typography.Text strong>계산: {calculation}</Typography.Text>
         )}
-        <Typography.Text type='secondary' className='text-xs'>
+        <Typography.Text type='secondary'>
           {applicabilityReason}
         </Typography.Text>
         <Typography.Paragraph
           type='secondary'
-          className='mb-0 whitespace-pre-wrap text-xs'
+          className='whitespace-pre-wrap'
           ellipsis={{rows: 3, expandable: true, symbol: '원문 더 보기'}}
         >
           {sourceText}

@@ -18,7 +18,6 @@ import HeightRegulationPanel from '@/height-regulations/components/HeightRegulat
 import {useHeightRegulationsQuery} from '@/height-regulations/heightRegulations.queries'
 import {useOpenSpaceReviewQuery} from '@/open-space/openSpaceReview.queries'
 import {
-  PARKING_CATEGORY,
   PARKING_TITLE,
   toParkingReviewItem,
 } from '@/parking-requirements/parkingReviewItem'
@@ -36,6 +35,7 @@ import {
   toNorthSunlightQuery,
   toOpenSpaceQuery,
   toParkingQuery,
+  toRegulationLimitsQuery,
 } from '@/land/designValues'
 import {groupLandUseLaws} from '@/land/landUseLawGroups'
 import {useRegulationLimitsQuery} from '@/regulation-limits/regulationLimits.queries'
@@ -47,7 +47,7 @@ import {QueryState, QueryStatusTag} from './QueryState'
 
 interface LandInfoCollapseProps {
   address: Address
-  /** 입력 카드의 용도·규모. 행위제한정보·주차대수·정북 일조 조회에 쓴다. */
+  /** 입력 카드의 용도·규모. 행위제한정보·법정 한도·공개공지·주차대수·정북 일조 조회에 쓴다. */
   design: DesignValues
 }
 
@@ -64,7 +64,7 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
   const {plans, areaCd, ucodeList} = useRegulationTarget(pnu)
   const laws = useLandUseLawsQuery(areaCd, ucodeList)
   const regulations = useLandUseRegulationsQuery(areaCd, ucodeList, landUseNm)
-  const limits = useRegulationLimitsQuery(pnu)
+  const limits = useRegulationLimitsQuery(toRegulationLimitsQuery(pnu, design))
   const height = useHeightRegulationsQuery(pnu)
   const openSpace = useOpenSpaceReviewQuery(toOpenSpaceQuery(pnu, design))
   const parking = useParkingRequirementQuery(toParkingQuery(pnu, design))
@@ -198,7 +198,6 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
           key: 'open-space',
           label: (
             <ReviewItemLabel
-              category='대지및배치'
               title='공개공지'
               headline={openSpace.data?.headline}
             />
@@ -226,7 +225,6 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
           key: 'parking',
           label: (
             <ReviewItemLabel
-              category={PARKING_CATEGORY}
               title={PARKING_TITLE}
               headline={parkingItem?.headline}
             />

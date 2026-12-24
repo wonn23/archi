@@ -17,8 +17,9 @@ export const QueryState = <T,>({
   isEmpty,
   children,
 }: QueryStateProps<T>) => {
-  if (query.isError) return <Alert type='error' showIcon title={query.error.message} />
-  if (query.isLoading) return <Spin className='block py-4' />
+  if (query.isError)
+    return <Alert type='error' showIcon title={query.error.message} />
+  if (query.isLoading) return <Spin />
   if (!query.data) return <Empty description={waiting ?? '조회 전입니다'} />
   if (isEmpty?.(query.data)) return <Empty description='조회 결과가 없습니다' />
   return <>{children(query.data)}</>
@@ -47,5 +48,7 @@ export const QueryStatusTag: FunctionComponent<QueryStatusTagProps> = ({
       <Tag>대기</Tag>
     )
   }
-  return <Tag color='success'>{count === undefined ? '완료' : `${count}건`}</Tag>
+  return (
+    <Tag color='success'>{count === undefined ? '완료' : `${count}건`}</Tag>
+  )
 }

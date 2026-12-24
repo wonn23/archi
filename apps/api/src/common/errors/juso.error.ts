@@ -27,3 +27,11 @@ export class JusoResultError extends MakeErrorClass(
     statusCode: 502,
   },
 ) {}
+
+/** 검색어를 고치면 되는 거절. 서버 장애인 JusoResultError와 구분한다. */
+export class JusoKeywordError extends MakeErrorClass(
+  '검색어를 더 자세히 입력해 주세요',
+  {
+    statusCode: 400,
+  },
+) {}

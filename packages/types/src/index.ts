@@ -74,6 +74,7 @@ export type {
   RegulationLimitMetric,
   RegulationLimits,
   RegulationLimitsQuery,
+  SiteAreaSource,
   RegulationLimitStatus,
   RegulationMetricLimit,
   RegulationRuleVerificationStatus,

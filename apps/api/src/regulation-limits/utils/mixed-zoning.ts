@@ -133,20 +133,20 @@ const percentOf = (part: Decimal, whole: Decimal): Decimal =>
 interface MeasuredPart extends ZoningPart {
   /** 필지 도형에서 차지하는 비율 */
   ratio: Decimal
-  /** 비율 × 토지대장 면적. 추정값이라 0.01㎡ 단위로 반올림한다. 대장 면적을 모르면 null */
+  /** 비율 × 대지면적. 추정값이라 0.01㎡ 단위로 반올림한다. 대지면적을 모르면 null */
   areaSqm: Decimal | null
 }
 
 const measure = (
   {parts, parcelAreaSqm}: ParcelZoningParts,
-  register: Decimal | null,
+  siteArea: Decimal | null,
 ): MeasuredPart[] =>
   parts.map((part) => {
     const ratio = part.geometryAreaSqm.div(parcelAreaSqm)
     return {
       ...part,
       ratio,
-      areaSqm: register ? ratio.mul(register).toDecimalPlaces(2) : null,
+      areaSqm: siteArea ? ratio.mul(siteArea).toDecimalPlaces(2) : null,
     }
   })
 
@@ -229,17 +229,17 @@ const partLimits = (
 
 /**
  * 법 제84조제1항 각 호: (f1x1 + … + fnxn) ÷ 전체 대지 면적.
- * 1% 이하로 비거나 겹친 면적은 도형 오차이므로 부분 면적의 합을 전체로 삼는다. register가 null이면 값을 비운다.
+ * 1% 이하로 비거나 겹친 면적은 도형 오차이므로 부분 면적의 합을 전체로 삼는다. siteArea가 null이면 값을 비운다.
  */
 const weightedAverage = (
   metric: RegulationLimitMetric,
   parts: MeasuredPart[],
-  register: Decimal | null,
+  siteArea: Decimal | null,
   limitOf: ZoneLimitLookup,
 ): MixedZoningLimit => {
   const limits = parts.map((part) => limitOf(metric, part.zoningDistrictName))
   const isReferenceOnly = limits.some((limit) => limit.isReferenceOnly)
-  if (!register || limits.some(({limitPercent}) => limitPercent === null)) {
+  if (!siteArea || limits.some(({limitPercent}) => limitPercent === null)) {
     return {metric, limitPercent: null, maxAreaSqm: null, isReferenceOnly}
   }
   const areas = parts.map(sizeOf)
@@ -250,7 +250,7 @@ const weightedAverage = (
   return {
     metric,
     limitPercent: weighted.div(total).toString(),
-    maxAreaSqm: weighted.mul(register).div(total).div(100).toString(),
+    maxAreaSqm: weighted.mul(siteArea).div(total).div(100).toString(),
     isReferenceOnly,
   }
 }
@@ -313,6 +313,7 @@ interface AreaCheck {
 const checkAreas = (
   geometry: ParcelZoningParts,
   register: Decimal | null,
+  entered: Decimal | null,
 ): AreaCheck => {
   const {parcelAreaSqm} = geometry
   const {
@@ -325,7 +326,10 @@ const checkAreas = (
     : null
   const reasons = [
     '부분 면적은 브이월드 연속지적도·용도지역 도형으로 추정한 값입니다. 측량 면적과 다를 수 있으니 확인해야 합니다.',
-    register
+    entered
+      ? `부분 면적은 입력한 대지면적(${entered}㎡)을 필지 도형의 용도지역 비율로 나눈 값입니다. 대지 경계가 필지와 다르면 용도지역별 면적이 달라지므로 확인해야 합니다.`
+      : null,
+    register || entered
       ? null
       : '토지대장 면적이 없어 도형 면적으로 가장 작은 부분을 판정했습니다. 부분 면적과 가중평균은 구하지 않았습니다.',
     coverage,
@@ -345,14 +349,18 @@ export const toMixedZoning = (input: {
   geometry: ParcelZoningParts
   /** 토지대장 면적(㎡, 10진 문자열). 모르면 null */
   registerAreaSqm: string | null
+  /** 입력한 대지면적(㎡, 10진 문자열). 있으면 토지대장 면적 대신 이 면적으로 계산한다 */
+  enteredAreaSqm?: string | null
   limitOf: ZoneLimitLookup
 }): MixedZoning | null => {
-  const {geometry, registerAreaSqm, limitOf} = input
+  const {geometry, registerAreaSqm, enteredAreaSqm, limitOf} = input
   if (geometry.parts.length < 2) return null
 
   const register =
     registerAreaSqm === null ? null : new Decimal(registerAreaSqm)
-  const parts = measure(geometry, register)
+  const entered = enteredAreaSqm ? new Decimal(enteredAreaSqm) : null
+  const siteArea = entered ?? register
+  const parts = measure(geometry, siteArea)
   const smallest = minByArea(parts)
   const {
     unassignedPercent,
@@ -360,11 +368,11 @@ export const toMixedZoning = (input: {
     areaDiffPercent,
     coverage,
     reasons,
-  } = checkAreas(geometry, register)
+  } = checkAreas(geometry, register, entered)
   const {method, reason} = chooseMethod(parts, smallest, coverage)
   const usesAverage = method !== '각각적용'
   // null이면 가중평균 값을 비운다.
-  const wholeArea = coverage ? null : register
+  const wholeArea = coverage ? null : siteArea
 
   return {
     status: 'NEEDS_REVIEW',
@@ -388,6 +396,7 @@ export const toMixedZoning = (input: {
     parcelGeometryAreaSqm: geometry.parcelAreaSqm.toDecimalPlaces(2).toString(),
     unassignedPercent: unassignedPercent.toString(),
     overlapPercent: overlapPercent.toString(),
+    siteAreaSqm: siteArea?.toString() ?? null,
     registerAreaSqm: register?.toString() ?? null,
     areaDiffPercent: areaDiffPercent?.toString() ?? null,
   }

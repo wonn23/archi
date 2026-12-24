@@ -1,5 +1,9 @@
 import {describe, expect, it} from 'vitest'
-import {JusoResponseError, JusoResultError} from '@/common/errors/juso.error'
+import {
+  JusoKeywordError,
+  JusoResponseError,
+  JusoResultError,
+} from '@/common/errors/juso.error'
 import {jusoSearchUrl, toJusoSearchResult, toPnu} from './utils/juso'
 
 describe('jusoSearchUrl', () => {
@@ -111,6 +115,24 @@ describe('toJusoSearchResult', () => {
     expect(() => toJusoSearchResult(res)).toThrow(
       '승인되지 않은 KEY 입니다. (E0001)',
     )
+  })
+
+  it('검색어를 고치면 되는 거절은 코드 없이 안내 문장만 담은 400 오류로 던진다', () => {
+    const errorOf = (errorCode: string) => {
+      try {
+        toJusoSearchResult({results: {common: {...common, errorCode}}})
+      } catch (error) {
+        return error
+      }
+    }
+
+    expect(errorOf('E0006')).toBeInstanceOf(JusoKeywordError)
+    expect(errorOf('E0006')).toMatchObject({
+      statusCode: 400,
+      message: expect.stringMatching(/^시·도 이름만으로는 검색할 수 없습니다/),
+    })
+    expect(errorOf('E0015')).toBeInstanceOf(JusoKeywordError)
+    expect(errorOf('E0014')).toBeInstanceOf(JusoResultError)
   })
 
   it('응답 형식이 예상과 다르면 응답 형식 오류를 던진다', () => {

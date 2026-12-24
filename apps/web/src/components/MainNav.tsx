@@ -23,7 +23,7 @@ const MainNav: FunctionComponent = () => {
           key={to}
           to={to}
           className={({isActive}) =>
-            `flex items-center gap-1 text-sm hover:text-blue-600 ${isActive ? 'font-semibold text-blue-600' : 'text-gray-600'}`
+            `flex items-center gap-1 text-sm ${isActive ? 'font-semibold' : ''}`
           }
         >
           {label}

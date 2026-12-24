@@ -426,7 +426,7 @@ const toNotices = (
     `주차장 면적을 포함한 연면적으로 계산함(${sqm(grossFloorArea)}).`,
     `연면적 전부를 입력한 용도(${buildingUse})로 쓰는 것으로 봅니다. 여러 용도가 섞이면 용도별 바닥면적을 따로 확인하세요.`,
     siteArea?.from === '토지대장'
-      ? `대지면적은 입력하지 않아 토지대장 면적(${sqm(siteArea.sqm)})을 썼습니다.`
+      ? `대지면적은 토지대장 면적(${sqm(siteArea.sqm)})을 썼습니다.`
       : null,
     ...(match ? targetNotes(match) : []),
     ['불충족', '갈림'].includes(zoneCheck.verdict) ? ZONE_NOTICE : null,
