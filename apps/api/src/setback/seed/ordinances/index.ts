@@ -119,6 +119,7 @@ import 전남광주통합특별시_여수시 from './전남광주통합특별시
 import 전남광주통합특별시_영광군 from './전남광주통합특별시-영광군'
 import 전남광주통합특별시_영암군 from './전남광주통합특별시-영암군'
 import 전남광주통합특별시_완도군 from './전남광주통합특별시-완도군'
+import 전남광주통합특별시_장성군 from './전남광주통합특별시-장성군'
 import 전북특별자치도_전주시 from './전북특별자치도-전주시'
 
 export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
@@ -241,5 +242,6 @@ export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
   ...전남광주통합특별시_영광군,
   ...전남광주통합특별시_영암군,
   ...전남광주통합특별시_완도군,
+  ...전남광주통합특별시_장성군,
   ...전북특별자치도_전주시,
 ]
