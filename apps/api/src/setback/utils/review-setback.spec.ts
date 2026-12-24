@@ -6,7 +6,8 @@ const GIMCHEON = '경상북도 김천시 평화동'
 const SEOUL = '서울특별시 종로구 청운동'
 const SUWON = '경기도 수원시 장안구 파장동'
 const GANGNEUNG = '강원특별자치도 강릉시 교동'
-const UNCOLLECTED = '충청북도 청주시 상당구 북문로'
+/** 건축조례를 수집한 지자체가 아닌 곳 */
+const UNCOLLECTED = '가상도 미수집시 북문로'
 
 const zones = (...names: string[]) =>
   names.map((name) => ({name, areaSqm: null}))
