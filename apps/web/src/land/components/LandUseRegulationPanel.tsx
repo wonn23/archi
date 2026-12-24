@@ -23,7 +23,7 @@ const ActView: FunctionComponent<{act: LandUseAct}> = ({act}) => (
     {act.conditions.length > 0 && (
       <div>
         <Typography.Text type='secondary'>조건·예외사항</Typography.Text>
-        <ul className='m-0 list-disc pl-5'>
+        <ul className='!m-0 list-disc pl-5'>
           {act.conditions.map((condition, index) => (
             <li key={index}>
               <LawText text={condition} />

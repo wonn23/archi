@@ -72,7 +72,7 @@ const SearchResultList = <T,>({
         <div
           className={`flex flex-col gap-4 ${query.isPlaceholderData ? 'opacity-50' : ''}`}
         >
-          <ul className='m-0 list-none rounded-lg border border-solid border-gray-200 bg-white p-0'>
+          <ul className='!m-0 list-none rounded-lg border border-solid border-gray-200 bg-white p-0'>
             {items.map((item) => {
               const row = toRow(item)
               return <ResultRow key={row.key} row={row} />

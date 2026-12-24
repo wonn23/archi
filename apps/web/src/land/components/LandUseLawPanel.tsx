@@ -67,7 +67,7 @@ const LandUseLawPanel: FunctionComponent<LandUseLawPanelProps> = ({data}) => {
       {zones.map(({ucode, uname, articles}) => (
         <section key={ucode}>
           <div className='mb-1 font-medium text-red-600'>{uname}</div>
-          <ul className='m-0 flex list-none flex-col gap-1 p-0'>
+          <ul className='!m-0 flex list-none flex-col gap-1 p-0'>
             {articles.map((article) => (
               <ArticleItem key={article.key} article={article} />
             ))}

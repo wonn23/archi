@@ -75,7 +75,7 @@ const EvidenceCard: FunctionComponent<{evidence: NorthSunlightEvidence}> = ({
     >
       <div className='flex flex-col gap-2'>
         {criteria.length > 0 && (
-          <ul className='m-0 pl-5'>
+          <ul className='!m-0 pl-5'>
             {criteria.map((line) => (
               <li key={line}>{line}</li>
             ))}
@@ -179,7 +179,7 @@ const NorthSunlightReviewResult: FunctionComponent<{
           showIcon
           message='판정 사유'
           description={
-            <ul className='m-0 pl-5'>
+            <ul className='!m-0 pl-5'>
               {reasons.map((reason) => (
                 <li key={reason}>{reason}</li>
               ))}
@@ -195,7 +195,7 @@ const NorthSunlightReviewResult: FunctionComponent<{
           type='info'
           message='참고'
           description={
-            <ul className='m-0 pl-5'>
+            <ul className='!m-0 pl-5'>
               {notices.map((notice) => (
                 <li key={notice}>{notice}</li>
               ))}

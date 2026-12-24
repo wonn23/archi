@@ -16,7 +16,7 @@ const PARTS = [
 ] as const
 
 const Nodes: FunctionComponent<{nodes: DescribedNode[]}> = ({nodes}) => (
-  <ul className='m-0 list-disc space-y-1 pl-5'>
+  <ul className='!m-0 list-disc space-y-1 pl-5'>
     {nodes.map((node, index) => (
       <li key={index}>
         {node.text}
