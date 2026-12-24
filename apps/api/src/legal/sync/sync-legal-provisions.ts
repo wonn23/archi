@@ -10,7 +10,7 @@ import {ConfigModule} from '@nestjs/config'
 import {NestFactory} from '@nestjs/core'
 import {sumBy} from 'lodash'
 import {DatabaseModule} from '@/database/database.module'
-import {LegalSyncService} from './legal-sync.service'
+import {LegalDocumentCollectorService} from './legal-document-collector.service'
 import {SyncTargetService} from './sync-target.service'
 import {SyncModule} from './sync.module'
 
@@ -37,8 +37,8 @@ const sync = async () => {
   const logger = new Logger('SyncLegalProvisions')
   const serialNos = await app.get(SyncTargetService).findOrdinanceSerialNos()
   const {saved, skippedCount, failures} = await app
-    .get(LegalSyncService)
-    .sync(serialNos)
+    .get(LegalDocumentCollectorService)
+    .collectAll(serialNos)
   logger.log(
     `새로 저장한 버전 ${saved.length}개(조문 ${sumBy(saved, 'provisionCount')}행), 이미 있던 버전 ${skippedCount}개, 실패 ${failures.length}건`,
   )

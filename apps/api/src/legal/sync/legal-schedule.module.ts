@@ -10,4 +10,4 @@ import {SyncModule} from './sync.module'
   imports: [ScheduleModule.forRoot(), DocumentModule, SyncModule],
   providers: [LegalChangeScheduler, EnforcementStatusScheduler],
 })
-export class LegalChangeScheduleModule {}
+export class LegalScheduleModule {}

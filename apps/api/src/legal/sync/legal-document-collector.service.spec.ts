@@ -15,7 +15,7 @@ import {Logger} from '@nestjs/common'
 import {orderBy, sortBy} from 'lodash'
 import type {Repository} from 'typeorm'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {LegalSyncService} from './legal-sync.service'
+import {LegalDocumentCollectorService} from './legal-document-collector.service'
 
 const version = (serialNo: string, effectiveDate: string) =>
   ({
@@ -104,7 +104,7 @@ const setup = (saved: LegalDocument[] = []) => {
         versionScope === '최신공포본' ? [LATEST] : [LATEST, OLD],
     ),
   }
-  const service = new LegalSyncService(
+  const service = new LegalDocumentCollectorService(
     lawService as unknown as LawService,
     ordinanceService as unknown as OrdinanceService,
     documentService as unknown as LegalDocumentService,
@@ -128,14 +128,17 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('LegalSyncService.sync', () => {
+describe('LegalDocumentCollectorService.collectAll', () => {
   beforeEach(() => {
-    vi.spyOn(LegalSyncService.prototype, 'syncLaw').mockResolvedValue([])
+    vi.spyOn(
+      LegalDocumentCollectorService.prototype,
+      'collectLaw',
+    ).mockResolvedValue([])
   })
 
   it('규칙이 가리키는 버전과 같은 자치법규ID의 최신 버전을 저장한다', async () => {
     const {service, ordinanceService} = setup()
-    const result = await service.sync(['1932763'])
+    const result = await service.collectAll(['1932763'])
 
     expect(result.failures).toEqual([])
     expect(
@@ -169,7 +172,7 @@ describe('LegalSyncService.sync', () => {
           ? [LATEST]
           : [LATEST, between, OLD, ancient],
     )
-    const {saved} = await service.sync(['1932763'])
+    const {saved} = await service.collectAll(['1932763'])
     expect(saved.map(({effectiveDate}) => effectiveDate)).toEqual([
       '2024-05-17',
       '2026-01-01',
@@ -179,7 +182,7 @@ describe('LegalSyncService.sync', () => {
 
   it('규칙이 시행 전인 최신본을 가리키면 지금 시행 중인 버전도 저장한다', async () => {
     const {service} = setup()
-    const {saved} = await service.sync(['2181629'])
+    const {saved} = await service.collectAll(['2181629'])
     expect(saved.map(({effectiveDate}) => effectiveDate)).toEqual([
       '2024-05-17',
       '2027-02-01',
@@ -192,7 +195,7 @@ describe('LegalSyncService.sync', () => {
       {...OLD, contentFetchedAt},
       {...LATEST, contentFetchedAt},
     ])
-    const result = await service.sync(['1932763'])
+    const result = await service.collectAll(['1932763'])
 
     expect(result).toEqual({saved: [], skippedCount: 2, failures: []})
     expect(ordinanceService.getContent).not.toHaveBeenCalled()
@@ -204,7 +207,7 @@ describe('LegalSyncService.sync', () => {
     ordinanceService.getContent.mockRejectedValueOnce(
       new LawConnectionError('https://example.test?OC=SECRET'),
     )
-    const result = await service.sync(['999', '1932763'])
+    const result = await service.collectAll(['999', '1932763'])
 
     expect(result.failures).toEqual([
       {target: '자치법규일련번호 999', reason: 'LawConnectionError'},
@@ -213,31 +216,31 @@ describe('LegalSyncService.sync', () => {
   })
 })
 
-describe('LegalSyncService.syncTarget', () => {
+describe('LegalDocumentCollectorService.collectTarget', () => {
   it('대상의 종류에 맞는 방법으로 수집한다', async () => {
     const {service} = setup()
     const [law, saved, added] = [
-      vi.spyOn(service, 'syncLaw').mockResolvedValue([]),
-      vi.spyOn(service, 'syncNewOrdinanceVersions').mockResolvedValue([]),
-      vi.spyOn(service, 'syncOrdinance').mockResolvedValue([]),
+      vi.spyOn(service, 'collectLaw').mockResolvedValue([]),
+      vi.spyOn(service, 'collectNewOrdinanceVersions').mockResolvedValue([]),
+      vi.spyOn(service, 'collectOrdinance').mockResolvedValue([]),
     ]
-    await service.syncTarget({kind: '법령', key: '건축법', label: ''})
-    await service.syncTarget({kind: '저장된조례', key: '2152964', label: ''})
-    await service.syncTarget({kind: '새조례', key: '1932763', label: ''})
+    await service.collectTarget({kind: '법령', key: '건축법', label: ''})
+    await service.collectTarget({kind: '저장된조례', key: '2152964', label: ''})
+    await service.collectTarget({kind: '새조례', key: '1932763', label: ''})
     expect(law.mock.calls).toEqual([['건축법']])
     expect(saved.mock.calls).toEqual([['2152964']])
     expect(added.mock.calls).toEqual([['1932763']])
   })
 })
 
-describe('LegalSyncService.syncNewOrdinanceVersions', () => {
+describe('LegalDocumentCollectorService.collectNewOrdinanceVersions', () => {
   const SAVED = {...OLD, contentFetchedAt: new Date()}
 
   it('새 버전이 없으면 본문을 받지 않는다', async () => {
     const {service, documentService, ordinanceService} = setup([
       {...LATEST, contentFetchedAt: new Date()},
     ])
-    await service.syncNewOrdinanceVersions('2152964')
+    await service.collectNewOrdinanceVersions('2152964')
     expect(ordinanceService.findVersions).toHaveBeenCalledTimes(1)
     expect(ordinanceService.getContent).not.toHaveBeenCalled()
     expect(documentService.saveVersions).not.toHaveBeenCalled()
@@ -253,7 +256,7 @@ describe('LegalSyncService.syncNewOrdinanceVersions', () => {
           ? [LATEST]
           : [LATEST, between, OLD, ancient],
     )
-    const saved = await service.syncNewOrdinanceVersions('2152964')
+    const saved = await service.collectNewOrdinanceVersions('2152964')
     expect(saved.flatMap((item) => item?.effectiveDate ?? [])).toEqual([
       '2026-01-01',
       '2027-02-01',
@@ -270,7 +273,7 @@ describe('LegalSyncService.syncNewOrdinanceVersions', () => {
       async (name, _id, versionScope) =>
         name === LATEST.name && versionScope === '최신공포본' ? [LATEST] : [],
     )
-    const saved = await service.syncNewOrdinanceVersions('2152964')
+    const saved = await service.collectNewOrdinanceVersions('2152964')
     expect(ordinanceService.getLatestBody).toHaveBeenCalledWith('2152964')
     expect(saved.filter(Boolean)).toHaveLength(1)
   })
@@ -288,7 +291,7 @@ describe('LegalSyncService.syncNewOrdinanceVersions', () => {
       async (_name, _id, versionScope) =>
         versionScope === '최신공포본' ? [] : [ABOLISHED, unknown, OLD],
     )
-    await service.syncNewOrdinanceVersions('2152964')
+    await service.collectNewOrdinanceVersions('2152964')
     expect(rows.has('2196999')).toBe(true)
     expect(documentService.saveVersions.mock.calls[0]![0]).toEqual([
       ABOLISHED,
@@ -307,7 +310,7 @@ describe('LegalSyncService.syncNewOrdinanceVersions', () => {
       async (_name, _id, versionScope) =>
         versionScope === '최신공포본' ? [] : [ABOLISHED, OLD],
     )
-    await service.syncNewOrdinanceVersions('2152964')
+    await service.collectNewOrdinanceVersions('2152964')
     expect(documentService.saveVersions).not.toHaveBeenCalled()
   })
 
@@ -318,7 +321,7 @@ describe('LegalSyncService.syncNewOrdinanceVersions', () => {
       async (_name, _id, versionScope) =>
         versionScope === '최신공포본' ? [enacted] : [enacted, ABOLISHED, OLD],
     )
-    await service.syncNewOrdinanceVersions('2152964')
+    await service.collectNewOrdinanceVersions('2152964')
     expect([...rows.keys()].sort()).toEqual(['1932763', '2196999', '3000000'])
     expect(ordinanceService.getContent.mock.calls).toEqual([['3000000']])
   })
@@ -329,7 +332,7 @@ describe('LegalSyncService.syncNewOrdinanceVersions', () => {
       .mockResolvedValueOnce([])
       .mockRejectedValueOnce(new LawConnectionError())
     await expect(
-      service.syncNewOrdinanceVersions('2152964'),
+      service.collectNewOrdinanceVersions('2152964'),
     ).rejects.toBeInstanceOf(LawConnectionError)
     expect(documentService.saveVersions).not.toHaveBeenCalled()
   })
@@ -338,7 +341,7 @@ describe('LegalSyncService.syncNewOrdinanceVersions', () => {
     const {service, ordinanceService} = setup([SAVED])
     ordinanceService.findVersions.mockResolvedValue([])
     await expect(
-      service.syncNewOrdinanceVersions('2152964'),
+      service.collectNewOrdinanceVersions('2152964'),
     ).rejects.toBeInstanceOf(LawNotFoundError)
   })
 })
@@ -367,7 +370,7 @@ const lawItem = (
   ...overrides,
 })
 
-describe('LegalSyncService.syncAbolition', () => {
+describe('LegalDocumentCollectorService.collectAbolition', () => {
   const abolished = lawItem('102', '20261217', {
     제개정구분명: '타법폐지',
     현행연혁코드: '연혁',
@@ -379,7 +382,7 @@ describe('LegalSyncService.syncAbolition', () => {
       items: [lawItem('100', '20260101'), abolished],
       isComplete: true,
     })
-    await expect(service.syncAbolition('건축법')).resolves.toBe(true)
+    await expect(service.collectAbolition('건축법')).resolves.toBe(true)
     expect(lawService.searchAll).toHaveBeenCalledWith('건축법', ['연혁'])
     const [[versions]] = documentService.saveVersions.mock.calls
     expect(versions.map(({serialNo}) => serialNo)).toEqual(['102'])
@@ -391,12 +394,12 @@ describe('LegalSyncService.syncAbolition', () => {
       items: [lawItem('103', '20270101'), abolished],
       isComplete: true,
     })
-    await expect(service.syncAbolition('건축법')).resolves.toBe(false)
+    await expect(service.collectAbolition('건축법')).resolves.toBe(false)
     expect(documentService.saveVersions).not.toHaveBeenCalled()
   })
 })
 
-describe('LegalSyncService.syncLaw', () => {
+describe('LegalDocumentCollectorService.collectLaw', () => {
   it('법령명이 정확히 일치하는 버전만 한 번씩 저장하고 상세링크에 인증키를 남기지 않는다', async () => {
     const {service, documents, documentService, lawService} = setup()
     documents.find.mockResolvedValue([])
@@ -410,7 +413,7 @@ describe('LegalSyncService.syncLaw', () => {
       isComplete: true,
     })
 
-    await service.syncLaw('건축법')
+    await service.collectLaw('건축법')
     const [[versions]] = documentService.saveVersions.mock.calls
     expect(
       versions.map(({serialNo, effectiveDate}) => [serialNo, effectiveDate]),
@@ -423,7 +426,7 @@ describe('LegalSyncService.syncLaw', () => {
 
   it('현행·시행예정에 없으면 연혁에서 폐지를 확인하고, 폐지가 아니면 실패한다', async () => {
     const {service, lawService} = setup()
-    await expect(service.syncLaw('건축법')).rejects.toBeInstanceOf(
+    await expect(service.collectLaw('건축법')).rejects.toBeInstanceOf(
       LawNotFoundError,
     )
     lawService.searchAll.mockImplementation(async (_name, statuses) => ({
@@ -432,13 +435,13 @@ describe('LegalSyncService.syncLaw', () => {
         : [],
       isComplete: true,
     }))
-    await expect(service.syncLaw('건축법')).resolves.toEqual([null])
+    await expect(service.collectLaw('건축법')).resolves.toEqual([null])
   })
 
   it('목록을 일부만 받았으면 폐지로 보지 않고 실패한다', async () => {
     const {service, lawService, documentService} = setup()
     lawService.searchAll.mockResolvedValue({items: [], isComplete: false})
-    await expect(service.syncLaw('건축법')).rejects.toBeInstanceOf(
+    await expect(service.collectLaw('건축법')).rejects.toBeInstanceOf(
       LawResponseError,
     )
     expect(lawService.searchAll).toHaveBeenCalledTimes(1)
@@ -450,7 +453,7 @@ describe('LegalSyncService.syncLaw', () => {
         : [],
       isComplete: !statuses,
     }))
-    await expect(service.syncLaw('건축법')).rejects.toBeInstanceOf(
+    await expect(service.collectLaw('건축법')).rejects.toBeInstanceOf(
       LawResponseError,
     )
     expect(documentService.saveVersions).not.toHaveBeenCalled()
@@ -462,7 +465,7 @@ describe('LegalSyncService.syncLaw', () => {
       items: [lawItem('100')],
       isComplete: false,
     })
-    await expect(service.syncLaw('건축법')).rejects.toBeInstanceOf(
+    await expect(service.collectLaw('건축법')).rejects.toBeInstanceOf(
       LawResponseError,
     )
     expect(documentService.saveVersions).toHaveBeenCalledTimes(1)
@@ -479,7 +482,7 @@ describe('LegalSyncService.syncLaw', () => {
       {...saved, effectiveDate: '2026-12-17', contentFetchedAt: new Date()},
       {...saved, effectiveDate: '2027-01-01', contentFetchedAt: null},
     ] as LegalDocument[])
-    await expect(service.syncLaw('건축법')).resolves.toEqual([null])
+    await expect(service.collectLaw('건축법')).resolves.toEqual([null])
     expect(documentService.saveContent).not.toHaveBeenCalled()
   })
 })

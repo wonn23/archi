@@ -35,7 +35,7 @@ const isBackfilled = (
 
 /** 저장된 버전끼리 비교해 바뀐 조문을 기록한다. 법제처를 부르지 않는다. */
 @Injectable()
-export class LegalChangeRecordService {
+export class LegalChangeRecorderService {
   constructor(
     @InjectRepository(LegalChange)
     private readonly changes: Repository<LegalChange>,

@@ -3,13 +3,13 @@ import {toErrorReason} from '@/common/utils/error-reason'
 import {withAdvisoryLock} from '@/database/advisory-lock'
 import {LegalSyncRun} from '@/legal/change/entities/legal-sync-run.entity'
 import {LegalChangeNotifierService} from '@/legal/change/legal-change-notifier.service'
-import {LegalChangeRecordService} from '@/legal/change/legal-change-record.service'
+import {LegalChangeRecorderService} from '@/legal/change/legal-change-recorder.service'
 import {LegalDocument} from '@/legal/document/entities/legal-document.entity'
 import type {LegalCheckFailure} from '@archi/types'
 import {Injectable, Logger} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
 import {In, IsNull, MoreThanOrEqual, Not, Repository} from 'typeorm'
-import {LegalSyncService} from './legal-sync.service'
+import {LegalDocumentCollectorService} from './legal-document-collector.service'
 import {SyncTargetService} from './sync-target.service'
 
 /** 확인 작업 전체가 멈췄을 때 실패 목록에 적는 대상 이름 */
@@ -25,8 +25,8 @@ export class LegalChangeJobService {
 
   constructor(
     private readonly targetService: SyncTargetService,
-    private readonly syncService: LegalSyncService,
-    private readonly recordService: LegalChangeRecordService,
+    private readonly collector: LegalDocumentCollectorService,
+    private readonly recorder: LegalChangeRecorderService,
     private readonly notifier: LegalChangeNotifierService,
     @InjectRepository(LegalSyncRun)
     private readonly runs: Repository<LegalSyncRun>,
@@ -71,10 +71,10 @@ export class LegalChangeJobService {
       .catch(fail(WHOLE_CHECK))
     // 2. 새 버전을 받는다. 법제처 서버에 부담을 주지 않도록 하나씩 차례로 받고, 하나가 실패해도 나머지는 계속한다
     for (const target of targets ?? []) {
-      await this.syncService.syncTarget(target).catch(fail(target.label))
+      await this.collector.collectTarget(target).catch(fail(target.label))
     }
     // 3. 앞 버전과 비교해 바뀐 조문을 기록한다
-    const recorded = await this.recordService
+    const recorded = await this.recorder
       .record(isFirst ? startedAt : null)
       .catch(fail(WHOLE_CHECK))
     // 알리다가 멈춰도 확인한 결과가 남도록 먼저 저장한다

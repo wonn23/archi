@@ -1,5 +1,5 @@
 import {LegalDocument} from '@/legal/document/entities/legal-document.entity'
-import {LEGAL_PROVISION_LAWS} from '@/legal/sync/utils/legal-provision-laws'
+import {LAW_CONTENT_TARGETS} from '@/legal/sync/utils/law-content-targets'
 import {RegulationLimitRule} from '@/regulation-limits/entities/regulation-limit-rule.entity'
 import {Injectable} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
@@ -50,7 +50,7 @@ export class SyncTargetService {
     const savedSerialNos = new Set(saved.map(({serialNo}) => serialNo))
     const bySourceId = new Map(saved.map((item) => [item.sourceId, item]))
     return [
-      ...LEGAL_PROVISION_LAWS.map((name): SyncTarget => ({
+      ...LAW_CONTENT_TARGETS.map((name): SyncTarget => ({
         kind: '법령',
         key: name,
         label: name,

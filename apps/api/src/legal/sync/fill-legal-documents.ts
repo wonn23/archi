@@ -13,7 +13,7 @@ import {In, IsNull, Not, type Repository} from 'typeorm'
 import {toErrorReason} from '@/common/utils/error-reason'
 import {DatabaseModule} from '@/database/database.module'
 import {LegalDocument} from '@/legal/document/entities/legal-document.entity'
-import {LegalSyncService} from './legal-sync.service'
+import {LegalDocumentCollectorService} from './legal-document-collector.service'
 import {SyncModule} from './sync.module'
 
 @Module({
@@ -37,7 +37,7 @@ class CommandModule {}
 const fill = async () => {
   const app = await NestFactory.createApplicationContext(CommandModule)
   const logger = new Logger('FillLegalDocuments')
-  const syncService = app.get(LegalSyncService)
+  const collector = app.get(LegalDocumentCollectorService)
   const serialNos = process.argv.slice(2)
   const documents = await app
     .get<Repository<LegalDocument>>(getRepositoryToken(LegalDocument), {
@@ -56,7 +56,7 @@ const fill = async () => {
   for (const document of documents) {
     const {name, localGovernment, serialNo} = document
     const label = `${name}(${localGovernment ?? '법령'}, ${serialNo})`
-    const result = await syncService
+    const result = await collector
       .fillContent(document)
       .catch((error: unknown) => {
         logger.error(`${label}: ${toErrorReason(error)}`)

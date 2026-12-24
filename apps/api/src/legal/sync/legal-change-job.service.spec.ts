@@ -1,13 +1,13 @@
 import {LawConnectionError} from '@/common/errors/law.error'
 import type {LegalSyncRun} from '@/legal/change/entities/legal-sync-run.entity'
 import type {LegalChangeNotifierService} from '@/legal/change/legal-change-notifier.service'
-import type {LegalChangeRecordService} from '@/legal/change/legal-change-record.service'
+import type {LegalChangeRecorderService} from '@/legal/change/legal-change-recorder.service'
 import type {LegalDocument} from '@/legal/document/entities/legal-document.entity'
 import {Logger} from '@nestjs/common'
 import type {Repository} from 'typeorm'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {LegalChangeJobService, WHOLE_CHECK} from './legal-change-job.service'
-import type {LegalSyncService} from './legal-sync.service'
+import type {LegalDocumentCollectorService} from './legal-document-collector.service'
 import type {SyncTarget, SyncTargetService} from './sync-target.service'
 
 const NOW = new Date('2026-12-24T04:00:00+09:00')
@@ -27,14 +27,16 @@ const setup = ({isFirst = false, locked = true} = {}) => {
   }
   const save = vi.fn(async (run: object) => ({id: '1', ...run}))
   const findTargets = vi.fn(async () => TARGETS)
-  const syncTarget = vi.fn(async (_target: SyncTarget): Promise<null[]> => [])
+  const collectTarget = vi.fn(
+    async (_target: SyncTarget): Promise<null[]> => [],
+  )
   const record = vi.fn(async (_firstRunStartedAt: Date | null) => 1)
   const notify = vi.fn(async (_run: object) => SENT)
   const notifyFailure = vi.fn(async () => SENT)
   const service = new LegalChangeJobService(
     {findTargets} as unknown as SyncTargetService,
-    {syncTarget} as unknown as LegalSyncService,
-    {record} as unknown as LegalChangeRecordService,
+    {collectTarget} as unknown as LegalDocumentCollectorService,
+    {record} as unknown as LegalChangeRecorderService,
     {notify, notifyFailure} as unknown as LegalChangeNotifierService,
     {
       manager: {connection: {createQueryRunner: () => runner}},
@@ -49,7 +51,7 @@ const setup = ({isFirst = false, locked = true} = {}) => {
     runner,
     save,
     findTargets,
-    syncTarget,
+    collectTarget,
     record,
     notify,
     notifyFailure,
@@ -69,14 +71,14 @@ afterEach(() => {
 
 describe('LegalChangeJobService.run', () => {
   it('대상 조회, 수집, 기록, 알림 순서로 실행하고 전송 결과를 실행 기록에 남긴다', async () => {
-    const {service, findTargets, syncTarget, record, notify, save} = setup()
+    const {service, findTargets, collectTarget, record, notify, save} = setup()
     const run = await service.run()
 
-    const orders = [findTargets, syncTarget, record, notify].map(
+    const orders = [findTargets, collectTarget, record, notify].map(
       ({mock}) => mock.invocationCallOrder[0]!,
     )
     expect(orders).toEqual([...orders].sort((a, b) => a - b))
-    expect(syncTarget.mock.calls).toEqual(TARGETS.map((target) => [target]))
+    expect(collectTarget.mock.calls).toEqual(TARGETS.map((target) => [target]))
     const checked = {
       finishedAt: NOW,
       checkedCount: 2,
@@ -100,8 +102,8 @@ describe('LegalChangeJobService.run', () => {
   })
 
   it('하나가 실패해도 나머지를 확인하고, 실패 목록에 인증키가 든 URL을 남기지 않는다', async () => {
-    const {service, syncTarget} = setup()
-    syncTarget.mockRejectedValueOnce(
+    const {service, collectTarget} = setup()
+    collectTarget.mockRejectedValueOnce(
       new LawConnectionError('https://example.test?OC=SECRET', {status: 404}),
     )
     expect(await service.run()).toMatchObject({
@@ -111,7 +113,7 @@ describe('LegalChangeJobService.run', () => {
         {target: '울진군 군계획조례', reason: 'LawConnectionError(404)'},
       ],
     })
-    expect(syncTarget).toHaveBeenCalledTimes(2)
+    expect(collectTarget).toHaveBeenCalledTimes(2)
   })
 
   it('대상을 찾거나 기록하는 중에 멈추면 끝까지 확인하지 못한 것으로 남기고 알린다', async () => {
@@ -130,7 +132,7 @@ describe('LegalChangeJobService.run', () => {
       ...failed,
       checkedCount: 0,
     })
-    expect(finding.syncTarget).not.toHaveBeenCalled()
+    expect(finding.collectTarget).not.toHaveBeenCalled()
   })
 
   it('앞선 실행이 끝나지 않았으면 시작하지도 알리지도 않는다', async () => {

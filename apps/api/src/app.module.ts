@@ -18,7 +18,7 @@ import {LawOpenApiModule} from '@/legal/law-open-api/law-open-api.module'
 import {NorthSunlightReviewModule} from '@/north-sunlight-review/north-sunlight-review.module'
 import {EumModule} from '@/eum/eum.module'
 import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'
-import {LegalChangeScheduleModule} from '@/legal/sync/legal-change-schedule.module'
+import {LegalScheduleModule} from '@/legal/sync/legal-schedule.module'
 
 @Module({
   imports: [
@@ -56,7 +56,7 @@ import {LegalChangeScheduleModule} from '@/legal/sync/legal-change-schedule.modu
     LawOpenApiModule,
     EumModule,
     LandUseLawsModule,
-    LegalChangeScheduleModule,
+    LegalScheduleModule,
   ],
   controllers: [AppController],
   providers: [{provide: APP_FILTER, useClass: GlobalExceptionFilter}],

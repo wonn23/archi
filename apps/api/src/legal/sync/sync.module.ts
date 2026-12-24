@@ -7,7 +7,7 @@ import {RegulationLimitRule} from '@/regulation-limits/entities/regulation-limit
 import {Module} from '@nestjs/common'
 import {TypeOrmModule} from '@nestjs/typeorm'
 import {LegalChangeJobService} from './legal-change-job.service'
-import {LegalSyncService} from './legal-sync.service'
+import {LegalDocumentCollectorService} from './legal-document-collector.service'
 import {SyncTargetService} from './sync-target.service'
 
 @Module({
@@ -21,7 +21,15 @@ import {SyncTargetService} from './sync-target.service'
       RegulationLimitRule,
     ]),
   ],
-  providers: [SyncTargetService, LegalSyncService, LegalChangeJobService],
-  exports: [SyncTargetService, LegalSyncService, LegalChangeJobService],
+  providers: [
+    SyncTargetService,
+    LegalDocumentCollectorService,
+    LegalChangeJobService,
+  ],
+  exports: [
+    SyncTargetService,
+    LegalDocumentCollectorService,
+    LegalChangeJobService,
+  ],
 })
 export class SyncModule {}

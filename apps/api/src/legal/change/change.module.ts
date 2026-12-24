@@ -7,9 +7,9 @@ import {TypeOrmModule} from '@nestjs/typeorm'
 import {LegalChange} from './entities/legal-change.entity'
 import {LegalSyncRun} from './entities/legal-sync-run.entity'
 import {LegalChangeNotifierService} from './legal-change-notifier.service'
-import {LegalChangeRecordService} from './legal-change-record.service'
+import {LegalChangeRecorderService} from './legal-change-recorder.service'
 import {LegalChangeController} from './legal-change.controller'
-import {LegalChangeService} from './legal-change.service'
+import {LegalChangeQueryService} from './legal-change-query.service'
 import {SlackService} from './slack.service'
 
 @Module({
@@ -25,11 +25,11 @@ import {SlackService} from './slack.service'
   ],
   controllers: [LegalChangeController],
   providers: [
-    LegalChangeRecordService,
-    LegalChangeService,
+    LegalChangeRecorderService,
+    LegalChangeQueryService,
     LegalChangeNotifierService,
     SlackService,
   ],
-  exports: [LegalChangeRecordService, LegalChangeNotifierService],
+  exports: [LegalChangeRecorderService, LegalChangeNotifierService],
 })
 export class ChangeModule {}

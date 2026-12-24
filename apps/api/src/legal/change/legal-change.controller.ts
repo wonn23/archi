@@ -3,12 +3,12 @@ import {Controller, Get, Param} from '@nestjs/common'
 import {ApiOkResponse, ApiOperation, ApiTags} from '@nestjs/swagger'
 import {LegalChangeParamDto} from './dto/legal-change-param.dto'
 import {LegalChangeDetailDto, LegalChangesDto} from './dto/legal-changes.dto'
-import {LegalChangeService} from './legal-change.service'
+import {LegalChangeQueryService} from './legal-change-query.service'
 
 @ApiTags('법령 개정')
 @Controller('legal-changes')
 export class LegalChangeController {
-  constructor(private readonly legalChangeService: LegalChangeService) {}
+  constructor(private readonly queryService: LegalChangeQueryService) {}
 
   @Get()
   @ApiOperation({
@@ -18,7 +18,7 @@ export class LegalChangeController {
   })
   @ApiOkResponse({type: LegalChangesDto})
   getLegalChanges(): Promise<LegalChanges> {
-    return this.legalChangeService.getLegalChanges()
+    return this.queryService.getLegalChanges()
   }
 
   @Get(':id')
@@ -31,6 +31,6 @@ export class LegalChangeController {
   getLegalChange(
     @Param() {id}: LegalChangeParamDto,
   ): Promise<LegalChangeDetail> {
-    return this.legalChangeService.getDetail(id)
+    return this.queryService.getDetail(id)
   }
 }

@@ -13,11 +13,11 @@ import {LawService} from '@/legal/law-open-api/law.service'
 import {OrdinanceService} from '@/legal/law-open-api/ordinance.service'
 import {type LawVersion, toLawVersion} from '@/legal/law-open-api/utils/law'
 import type {OrdinanceVersion} from '@/legal/law-open-api/utils/ordinance'
-import {LEGAL_PROVISION_LAWS} from '@/legal/sync/utils/legal-provision-laws'
+import {LAW_CONTENT_TARGETS} from '@/legal/sync/utils/law-content-targets'
 import {
   toLawProvisions,
   toOrdinanceProvisions,
-} from '@/legal/sync/utils/provisions'
+} from '@/legal/sync/utils/split-provisions'
 import {
   findAbolished,
   selectOrdinanceVersions,
@@ -29,16 +29,16 @@ import {In, IsNull, Not, Repository} from 'typeorm'
 import type {SyncTarget} from './sync-target.service'
 
 /** 저장하지 못한 법령·조례. 오류는 종류만 남긴다. 원본 예외에는 인증키가 든 URL이 있을 수 있다. */
-export interface SyncFailure {
+export interface CollectFailure {
   target: string
   reason: string
 }
 
-export interface LegalProvisionSyncResult {
+export interface CollectResult {
   saved: SavedVersion[]
   /** 이미 본문이 있어 받지 않은 버전 수 */
   skippedCount: number
-  failures: SyncFailure[]
+  failures: CollectFailure[]
 }
 
 // 본문을 받지 않아도 되는 버전. 폐지 행의 본문은 폐지 전 조문이라 저장하지 않는다
@@ -64,8 +64,8 @@ const toOrdinanceContents = (
 const INCOMPLETE_LIST = {reason: '목록이 끝까지 오지 않음'}
 
 @Injectable()
-export class LegalSyncService {
-  private readonly logger = new Logger(LegalSyncService.name)
+export class LegalDocumentCollectorService {
+  private readonly logger = new Logger(LegalDocumentCollectorService.name)
 
   constructor(
     private readonly lawService: LawService,
@@ -76,11 +76,11 @@ export class LegalSyncService {
   ) {}
 
   /** 대상 하나의 새 버전을 저장한다. 이미 있던 버전은 null로 알린다. */
-  syncTarget(target: SyncTarget): Promise<(SavedVersion | null)[]> {
+  collectTarget(target: SyncTarget): Promise<(SavedVersion | null)[]> {
     const {kind, key} = target
-    if (kind === '법령') return this.syncLaw(key)
-    if (kind === '저장된조례') return this.syncNewOrdinanceVersions(key)
-    return this.syncOrdinance(key)
+    if (kind === '법령') return this.collectLaw(key)
+    if (kind === '저장된조례') return this.collectNewOrdinanceVersions(key)
+    return this.collectOrdinance(key)
   }
 
   // 법령의 시행예정·현행(nw=2,3) 목록을 저장한다. 본문은 받지 않는다
@@ -102,7 +102,7 @@ export class LegalSyncService {
    * 시행예정·현행에서 빠진 법령이 폐지됐는지 연혁에서 확인해, 폐지 버전이면 저장한다.
    * 연혁의 마지막 버전이 폐지가 아니면 다른 이유로 빠진 것이라 저장하지 않고 false를 돌려준다.
    */
-  async syncAbolition(lawName: string): Promise<boolean> {
+  async collectAbolition(lawName: string): Promise<boolean> {
     const {items, isComplete} = await this.lawService.searchAll(lawName, [
       '연혁',
     ])
@@ -121,10 +121,10 @@ export class LegalSyncService {
    * 법제처 서버에 부담을 주지 않도록 한 건씩 차례로 받고, 하나가 실패해도 나머지는 계속한다.
    * ordinanceSerialNos는 규칙이 근거로 쓰는 버전의 자치법규일련번호다.
    */
-  async sync(
+  async collectAll(
     ordinanceSerialNos: readonly string[],
-  ): Promise<LegalProvisionSyncResult> {
-    const result: LegalProvisionSyncResult = {
+  ): Promise<CollectResult> {
+    const result: CollectResult = {
       saved: [],
       skippedCount: 0,
       failures: [],
@@ -145,12 +145,12 @@ export class LegalSyncService {
       }
     }
 
-    for (const lawName of LEGAL_PROVISION_LAWS) {
-      await collect(lawName, () => this.syncLaw(lawName))
+    for (const lawName of LAW_CONTENT_TARGETS) {
+      await collect(lawName, () => this.collectLaw(lawName))
     }
     for (const serialNo of uniq(ordinanceSerialNos)) {
       await collect(`자치법규일련번호 ${serialNo}`, () =>
-        this.syncOrdinance(serialNo),
+        this.collectOrdinance(serialNo),
       )
     }
     return result
@@ -160,7 +160,7 @@ export class LegalSyncService {
    * 법령의 현행과 시행예정 버전을 모두 저장한다. 이미 있던 버전과 폐지는 null로 알린다.
    * 목록을 일부만 받았으면 받은 것은 저장하고 실패로 알린다.
    */
-  async syncLaw(lawName: string): Promise<(SavedVersion | null)[]> {
+  async collectLaw(lawName: string): Promise<(SavedVersion | null)[]> {
     const {versions: listed, isComplete} = await this.saveLawVersions(lawName)
     LawResponseError.assert(
       isComplete || listed.length > 0,
@@ -169,7 +169,7 @@ export class LegalSyncService {
     )
     // 폐지되면 현행·시행예정 목록에서 빠지고 연혁에 폐지로 남는다
     LawNotFoundError.assert(
-      listed.length > 0 || (await this.syncAbolition(lawName)),
+      listed.length > 0 || (await this.collectAbolition(lawName)),
     )
     const saved = await this.documents.find({
       where: [
@@ -196,7 +196,7 @@ export class LegalSyncService {
    * 법제처의 최신공포본은 하나뿐이라, 지난 확인 뒤 두 번 이상 개정됐으면 사이의 버전을 전체버전에서 찾는다.
    * 폐지됐으면 폐지 행만 저장하고 본문은 받지 않는다.
    */
-  async syncNewOrdinanceVersions(
+  async collectNewOrdinanceVersions(
     ordinanceId: string,
   ): Promise<(SavedVersion | null)[]> {
     const document = {kind: '자치법규', sourceId: ordinanceId} as const
@@ -270,7 +270,7 @@ export class LegalSyncService {
   }
 
   /** 규칙이 가리키는 버전과 그 뒤에 공포된 버전, 오늘 시행 중인 버전을 저장한다. */
-  async syncOrdinance(serialNo: string): Promise<(SavedVersion | null)[]> {
+  async collectOrdinance(serialNo: string): Promise<(SavedVersion | null)[]> {
     const known = await this.documents.findOneBy({kind: '자치법규', serialNo})
     // 규칙에는 일련번호만 있으므로 그 본문의 기본정보에서 자치법규ID를 얻는다
     const content = known?.contentFetchedAt

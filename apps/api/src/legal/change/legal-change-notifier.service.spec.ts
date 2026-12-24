@@ -6,7 +6,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import type {Repository} from 'typeorm'
 import type {LegalChange} from './entities/legal-change.entity'
 import {LegalChangeNotifierService} from './legal-change-notifier.service'
-import type {LegalChangeService} from './legal-change.service'
+import type {LegalChangeQueryService} from './legal-change-query.service'
 
 interface Row {
   id: string
@@ -73,7 +73,7 @@ const setup = (rows: Row[], rules: object[] = [RULE], isConfigured = true) => {
           unlinkedRuleCount: 0,
         })),
       }),
-    } as unknown as LegalChangeService,
+    } as unknown as LegalChangeQueryService,
     repository as unknown as Repository<LegalChange>,
   )
   return {service, send, rows}

@@ -2,7 +2,7 @@ import type {LawArticle} from '@/legal/law-open-api/utils/law-document'
 import type {OrdinanceBody} from '@/legal/law-open-api/utils/ordinance-document'
 import {describe, expect, it} from 'vitest'
 import type {Provision, ProvisionSplit} from '@/legal/document/utils/provision'
-import {toLawProvisions, toOrdinanceProvisions} from './provisions'
+import {toLawProvisions, toOrdinanceProvisions} from './split-provisions'
 import {
   ACT_285937,
   ACT_286805,
@@ -10,7 +10,7 @@ import {
   DECREE_288857,
   DECREE_292103,
   DECREE_ARTICLES,
-} from './provisions.fixtures'
+} from './split-provisions.fixtures'
 
 const splitLaw = (articles: LawArticle[]) =>
   toLawProvisions({조문: {조문단위: articles}})

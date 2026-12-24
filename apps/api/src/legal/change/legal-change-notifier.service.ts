@@ -17,7 +17,7 @@ import {ConfigService} from '@nestjs/config'
 import {InjectRepository} from '@nestjs/typeorm'
 import {partition} from 'lodash'
 import {In, IsNull, Repository} from 'typeorm'
-import {LegalChangeService} from './legal-change.service'
+import {LegalChangeQueryService} from './legal-change-query.service'
 
 export interface NotifyResult {
   slackResult: SlackResult
@@ -32,7 +32,7 @@ export class LegalChangeNotifierService {
   constructor(
     private readonly config: ConfigService,
     private readonly slack: SlackService,
-    private readonly legalChangeService: LegalChangeService,
+    private readonly queryService: LegalChangeQueryService,
     @InjectRepository(LegalChange)
     private readonly changes: Repository<LegalChange>,
   ) {}
@@ -81,7 +81,7 @@ export class LegalChangeNotifierService {
       where: [{notifiedAt: IsNull()}, {effectiveNotifiedAt: IsNull()}],
     })
     if (pending.length === 0) return []
-    const {changes} = await this.legalChangeService.getLegalChanges()
+    const {changes} = await this.queryService.getLegalChanges()
     const changeById = new Map(changes.map((change) => [change.id, change]))
     return pending.flatMap(
       ({id, notifiedAt, effectiveDate}): LegalChangeNotice[] => {

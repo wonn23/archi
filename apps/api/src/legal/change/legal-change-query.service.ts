@@ -45,7 +45,7 @@ const toChangeRule = (
 }
 
 @Injectable()
-export class LegalChangeService {
+export class LegalChangeQueryService {
   constructor(
     private readonly revisionService: ProvisionRevisionService,
     @InjectRepository(LegalChange)

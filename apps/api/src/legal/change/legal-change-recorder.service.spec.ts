@@ -3,7 +3,7 @@ import type {LegalProvision} from '@/legal/document/entities/legal-provision.ent
 import type {FindOperator, Repository} from 'typeorm'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import type {LegalChange} from './entities/legal-change.entity'
-import {LegalChangeRecordService} from './legal-change-record.service'
+import {LegalChangeRecorderService} from './legal-change-recorder.service'
 
 const NOW = new Date('2026-12-24T04:00:00+09:00')
 const BEFORE = new Date('2026-12-20T00:00:00+09:00')
@@ -59,7 +59,7 @@ const setup = (options: SetupOptions = {}) => {
           sortOrder: 0,
         })),
   )
-  const service = new LegalChangeRecordService(
+  const service = new LegalChangeRecorderService(
     {
       find: async () => recorded,
       save: saveChange,
@@ -78,7 +78,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('LegalChangeRecordService.record', () => {
+describe('LegalChangeRecorderService.record', () => {
   it('시행일이 이웃한 두 버전의 차이를 아직 알리지 않은 것으로 기록한다', async () => {
     const {service, saveChange} = setup()
     await service.record(null)

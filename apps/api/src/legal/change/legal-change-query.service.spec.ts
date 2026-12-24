@@ -7,7 +7,7 @@ import type {Repository} from 'typeorm'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import type {LegalChange} from './entities/legal-change.entity'
 import type {LegalSyncRun} from './entities/legal-sync-run.entity'
-import {LegalChangeService} from './legal-change.service'
+import {LegalChangeQueryService} from './legal-change-query.service'
 
 const ARTICLE = '제57조제1항제15호'
 
@@ -69,7 +69,7 @@ const setup = (options: SetupOptions = {}) => {
   const getRevisions = vi.fn(
     async (ids: string[]) => new Map(ids.map((id) => [id, revision])),
   )
-  const service = new LegalChangeService(
+  const service = new LegalChangeQueryService(
     {getRevisions} as unknown as ProvisionRevisionService,
     {find: async () => changes} as unknown as Repository<LegalChange>,
     {
@@ -100,7 +100,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('LegalChangeService.getLegalChanges', () => {
+describe('LegalChangeQueryService.getLegalChanges', () => {
   it('근거 조문이 바뀐 규칙을 재확인할 규칙으로 준다. 새 버전의 시행일을 기준으로 본다', async () => {
     const {service, getRevisions} = setup()
     const {changes, reviewRuleCount} = await service.getLegalChanges()
