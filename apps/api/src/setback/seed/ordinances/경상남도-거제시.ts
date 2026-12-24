@@ -195,7 +195,10 @@ export default defineSetbackRules({
         {
           excludedUses: ['공동주택'],
           zones: EXCLUSIVE_RESIDENTIAL_ZONES,
-          distanceM: null,
+          distanceM: '1',
+          notes: [
+            '별표 원문은 "미터 이상"으로만 적어 거리 숫자가 빠져 있습니다. 사용자 확인에 따라 1m로 적용합니다.',
+          ],
         },
       ],
     },
