@@ -13,7 +13,7 @@ const ReviewItemLabel: FunctionComponent<ReviewItemLabelProps> = ({
 }) => (
   <div className='flex flex-wrap items-center gap-2'>
     <span>{title}</span>
-    {headline && <span className='font-semibold'>{headline}</span>}
+    {headline && <span className='strong'>{headline}</span>}
   </div>
 )
 

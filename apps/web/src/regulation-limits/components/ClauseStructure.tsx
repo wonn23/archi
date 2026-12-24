@@ -40,14 +40,14 @@ const ClauseStructure: FunctionComponent<ClauseStructureProps> = ({clause}) => {
     <div className='space-y-2'>
       <div className='flex flex-wrap gap-x-10 gap-y-3'>
         {parts.map(({key, title, nodes}) => (
-          <div key={key} className='min-w-60'>
-            <div className='font-semibold'>{title}</div>
+          <div key={key} className='min-w-0 basis-60'>
+            <div className='strong'>{title}</div>
             <Nodes nodes={nodes} />
           </div>
         ))}
       </div>
-      <details className='text-xs text-gray-500'>
-        <summary className='cursor-pointer'>원본 JSON 보기</summary>
+      <details className='caption secondary'>
+        <summary>원본 JSON 보기</summary>
         <pre className='whitespace-pre-wrap'>
           {JSON.stringify(
             {

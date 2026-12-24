@@ -15,7 +15,7 @@ const AddressSearchHeader: FunctionComponent<AddressSearchHeaderProps> = ({
   const {isSearching, totalCount, query} = search
   if (!isSearching) {
     return (
-      <div className='flex items-center justify-between px-3 py-1 text-xs text-gray-500'>
+      <div className='flex items-center justify-between px-3 py-1 caption secondary'>
         최근 조회한 주소
         <Button type='link' size='small' onClick={onClearHistory}>
           전체 삭제
@@ -24,7 +24,7 @@ const AddressSearchHeader: FunctionComponent<AddressSearchHeaderProps> = ({
     )
   }
   return (
-    <div className='px-3 py-1.5 text-xs text-gray-500'>
+    <div className='px-3 py-1.5 caption secondary'>
       검색 결과 {totalCount.toLocaleString()}건
       {query.hasNextPage && ' · 번지까지 입력하면 더 정확합니다'}
     </div>

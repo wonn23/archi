@@ -30,19 +30,19 @@ interface SearchResultListProps<T> {
 const ResultRow: FunctionComponent<{row: SearchResultRow}> = ({row}) => {
   const {url, title, tag, details} = row
   return (
-    <li className='border-b border-gray-100 px-5 py-4 last:border-b-0'>
+    <li className='separated px-4 py-4'>
       <a
         href={url}
         target='_blank'
         rel='noreferrer'
         onClick={openLawSourcePopup}
-        className='text-base font-medium'
+        className='section-title strong'
       >
         {tag && <Tag color='orange'>{tag}</Tag>}
         {title}{' '}
-        <ExportOutlined aria-label='새 창에서 열기' className='text-[12px]' />
+        <ExportOutlined aria-label='새 창에서 열기' className='caption' />
       </a>
-      <div className='mt-1 text-sm text-gray-500'>
+      <div className='mt-1 secondary'>
         {details.filter(Boolean).join(' · ')}
       </div>
     </li>
@@ -67,15 +67,17 @@ const SearchResultList = <T,>({
         </Empty>
       ) : (
         <div
-          className={`flex flex-col gap-4 ${query.isPlaceholderData ? 'opacity-50' : ''}`}
+          className='flex flex-col gap-4'
+          aria-busy={query.isPlaceholderData}
         >
-          <ul className='m-0 list-none rounded-lg border border-solid border-gray-200 bg-white p-0'>
+          <ul className='m-0 list-none surface p-0'>
             {items.map((item) => {
               const row = toRow(item)
               return <ResultRow key={row.key} row={row} />
             })}
           </ul>
           <Pagination
+            responsive
             align='center'
             current={page}
             total={totalCount}

@@ -38,7 +38,7 @@ const LegalCheckStatus: FunctionComponent<LegalCheckStatusProps> = ({
             <ul className='list-disc pl-5'>
               {lastCheck?.failures.map(({target, reason}) => (
                 <li key={target}>
-                  {target} <span className='text-gray-500'>{reason}</span>
+                  {target} <span className='secondary'>{reason}</span>
                 </li>
               ))}
             </ul>

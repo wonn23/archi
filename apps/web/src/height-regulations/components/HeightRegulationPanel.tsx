@@ -38,7 +38,7 @@ const ArticleCard: FunctionComponent<{
     storedAt,
   } = article
   return (
-    <div className='rounded border border-gray-200 bg-white p-3'>
+    <div className='surface p-3'>
       <div className='flex flex-wrap items-center gap-2'>
         <Tag color={TOPIC[topic].color} className='m-0'>
           {TOPIC[topic].label}
@@ -49,7 +49,7 @@ const ArticleCard: FunctionComponent<{
           isOrdinance={source === 'ORDINANCE'}
           promulgationNo={promulgationNo}
         />
-        <span className='text-gray-500'>{articleTitle}</span>
+        <span className='secondary'>{articleTitle}</span>
         {storedAt && (
           <Tag color='warning' className='m-0'>
             {storedAt}에 받은 조문
@@ -59,9 +59,7 @@ const ArticleCard: FunctionComponent<{
       <div className='mb-1 mt-2'>
         <ArticleText text={text} collapsedLines={6} />
       </div>
-      <div className='text-xs text-gray-400'>
-        찾은 이유: {matchedBy.join(', ')}
-      </div>
+      <div className='caption secondary'>찾은 이유: {matchedBy.join(', ')}</div>
     </div>
   )
 }
@@ -73,7 +71,7 @@ const ClauseCard: FunctionComponent<{clause: HeightRegulationClause}> = ({
   const {title, promulgationNo, effectiveFrom, article, metric} = clause
   const {text, sourceUrl, verificationStatus, matchedBy, note} = clause
   return (
-    <div className='rounded border border-gray-200 bg-white p-3'>
+    <div className='surface p-3'>
       <div className='flex flex-wrap items-center gap-2'>
         <Tag color='geekblue' className='m-0'>
           {metric}
@@ -85,7 +83,7 @@ const ClauseCard: FunctionComponent<{clause: HeightRegulationClause}> = ({
           promulgationNo={promulgationNo}
           fallbackUrl={sourceUrl}
         />
-        <span className='text-gray-500'>{effectiveFrom} 시행</span>
+        <span className='secondary'>{effectiveFrom} 시행</span>
         {verificationStatus === '초안' && (
           <Tag color='warning' className='m-0'>
             원문 대조 전
@@ -95,10 +93,8 @@ const ClauseCard: FunctionComponent<{clause: HeightRegulationClause}> = ({
       <div className='mb-1 mt-2'>
         <ArticleText text={text} collapsedLines={6} />
       </div>
-      <div className='text-xs text-gray-400'>
-        찾은 이유: {matchedBy.join(', ')}
-      </div>
-      {note && <div className='text-xs text-gray-400'>비고: {note}</div>}
+      <div className='caption secondary'>찾은 이유: {matchedBy.join(', ')}</div>
+      {note && <div className='caption secondary'>비고: {note}</div>}
     </div>
   )
 }
@@ -110,12 +106,11 @@ const ArticleSection: FunctionComponent<{
   promulgationNo?: string
 }> = ({title, articles, empty, promulgationNo}) => (
   <section className='flex flex-col gap-2'>
-    <div className='font-semibold text-gray-900'>
-      {title}{' '}
-      <span className='font-normal text-gray-500'>{articles.length}건</span>
+    <div className='strong body-copy'>
+      {title} <span className='regular secondary'>{articles.length}건</span>
     </div>
     {articles.length === 0 ? (
-      <div className='text-sm text-gray-500'>{empty}</div>
+      <div className='secondary'>{empty}</div>
     ) : (
       articles.map((article) => (
         <ArticleCard
@@ -177,14 +172,12 @@ const HeightRegulationPanel: FunctionComponent<HeightRegulationPanelProps> = ({
         promulgationNo={ordinance?.promulgationNo}
       />
       <section className='flex flex-col gap-2'>
-        <div className='font-semibold text-gray-900'>
+        <div className='strong body-copy'>
           모아 둔 조례 중 이 대지에 맞는 조문{' '}
-          <span className='font-normal text-gray-500'>
-            {collectedClauses.length}건
-          </span>
+          <span className='regular secondary'>{collectedClauses.length}건</span>
         </div>
         {collectedClauses.length === 0 ? (
-          <div className='text-sm text-gray-500'>찾은 조문이 없습니다.</div>
+          <div className='secondary'>찾은 조문이 없습니다.</div>
         ) : (
           collectedClauses.map((clause) => (
             <ClauseCard key={clause.id} clause={clause} />
@@ -199,7 +192,7 @@ const HeightRegulationPanel: FunctionComponent<HeightRegulationPanelProps> = ({
       <Alert
         type='info'
         showIcon
-        message='확인할 사항'
+        title='확인할 사항'
         description={
           <ul className='m-0 list-disc pl-4'>
             {notes.map((note) => (

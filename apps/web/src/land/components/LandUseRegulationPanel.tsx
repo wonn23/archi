@@ -15,7 +15,7 @@ const regColor = (regNm: string): string => {
 }
 
 const ActView: FunctionComponent<{act: LandUseAct}> = ({act}) => (
-  <div className='flex flex-col gap-2 border-t border-gray-200 pt-3 first:border-t-0 first:pt-0'>
+  <div className='flex flex-col gap-2 separated pt-3 first:pt-0'>
     <div className='flex items-center gap-2'>
       <Tag color={regColor(act.regNm)}>{act.regNm}</Tag>
       <Typography.Text strong>{act.actNm}</Typography.Text>
@@ -37,12 +37,12 @@ const ActView: FunctionComponent<{act: LandUseAct}> = ({act}) => (
         <Typography.Text type='secondary'>토지이용: </Typography.Text>
         {landUse.nodeDesc}
         {landUse.refLaws.length > 0 && (
-          <div className='text-xs text-gray-500'>
+          <div className='caption secondary'>
             참조 법령: {landUse.refLaws.join(', ')}
           </div>
         )}
         {landUse.defRef && (
-          <LawText text={landUse.defRef} className='text-xs text-gray-500' />
+          <LawText text={landUse.defRef} className='caption secondary' />
         )}
       </div>
     ))}

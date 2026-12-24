@@ -32,7 +32,7 @@ const ArticleText: FunctionComponent<ArticleTextProps> = ({
     isCollapsible && !expanded ? lines.slice(0, collapsedLines) : lines
 
   return (
-    <div className='text-sm leading-relaxed text-gray-700'>
+    <div className='body-copy'>
       {shown.map(({level, text: line}, index) => (
         <div key={index} className={INDENT[level]}>
           {line}

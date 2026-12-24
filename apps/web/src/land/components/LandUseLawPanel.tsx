@@ -26,17 +26,15 @@ const ArticleItem: FunctionComponent<{article: LawArticle}> = ({article}) => {
         type='button'
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className='cursor-pointer border-0 bg-transparent p-0 text-left text-inherit [font:inherit] hover:underline focus-visible:underline'
+        className='article-toggle p-0'
       >
         {lawName && (
-          <span className={isOrdinance ? 'text-blue-800' : undefined}>
-            {lawName}{' '}
-          </span>
+          <span className={isOrdinance ? 'accent' : undefined}>{lawName} </span>
         )}
         {label}
       </button>
       {open && (
-        <div className='my-2 border border-solid border-gray-300 p-4'>
+        <div className='my-2 surface p-4'>
           <div className='flex flex-col gap-1'>
             {lines.map(({lawFullCd, lawLevel, lawContents}, index) => (
               <LawText
@@ -66,7 +64,7 @@ const LandUseLawPanel: FunctionComponent<LandUseLawPanelProps> = ({data}) => {
     <div className='flex flex-col gap-6'>
       {zones.map(({ucode, uname, articles}) => (
         <section key={ucode}>
-          <div className='mb-1 font-medium text-red-600'>{uname}</div>
+          <div className='mb-1 strong danger'>{uname}</div>
           <ul className='m-0 flex list-none flex-col gap-1 p-0'>
             {articles.map((article) => (
               <ArticleItem key={article.key} article={article} />

@@ -15,11 +15,11 @@ const AddressOption: FunctionComponent<AddressOptionProps> = ({
   extra,
 }) => (
   <div className='flex items-center gap-3 py-1'>
-    <span className='text-gray-400'>{icon}</span>
+    <span className='secondary'>{icon}</span>
     <div className='min-w-0 flex-1 whitespace-normal'>
-      <div className='font-medium text-gray-900'>{addressText(address)}</div>
+      <div className='strong body-copy'>{addressText(address)}</div>
       {address.roadAddress && (
-        <div className='text-xs text-gray-500'>{address.jibunAddress}</div>
+        <div className='caption secondary'>{address.jibunAddress}</div>
       )}
     </div>
     {extra}

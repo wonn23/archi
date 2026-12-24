@@ -43,7 +43,9 @@ export const QueryStatusTag: FunctionComponent<QueryStatusTagProps> = ({
   if (query.isLoading) return <Spin size='small' />
   if (!query.data) {
     return missing.length > 0 ? (
-      <Tag color='warning'>입력 필요: {missing.join(', ')}</Tag>
+      <Tag color='warning' className='whitespace-normal'>
+        입력 필요: {missing.join(', ')}
+      </Tag>
     ) : (
       <Tag>대기</Tag>
     )

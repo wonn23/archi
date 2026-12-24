@@ -36,7 +36,6 @@ const ExcelDownloadButton: FunctionComponent<ExcelDownloadButtonProps> = ({
         variant='solid'
         iconPlacement='end'
         icon={<DownloadOutlined />}
-        className='enabled:hover:-translate-y-0.5'
         disabled={!detail}
         loading={download.isPending}
         onClick={() => download.mutate()}

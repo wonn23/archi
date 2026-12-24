@@ -21,11 +21,11 @@ const LegalChangeTitle: FunctionComponent<LegalChangeTitleProps> = ({
   } = change
   return (
     <div className='flex flex-wrap items-center gap-2'>
-      <span className='font-semibold'>{documentName}</span>
+      <span className='strong'>{documentName}</span>
       {localGovernmentName && (
-        <span className='text-sm text-gray-500'>{localGovernmentName}</span>
+        <span className='secondary'>{localGovernmentName}</span>
       )}
-      <span className='text-sm'>
+      <span>
         {effectiveFrom} {isAbolished ? '폐지' : '시행'}
       </span>
       {isUpcoming && (

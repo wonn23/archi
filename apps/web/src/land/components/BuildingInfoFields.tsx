@@ -9,14 +9,14 @@ interface BuildingInfoFieldsProps {
 }
 
 const FieldLabel = ({children}: {children: string}) => (
-  <span className='text-sm font-medium text-gray-900'>{children}</span>
+  <span className='strong body-copy'>{children}</span>
 )
 
 /** 건물 정보 입력칸. 감싸는 Form이 값을 관리한다. */
 const BuildingInfoFields: FunctionComponent<BuildingInfoFieldsProps> = ({
   registeredArea,
 }) => (
-  <div className='grid grid-cols-2 items-end gap-4 md:grid-cols-4'>
+  <div className='grid grid-cols-1 items-end gap-4 sm:grid-cols-2 lg:grid-cols-4'>
     <Form.Item name='landUseNm' label={<FieldLabel>건물 용도</FieldLabel>}>
       <LandUseActivitySelect />
     </Form.Item>

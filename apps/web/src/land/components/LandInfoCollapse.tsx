@@ -85,6 +85,7 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
 
   return (
     <Collapse
+      classNames={{header: 'flex-wrap gap-y-2', title: 'basis-44'}}
       items={[
         {
           key: 'characteristic',

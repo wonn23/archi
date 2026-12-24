@@ -9,7 +9,7 @@ import AddressSearchError from './AddressSearchError'
 
 /** 목록 대신 보여 주는 안내. antd 기본색은 비활성 글자색이라 읽기 어려워 진하게 쓴다. */
 const Guide = ({children}: {children: ReactNode}) => (
-  <span className='text-gray-600'>{children}</span>
+  <span className='body-copy'>{children}</span>
 )
 
 /** 검색 결과가 없을 때 목록 자리에 보여 주는 안내·로딩·오류 */
