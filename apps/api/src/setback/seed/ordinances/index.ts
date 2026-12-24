@@ -31,6 +31,7 @@ import 경기도_동두천시 from './경기도-동두천시'
 import 경기도_부천시 from './경기도-부천시'
 import 경기도_성남시 from './경기도-성남시'
 import 경기도_수원시 from './경기도-수원시'
+import 경기도_시흥시 from './경기도-시흥시'
 import 경상북도_김천시 from './경상북도-김천시'
 import 부산광역시 from './부산광역시'
 import 서울특별시 from './서울특별시'
@@ -69,6 +70,7 @@ export const SETBACK_ORDINANCES: SetbackRuleSeed[] = [
   ...경기도_부천시,
   ...경기도_성남시,
   ...경기도_수원시,
+  ...경기도_시흥시,
   ...경상북도_김천시,
   ...부산광역시,
   ...서울특별시,
