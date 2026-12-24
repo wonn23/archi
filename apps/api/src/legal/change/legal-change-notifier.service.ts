@@ -1,9 +1,13 @@
 import {toErrorReason} from '@/common/utils/error-reason'
 import {seoulToday} from '@/common/utils/seoul-today'
 import {LegalChange} from '@/legal/change/entities/legal-change.entity'
-import type {SlackResult} from '@/legal/change/entities/legal-sync-run.entity'
+import type {
+  LegalSyncRun,
+  SlackResult,
+} from '@/legal/change/entities/legal-sync-run.entity'
 import {
   type LegalChangeNotice,
+  type SlackMessageInput,
   toSlackMessage,
 } from '@/legal/change/utils/slack-message'
 import {SlackService} from '@/legal/change/slack.service'
@@ -33,29 +37,29 @@ export class LegalChangeNotifierService {
     private readonly changes: Repository<LegalChange>,
   ) {}
 
-  /** 아직 알리지 않은 개정과 확인 실패를 하루 한 건으로 묶어 보낸다. 성공한 뒤에만 알린 일시를 적는다. */
-  async notify(failures: readonly LegalCheckFailure[]): Promise<NotifyResult> {
+  /** 아직 알리지 않은 개정과 확인 실패를 하루 한 건으로 묶어 보낸다. 둘 다 없으면 변경사항 없음을 보낸다. 성공한 뒤에만 알린 일시를 적는다. */
+  async notify(
+    run: Pick<LegalSyncRun, 'failures' | 'checkedCount'>,
+  ): Promise<NotifyResult> {
+    const {failures, checkedCount} = run
     const notices = await this.findNotices()
-    const result = await this.send(notices, failures)
+    const result = await this.send({notices, failures, checkedCount})
     if (result.slackResult === '전송함') await this.markNotified(notices)
     return result
   }
 
   /** 개정을 확인하거나 읽는 일 자체가 실패했을 때 그 사실만 보낸다. DB를 쓰지 않는다. */
   notifyFailure(failure: LegalCheckFailure): Promise<NotifyResult> {
-    return this.send([], [failure])
+    return this.send({notices: [], failures: [failure], checkedCount: 0})
   }
 
   private async send(
-    notices: readonly LegalChangeNotice[],
-    failures: readonly LegalCheckFailure[],
+    message: Omit<SlackMessageInput, 'webUrl'>,
   ): Promise<NotifyResult> {
     const text = toSlackMessage({
-      notices,
-      failures,
+      ...message,
       webUrl: this.config.get<string>('WEB_URL')?.trim() || null,
     })
-    if (!text) return {slackResult: '보낼내용없음', slackError: null}
     if (!this.slack.isConfigured()) {
       return {slackResult: '설정없음', slackError: null}
     }

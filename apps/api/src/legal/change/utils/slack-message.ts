@@ -17,6 +17,8 @@ export interface LegalChangeNotice {
 export interface SlackMessageInput {
   notices: readonly LegalChangeNotice[]
   failures: readonly LegalCheckFailure[]
+  /** 확인한 법령·조례 수. 변경사항이 없는 날에 적는다 */
+  checkedCount: number
   /** web 주소. 없으면 화면 링크를 넣지 않는다 */
   webUrl: string | null
 }
@@ -101,7 +103,10 @@ const toSection = (notice: LegalChangeNotice): string => {
 }
 
 const toHeader = (input: SlackMessageInput): string => {
-  const {notices, failures} = input
+  const {notices, failures, checkedCount} = input
+  if (notices.length === 0 && failures.length === 0) {
+    return `[ARCHI] 법령 변경사항 없음 (법령·조례 ${checkedCount}개 확인)`
+  }
   if (notices.length === 0) {
     return `[ARCHI] 법령 개정 확인 실패 ${failures.length}건`
   }
@@ -119,10 +124,9 @@ const toHeader = (input: SlackMessageInput): string => {
   return `[ARCHI] 법령 ${counts}${ruleCount > 0 ? `, 재확인할 규칙 ${ruleCount}개` : ''}`
 }
 
-/** 알릴 것이 없으면 null */
-export const toSlackMessage = (input: SlackMessageInput): string | null => {
+/** 알릴 것이 없는 날에도 확인이 정상으로 끝났음을 알 수 있게 변경사항 없음을 적는다. */
+export const toSlackMessage = (input: SlackMessageInput): string => {
   const {notices, failures, webUrl} = input
-  if (notices.length === 0 && failures.length === 0) return null
   const ordered = sortBy(notices, [
     ({change}) => (change.rules.length > 0 ? 0 : needsReview(change) ? 1 : 2),
     ({change}) => change.effectiveFrom,

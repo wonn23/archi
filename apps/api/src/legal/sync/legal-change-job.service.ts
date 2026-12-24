@@ -38,7 +38,7 @@ export class LegalChangeJobService {
   private async checkAndNotify(): Promise<LegalSyncRun | null> {
     const run = await this.checkService.check()
     if (!run) return null
-    const result: NotifyResult = await this.notifier.notify(run.failures)
+    const result: NotifyResult = await this.notifier.notify(run)
     return this.runs.save({...run, ...result})
   }
 }

@@ -26,13 +26,18 @@ beforeEach(() => {
 })
 afterEach(() => vi.restoreAllMocks())
 
-it('확인한 뒤 실패 목록을 넘겨 알리고 전송 결과를 실행 기록에 남긴다', async () => {
+it('확인한 결과를 넘겨 알리고 전송 결과를 실행 기록에 남긴다', async () => {
   const failures = [{target: '조례', reason: 'LawConnectionError'}]
-  const {service, notify, save} = setup(async () => ({id: '1', failures}))
+  const {service, notify, save} = setup(async () => ({
+    id: '1',
+    checkedCount: 2,
+    failures,
+  }))
   await service.run()
-  expect(notify).toHaveBeenCalledWith(failures)
+  expect(notify).toHaveBeenCalledWith({id: '1', checkedCount: 2, failures})
   expect(save).toHaveBeenCalledWith({
     id: '1',
+    checkedCount: 2,
     failures,
     slackResult: '전송함',
     slackError: null,

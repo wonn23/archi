@@ -31,11 +31,13 @@ const change = (overrides: Partial<LegalChange> = {}): LegalChange =>
   }) as unknown as LegalChange
 
 const first = (item: LegalChange) => ({change: item, isReminder: false})
-const OPTIONS = {failures: [], webUrl: 'https://archi.test/'}
+const OPTIONS = {failures: [], checkedCount: 160, webUrl: 'https://archi.test/'}
 
 describe('toSlackMessage', () => {
-  it('알릴 개정도 실패도 없으면 만들지 않는다', () => {
-    expect(toSlackMessage({...OPTIONS, notices: []})).toBeNull()
+  it('알릴 개정도 실패도 없으면 변경사항 없음과 확인한 수를 적는다', () => {
+    expect(toSlackMessage({...OPTIONS, notices: []})).toBe(
+      '[ARCHI] 법령 변경사항 없음 (법령·조례 160개 확인)\n\n<https://archi.test/legal-changes|ARCHI에서 확인>',
+    )
   })
 
   it('재확인할 규칙·관계없는 변경·링크·확인 실패를 한 글로 묶는다', () => {
@@ -71,7 +73,7 @@ describe('toSlackMessage', () => {
     })
     const messageOf = (item: LegalChange, isReminder = false) =>
       toSlackMessage({
-        failures: [],
+        ...OPTIONS,
         webUrl: null,
         notices: [{change: item, isReminder}],
       })
@@ -107,7 +109,7 @@ describe('toSlackMessage', () => {
     const text = toSlackMessage({
       ...OPTIONS,
       notices: [...others, first(change())],
-    })!
+    })
     expect(text.indexOf('김천시')).toBeLessThan(text.indexOf('조례0'))
     expect(text).toContain('외 2건')
     expect(text).not.toContain('조례10')
@@ -115,6 +117,7 @@ describe('toSlackMessage', () => {
 
   it('확인 실패만 있으면 실패 건수를 제목에 적는다', () => {
     const text = toSlackMessage({
+      ...OPTIONS,
       notices: [],
       failures: [{target: '전체', reason: 'QueryFailedError'}],
       webUrl: null,

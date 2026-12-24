@@ -32,6 +32,9 @@ const RULE = {
   maxPercent: 60,
 }
 
+const RUN = {failures: [], checkedCount: 160}
+const NO_CHANGE = '[ARCHI] 법령 변경사항 없음 (법령·조례 160개 확인)'
+
 // 저장된 행을 직접 고치는 가짜 저장소. 전송 뒤 무엇이 적혔는지 행으로 확인한다
 const setup = (rows: Row[], rules: object[] = [RULE], isConfigured = true) => {
   const send = vi.fn(async (_text: string) => {})
@@ -87,30 +90,31 @@ afterEach(() => {
 })
 
 describe('LegalChangeNotifierService', () => {
-  it('바뀐 것도 실패도 없는 날에는 보내지 않는다', async () => {
+  it('바뀐 것도 실패도 없는 날에는 변경사항 없음을 보낸다', async () => {
     const {service, send} = setup([])
-    expect(await service.notify([])).toEqual({
-      slackResult: '보낼내용없음',
+    expect(await service.notify(RUN)).toEqual({
+      slackResult: '전송함',
       slackError: null,
     })
-    expect(send).not.toHaveBeenCalled()
+    expect(send.mock.calls[0][0]).toBe(NO_CHANGE)
   })
 
-  it('시행 전 개정을 보내면 공포를 알린 일시만 적고 다음 날에는 보내지 않는다', async () => {
+  it('시행 전 개정을 보내면 공포를 알린 일시만 적고 다음 날에는 다시 알리지 않는다', async () => {
     const {service, send, rows} = setup([row()])
-    expect((await service.notify([])).slackResult).toBe('전송함')
+    expect((await service.notify(RUN)).slackResult).toBe('전송함')
     expect(rows[0].notifiedAt).not.toBeNull()
     expect(rows[0].effectiveNotifiedAt).toBeNull()
-    expect((await service.notify([])).slackResult).toBe('보낼내용없음')
-    expect(send).toHaveBeenCalledTimes(1)
+    await service.notify(RUN)
+    expect(send.mock.calls[1][0]).toBe(NO_CHANGE)
   })
 
   it('이미 시행된 개정은 한 번만 알린다', async () => {
-    const {service, rows} = setup([row({effectiveDate: '2026-12-24'})])
-    await service.notify([])
+    const {service, send, rows} = setup([row({effectiveDate: '2026-12-24'})])
+    await service.notify(RUN)
     expect(rows[0].notifiedAt).not.toBeNull()
     expect(rows[0].effectiveNotifiedAt).not.toBeNull()
-    expect((await service.notify([])).slackResult).toBe('보낼내용없음')
+    await service.notify(RUN)
+    expect(send.mock.calls[1][0]).toBe(NO_CHANGE)
   })
 
   it('전송에 실패하면 알린 일시를 비워 두고 다음에 다시 보낸다', async () => {
@@ -121,36 +125,40 @@ describe('LegalChangeNotifierService', () => {
         reason: 'no_service',
       }),
     )
-    expect(await service.notify([])).toEqual({
+    expect(await service.notify(RUN)).toEqual({
       slackResult: '전송실패',
       slackError: 'SlackResponseError(404, no_service)',
     })
     expect(rows[0].notifiedAt).toBeNull()
-    expect((await service.notify([])).slackResult).toBe('전송함')
+    expect((await service.notify(RUN)).slackResult).toBe('전송함')
     expect(rows[0].notifiedAt).not.toBeNull()
   })
 
   it('시행일이 됐는데 재확인할 규칙이 남아 있으면 한 번 더 알린다', async () => {
     const known = {effectiveDate: '2026-12-24', notifiedAt: new Date(0)}
     const {service, send, rows} = setup([row(known)])
-    expect((await service.notify([])).slackResult).toBe('전송함')
+    expect((await service.notify(RUN)).slackResult).toBe('전송함')
     expect(send.mock.calls[0][0]).toContain('아직 재확인하지 않음')
     expect(rows[0].notifiedAt).toEqual(new Date(0))
     expect(rows[0].effectiveNotifiedAt).not.toBeNull()
 
     const reviewed = setup([row(known)], [])
-    expect((await reviewed.service.notify([])).slackResult).toBe('보낼내용없음')
+    await reviewed.service.notify(RUN)
+    expect(reviewed.send.mock.calls[0][0]).toBe(NO_CHANGE)
   })
 
   it('확인 실패만 있어도 보낸다', async () => {
     const {service, send} = setup([])
-    await service.notify([{target: '조례', reason: 'LawConnectionError'}])
+    await service.notify({
+      ...RUN,
+      failures: [{target: '조례', reason: 'LawConnectionError'}],
+    })
     expect(send.mock.calls[0][0]).toContain('법령 개정 확인 실패 1건')
   })
 
   it('웹훅 주소가 없으면 보내지 않고 알린 일시도 적지 않는다', async () => {
     const {service, send, rows} = setup([row()], [RULE], false)
-    expect((await service.notify([])).slackResult).toBe('설정없음')
+    expect((await service.notify(RUN)).slackResult).toBe('설정없음')
     expect(send).not.toHaveBeenCalled()
     expect(rows[0].notifiedAt).toBeNull()
   })

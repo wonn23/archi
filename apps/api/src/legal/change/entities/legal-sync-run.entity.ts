@@ -1,7 +1,7 @@
 import type {LegalCheckFailure} from '@archi/types'
 import {Column, Entity, PrimaryGeneratedColumn} from 'typeorm'
 
-/** 슬랙 전송 결과 */
+/** 슬랙 전송 결과. 보낼내용없음은 변경사항이 없는 날에 보내지 않던 때의 기록에만 있다 */
 export type SlackResult = '전송함' | '전송실패' | '보낼내용없음' | '설정없음'
 
 @Entity({name: 'legal_sync_run'})
