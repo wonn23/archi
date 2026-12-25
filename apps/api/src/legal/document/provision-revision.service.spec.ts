@@ -135,3 +135,16 @@ describe('ProvisionRevisionService.getRevisions', () => {
     expect((await service.getRevisions([], '2026-12-24')).size).toBe(0)
   })
 })
+
+it('기준일 최신 시행본의 본문이 없으면 종전 조문으로 확정하지 않는다', async () => {
+  const documents = ORDINANCES.map((row) =>
+    row.id === '2' ? {...row, contentFetchedAt: null} : row,
+  )
+  const check = new ProvisionRevisionService(
+    repository(PROVISIONS),
+    repository(documents),
+  )
+  expect(
+    (await check.getRevisions(['13'], '2027-03-01')).get('13')?.result,
+  ).toBe('연결안됨')
+})

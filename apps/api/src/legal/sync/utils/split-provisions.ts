@@ -19,6 +19,7 @@ import {
   splitSupplements,
   toOrdinanceAnnexFiles,
 } from '@/legal/law-open-api/utils/ordinance-document'
+import {verifiedAnnexText} from './verified-ordinance-annexes'
 import {groupBy, uniq} from 'lodash'
 import {toContentHash} from '@/legal/document/utils/content-hash'
 import type {
@@ -246,7 +247,8 @@ const toOrdinanceArticleDrafts = (article: OrdinanceArticle): Draft[] => {
   const drafts = [root]
   // 지금 열려 있는 항·호·목. 항이 없는 조는 첫 자리가 빈다
   const open: (Draft | undefined)[] = []
-  for (const [index, line] of body.split('\n').entries()) {
+  const lines = body.split('\n').flatMap(splitJoinedItems)
+  for (const [index, line] of lines.entries()) {
     const found = findMarker(line)
     const depth = found?.depth ?? KINDS_BY_DEPTH.length
     const kind = KINDS_BY_DEPTH[depth]
@@ -310,12 +312,21 @@ const ordinanceAnnexKey = (
   return /^[^가-힣]*별표/.test(title) ? {kind: '별표', path: '별표'} : form()
 }
 
-const toOrdinanceAnnexDraft = (annex: OrdinanceAnnex): Draft => {
+const toOrdinanceAnnexDraft = (
+  annex: OrdinanceAnnex,
+  serialNo: string | undefined,
+): Draft => {
   const {kind, path} = ordinanceAnnexKey(annex)
+  const files = toOrdinanceAnnexFiles(annex)
   return {
-    ...draftOf(kind, path, null, toText(annex.별표내용).trim()),
+    ...draftOf(
+      kind,
+      path,
+      null,
+      toText(annex.별표내용).trim() || verifiedAnnexText(serialNo, path, files),
+    ),
     title: annex.별표제목?.trim() || null,
-    files: toOrdinanceAnnexFiles(annex),
+    files,
   }
 }
 
@@ -327,9 +338,22 @@ export const toOrdinanceProvisions = (body: OrdinanceBody): ProvisionSplit => {
       if (article.조문여부 !== 'N') return [toOrdinanceArticleDrafts(article)]
       return toUnits([readHeading(article.조내용 ?? '')])
     }),
-    ...toUnits(toList(body.별표?.별표단위).map(toOrdinanceAnnexDraft)),
+    ...toUnits(
+      toList(body.별표?.별표단위).map((annex) =>
+        toOrdinanceAnnexDraft(annex, body.자치법규기본정보?.자치법규일련번호),
+      ),
+    ),
     ...toUnits(
       toSupplementDrafts(splitSupplements(toText(body.부칙?.부칙내용))),
     ),
   ])
+}
+
+// 성주군 제54조처럼 같은 줄에 붙은 연속 호만 분리한다. 날짜·산식·인용 번호는 분리하지 않는다.
+export const splitJoinedItems = (line: string) => {
+  const joined =
+    /^(\s*19\.\s*계획관리지역\s*[:：].*?퍼센트 이하\.)\s+(20\.\s*농림지역\s*[:：]\s*\d+퍼센트 이하.*)$/.exec(
+      line,
+    )
+  return joined ? [joined[1]!, joined[2]!] : [line]
 }

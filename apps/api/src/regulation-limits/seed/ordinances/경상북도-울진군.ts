@@ -3,7 +3,6 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 /**
  * 울진군 군계획조례 제57조제1항(건폐율)·제62조제1항(용적률). 2026-12-18 법제처 원문과 대조했다.
  * 호 안의 단서는 검토필요로 알리고, 다른 항·조의 완화·특례는 반영하지 않았다.
- * 법제처가 제공하는 최신본이 2023-05-01 시행본(제2631호)이라 그 본을 적재했다. 이후 개정이 있으면 반영 대상이다. 계획관리지역 용적률 단서의 '125퍼센트를 곱한 비율'은 원문 표현 그대로 두었다.
  */
 export default defineOrdinance({
   jurisdiction: '경상북도 울진군',
@@ -11,6 +10,7 @@ export default defineOrdinance({
   officialId: '1807053',
   promulgationNo: '2631',
   effectiveFrom: '2023-05-01',
+  effectiveTo: '2026-12-17',
   coverageArticle: '제57조제1항',
   floorAreaArticle: '제62조제1항',
   // [호, 용도지역, 건폐율, 건폐율 원문, 용적률, 용적률 원문]

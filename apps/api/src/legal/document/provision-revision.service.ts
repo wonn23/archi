@@ -1,5 +1,5 @@
 import type {ProvisionRevision} from '@archi/types'
-import {ABOLITION_TYPES, isAbolished} from '@/common/constants/revision-types'
+import {isAbolished} from '@/common/constants/revision-types'
 import {LegalDocument} from '@/legal/document/entities/legal-document.entity'
 import {LegalProvision} from '@/legal/document/entities/legal-provision.entity'
 import {documentSourceUrl} from '@/legal/document/utils/document-source-url'
@@ -11,7 +11,7 @@ import {
 import {Injectable} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
 import {groupBy, uniq} from 'lodash'
-import {In, IsNull, Not, Repository} from 'typeorm'
+import {In, Repository} from 'typeorm'
 
 /** 조문과 연결되지 않은 규칙의 개정 정보 */
 export const NOT_LINKED: ProvisionRevision = {
@@ -62,10 +62,12 @@ export class ProvisionRevisionService {
         referenceDate,
       )
 
-    const targets = ids.map((id) => {
-      const chain = this.chainOf(id, byId)
-      return {id, chain, version: latestOf(chain[0])}
-    })
+    const targets = ids
+      .filter((id) => byId.has(id))
+      .map((id) => {
+        const chain = this.chainOf(id, byId)
+        return {id, chain, version: latestOf(chain[0])}
+      })
     const current = await this.findCurrent(
       uniq(targets.flatMap(({version}) => version?.id ?? [])),
       uniq(targets.flatMap(({chain}) => chain.map(({path}) => path))),
@@ -87,6 +89,7 @@ export class ProvisionRevisionService {
         if (isAbolished(revisionType)) {
           return [id, toAbolished(effectiveDate, sourceUrl)]
         }
+        if (version.contentFetchedAt === null) return [id, NOT_LINKED]
         const own = currentOf(chain, version)
         return [
           id,
@@ -183,25 +186,17 @@ export class ProvisionRevisionService {
       : [own, ...this.chainOf(own.parentId, byId)]
   }
 
-  // 조문이 속한 법령·조례의, 본문이 저장된 모든 버전과 폐지. 폐지는 본문을 저장하지 않는다
+  // 조문이 속한 법령·조례의, 본문 미수집 버전도 포함한다. 최신 시행본 누락을 구버전의 변경없음으로 오인하지 않는다
   private async findVersions(
     provisions: readonly LegalProvision[],
   ): Promise<LegalDocument[]> {
     const linked = await this.documents.findBy({
       id: In(uniq(provisions.map(({documentId}) => documentId))),
     })
-    const contentFetchedAt = Not(IsNull())
-    const revisionType = In(ABOLITION_TYPES)
-    const where = Object.values(groupBy(linked, 'kind')).flatMap(
-      (documents) => {
-        const {kind} = documents[0]!
-        const sourceId = In(uniq(documents.map((item) => item.sourceId)))
-        return [
-          {kind, sourceId, contentFetchedAt},
-          {kind, sourceId, revisionType},
-        ]
-      },
-    )
+    const where = Object.values(groupBy(linked, 'kind')).map((documents) => ({
+      kind: documents[0]!.kind,
+      sourceId: In(uniq(documents.map((item) => item.sourceId))),
+    }))
     // 조건이 비면 모든 행을 읽으므로 조회하지 않는다
     return where.length > 0 ? this.documents.find({where}) : []
   }
