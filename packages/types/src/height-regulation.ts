@@ -84,6 +84,8 @@ export interface HeightRegulations {
   collectedClauses: HeightRegulationClause[]
   /** 이번에 받지 못한 것. 비어 있지 않으면 일부 조문이 빠졌거나 저장해 둔 조문이다. */
   failures: string[]
-  /** 찾지 못한 것·확인이 필요한 것 */
+  /** 공포·시행 순서가 엇갈려 조례 원문 대조가 필요한 경우에만 제공한다. 기존 notes에도 같은 문장이 있다. */
+  ordinanceReviewNote?: string
+  /** 찾지 못한 것·확인이 필요한 것과 조문 검색 범위 */
   notes: string[]
 }

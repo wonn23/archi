@@ -199,7 +199,15 @@ export class HeightRegulationsDto implements HeightRegulations {
   failures: string[]
 
   @ApiProperty({
-    description: '찾지 못한 것·확인이 필요한 것',
+    description:
+      '공포·시행 순서가 엇갈려 원문 대조가 필요한 경우의 안내. 기존 notes에도 포함된다.',
+    type: String,
+    required: false,
+  })
+  ordinanceReviewNote?: string
+
+  @ApiProperty({
+    description: '찾지 못한 것·확인이 필요한 것과 조문 검색 범위',
     type: [String],
     example: [],
   })

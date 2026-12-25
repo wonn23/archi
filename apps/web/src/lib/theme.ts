@@ -8,6 +8,7 @@ const TEAL_ACTIVE = '#074555'
 const BODY = '#344b50'
 const MUTED = '#566b70'
 const HAIRLINE = '#d8e4e6'
+const LAYOUT = '#f4f8f9'
 const SURFACE = '#e8f0f2'
 const CONTROL_RADIUS = 8
 const controlCorners = {
@@ -41,7 +42,7 @@ export const theme: ThemeConfig = {
     colorTextPlaceholder: MUTED,
     colorBorder: '#71878d',
     colorBorderSecondary: HAIRLINE,
-    colorBgLayout: '#f4f8f9',
+    colorBgLayout: LAYOUT,
     colorBgContainer: '#ffffff',
     fontFamily:
       '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
@@ -64,6 +65,13 @@ export const theme: ThemeConfig = {
     borderRadiusSM: 6,
   },
   components: {
+    Alert: {
+      containerBorderRadius: 12,
+      defaultPadding: 16,
+      withDescriptionPadding: 16,
+      colorInfoBg: LAYOUT,
+      colorInfoBorder: HAIRLINE,
+    },
     Button: {...controlCorners, fontWeight: 600, primaryShadow: 'none'},
     Input: controlCorners,
     InputNumber: controlCorners,

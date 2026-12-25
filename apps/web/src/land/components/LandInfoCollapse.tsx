@@ -1,5 +1,5 @@
 import type {Address, RegulationMetricLimit} from '@archi/types'
-import {Alert} from 'antd'
+import ArchiAlert from '@/components/ArchiAlert'
 import {metricGridClass} from '@/components/metricGrid'
 import ReviewGroups from '@/review/components/ReviewGroups'
 import type {ReviewEntry} from '@/review/components/ReviewItemLabel'
@@ -230,10 +230,10 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
     children: (
       <div className='flex flex-col gap-3'>
         {regulations.data && (
-          <Alert
+          <ArchiAlert
             type='info'
-            showIcon
-            title='용도별 허용 여부는 지역지구별 조건과 예외를 대조해 판단하세요.'
+            title='용도별 허용 여부'
+            description='지역지구별 조건과 예외를 대조해 판단하세요.'
           />
         )}
         {useDetails}

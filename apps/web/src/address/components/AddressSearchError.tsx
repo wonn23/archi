@@ -1,5 +1,6 @@
-import {Alert, Button} from 'antd'
+import {Button} from 'antd'
 import type {FunctionComponent} from 'react'
+import ArchiAlert from '@/components/ArchiAlert'
 
 interface AddressSearchErrorProps {
   message: string
@@ -11,12 +12,12 @@ const AddressSearchError: FunctionComponent<AddressSearchErrorProps> = ({
   message,
   onRetry,
 }) => (
-  <Alert
+  <ArchiAlert
     type='error'
-    showIcon
-    title={message}
+    title='주소 검색 실패'
+    description={message}
     action={
-      <Button size='small' onClick={onRetry}>
+      <Button className='max-[841px]:min-h-11' onClick={onRetry}>
         다시 시도
       </Button>
     }

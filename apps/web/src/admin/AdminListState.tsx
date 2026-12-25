@@ -1,6 +1,7 @@
 import type {UseQueryResult} from '@tanstack/react-query'
-import {Alert, Button, Empty, Spin} from 'antd'
+import {Button, Empty, Spin} from 'antd'
 import type {ReactNode} from 'react'
+import ArchiAlert from '@/components/ArchiAlert'
 
 interface AdminListStateProps<T> {
   title: string
@@ -28,9 +29,8 @@ const AdminListState = <T,>({
   return (
     <>
       {isError && (
-        <Alert
+        <ArchiAlert
           type='error'
-          showIcon
           title={`${title} 조회 실패`}
           description={
             data

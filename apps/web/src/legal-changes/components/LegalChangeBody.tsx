@@ -1,5 +1,6 @@
 import type {LegalChange, LegalChangeRule} from '@archi/types'
-import {Alert, Table, type TableColumnsType, Typography} from 'antd'
+import {Table, type TableColumnsType, Typography} from 'antd'
+import ArchiAlert from '@/components/ArchiAlert'
 import {useMobile} from '@/components/useMobile'
 import {toSeoulDateTime} from '@/legal-changes/legalCheckStatus'
 import {formatArticle} from '@/regulation-limits/lawLink'
@@ -114,17 +115,15 @@ const LegalChangeBody = ({change}: {change: LegalChange}) => {
         )}
       </div>
       {isAbolished && (
-        <Alert
+        <ArchiAlert
           type='warning'
-          showIcon
           title={`${effectiveFrom} ${isUpcoming ? '폐지 예정입니다.' : '폐지됐습니다.'}`}
           description='대신 적용할 규정을 확인하세요. 규칙의 수치와 종료일은 자동으로 바뀌지 않습니다.'
         />
       )}
       {unlinkedRuleCount > 0 && (
-        <Alert
+        <ArchiAlert
           type='warning'
-          showIcon
           title={`근거 조문 미연결 ${unlinkedRuleCount}개`}
           description='개정의 영향을 자동으로 확인하지 못했습니다. 원문에서 직접 확인하세요.'
         />

@@ -184,6 +184,16 @@ export class HeightRegulationsService {
       this.findOrdinance(address, notes, failures),
     ])
     const ordinanceArticles = found?.articles ?? []
+    const ordinanceReviewNote = found?.overtaken
+      ? overtakenNote(found.ordinance.title, found.overtaken)
+      : undefined
+    // 기존 클라이언트도 원문 대조 안내를 받도록 notes에 남긴다.
+    if (ordinanceReviewNote) notes.push(ordinanceReviewNote)
+    if (found && ordinanceArticles.length === 0) {
+      notes.push(
+        `${found.ordinance.title}에서 층수·높이 조문을 찾지 못했습니다.`,
+      )
+    }
     const collectedClauses = address
       ? await this.findCollectedClauses({...site, address}, ordinanceArticles)
       : []
@@ -199,6 +209,7 @@ export class HeightRegulationsService {
       ordinanceArticles,
       collectedClauses,
       failures: failures.map(({message}) => message),
+      ordinanceReviewNote,
       notes: [...notes, SCOPE_NOTE, PLAN_NOTE],
     }
   }
@@ -329,15 +340,11 @@ export class HeightRegulationsService {
       )
       return null
     }
-    const {ordinance, articles, note, upcoming = [], overtaken} = found
+    const {ordinance, articles, note, upcoming = []} = found
     if (note) notes.push(note)
     notes.push(
       ...upcoming.map((version) => upcomingNote(ordinance.title, version)),
     )
-    if (overtaken) notes.push(overtakenNote(ordinance.title, overtaken))
-    if (articles.length === 0) {
-      notes.push(`${ordinance.title}에서 층수·높이 조문을 찾지 못했습니다.`)
-    }
     return {...found, articles: withStoredAt(articles, storedAt)}
   }
 

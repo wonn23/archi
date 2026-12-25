@@ -1,6 +1,7 @@
 import {SearchOutlined} from '@ant-design/icons'
-import {Alert, Button, Collapse, Segmented} from 'antd'
+import {Button, Collapse, Segmented} from 'antd'
 import {useLayoutEffect, useState} from 'react'
+import ArchiAlert from '@/components/ArchiAlert'
 import {needsAttention} from '@/review/reviewStatus'
 import ReviewItemLabel, {type ReviewEntry} from './ReviewItemLabel'
 
@@ -50,9 +51,8 @@ const ReviewGroups = ({groups, sources, onSearch}: ReviewGroupsProps) => {
   return (
     <>
       {attention.length > 0 && (
-        <Alert
+        <ArchiAlert
           type='warning'
-          showIcon
           title={`추가 확인 ${attention.length}건`}
           description={
             <div className='flex flex-wrap gap-x-4 max-[481px]:flex-col'>

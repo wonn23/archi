@@ -179,9 +179,10 @@ describe('HeightRegulationsService', () => {
         // 9999-12-31은 법제처가 시행일을 모르는 옛 버전이다
         versions: [old('1', '9999-12-31'), old('1932763', '2024-05-17')],
       })
-      const {notes, ordinanceArticles} = await service.getHeightRegulations({
-        pnu: PNU,
-      })
+      const {notes, ordinanceArticles, ordinanceReviewNote} =
+        await service.getHeightRegulations({
+          pnu: PNU,
+        })
       expect(ordinance.findVersions).toHaveBeenCalledWith(
         '김천시 건축 조례',
         '2030001',
@@ -193,6 +194,7 @@ describe('HeightRegulationsService', () => {
       })
       expect(ordinanceArticles).toHaveLength(1)
       expect(notes.join()).toContain('2027-02-01 시행 예정인 개정본')
+      expect(ordinanceReviewNote).toBeUndefined()
       expect(notes.join()).not.toContain('9999')
     })
 
@@ -205,7 +207,9 @@ describe('HeightRegulationsService', () => {
           old('2085801', '2026-01-01', {promulgationDate: '2025-11-13'}),
         ],
       })
-      const {notes} = await service.getHeightRegulations({pnu: PNU})
+      const {notes, ordinanceReviewNote} = await service.getHeightRegulations({
+        pnu: PNU,
+      })
       expect(ordinance.findVersions).toHaveBeenCalledWith(
         '김천시 건축 조례',
         '2030001',
@@ -216,6 +220,8 @@ describe('HeightRegulationsService', () => {
         ordinanceSerialNo: '2085801',
       })
       expect(notes.join()).toContain('공포 1692, 2025-12-26 시행')
+      expect(ordinanceReviewNote).toContain('공포 1692, 2025-12-26 시행')
+      expect(notes).toContain(ordinanceReviewNote)
     })
 
     it('시행일이 같은 두 버전은 나중에 공포된 것을 쓴다', async () => {

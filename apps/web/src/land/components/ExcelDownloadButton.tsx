@@ -1,12 +1,13 @@
 import {DownloadOutlined} from '@ant-design/icons'
 import type {Address} from '@archi/types'
 import {useMutation} from '@tanstack/react-query'
-import {Alert, Button} from 'antd'
+import {Button} from 'antd'
 import {
   downloadLandExcel,
   type LandDetail,
   landExcelFileName,
 } from '@/land/landExcel'
+import ArchiAlert from '@/components/ArchiAlert'
 
 interface ExcelDownloadButtonProps {
   address: Address
@@ -29,9 +30,8 @@ const ExcelDownloadButton = ({
   return (
     <>
       {download.isError && (
-        <Alert
+        <ArchiAlert
           type='error'
-          showIcon
           title='Excel 파일을 만들지 못했습니다.'
           description={download.error.message}
         />
