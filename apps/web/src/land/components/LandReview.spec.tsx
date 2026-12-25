@@ -1,6 +1,8 @@
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
+import {Form} from 'antd'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {describe, expect, it} from 'vitest'
+import BuildingInfoFields from './BuildingInfoFields'
 import LandSummary from './LandSummary'
 import LandUseRegulationPanel from './LandUseRegulationPanel'
 
@@ -50,5 +52,16 @@ describe('대지 검토', () => {
     expect(html).toContain('준주거지역')
     expect(html).toContain('예시 법률')
     expect(html).not.toContain('UQA130')
+  })
+
+  it('공지 검토에 쓰는 지상 층수는 유지하고 일조 전용 입력은 제외한다', () => {
+    const html = renderToStaticMarkup(
+      <Form>
+        <BuildingInfoFields registeredArea={null} />
+      </Form>,
+    )
+    expect(html).toContain('지상 층수')
+    expect(html).not.toContain('건물 높이')
+    expect(html).not.toContain('정북 경계')
   })
 })

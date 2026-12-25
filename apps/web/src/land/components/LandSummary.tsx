@@ -92,7 +92,7 @@ const LandSummary = ({
         footer={null}
         onCancel={() => setChanging(false)}
       >
-        <p>대지를 변경하면 대지면적과 정북 경계 거리를 다시 확인해야 합니다.</p>
+        <p>대지를 변경하면 대지면적을 다시 확인해야 합니다.</p>
         <AddressSearch
           landing={false}
           onSelect={(selected) => {
