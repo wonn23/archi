@@ -125,8 +125,10 @@ export type {
   ReviewItem,
   ReviewJudgment,
   ReviewJudgmentCase,
+  ReviewObligation,
   ReviewSource,
 } from './review-item.ts'
+export type {BuildingUseReviewQuery} from './building-use.ts'
 export type {OpenSpaceReviewQuery} from './open-space.ts'
 export type {SetbackReviewQuery} from './setback.ts'
 export type {

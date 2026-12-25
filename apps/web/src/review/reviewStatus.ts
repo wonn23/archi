@@ -27,6 +27,8 @@ export type ReviewStatus = keyof typeof statusTone
 export const applicabilityStatus: Record<ReviewApplicability, ReviewStatus> = {
   해당: '해당',
   해당없음: '해당 없음',
+  적합: '적합',
+  부적합: '부적합',
   직접판단: '직접 판단',
   확인필요: '확인 필요',
 }
