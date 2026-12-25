@@ -2,4 +2,7 @@
 export const LAW_CONTENT_TARGETS = [
   '국토의 계획 및 이용에 관한 법률',
   '국토의 계획 및 이용에 관한 법률 시행령',
+  '건축법',
+  '건축법 시행령',
+  '건축법 시행규칙',
 ] as const
