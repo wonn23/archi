@@ -6,7 +6,10 @@ import {
   diffVersions,
   type OrderedVersion,
 } from '@/legal/change/utils/version-diff'
-import {LegalDocument} from '@/legal/document/entities/legal-document.entity'
+import {
+  LegalDocument,
+  type LegalDocumentKind,
+} from '@/legal/document/entities/legal-document.entity'
 import {LegalProvision} from '@/legal/document/entities/legal-provision.entity'
 import {COMPARED_KINDS} from '@/legal/document/utils/provision'
 import {Injectable} from '@nestjs/common'
@@ -14,6 +17,7 @@ import {InjectRepository} from '@nestjs/typeorm'
 import {In, IsNull, Not, Repository} from 'typeorm'
 
 interface StoredVersion extends OrderedVersion {
+  kind: LegalDocumentKind
   isAbolished: boolean
   /** 본문을 저장한 일시. 폐지는 본문이 없어 행을 저장한 일시 */
   storedAt: Date
@@ -33,6 +37,18 @@ const isBackfilled = (
       createdAt < version.createdAt,
   )
 
+// 저장 목록에 법령을 더해 처음 받을 때 함께 있던 버전이다. 그 뒤에 나온 개정이 아니다.
+// 조례는 규칙이 가리키는 버전보다 새 버전이 있으면 규칙을 다시 확인해야 하므로 처음 받은 것도 알린다
+const isFirstCollected = (
+  version: StoredVersion,
+  versions: readonly StoredVersion[],
+): boolean =>
+  version.kind === '법령' &&
+  versions.every(
+    ({documentKey, createdAt}) =>
+      documentKey !== version.documentKey || createdAt >= version.createdAt,
+  )
+
 /** 저장된 버전끼리 비교해 바뀐 조문을 기록한다. 법제처를 부르지 않는다. */
 @Injectable()
 export class LegalChangeRecorderService {
@@ -50,6 +66,7 @@ export class LegalChangeRecorderService {
    * 두 버전 사이에 새 버전이 끼면 그다음 버전의 앞 버전이 달라지므로 다시 비교한다.
    * 법제처가 시행일을 고쳤으면 기록의 시행일도 고친다. 새 시행일이 아직 오지 않았으면 그날 다시 알린다.
    * 이미 있던 버전의 앞에 뒤늦게 채워 넣은 지난 개정도 알린 것으로 적는다. 새 소식이 아닌데 한꺼번에 알리지 않기 위함이다.
+   * 저장 목록에 새로 더한 법령의 처음 받은 버전들도 알린 것으로 적는다. 시행 전이면 시행일에는 알린다.
    * firstRunStartedAt이 있으면 처음 확인하는 것이라, 그 전에 저장된 버전은 이미 알린 것으로 적는다.
    */
   async record(firstRunStartedAt: Date | null): Promise<number> {
@@ -74,7 +91,8 @@ export class LegalChangeRecorderService {
       const isKnown =
         (firstRunStartedAt !== null && storedAt < firstRunStartedAt) ||
         next.createdAt < previous.createdAt ||
-        isBackfilled(next, versions)
+        isBackfilled(next, versions) ||
+        isFirstCollected(next, versions)
       await this.changes.save({
         ...existing,
         previousDocumentId: previous.id,
@@ -106,6 +124,7 @@ export class LegalChangeRecorderService {
         document
       return {
         id,
+        kind,
         documentKey: `${kind}|${sourceId}`,
         effectiveDate,
         promulgationDate,
