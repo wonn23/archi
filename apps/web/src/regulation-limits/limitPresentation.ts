@@ -7,14 +7,16 @@ import type {
 import type {AreaErrors} from '@/land/designValues'
 import {roundNumber} from '@/lib/roundNumber'
 import {limitStatus, type ReviewStatus} from '@/review/reviewStatus'
+import type {LimitResult} from './regulationLimits.queries'
 import {isMixedSite, type ReviewRow, toReviewRows} from './regulationReview'
 
 export const registerNotice = '토지대장 기준 · 법정 제외 면적 미반영'
 
 export const siteAreaText = (
-  data?: RegulationLimits,
+  data?: LimitResult,
   characteristic?: string | null,
 ) => {
+  if (data?.pending?.siteArea) return '면적 확인 중'
   if (data?.siteAreaSqm != null) {
     const source =
       data.siteAreaSource === '토지대장'
@@ -139,9 +141,9 @@ export interface LimitView {
   reasons: string[]
 }
 
-/** 요약·접힌 행·추가 확인·상세가 같은 지표별 결과를 사용한다. */
+/** 요약·추가 확인·상세가 같은 지표별 결과를 사용한다. */
 export const limitViews = (
-  data?: RegulationLimits,
+  data?: LimitResult,
   errors: AreaErrors = {},
   waiting: ReviewStatus = '확인 필요',
 ): LimitView[] => {
@@ -152,10 +154,15 @@ export const limitViews = (
     const issue =
       errors.siteArea ??
       (title === '건폐율' ? errors.buildingArea : errors.floorAreaForFar)
-    if (!metric || !data || errors.siteArea) {
+    if (!metric || !data || errors.siteArea || data.pending?.siteArea) {
       return {
         title,
-        status: issue && waiting !== '조회 실패' ? '입력 필요' : waiting,
+        status:
+          issue && waiting !== '조회 실패'
+            ? '입력 필요'
+            : data?.pending?.siteArea
+              ? '조회 중'
+              : waiting,
         headline: '—',
         rate: null,
         maximum: null,
@@ -169,7 +176,12 @@ export const limitViews = (
     const {comparison, limitPercent, maxAreaSqm} = metric
     const state = statusFor(metric, zones, mixed, data)
     const held = state === '확인 필요' || state === '직접 판단'
-    const status = !held && issue ? '입력 필요' : state
+    const status =
+      !held && issue
+        ? '입력 필요'
+        : data.pending?.metrics.includes(title)
+          ? '조회 중'
+          : state
     const rate = held ? null : limitPercent
     const maximum = !held && data.siteAreaSqm != null ? maxAreaSqm : null
     const planArea = issue ? null : (comparison?.planAreaSqm ?? null)

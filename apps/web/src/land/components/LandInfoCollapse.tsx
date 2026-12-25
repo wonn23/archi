@@ -231,14 +231,7 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
     key: 'limits',
     title: '건폐율·용적률',
     searchKeyword: metrics.map(({title}) => title),
-    indicators: metrics.map((item) => {
-      const {title, rate, planRate, headline, status} = item
-      const value =
-        rate != null && planRate != null
-          ? `상한 ${headline} · 계획 ${planRateText(item)}`
-          : headline
-      return {title, headline: value, status}
-    }),
+    indicators: metrics,
     children: errors.siteArea ? (
       <ArchiAlert
         type='warning'
