@@ -21,6 +21,8 @@ export interface OrdinanceDefinition {
   effectiveTo?: string
   /** 건폐율 조문(예: '제59조'). 각 호는 '제59조제4호'가 된다. */
   coverageArticle: string
+  /** 별표 제1호 표의 연번으로 인용하는 경우 */
+  tableRows?: boolean
   /** 용적률 조문(예: '제64조제1항') */
   floorAreaArticle: string
   /** [호, 용도지역, 건폐율(%), 건폐율 원문, 용적률(%), 용적률 원문]. 조례에 없는 용도지역은 넣지 않는다. */
@@ -100,7 +102,9 @@ export const ordinanceRules = (
         conditionFlag: condition(zone, metric)?.flag ?? null,
         conditionNote: condition(zone, metric)?.note ?? null,
         provisos: provisos(zone, metric),
-        sourceArticle: `${article}제${articleNo(zone, metric) ?? no}호`,
+        sourceArticle: ordinance.tableRows
+          ? `${article} 제1호 연번 ${no}`
+          : `${article}제${articleNo(zone, metric) ?? no}호`,
         sourceText: text,
       })),
   )

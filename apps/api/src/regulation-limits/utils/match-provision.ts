@@ -51,6 +51,17 @@ export const matchProvision = (
   const {id, text, fullText} = provision
   if (annexPath && !text) return failed('별표가 파일로만 있어 원문 확인 불가')
   const expected = toComparableText(sourceText)
+  if (!expected) return failed('원문 다름')
+  const row = /별표 (?:24 제1호 연번 (\d+)|(?:27|28)제(\d+)호)$/.exec(
+    sourceArticle,
+  )
+  if (row) {
+    const no = row[1] ?? row[2]
+    const matched =
+      expected.startsWith(no + '.') &&
+      text.split('\n').some((line) => toComparableText(line) === expected)
+    return matched ? {provisionId: id, reason: null} : failed('원문 다름')
+  }
   // 호에 딸린 목까지 원문으로 적은 규칙은 목까지 이은 글과 비교한다
   const isSame = annexPath
     ? toComparableText(text).includes(expected)

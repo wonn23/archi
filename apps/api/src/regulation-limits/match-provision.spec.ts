@@ -1,3 +1,6 @@
+import {verifiedAnnexText} from '@/legal/sync/utils/verified-ordinance-annexes'
+import {splitJoinedItems} from '@/legal/sync/utils/split-provisions'
+import {REGULATION_LIMIT_RULE_SEEDS} from './seed/regulation-limit-rules'
 import {describe, expect, it} from 'vitest'
 import {matchProvision, type ProvisionSource} from './utils/match-provision'
 
@@ -78,5 +81,60 @@ describe('matchProvision', () => {
     expect(matchProvision(rule, source('별표 24', '')).reason).toBe(
       '별표가 파일로만 있어 원문 확인 불가',
     )
+  })
+})
+
+describe('검증된 별표 원문', () => {
+  it.each([
+    ['2120867', '별표 24', '163373187', 42],
+    ['2110201', '별표 27', '170836987', 21],
+    ['2110201', '별표 28', '170836989', 21],
+  ] as const)(
+    '%s %s는 대조한 첨부와 연번 및 전체 행이 같아야 한다',
+    (serial, path, seq, count) => {
+      const files = [
+        {
+          format: 'HWP',
+          url: 'https://www.law.go.kr/flDownload.do?gubun=ELIS&flSeq=' + seq,
+        },
+      ]
+      const text = verifiedAnnexText(serial, path, files)
+      expect(verifiedAnnexText('다른시행본', path, files)).toBe('')
+      expect(
+        verifiedAnnexText(serial, path, [
+          {format: 'HWP', url: files[0]!.url + '0'},
+        ]),
+      ).toBe('')
+      const rules = REGULATION_LIMIT_RULE_SEEDS.filter(
+        (r) => r.officialId === serial && r.sourceArticle.includes(path),
+      )
+      expect(rules).toHaveLength(count)
+      for (const rule of rules) {
+        const doc = source(path, text, {effectiveDate: rule.effectiveFrom})
+        expect(matchProvision(rule, doc).provisionId).toBe('7')
+        expect(
+          matchProvision(
+            {...rule, sourceText: rule.sourceText.slice(0, -1)},
+            doc,
+          ).provisionId,
+        ).toBeNull()
+        expect(
+          matchProvision(
+            {
+              ...rule,
+              sourceArticle: rule.sourceArticle.replace(/\d+(호)?$/, '99$1'),
+            },
+            doc,
+          ).provisionId,
+        ).toBeNull()
+      }
+    },
+  )
+  it('성주군의 연속된 두 호는 분리하고 단서 안의 인용은 보존한다', () => {
+    const a =
+      '19. 계획관리지역 : 100퍼센트 이하. 다만, 법 제75조의3제3항에 따라 125퍼센트 이하.'
+    const b = '20. 농림지역 : 80퍼센트 이하'
+    expect(splitJoinedItems(a + ' ' + b)).toEqual([a, b])
+    expect(splitJoinedItems(a)).toEqual([a])
   })
 })

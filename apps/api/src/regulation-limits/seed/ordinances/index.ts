@@ -84,6 +84,7 @@ import 경상북도영천시 from './경상북도-영천시'
 import 경상북도예천군 from './경상북도-예천군'
 import 경상북도울릉군 from './경상북도-울릉군'
 import 경상북도울진군 from './경상북도-울진군'
+import 경상북도울진군2026 from './경상북도-울진군-2026'
 import 경상북도의성군 from './경상북도-의성군'
 import 경상북도청도군 from './경상북도-청도군'
 import 경상북도청송군 from './경상북도-청송군'
@@ -247,6 +248,7 @@ export const ORDINANCES: OrdinanceDefinition[] = [
   경상북도예천군,
   경상북도울릉군,
   경상북도울진군,
+  경상북도울진군2026,
   경상북도의성군,
   경상북도청도군,
   경상북도청송군,
