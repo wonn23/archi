@@ -1,9 +1,9 @@
-import {ReloadOutlined} from '@ant-design/icons'
 import type {RegulationLimitRuleRow} from '@archi/types'
-import {Button, Checkbox, Select} from 'antd'
+import {Select} from 'antd'
 import {uniq} from 'lodash'
 import {useMemo, useRef, useState} from 'react'
-import OrdinanceQueryState from '@/regulation-limits/components/OrdinanceQueryState'
+import AdminListState from '@/admin/AdminListState'
+import OrdinanceListHeader from '@/regulation-limits/components/OrdinanceListHeader'
 import RegulationLimitRulesTable from '@/regulation-limits/components/RegulationLimitRulesTable'
 import {useRegulationLimitRulesQuery} from './regulationLimits.queries'
 import {filterRules, initialRuleFilters, type RuleFilters} from './ruleFilters'
@@ -39,36 +39,15 @@ const RuleList = ({rules}: {rules: RegulationLimitRuleRow[]}) => {
       className='surface flex min-w-0 flex-col gap-4 p-3 min-[841px]:p-4 min-[1021px]:p-6'
       aria-labelledby='rules-title'
     >
-      <div className='flex flex-wrap items-center justify-between gap-2 max-[481px]:flex-col max-[481px]:items-start max-[481px]:gap-1'>
-        <h2
-          ref={heading}
-          tabIndex={-1}
-          className='section-title strong m-0 scroll-mt-6'
-          id='rules-title'
-        >
-          규칙 목록{' '}
-          <span className='accent' aria-live='polite'>
-            {filtered.length.toLocaleString('ko-KR')}건
-          </span>
-        </h2>
-        <div className='rule-actions flex items-center gap-2 max-[481px]:w-full max-[481px]:justify-between'>
-          <Checkbox
-            className='items-center max-[841px]:min-h-11'
-            checked={onlyProvisos}
-            onChange={({target}) => update({onlyProvisos: target.checked})}
-          >
-            단서 있는 규칙만
-          </Checkbox>
-          <Button
-            type='text'
-            className='max-[841px]:min-h-11'
-            icon={<ReloadOutlined aria-hidden='true' />}
-            onClick={() => update(initialRuleFilters)}
-          >
-            초기화
-          </Button>
-        </div>
-      </div>
+      <OrdinanceListHeader
+        ref={heading}
+        itemName='규칙'
+        count={filtered.length}
+        label='단서 있는 규칙만'
+        checked={onlyProvisos}
+        onToggle={(onlyProvisos) => update({onlyProvisos})}
+        onReset={() => update(initialRuleFilters)}
+      />
       <div className='grid grid-cols-2 gap-3 min-[1021px]:grid-cols-[2fr_2fr_1fr_1fr] min-[1021px]:gap-4'>
         {(['jurisdictions', 'districts'] as const).map((field) => {
           const label = field === 'jurisdictions' ? '지자체' : '용도지역'
@@ -132,13 +111,9 @@ const RuleList = ({rules}: {rules: RegulationLimitRuleRow[]}) => {
 const RegulationLimitRulesPage = () => {
   const query = useRegulationLimitRulesQuery()
   return (
-    <OrdinanceQueryState
-      query={query}
-      title='건폐율·용적률 조례'
-      itemName='규칙'
-    >
+    <AdminListState query={query} title='건폐율·용적률 조례' itemName='규칙'>
       {(rules) => <RuleList rules={rules} />}
-    </OrdinanceQueryState>
+    </AdminListState>
   )
 }
 export default RegulationLimitRulesPage

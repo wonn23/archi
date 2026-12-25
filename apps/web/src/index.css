@@ -222,6 +222,12 @@
     color: var(--ant-color-text-secondary);
   }
 
+  .rule-cell a,
+  .rule-evidence a {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
   .rule-selected .rule-cell {
     background: var(--ant-color-primary-bg);
   }

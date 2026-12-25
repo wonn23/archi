@@ -29,7 +29,7 @@ interface OrdinanceSourceProps {
   title: string
   article: string
   sourceUrl: string
-  sourceText: string
+  sourceText: string | {label: string; text: string}[]
   effectiveFrom: string
   effectiveTo: string | null
   promulgationNo?: string
@@ -64,8 +64,21 @@ export const OrdinanceSource = ({
         )}
       </div>
       <div className='surface p-3 min-[841px]:p-4'>
-        <div className='secondary strong mb-2'>근거 조문 발췌</div>
-        {!sourceText.trim() ? (
+        {typeof sourceText === 'string' && (
+          <div className='secondary strong mb-2'>근거 조문 발췌</div>
+        )}
+        {Array.isArray(sourceText) ? (
+          sourceText.map(({label, text}) => (
+            <div className='separated py-3 first:pt-0 last:pb-0' key={label}>
+              <div className='secondary strong mb-2'>{label}</div>
+              {text.trim() ? (
+                <LawText text={text} />
+              ) : (
+                <div className='secondary'>저장된 발췌문이 없습니다.</div>
+              )}
+            </div>
+          ))
+        ) : !sourceText.trim() ? (
           <div className='secondary'>저장된 발췌문이 없습니다.</div>
         ) : isTextTable(sourceText) ? (
           <LawText text={sourceText} />

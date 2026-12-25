@@ -1,6 +1,7 @@
 import {RightOutlined} from '@ant-design/icons'
 import type {
   BuildingOrdinanceClauseRow,
+  ParkingRequirementRuleRow,
   RegulationLimitRuleRow,
 } from '@archi/types'
 import {Button, Empty, Table} from 'antd'
@@ -12,11 +13,14 @@ import {clauseLabel} from '@/regulation-limits/clauseFilters'
 import {formatArticle} from '@/regulation-limits/lawLink'
 import LawArticleLink from './LawArticleLink'
 
-type Row = RegulationLimitRuleRow | BuildingOrdinanceClauseRow
+type Row =
+  | RegulationLimitRuleRow
+  | BuildingOrdinanceClauseRow
+  | ParkingRequirementRuleRow
 
 interface OrdinanceTableProps<T extends Row> {
   rows: T[]
-  itemName: '규칙' | '조문'
+  itemName: '규칙' | '조문' | '기준'
   columns: ColumnsType<T>
   summary: ColumnType<T>
   page: number
@@ -51,6 +55,7 @@ const articleLink = (row: Row) => {
       title={sourceTitle}
       article={sourceArticle}
       isOrdinance={authorityLevel === '조례'}
+      promulgationNo={'promulgationNo' in row ? row.promulgationNo : undefined}
       hideTitle
       fallbackUrl={sourceUrl}
     />
@@ -58,6 +63,10 @@ const articleLink = (row: Row) => {
 }
 
 const subjectOf = (row: Row) => {
+  if ('uses' in row) {
+    const {region, uses, sourceTitle} = row
+    return `${sourceTitle} ${region} ${uses[0] ?? ''}`
+  }
   if ('zoningDistrict' in row) {
     const {zoningDistrict, metric} = row
     return `${zoningDistrict} ${metric}`
