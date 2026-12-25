@@ -67,6 +67,7 @@ const ContentCell: FunctionComponent<{row: ReviewRow}> = ({row}) => {
           </span>
           <EvidenceDrawer
             title={item.sourceTitle}
+            jurisdiction={item.jurisdiction}
             article={item.sourceArticle}
             effectiveFrom={item.effectiveFrom}
             url={item.sourceUrl}

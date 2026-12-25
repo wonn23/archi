@@ -14,6 +14,7 @@ const ITEM: ReviewItem = {
   legalBasis: [
     {
       authorityLevel: '조례',
+      jurisdiction: '예시시',
       sourceTitle: '예시 조례',
       sourceArticle: '제29조제2항',
       sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1',

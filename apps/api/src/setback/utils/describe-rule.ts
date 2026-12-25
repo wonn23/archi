@@ -205,6 +205,7 @@ export const toSource = (
 ): ReviewSource => {
   const {
     authorityLevel,
+    jurisdiction,
     sourceTitle,
     sourceArticle,
     sourceUrl,
@@ -214,6 +215,7 @@ export const toSource = (
   } = rule
   return {
     authorityLevel,
+    jurisdiction,
     sourceTitle,
     sourceArticle,
     sourceUrl,

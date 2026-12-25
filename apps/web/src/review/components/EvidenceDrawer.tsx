@@ -1,5 +1,6 @@
 import {Button, Drawer, Typography} from 'antd'
 import {useState} from 'react'
+import {legalDrawerClassNames} from '@/components/legalDrawer'
 import {formatArticle} from '@/regulation-limits/lawLink'
 import ArticleText from '@/regulation-limits/components/ArticleText'
 import LawText from '@/land/components/LawText'
@@ -11,7 +12,7 @@ interface EvidenceDrawerProps {
   effectiveFrom: string
   url: string
   text: string
-  jurisdiction?: string | null
+  jurisdiction: string | null
 }
 
 /** 근거 자료가 발췌문일 수 있으므로 공식 원문으로 이동할 경로를 함께 제공한다. */
@@ -37,6 +38,7 @@ const EvidenceDrawer = ({
       </Button>
       <Drawer
         title='근거 자료'
+        classNames={legalDrawerClassNames}
         size='min(540px, 100vw)'
         open={open}
         onClose={() => setOpen(false)}
@@ -45,7 +47,7 @@ const EvidenceDrawer = ({
       >
         <h3 className='section-title strong m-0'>{name}</h3>
         <div className='secondary mt-2 mb-5 flex flex-wrap gap-3'>
-          {jurisdiction && <span>{jurisdiction}</span>}
+          <span>관할 {jurisdiction || '확인 필요'}</span>
           <span>시행 {effectiveFrom}</span>
           {url && (
             <Typography.Link href={url} target='_blank' rel='noreferrer'>

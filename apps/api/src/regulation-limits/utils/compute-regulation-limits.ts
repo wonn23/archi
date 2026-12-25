@@ -53,19 +53,34 @@ export const worstStatus = (
     'CONFIRMED',
   )
 
-const toBasis = (rule: RegulationLimitRuleData): RegulationLimitBasis => ({
-  ruleId: rule.id,
-  authorityLevel: rule.authorityLevel,
-  sourceTitle: rule.sourceTitle,
-  sourceArticle: rule.sourceArticle,
-  sourceUrl: rule.sourceUrl,
-  sourceText: rule.sourceText,
-  effectiveFrom: rule.effectiveFrom,
-  maxPercent: rule.maxPercent,
-  minPercent: rule.minPercent,
-  provisos: rule.provisos,
-  verificationStatus: rule.verificationStatus,
-  revision: rule.revision,
+const toBasis = ({
+  id,
+  authorityLevel,
+  jurisdiction,
+  sourceTitle,
+  sourceArticle,
+  sourceUrl,
+  sourceText,
+  effectiveFrom,
+  maxPercent,
+  minPercent,
+  provisos,
+  verificationStatus,
+  revision,
+}: RegulationLimitRuleData): RegulationLimitBasis => ({
+  ruleId: id,
+  authorityLevel,
+  jurisdiction,
+  sourceTitle,
+  sourceArticle,
+  sourceUrl,
+  sourceText,
+  effectiveFrom,
+  maxPercent,
+  minPercent,
+  provisos,
+  verificationStatus,
+  revision,
 })
 
 /** 단서 조건별로 대지가 해당하는지(판별할 수 없으면 null)와 검토 사유. */

@@ -107,13 +107,28 @@ export const describeLandscaping = (included: OpenSpaceLandscaping): string =>
   '조례에 조경면적 산입 규정이 없습니다. 시행령은 조경면적을 공개공지등의 면적으로 할 수 있다고 정합니다(제27조의2제2항).'
 
 export const toSource = (rule: OpenSpaceRuleData): ReviewSource => {
-  const {ratio, installation, relaxation, landscapingIncluded, notes} = rule
+  const {
+    ratio,
+    installation,
+    relaxation,
+    landscapingIncluded,
+    notes,
+    authorityLevel,
+    jurisdiction,
+    sourceTitle,
+    sourceArticle,
+    sourceUrl,
+    effectiveFrom,
+    sourceText,
+    verificationStatus,
+  } = rule
   return {
-    authorityLevel: rule.authorityLevel,
-    sourceTitle: rule.sourceTitle,
-    sourceArticle: rule.sourceArticle,
-    sourceUrl: rule.sourceUrl,
-    effectiveFrom: rule.effectiveFrom,
+    authorityLevel,
+    jurisdiction,
+    sourceTitle,
+    sourceArticle,
+    sourceUrl,
+    effectiveFrom,
     summary: [
       ...describeTargets(rule),
       ...describeRatio(ratio),
@@ -122,7 +137,7 @@ export const toSource = (rule: OpenSpaceRuleData): ReviewSource => {
       describeRelaxation(relaxation),
       ...notes,
     ].filter((line) => line !== null),
-    sourceText: rule.sourceText,
-    verificationStatus: rule.verificationStatus,
+    sourceText,
+    verificationStatus,
   }
 }

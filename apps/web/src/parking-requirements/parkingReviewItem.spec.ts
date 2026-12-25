@@ -39,6 +39,7 @@ const REQUIREMENT: ParkingRequirement = {
       ...evidence,
       ruleId: '2',
       authorityLevel: '시행령',
+      jurisdiction: '전국',
       sourceTitle: '주차장법 시행령',
       sourceArticle: '제6조제1항, 별표 1 제2호',
     },
@@ -59,6 +60,10 @@ describe('toParkingReviewItem', () => {
     for (const text of ['7대', '공공업무시설', '1,000㎡', '2026-12-24']) {
       expect(conclusions).toContain(text)
     }
+    expect(item.legalBasis.map(({jurisdiction}) => jurisdiction)).toEqual([
+      '경상북도 김천시',
+      '전국',
+    ])
     expect(item.legalBasis.map(({summary}) => summary)).toEqual([
       [
         '적용: 1,000㎡ ÷ 150㎡ = 6.67대 → 7대',

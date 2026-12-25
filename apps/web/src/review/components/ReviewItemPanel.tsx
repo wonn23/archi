@@ -59,6 +59,7 @@ const JudgmentCard: FunctionComponent<{judgment: ReviewJudgment}> = ({
 const SourceCard: FunctionComponent<{source: ReviewSource}> = ({source}) => {
   const {
     authorityLevel,
+    jurisdiction,
     sourceTitle,
     sourceArticle,
     sourceUrl,
@@ -88,6 +89,7 @@ const SourceCard: FunctionComponent<{source: ReviewSource}> = ({source}) => {
         {summary.length > 0 && <TextList items={summary} />}
         <div>
           <EvidenceDrawer
+            jurisdiction={jurisdiction}
             title={sourceTitle}
             article={sourceArticle}
             effectiveFrom={effectiveFrom}
