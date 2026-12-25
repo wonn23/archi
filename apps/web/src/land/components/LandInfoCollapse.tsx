@@ -14,6 +14,7 @@ import ParkingRequirementCard from '@/parking-requirements/components/ParkingReq
 import {sumBy} from 'lodash'
 import type {FunctionComponent} from 'react'
 import type {LandDetailQueries} from '@/land/land.queries'
+import {characteristicZoneText} from '@/land/landFormat'
 import RegulationReviewTable from '@/regulation-limits/components/RegulationReviewTable'
 import HeightRegulationPanel from '@/height-regulations/components/HeightRegulationPanel'
 import {useHeightRegulationsQuery} from '@/height-regulations/heightRegulations.queries'
@@ -121,7 +122,8 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
       key: 'characteristic',
       title: '토지특성',
       searchKeyword: characteristic.data?.prposArea1Nm || '용도지역',
-      headline: characteristic.data?.prposArea1Nm,
+      headline:
+        characteristic.data && characteristicZoneText(characteristic.data),
       status: queryStatus(characteristic),
       children: (
         <QueryState query={characteristic} title='토지특성'>

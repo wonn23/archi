@@ -18,7 +18,16 @@ export const orDash = (value: string | null | undefined): string => {
   return value || '-'
 }
 
-/** 토지특성 한 건을 화면과 Excel에 같은 이름·표기로 적을 항목 목록으로 바꾼다. 코드가 함께 오는 항목은 이름만 적는다. */
+/** 토지특성 화면에서는 지정된 용도지역명만 원자료 순서로 모아 표시한다. */
+export const characteristicZoneText = (data: LandCharacteristic) => {
+  const {prposArea1Nm, prposArea2Nm} = data
+  const names = [prposArea1Nm, prposArea2Nm]
+    .map((name) => name?.trim())
+    .filter((name) => name && name !== '-' && !/^지정되지\s*않음$/.test(name))
+  return uniq(names).join(' · ')
+}
+
+/** 토지특성 원자료를 화면과 Excel의 공통 항목으로 바꾼다. */
 export const characteristicItems = (data: LandCharacteristic) => {
   return [
     {key: 'pnu', label: 'PNU', value: data.pnu},
