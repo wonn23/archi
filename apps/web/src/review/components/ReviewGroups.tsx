@@ -81,6 +81,7 @@ const ReviewGroups = ({groups, sources, onSearch}: ReviewGroupsProps) => {
         <div className='flex flex-wrap items-center justify-between gap-2'>
           <Segmented
             aria-label='자료 구분'
+            classNames={{item: 'review-view-option'}}
             options={['검토 결과', '원자료']}
             value={view}
             onChange={setView}

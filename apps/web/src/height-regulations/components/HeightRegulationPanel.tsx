@@ -148,12 +148,16 @@ const HeightRegulationPanel: FunctionComponent<HeightRegulationPanelProps> = ({
         size='small'
         bordered
         column={1}
+        classNames={{
+          label: 'whitespace-nowrap max-[481px]:px-2',
+          content: 'break-keep max-[481px]:px-2',
+        }}
         items={[
           {label: '대지위치', children: address ?? '확인 못 함'},
           {
             label: '적용 건축 조례',
             children: ordinance
-              ? `${ordinance.title} (${ordinance.effectiveFrom} 시행, 공포 ${ordinance.promulgationNo})`
+              ? `${ordinance.title} (${ordinance.effectiveFrom} 시행)`
               : collectedTitle
                 ? `${collectedTitle} (모아 둔 조례)`
                 : '찾지 못함',
