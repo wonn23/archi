@@ -1,95 +1,134 @@
-import {ExportOutlined} from '@ant-design/icons'
+import {ClockCircleOutlined, ExportOutlined} from '@ant-design/icons'
 import type {LegalSearchResult} from '@archi/types'
 import type {UseQueryResult} from '@tanstack/react-query'
-import {Button, Empty, Pagination, Tag} from 'antd'
-import type {FunctionComponent} from 'react'
+import {Button, Empty, Grid, Pagination, Tag} from 'antd'
+import type {ReactNode} from 'react'
 import {QueryState} from '@/land/components/QueryState'
 import {LEGAL_SEARCH_PAGE_SIZE} from '@/legal-search/legalSearch.queries'
+import type {LegalSearchScope} from '@/legal-search/legalSearchParams'
 import {openLawSourcePopup} from '@/legal-search/lawSourcePopup'
 
 export interface SearchResultRow {
   key: string
-  /** 새 창으로 여는 법제처 원문 주소 */
   url: string
   title: string
-  /** 제목 앞에 붙이는 표시(예: 시행예정) */
   tag?: string
-  /** 제목 아래에 이어 적는 설명 */
   details: string[]
 }
 
 interface SearchResultListProps<T> {
+  name: string
+  keyword: string
+  searchScope: LegalSearchScope
   query: UseQueryResult<LegalSearchResult<T>>
   toRow: (item: T) => SearchResultRow
   page: number
   onPageChange: (page: number) => void
-  /** 이름으로 찾아 결과가 없을 때 본문에서 다시 찾는다. 이미 본문에서 찾고 있으면 없다. */
   onSearchBody?: () => void
+  filter?: ReactNode
 }
 
-const ResultRow: FunctionComponent<{row: SearchResultRow}> = ({row}) => {
+const ResultRow = ({row}: {row: SearchResultRow}) => {
   const {url, title, tag, details} = row
   return (
-    <li className='separated px-4 py-4'>
+    <li className='separated py-4'>
       <a
         href={url}
         target='_blank'
         rel='noreferrer'
         onClick={openLawSourcePopup}
-        className='section-title strong'
+        className='legal-result flex items-start justify-between gap-3'
       >
-        {tag && <Tag color='orange'>{tag}</Tag>}
-        {title}{' '}
-        <ExportOutlined aria-label='새 창에서 열기' className='caption' />
+        <span className='min-w-0'>
+          {tag && (
+            <Tag
+              color='warning'
+              className='body-copy'
+              icon={<ClockCircleOutlined aria-hidden='true' />}
+            >
+              {tag}
+            </Tag>
+          )}
+          <span className='legal-result-title strong'>{title}</span>
+        </span>
+        <span className='shrink-0'>
+          공식 원문{' '}
+          <ExportOutlined aria-hidden='true' className='max-[461px]:hidden' />
+          <span className='sr-only'> (새 창에서 열기)</span>
+        </span>
       </a>
-      <div className='mt-1 secondary'>
+      <div className='secondary mt-1'>
         {details.filter(Boolean).join(' · ')}
       </div>
     </li>
   )
 }
 
-/** 검색 결과 한 쪽과 쪽 번호. */
 const SearchResultList = <T,>({
+  name,
+  keyword,
+  searchScope,
   query,
   toRow,
   page,
   onPageChange,
   onSearchBody,
-}: SearchResultListProps<T>) => (
-  <QueryState query={query}>
-    {({totalCount, items}) =>
-      items.length === 0 ? (
-        <Empty description='검색 결과가 없습니다' className='py-10'>
-          {onSearchBody && (
-            <Button onClick={onSearchBody}>본문에서 찾기</Button>
-          )}
-        </Empty>
-      ) : (
-        <div
-          className='flex flex-col gap-4'
-          aria-busy={query.isPlaceholderData}
-        >
-          <ul className='m-0 list-none surface p-0'>
-            {items.map((item) => {
-              const row = toRow(item)
-              return <ResultRow key={row.key} row={row} />
-            })}
-          </ul>
-          <Pagination
-            responsive
-            align='center'
-            current={page}
-            total={totalCount}
-            pageSize={LEGAL_SEARCH_PAGE_SIZE}
-            showSizeChanger={false}
-            hideOnSinglePage
-            onChange={onPageChange}
-          />
+  filter,
+}: SearchResultListProps<T>) => {
+  const {data, isError, isLoading} = query
+  const {xs} = Grid.useBreakpoint()
+  const scope = searchScope === 'BODY' ? '본문' : '이름'
+  const count = data && `${data.totalCount.toLocaleString('ko-KR')}건`
+  return (
+    <div aria-busy={isLoading}>
+      <div className='flex flex-wrap items-center justify-between gap-2 pb-3'>
+        <div role='status' className='secondary min-w-0'>
+          <strong className='body-copy strong'>‘{keyword}’</strong> {scope} 검색
+          · {name}{' '}
+          <span className='accent strong'>
+            {isError ? '조회 실패' : (count ?? '조회 중')}
+          </span>
         </div>
-      )
-    }
-  </QueryState>
-)
+        {filter}
+      </div>
+      <QueryState query={query} title={name}>
+        {({totalCount, items}) =>
+          items.length === 0 && totalCount > 0 ? (
+            <Empty description='이 페이지에는 결과가 없습니다' className='py-8'>
+              <Button onClick={() => onPageChange(1)}>첫 페이지로 이동</Button>
+            </Empty>
+          ) : items.length === 0 ? (
+            <Empty description='검색 결과가 없습니다' className='py-8'>
+              {onSearchBody && (
+                <Button onClick={onSearchBody}>본문에서 찾기</Button>
+              )}
+            </Empty>
+          ) : (
+            <>
+              <ul className='legal-results m-0 list-none p-0'>
+                {items.map((item) => {
+                  const row = toRow(item)
+                  return <ResultRow key={row.key} row={row} />
+                })}
+              </ul>
+              <Pagination
+                className='mt-4'
+                simple={xs && {readOnly: true}}
+                showLessItems
+                align='center'
+                current={page}
+                total={totalCount}
+                pageSize={LEGAL_SEARCH_PAGE_SIZE}
+                showSizeChanger={false}
+                hideOnSinglePage
+                onChange={onPageChange}
+              />
+            </>
+          )
+        }
+      </QueryState>
+    </div>
+  )
+}
 
 export default SearchResultList

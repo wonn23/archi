@@ -15,6 +15,7 @@ const basis = (
 ): RegulationLimitBasis => ({
   ruleId: `${authorityLevel}-${sourceArticle}`,
   authorityLevel,
+  jurisdiction: authorityLevel === '시행령' ? '전국' : '경상북도 김천시',
   sourceTitle: authorityLevel === '시행령' ? '시행령' : '김천시 도시계획 조례',
   sourceArticle,
   sourceUrl: 'https://example.test',

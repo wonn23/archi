@@ -125,6 +125,9 @@ describe('computeRegulationLimits', () => {
       '국토의 계획 및 이용에 관한 법률 시행령 제84조제1항제4호',
       '김천시 도시계획 조례 제59조제4호',
     ])
+    expect(
+      coverage(result).zones[0]!.basis.map(({jurisdiction}) => jurisdiction),
+    ).toEqual(['전국', '경상북도 김천시'])
     expect(floorArea(result).zones[0]!.basis[0]).toMatchObject({
       minPercent: '100',
       maxPercent: '250',

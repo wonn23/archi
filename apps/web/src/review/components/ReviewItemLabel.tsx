@@ -1,20 +1,30 @@
-import type {ReviewItem} from '@archi/types'
-import type {FunctionComponent} from 'react'
+import type {ReactNode} from 'react'
+import type {ReviewStatus} from '@/review/reviewStatus'
+import ReviewStatusChip from './ReviewStatusChip'
 
-interface ReviewItemLabelProps extends Pick<ReviewItem, 'title'> {
-  /** 핵심 값. 조회 전이거나 값이 없으면 비운다. */
+export interface ReviewEntry {
+  key: string
+  title: string
+  /** 항목명이 법령 본문에서 쓰이는 표현과 다를 때 사용할 검색어 */
+  searchKeyword?: string
   headline?: string | null
+  status: ReviewStatus
+  children: ReactNode
 }
 
-/** 검토 항목의 접힌 줄: 항목명, 핵심 값. 적용 여부는 줄 오른쪽에 ReviewApplicabilityTag로 붙인다. */
-const ReviewItemLabel: FunctionComponent<ReviewItemLabelProps> = ({
-  title,
-  headline,
-}) => (
-  <div className='flex flex-wrap items-center gap-2'>
-    <span>{title}</span>
-    {headline && <span className='strong'>{headline}</span>}
-  </div>
-)
-
+const ReviewItemLabel = ({entry}: {entry: ReviewEntry}) => {
+  const {key, title, headline, status} = entry
+  return (
+    <span
+      id={`review-${key}`}
+      className='review-label grid min-w-0 items-center gap-x-3 gap-y-1'
+    >
+      <span className='strong'>{title}</span>
+      <span className='secondary'>
+        {status === '조회 실패' ? '—' : headline || '—'}
+      </span>
+      <ReviewStatusChip status={status} />
+    </span>
+  )
+}
 export default ReviewItemLabel

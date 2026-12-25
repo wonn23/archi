@@ -5,6 +5,9 @@ import type {
 } from '@archi/types'
 import {Alert, Card, Descriptions, Tag, Typography} from 'antd'
 import type {FunctionComponent} from 'react'
+import EvidenceDrawer from '@/review/components/EvidenceDrawer'
+import ReviewStatusChip from '@/review/components/ReviewStatusChip'
+import type {ReviewStatus} from '@/review/reviewStatus'
 import NorthSunlightVerdictTag from './NorthSunlightVerdictTag'
 
 const KIND_LABEL: Record<string, string> = {
@@ -13,13 +16,10 @@ const KIND_LABEL: Record<string, string> = {
   적용제외: '적용 제외',
 }
 
-const APPLICABILITY: Record<
-  NorthSunlightApplicability,
-  {label: string; color: string}
-> = {
-  APPLIES: {label: '적용', color: 'blue'},
-  NOT_APPLICABLE: {label: '미적용', color: 'default'},
-  UNKNOWN: {label: '확인 필요', color: 'warning'},
+const APPLICABILITY: Record<NorthSunlightApplicability, ReviewStatus> = {
+  APPLIES: '해당',
+  NOT_APPLICABLE: '해당 없음',
+  UNKNOWN: '확인 필요',
 }
 
 const STATUS_LABEL: Record<string, string> = {
@@ -32,9 +32,10 @@ const meters = (value: string | null): string =>
   value === null ? '-' : `${value}m`
 
 /** 근거 조문 카드 하나. */
-const EvidenceCard: FunctionComponent<{evidence: NorthSunlightEvidence}> = ({
-  evidence,
-}) => {
+const EvidenceCard: FunctionComponent<{
+  evidence: NorthSunlightEvidence
+  jurisdiction: string | null
+}> = ({evidence, jurisdiction}) => {
   const {
     kind,
     ordinanceTitle,
@@ -53,7 +54,7 @@ const EvidenceCard: FunctionComponent<{evidence: NorthSunlightEvidence}> = ({
     <Card
       size='small'
       title={
-        <div className='flex flex-wrap items-center gap-2'>
+        <div className='flex flex-wrap items-center gap-2 whitespace-normal'>
           <Tag>{KIND_LABEL[kind] ?? kind}</Tag>
           <Typography.Link href={sourceUrl} target='_blank' rel='noreferrer'>
             {ordinanceTitle} {article}
@@ -63,17 +64,13 @@ const EvidenceCard: FunctionComponent<{evidence: NorthSunlightEvidence}> = ({
           </Typography.Text>
         </div>
       }
-      extra={
-        <div className='flex gap-1'>
-          <Tag color={APPLICABILITY[applicability].color}>
-            {APPLICABILITY[applicability].label}
-          </Tag>
+    >
+      <div className='flex flex-col gap-2'>
+        <div className='flex flex-wrap items-center gap-1'>
+          <ReviewStatusChip status={APPLICABILITY[applicability]} />
           {obligation === '재량' && <Tag>재량</Tag>}
           <Tag>{STATUS_LABEL[verificationStatus] ?? verificationStatus}</Tag>
         </div>
-      }
-    >
-      <div className='flex flex-col gap-2'>
         {criteria.length > 0 && (
           <ul className='m-0 pl-5'>
             {criteria.map((line) => (
@@ -87,13 +84,16 @@ const EvidenceCard: FunctionComponent<{evidence: NorthSunlightEvidence}> = ({
         <Typography.Text type='secondary'>
           {applicabilityReason}
         </Typography.Text>
-        <Typography.Paragraph
-          type='secondary'
-          className='whitespace-pre-wrap'
-          ellipsis={{rows: 3, expandable: true, symbol: '원문 더 보기'}}
-        >
-          {sourceText}
-        </Typography.Paragraph>
+        <div>
+          <EvidenceDrawer
+            title={ordinanceTitle}
+            article={article}
+            url={sourceUrl}
+            text={sourceText}
+            effectiveFrom={effectiveFrom}
+            jurisdiction={jurisdiction}
+          />
+        </div>
       </div>
     </Card>
   )
@@ -122,14 +122,14 @@ const NorthSunlightReviewResult: FunctionComponent<{
       <Descriptions
         size='small'
         bordered
-        column={2}
+        column={{xs: 1, md: 2}}
         items={[
           {
             key: 'verdict',
             label: '판정',
-            span: 2,
+            span: 'filled',
             children: (
-              <div className='flex items-center gap-2'>
+              <div className='flex flex-wrap items-center gap-2'>
                 <NorthSunlightVerdictTag verdict={verdict} />
                 {provisionalVerdict && (
                   <>
@@ -145,7 +145,7 @@ const NorthSunlightReviewResult: FunctionComponent<{
           {
             key: 'zones',
             label: '용도지역',
-            span: 2,
+            span: 'filled',
             children: zoningDistricts.join(', ') || '-',
           },
           {
@@ -188,7 +188,11 @@ const NorthSunlightReviewResult: FunctionComponent<{
         />
       )}
       {evidence.map((item) => (
-        <EvidenceCard key={item.clauseId} evidence={item} />
+        <EvidenceCard
+          key={item.clauseId}
+          evidence={item}
+          jurisdiction={jurisdiction}
+        />
       ))}
       {notices.length > 0 && (
         <Alert

@@ -1,15 +1,7 @@
 import type {LegalChange} from '@archi/types'
-import {Tag} from 'antd'
-import type {FunctionComponent} from 'react'
+import ChangeChip from './ChangeChip'
 
-interface LegalChangeTitleProps {
-  change: LegalChange
-}
-
-/** 개정된 법령명과 시행일. */
-const LegalChangeTitle: FunctionComponent<LegalChangeTitleProps> = ({
-  change,
-}) => {
+const LegalChangeTitle = ({change}: {change: LegalChange}) => {
   const {
     documentName,
     localGovernmentName,
@@ -20,26 +12,35 @@ const LegalChangeTitle: FunctionComponent<LegalChangeTitleProps> = ({
     unlinkedRuleCount,
   } = change
   return (
-    <div className='flex flex-wrap items-center gap-2'>
-      <span className='strong'>{documentName}</span>
-      {localGovernmentName && (
-        <span className='secondary'>{localGovernmentName}</span>
-      )}
-      <span>
-        {effectiveFrom} {isAbolished ? '폐지' : '시행'}
-      </span>
-      {isUpcoming && (
-        <Tag color='blue'>{isAbolished ? '폐지 예정' : '시행 예정'}</Tag>
-      )}
-      {isAbolished && !isUpcoming && <Tag color='red'>폐지됨</Tag>}
-      {rules.length > 0 && (
-        <Tag color='red'>재확인할 규칙 {rules.length}개</Tag>
-      )}
-      {unlinkedRuleCount > 0 && (
-        <Tag color='orange'>자동 확인 불가 {unlinkedRuleCount}개</Tag>
-      )}
+    <div className='rule-evidence flex flex-wrap items-center justify-between gap-2'>
+      <div className='flex min-w-0 flex-1 basis-64 flex-col gap-1'>
+        <span className='strong'>{documentName}</span>
+        <div className='secondary flex flex-wrap gap-x-3 gap-y-1'>
+          {localGovernmentName && <span>{localGovernmentName}</span>}
+          <span>
+            {isAbolished ? '폐지일' : '시행일'} {effectiveFrom}
+          </span>
+        </div>
+      </div>
+      <div className='flex flex-wrap items-center gap-1.5'>
+        {isUpcoming && (
+          <ChangeChip tone='info'>
+            {isAbolished ? '폐지 예정' : '시행 예정'}
+          </ChangeChip>
+        )}
+        {isAbolished && !isUpcoming && (
+          <ChangeChip tone='error'>폐지됨</ChangeChip>
+        )}
+        {rules.length > 0 && (
+          <ChangeChip tone='warning'>재확인 규칙 {rules.length}개</ChangeChip>
+        )}
+        {unlinkedRuleCount > 0 && (
+          <ChangeChip tone='warning'>
+            자동 확인 불가 {unlinkedRuleCount}개
+          </ChangeChip>
+        )}
+      </div>
     </div>
   )
 }
-
 export default LegalChangeTitle

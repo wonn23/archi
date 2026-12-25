@@ -9,7 +9,7 @@ interface LandUseRegulationPanelProps {
 
 /** 가능여부에 따라 태그 색을 고른다. 조건부 가능 등은 주의 색으로 둔다. */
 const regColor = (regNm: string): string => {
-  if (regNm === '가능') return 'success'
+  if (regNm === '가능') return 'processing'
   if (regNm.includes('금지') || regNm.includes('불가')) return 'error'
   return 'warning'
 }
@@ -62,10 +62,14 @@ const LandUseRegulationPanel: FunctionComponent<
         <Card
           key={regulation.ucode}
           size='small'
-          title={`${regulation.uname} (${regulation.ucode})`}
-          extra={regulation.ucodeRefLawNm}
+          title={
+            <div className='whitespace-normal'>
+              {regulation.uname} ({regulation.ucode})
+            </div>
+          }
         >
           <div className='flex flex-col gap-3'>
+            <span className='secondary'>{regulation.ucodeRefLawNm}</span>
             {regulation.acts.map((act, index) => (
               <ActView key={`${act.actNm}-${index}`} act={act} />
             ))}

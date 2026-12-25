@@ -70,6 +70,7 @@ export interface RegulationLimitProviso {
 export interface RegulationLimitBasis {
   ruleId: string
   authorityLevel: RegulationAuthorityLevel
+  jurisdiction: string
   sourceTitle: string // 법령·조례명
   sourceArticle: string // 조·항·호
   sourceUrl: string

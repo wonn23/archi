@@ -1,6 +1,7 @@
 import type {ParkingRequirement, ParkingRequirementQuery} from '@archi/types'
 import {Alert, Card, Empty, Spin, Table, Tag, Typography} from 'antd'
 import type {FunctionComponent} from 'react'
+import ReviewStatusChip from '@/review/components/ReviewStatusChip'
 import {roundNumber} from '@/lib/roundNumber'
 import CalculationNotes from '@/parking-requirements/components/CalculationNotes'
 import {calculationText, spacesText} from '@/parking-requirements/parkingFormat'
@@ -32,11 +33,14 @@ const Summary: FunctionComponent<{data: ParkingRequirement}> = ({data}) => {
           <>
             <span className='metric-value'>{spacesText(minSpaces)}</span>
             <span className='body-copy'>
-              필요 ({jurisdiction ? `${jurisdiction} 조례` : '시행령 참고값'})
+              {status === '확정' ? '필요' : '예상'} (
+              {jurisdiction ? `${jurisdiction} 조례` : '시행령 참고값'})
             </span>
           </>
         )}
-        <Tag color={status === '확정' ? 'success' : 'warning'}>{status}</Tag>
+        <ReviewStatusChip
+          status={status === '확정' ? '한도 산출' : '확인 필요'}
+        />
         <Typography.Text type='secondary'>
           {buildingUse} · 시설면적 {roundNumber(facilityAreaSqm)}㎡
         </Typography.Text>

@@ -353,6 +353,7 @@ describe('용도별 면적구간과 층수 조건', () => {
     const rule = ordinance({ratio: USE_BANDS})
     const result = review({buildingUse, grossFloorArea: area}, rule)
     expect(result).toMatchObject({applicability: '해당', headline: expected})
+    expect(result.legalBasis[0]!.jurisdiction).toBe(rule.jurisdiction)
     expect(result.legalBasis[0]!.summary).toContain(
       '면적(업무시설, 판매시설): 대지면적의 10,000㎡ 미만 6%, 10,000㎡ 이상 8% 이상',
     )
