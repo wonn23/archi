@@ -318,6 +318,7 @@
     color: var(--alert-accent, var(--ant-color-text-tertiary));
   }
 
+  .area-warning,
   .archi-alert-warning {
     --alert-accent: color-mix(
       in srgb,
@@ -326,12 +327,20 @@
     );
   }
 
+  .area-error,
   .archi-alert-error {
     --alert-accent: color-mix(
       in srgb,
       var(--ant-color-error-text-active) 57%,
       var(--ant-color-text)
     );
+  }
+
+  .area-error,
+  .area-warning {
+    color: var(--alert-accent);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
 
   .archi-alert-success {

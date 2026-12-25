@@ -4,6 +4,9 @@ export interface RegulationLimitsQuery {
   pnu: string
   /** 대지면적(㎡). 없으면 토지대장 면적 */
   siteArea?: string
+  buildingArea?: string
+  floorAreaForFar?: string
+  grossFloorArea?: string
   /** 법규 기준일(YYYY-MM-DD). 없으면 오늘(한국 시간)이다. */
   referenceDate?: string
 }
