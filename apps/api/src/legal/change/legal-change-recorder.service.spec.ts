@@ -156,6 +156,24 @@ describe('LegalChangeRecorderService.record', () => {
     expect(saveChange).toHaveBeenCalledTimes(2)
   })
 
+  it('저장 목록에 새로 더한 법령을 처음 받은 버전은 알린 것으로 적고, 그 뒤에 나온 버전은 알릴 것으로 남긴다', async () => {
+    const law = {kind: '법령', sourceId: '001823', name: '건축법'}
+    const {service, saveChange} = setup({
+      versions: [
+        {...version('1', '2026-11-12'), ...law},
+        {...version('2', '2027-02-12'), ...law},
+        {...version('3', '2027-08-12', NOW), ...law, createdAt: NOW},
+      ],
+    })
+    await service.record(null)
+    const saved = saveChange.mock.calls.map(([change]) => change)
+    expect(saved).toMatchObject([
+      {documentId: '2', notifiedAt: NOW, effectiveNotifiedAt: null},
+      {documentId: '3'},
+    ])
+    expect(saved[1]!.notifiedAt).toBeUndefined()
+  })
+
   it('폐지는 조문 비교 없이 기록하고, 이미 기록한 폐지는 다시 기록하지 않는다', async () => {
     const versions = [
       version('1', '2023-05-01'),

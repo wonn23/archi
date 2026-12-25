@@ -537,6 +537,26 @@ describe('LegalDocumentCollectorService.collectLaw', () => {
     )
   })
 
+  it('이름이 바뀔 법령의 새 이름 버전을 시행일이 바뀐 버전으로 보지 않는다', async () => {
+    const {service, documents, lawService} = setup()
+    const renamed = {
+      id: '8',
+      name: '새 건축법',
+      serialNo: '200',
+      effectiveDate: '2999-09-09',
+      revisionType: '일부개정',
+      contentFetchedAt: new Date(),
+    } as LegalDocument
+    documents.find.mockImplementation(async ({where}) =>
+      'name' in where && where.name === '건축법' ? [] : [renamed],
+    )
+    lawService.searchAll.mockResolvedValue({
+      items: [lawItem('100', '20261217')],
+      isComplete: true,
+    })
+    await expect(service.collectLaw('건축법')).resolves.toEqual([])
+  })
+
   it('일련번호가 같아도 법제처 목록에 없는 시행일의 버전은 본문을 받지 않는다', async () => {
     const {service, documents, documentService, lawService} = setup()
     lawService.searchAll.mockResolvedValue({
