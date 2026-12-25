@@ -2,11 +2,11 @@
 import type {
   RegulationRuleVerificationStatus,
   ReviewAuthorityLevel,
+  SetbackBoundary,
 } from '@archi/types'
 import type {ZoningDistrict} from '@/regulation-limits/utils/zoning-districts'
 
-/** 거리를 재기 시작하는 선 */
-export type SetbackBoundary = '건축선' | '인접대지경계선'
+export type {SetbackBoundary}
 
 /** 거리를 재는 건축물의 위치 */
 export type SetbackMeasuredFrom = '건축물각부분' | '외벽선' | '처마선'

@@ -1,4 +1,4 @@
-import type {ReviewItem, SetbackReviewQuery} from '@archi/types'
+import type {SetbackReview, SetbackReviewQuery} from '@archi/types'
 import {Injectable} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
 import {In, Repository} from 'typeorm'
@@ -25,7 +25,7 @@ export class SetbackService {
   ) {}
 
   /** 브이월드로 대지의 법정동·용도지역을 읽고, 규칙 테이블로 건축선과 인접 대지경계선에서 띄어야 할 거리를 판정한다. */
-  async getSetbackReview(query: SetbackReviewQuery): Promise<ReviewItem> {
+  async getSetbackReview(query: SetbackReviewQuery): Promise<SetbackReview> {
     const {pnu, buildingUse, grossFloorArea, groundFloors} = query
     const referenceDate = query.referenceDate ?? seoulToday()
     const {address, zones, unknownZones, plans} =

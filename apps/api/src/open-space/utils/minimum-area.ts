@@ -6,6 +6,8 @@ import type {OpenSpaceBand, OpenSpaceRatio} from './rules'
 
 export interface MinimumArea {
   percent: string
+  /** areaText의 숫자(㎡) */
+  areaSqm: string
   /** 화면에 적는 값(㎡). 최소 면적이 실제보다 작아 보이지 않게 소수점 셋째 자리에서 올린다. */
   areaText: string
   /** 반올림하지 않은 계산식 */
@@ -67,6 +69,7 @@ export const minimumArea = (siteArea: string, percent: string): MinimumArea => {
   const exact = area.toFixed()
   return {
     percent,
+    areaSqm: rounded.toFixed(),
     areaText: sqm(rounded.toFixed()),
     calculation: `${sqm(new Decimal(siteArea).toFixed())} × ${percent}% = ${sqm(exact)}`,
   }

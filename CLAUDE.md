@@ -17,7 +17,7 @@ ARCHI는 건축사가 클라이언트로부터 건축 의뢰를 받았을 때 �
 - 공통: TypeScript, pnpm + Turborepo
 - api: NestJS(Fastify), class-validator, fejl, Swagger, lodash, fast-xml-parser(공공데이터포털·법제처 XML 응답), decimal.js(건폐율·용적률 등 법규 수치 10진 계산), dayjs(한국 시간 날짜), @nestjs/schedule(매일 법령 개정 확인), polygon-clipping(필지·용도지역 도형 교차 면적)
   - DB: PostgreSQL 18, TypeORM(`@nestjs/typeorm`, 드라이버 `pg`)
-- web: React, React Router, Vite, antd, lodash, write-excel-file(Excel 내려받기)
+- web: React, React Router, Vite, antd, lodash, write-excel-file(Excel 내려받기), polygon-clipping(규모 시뮬레이션에서 대지 안의 공지를 뺀 범위)
   - 스타일: 컴포넌트는 antd, 레이아웃·간격은 tailwindcss
   - 상태: 서버 데이터는 tanstack query, 클라이언트 UI 상태만 zustand
   - lint: ESLint(typescript-eslint, react-hooks, react-refresh, tanstack query).

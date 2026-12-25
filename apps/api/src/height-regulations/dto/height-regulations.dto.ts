@@ -1,4 +1,5 @@
 import type {
+  BuildingOrdinanceClauseKind,
   HeightArticleSource,
   HeightArticleTopic,
   HeightRegulationArticle,
@@ -95,6 +96,37 @@ export class HeightRegulationClauseDto implements HeightRegulationClause {
 
   @ApiProperty({description: '제한 항목', example: '최고층수'})
   metric: string
+
+  @ApiProperty({
+    description: '조문의 종류. 조건부한도는 조건이 맞을 때만 적용한다',
+    enum: [
+      '한도',
+      '조건부한도',
+      '적용제외',
+      '적용대상',
+      '위임',
+      '절차',
+      '미구조화',
+    ],
+    example: '한도',
+  })
+  kind: BuildingOrdinanceClauseKind
+
+  @ApiProperty({
+    description: '조문이 정한 층수 상한. 정하지 않았으면 null',
+    type: String,
+    nullable: true,
+    example: '3',
+  })
+  maxFloors: string | null
+
+  @ApiProperty({
+    description: '조문이 정한 높이 상한(m). 정하지 않았으면 null',
+    type: String,
+    nullable: true,
+    example: null,
+  })
+  maxHeightM: string | null
 
   @ApiProperty({
     description: '조문 원문',

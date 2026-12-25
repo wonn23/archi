@@ -78,6 +78,14 @@ export const theme: ThemeConfig = {
     Select: controlCorners,
     Card: {headerFontSize: 18},
     Form: {itemMarginBottom: 0},
+    Slider: {
+      railBg: HAIRLINE,
+      railHoverBg: HAIRLINE,
+      trackBg: TEAL,
+      trackHoverBg: TEAL_HOVER,
+      handleColor: TEAL,
+      handleActiveColor: TEAL_HOVER,
+    },
     Segmented: {
       trackBg: SURFACE,
       itemSelectedBg: SOFT_BLUE,

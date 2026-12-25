@@ -577,3 +577,57 @@ describe('사용자 확인을 받아 원문과 다르게 넣은 기준', () => {
     expect(item('아파트').notices.join()).not.toContain('보성군에 확인하세요')
   })
 })
+
+describe('건물 배치에 쓸 거리', () => {
+  it('두 거리가 정해지면 경계선마다 숫자 하나를 준다', () => {
+    const {distances} = review(GIMCHEON, '판매시설', '1100', straddling)
+    expect(distances).toEqual([
+      {
+        boundary: '건축선',
+        applicability: '해당',
+        cases: [{label: null, meters: '3', text: '3m 이상'}],
+      },
+      {
+        boundary: '인접대지경계선',
+        applicability: '해당',
+        cases: [{label: null, meters: '2', text: '2m 이상'}],
+      },
+    ])
+  })
+
+  it('조례가 거리를 정하지 않으면 0m로 준다', () => {
+    const {distances} = review(GIMCHEON, '공공업무시설', '1100', {
+      ...straddling,
+      groundFloors: 3,
+    })
+    expect(distances).toMatchObject(
+      ['건축선', '인접대지경계선'].map((boundary) => ({
+        boundary,
+        applicability: '해당없음',
+        cases: [{label: null, meters: '0', text: null}],
+      })),
+    )
+  })
+
+  it('관할 조례를 모르면 0m가 아니라 빈 목록을 준다', () => {
+    const {distances} = review(UNCOLLECTED, '판매시설', '1100')
+    expect(distances).toMatchObject([
+      {applicability: '확인필요', cases: []},
+      {applicability: '확인필요', cases: []},
+    ])
+  })
+
+  it('조건에 따라 갈리면 경우마다 이름과 거리를 준다', () => {
+    const {distances} = review(
+      '경상북도 안동시 옥동',
+      '업무시설',
+      '1500',
+      commercial,
+    )
+    const split = distances.find(
+      ({applicability}) => applicability === '직접판단',
+    )
+    expect(split?.cases.length).toBeGreaterThan(1)
+    expect(split?.cases.every(({label}) => label !== null)).toBe(true)
+  })
+})

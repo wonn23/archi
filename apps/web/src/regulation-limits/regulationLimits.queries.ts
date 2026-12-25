@@ -73,11 +73,12 @@ export const useRegulationLimitsQuery = (
 }
 
 /** 규칙 테이블 전체. 화면에서 걸러 보므로 한 번에 받는다. */
-export const useRegulationLimitRulesQuery = () => {
+export const useRegulationLimitRulesQuery = (enabled = true) => {
   return useQuery({
     queryKey: ['regulation-limit-rules'],
     queryFn: () =>
       getApi<RegulationLimitRuleRow[]>('/api/regulation-limit-rules'),
+    enabled,
     staleTime: 5 * 60 * 1000,
     retry: false,
   })

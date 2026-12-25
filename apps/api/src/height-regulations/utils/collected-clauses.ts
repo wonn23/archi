@@ -127,7 +127,7 @@ export const selectCollectedClauses = (
   )
   return governingClauses(effective, address).flatMap((clause) => {
     const {id, ordinanceTitle, article, sourceText, scope} = clause
-    const {promulgationNo, effectiveFrom, metric} = clause
+    const {promulgationNo, effectiveFrom, metric, kind, effect} = clause
     const {sourceUrl, verificationStatus, note} = clause
     if (shown.has(`${withoutSpaces(ordinanceTitle)} ${articleOnly(article)}`)) {
       return []
@@ -141,6 +141,9 @@ export const selectCollectedClauses = (
       effectiveFrom,
       article,
       metric,
+      kind,
+      maxFloors: effect && 'maxFloors' in effect ? effect.maxFloors : null,
+      maxHeightM: effect && 'maxHeightM' in effect ? effect.maxHeightM : null,
       text: sourceText,
       sourceUrl,
       verificationStatus,

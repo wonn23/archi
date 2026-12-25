@@ -622,6 +622,38 @@
         var(--ant-color-border-secondary);
     }
   }
+  .massing {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .massing-row {
+    word-break: keep-all;
+  }
+  .metric-row {
+    border-top: var(--ant-line-width) solid var(--ant-color-border-secondary);
+  }
+  /* 시작 화면의 건축 선화와 같은 선 색과 글꼴을 쓰되 장식 격자는 넣지 않는다. */
+  .massing-drawing {
+    color: var(--ant-color-primary);
+    background: var(--ant-color-bg-layout);
+    border-top: var(--ant-line-width) solid var(--ant-color-border-secondary);
+    font-family: var(--ant-font-family-code);
+    font-size: var(--ant-font-size-sm);
+  }
+  /* 선과 겹쳐도 글자를 읽을 수 있게 바탕색 테두리를 두른다. */
+  .massing-drawing text {
+    fill: currentColor;
+    stroke: var(--ant-color-bg-layout);
+    stroke-width: 4px;
+    paint-order: stroke;
+  }
+  .massing-side {
+    stroke: transparent;
+  }
+  .massing-side:hover {
+    stroke: var(--ant-color-primary);
+    stroke-opacity: 0.18;
+  }
   .review-heading,
   .review-body {
     background: var(--ant-color-bg-layout);

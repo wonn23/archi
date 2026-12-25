@@ -22,6 +22,7 @@ const summary = (roadAddress: string) =>
         onChangeAddress={() => {}}
         onSearch={() => {}}
         onExport={() => {}}
+        onSimulate={() => {}}
       />
     </QueryClientProvider>,
   )

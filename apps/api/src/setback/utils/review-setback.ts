@@ -1,5 +1,11 @@
 /** 규칙 데이터로 건축선과 인접 대지경계선에서 띄어야 할 거리를 판정한다. 지자체 이름과 수치는 규칙에만 있다. */
-import type {ReviewApplicability, ReviewItem, ReviewSource} from '@archi/types'
+import type {
+  ReviewObligation,
+  ReviewSource,
+  SetbackBoundaryDistance,
+  SetbackReview,
+} from '@archi/types'
+import Decimal from 'decimal.js'
 import {groupBy, uniq} from 'lodash'
 import {sqm} from '@/common/review/format-area'
 import {
@@ -149,13 +155,38 @@ const reviewBoundary = (
     : {boundary, state: '해당없음', decision}
 }
 
-const combine = (results: BoundaryResult[]): ReviewApplicability => {
-  const order: ReviewApplicability[] = ['확인필요', '직접판단', '해당']
+const combine = (results: BoundaryResult[]): ReviewObligation => {
+  const order: ReviewObligation[] = ['확인필요', '직접판단', '해당']
   return (
     order.find((state) => results.some((result) => result.state === state)) ??
     '해당없음'
   )
 }
+
+/** 건물 배치에 쓸 숫자. 처마선과 외벽선의 거리가 따로 있으면 어느 쪽도 모자라지 않게 큰 값을 준다. */
+const toDistances = (results: BoundaryResult[]): SetbackBoundaryDistance[] =>
+  results.map(({boundary, state, decision}) => ({
+    boundary,
+    applicability: state,
+    cases: decision
+      ? decisionCases(decision).map(({labels, outcome: {distances}}) => {
+          const isUnwritten = distances.some(({meters}) => meters === null)
+          return {
+            label: labels.length > 0 ? labels.join(' · ') : null,
+            meters: isUnwritten
+              ? null
+              : Decimal.max(
+                  0,
+                  ...distances.map(({meters}) => meters!),
+                ).toFixed(),
+            text:
+              isUnwritten || distances.length === 0
+                ? null
+                : distancesText(distances),
+          }
+        })
+      : [],
+  }))
 
 const HEADLINE_NAMES: Record<SetbackBoundary, string> = {
   건축선: '건축선',
@@ -405,7 +436,7 @@ const toNotices = (
 export const reviewSetback = (
   input: SetbackInput,
   allRules: SetbackRuleData[],
-): ReviewItem => {
+): SetbackReview => {
   const {
     address,
     buildingUse,
@@ -438,6 +469,7 @@ export const reviewSetback = (
     headline: toHeadline(results),
     conclusions: conclude(results, ordinances, decreeMatches, uses, input),
     calculation: null,
+    distances: toDistances(results),
     legalBasis: toLegalBasis(acts, ordinances, results, decreeMatches, input),
     districtPlan: inDistrictPlanArea
       ? {
