@@ -423,7 +423,8 @@
     background: var(--ant-color-bg-layout);
     border-radius: var(--ant-border-radius-sm);
   }
-  .review-heading {
+  .review-heading,
+  .change-article-title {
     font-size: var(--ant-font-size);
     line-height: var(--ant-line-height);
   }

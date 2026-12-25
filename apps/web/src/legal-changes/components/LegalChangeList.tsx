@@ -1,58 +1,106 @@
-import LegalChangeBody from '@/legal-changes/components/LegalChangeBody'
-import LegalChangeTitle from '@/legal-changes/components/LegalChangeTitle'
-import {needsRuleReview} from '@/legal-changes/legalCheckStatus'
+import {SearchOutlined} from '@ant-design/icons'
 import type {LegalChange} from '@archi/types'
-import {Card, Collapse, Empty} from 'antd'
+import {Collapse, Empty, Input} from 'antd'
 import {partition} from 'lodash'
-import type {FunctionComponent} from 'react'
+import {useState} from 'react'
+import {needsRuleReview} from '@/legal-changes/legalCheckStatus'
+import LegalChangeBody from './LegalChangeBody'
+import LegalChangeTitle from './LegalChangeTitle'
 
-interface LegalChangeListProps {
-  changes: LegalChange[]
-}
-
-/** 재확인할 규칙이 있는 개정은 펼쳐서 먼저 보여 주고, 나머지는 접어 둔다. */
-const LegalChangeList: FunctionComponent<LegalChangeListProps> = ({
+const ChangeGroup = ({
   changes,
+  review,
+}: {
+  changes: LegalChange[]
+  review: boolean
 }) => {
-  if (changes.length === 0) return <Empty description='찾은 개정이 없습니다' />
-  const [reviews, others] = partition(changes, needsRuleReview)
+  if (!changes.length) return null
   return (
-    <div className='flex flex-col gap-6'>
-      <section className='flex flex-col gap-3'>
-        <h2 className='section-title strong'>
-          재확인이 필요한 개정 {reviews.length}건
-        </h2>
-        {reviews.length === 0 && (
-          <div className='secondary'>
-            지금 규칙의 근거 조문을 바꾼 개정이 없습니다.
-          </div>
-        )}
-        {reviews.map((change) => (
-          <Card
-            key={change.id}
-            size='small'
-            title={<LegalChangeTitle change={change} />}
-          >
-            <LegalChangeBody change={change} />
-          </Card>
-        ))}
-      </section>
-      {others.length > 0 && (
-        <section className='flex flex-col gap-3'>
-          <h2 className='section-title strong'>
-            규칙과 관계없는 개정 {others.length}건
-          </h2>
-          <Collapse
-            items={others.map((change) => ({
-              key: change.id,
-              label: <LegalChangeTitle change={change} />,
-              children: <LegalChangeBody change={change} />,
-            }))}
-          />
-        </section>
-      )}
-    </div>
+    <section className='min-w-0'>
+      <h3 className='review-heading strong m-0 flex flex-wrap gap-2 px-3 py-2'>
+        {review ? '재확인이 필요한 개정' : '그 밖의 개정'}
+        <span className='accent'>
+          {changes.length.toLocaleString('ko-KR')}건
+        </span>
+      </h3>
+      <Collapse
+        ghost
+        expandIconPlacement='end'
+        defaultActiveKey={review ? changes.map(({id}) => id) : []}
+        classNames={{
+          header: 'review-header',
+          title: 'min-w-0',
+          body: 'min-w-0 px-0 py-4',
+        }}
+        items={changes.map((change) => {
+          const {id} = change
+          return {
+            key: id,
+            label: <LegalChangeTitle change={change} />,
+            children: <LegalChangeBody change={change} />,
+          }
+        })}
+      />
+    </section>
   )
 }
 
+const normalize = (value: string) => value.replace(/\s/g, '').toLowerCase()
+
+/** 재확인 대상과 나머지 개정의 시행일 순서는 서버 응답을 유지한다. */
+const LegalChangeList = ({changes}: {changes: LegalChange[]}) => {
+  const [search, setSearch] = useState('')
+  const keyword = normalize(search)
+  const filtered = keyword
+    ? changes.filter(
+        ({documentName, localGovernmentName}) =>
+          normalize(documentName).includes(keyword) ||
+          normalize(localGovernmentName ?? '').includes(keyword),
+      )
+    : changes
+  const [reviews, others] = partition(filtered, needsRuleReview)
+  return (
+    <section
+      aria-labelledby='history-title'
+      className='surface flex min-w-0 flex-col gap-4 p-3 min-[841px]:p-4 min-[1021px]:p-6'
+    >
+      <div className='flex flex-wrap items-center justify-between gap-3'>
+        <h2 className='section-title strong m-0' id='history-title'>
+          개정 이력{' '}
+          <span className='accent' aria-live='polite'>
+            {filtered.length.toLocaleString('ko-KR')}건
+          </span>
+        </h2>
+        {changes.length > 0 && (
+          <div className='w-full min-[601px]:w-72'>
+            <label htmlFor='change-filter' className='sr-only'>
+              법령명 또는 지자체 검색
+            </label>
+            <Input
+              id='change-filter'
+              className='rule-select max-[841px]:min-h-11'
+              allowClear
+              value={search}
+              onChange={({target}) => setSearch(target.value)}
+              placeholder='법령명 또는 지자체 검색'
+              prefix={<SearchOutlined aria-hidden='true' />}
+            />
+          </div>
+        )}
+      </div>
+      {!filtered.length && (
+        <Empty
+          image={Empty.PRESENTED_IMAGE_SIMPLE}
+          description={
+            keyword
+              ? '검색 조건에 맞는 개정이 없습니다.'
+              : '저장된 개정 이력이 없습니다.'
+          }
+        />
+      )}
+      <ChangeGroup changes={reviews} review />
+      <ChangeGroup changes={others} review={false} />
+    </section>
+  )
+}
 export default LegalChangeList

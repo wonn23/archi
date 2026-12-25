@@ -1,8 +1,8 @@
 import {RightOutlined} from '@ant-design/icons'
-import type {LegalChanges} from '@archi/types'
 import type {UseQueryResult} from '@tanstack/react-query'
 import {Alert, Button} from 'antd'
 import {Link} from 'react-router'
+import LegalChangeMetrics from '@/legal-changes/components/LegalChangeMetrics'
 import {
   legalCheckWarnings,
   needsRuleReview,
@@ -17,17 +17,6 @@ import {
 import {ADMIN_TOOLS} from './adminRoutes'
 
 const count = (value: number) => value.toLocaleString('ko-KR')
-
-const metrics = (data?: LegalChanges) => {
-  const checked = data?.lastCheck?.checkedCount
-  // 확인 전 빈 목록은 개정이 없다는 의미가 아니다.
-  const history = data && (data.lastCheck !== null || data.changes.length > 0)
-  return [
-    ['확인한 법령·조례', checked == null ? '—' : `${count(checked)}개`],
-    ['개정 문서', history ? `${count(data.changes.length)}건` : '—'],
-    ['재확인 규칙', history ? `${count(data.reviewRuleCount)}개` : '—'],
-  ]
-}
 
 interface TaskProps<T> {
   tool: {to: string; label: string}
@@ -105,21 +94,11 @@ const AdminHomePage = () => {
                 : '확인 이력 조회 중'}
         </span>
       </div>
-      <dl
-        aria-label='법령 개정 현황'
-        aria-busy={changes.isFetching}
-        className='surface admin-metrics m-0 grid grid-cols-3 px-3 py-5 min-[841px]:p-4 min-[1021px]:p-6'
-      >
-        {metrics(data).map(([label, value]) => (
-          <div
-            key={label}
-            className='flex min-w-0 flex-col justify-between gap-2 px-2 min-[601px]:px-5'
-          >
-            <dt className='secondary'>{label}</dt>
-            <dd className='metric-value m-0'>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <LegalChangeMetrics
+        data={data}
+        busy={changes.isFetching}
+        className='surface px-3 py-5 min-[841px]:p-4 min-[1021px]:p-6'
+      />
       {warnings.length > 0 && (
         <Alert
           type='warning'
