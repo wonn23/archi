@@ -1,223 +1,179 @@
-import type {
-  RegulationLimitBasis,
-  RegulationLimits,
-  RegulationLimitMetric,
-} from '@archi/types'
-import {Descriptions, Table, Tag, Typography} from 'antd'
-import type {FunctionComponent} from 'react'
+import type {RegulationLimitBasis, RegulationLimits} from '@archi/types'
+import {groupBy} from 'lodash'
 import ArchiAlert from '@/components/ArchiAlert'
-import EvidenceDrawer from '@/review/components/EvidenceDrawer'
-import ReviewStatusChip from '@/review/components/ReviewStatusChip'
-import {limitStatus} from '@/review/reviewStatus'
 import {roundNumber} from '@/lib/roundNumber'
-import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
-import MixedZoningSection from '@/regulation-limits/components/MixedZoningSection'
-import ProvisionRevisionNotice from '@/regulation-limits/components/ProvisionRevisionNotice'
 import {provisoText} from '@/regulation-limits/provisoText'
 import {
   METRIC,
-  metricLimitText,
   type ReviewRow,
   toReviewRows,
-  zoneNames,
 } from '@/regulation-limits/regulationReview'
+import EvidenceDrawer from '@/review/components/EvidenceDrawer'
+import ReviewStatusChip from '@/review/components/ReviewStatusChip'
+import {limitStatus} from '@/review/reviewStatus'
+import LawArticleLink from './LawArticleLink'
+import MixedZoningSection from './MixedZoningSection'
+import ProvisionRevisionNotice from './ProvisionRevisionNotice'
 
-interface RegulationReviewTableProps {
-  data: RegulationLimits
-  metricName: RegulationLimitMetric
-}
-
-/** 시행령·조례 열. 근거 규칙의 조문을 링크로 보여 준다. 없으면 '-'. */
-const ArticleCell: FunctionComponent<{basis: RegulationLimitBasis[]}> = ({
-  basis,
-}) => {
-  if (basis.length === 0) return <>-</>
+/** 비율과 해당 조문을 한 묶음으로 읽고, 시행본의 발췌문은 바로 열어 본다. */
+const Basis = ({item}: {item: RegulationLimitBasis}) => {
+  const {
+    authorityLevel,
+    minPercent,
+    maxPercent,
+    sourceTitle,
+    sourceArticle,
+    sourceUrl,
+    jurisdiction,
+    effectiveFrom,
+    sourceText,
+    revision,
+    provisos,
+  } = item
   return (
-    <div className='flex flex-col gap-1'>
-      {basis.map((item) => (
-        <div key={item.ruleId}>
-          <LawArticleLink
-            title={item.sourceTitle}
-            article={item.sourceArticle}
-            isOrdinance={item.authorityLevel === '조례'}
-            fallbackUrl={item.sourceUrl}
-          />
-        </div>
-      ))}
-    </div>
-  )
-}
-
-/** 내용 열. '○○지역 : N% 이하' 요약, 단서 안내, 근거 원문 발췌를 함께 보여 준다. */
-const ContentCell: FunctionComponent<{row: ReviewRow}> = ({row}) => {
-  const {summary, decree, ordinance} = row
-  return (
-    <div className='flex flex-col gap-1'>
-      <span className='strong'>∙ {summary}</span>
-      {ordinance
-        .flatMap(({provisos}) => provisos)
-        .map((proviso) => (
-          <Typography.Text key={proviso.condition}>
-            {provisoText(proviso)}
-          </Typography.Text>
-        ))}
-      {[...decree, ...ordinance].map((item) => (
-        <div key={item.ruleId} className='flex flex-wrap items-center gap-1'>
-          <span className='secondary'>
-            {item.authorityLevel} · {item.effectiveFrom} 시행
-          </span>
-          <EvidenceDrawer
-            title={item.sourceTitle}
-            jurisdiction={item.jurisdiction}
-            article={item.sourceArticle}
-            effectiveFrom={item.effectiveFrom}
-            url={item.sourceUrl}
-            text={item.sourceText}
-          />
-        </div>
-      ))}
-    </div>
-  )
-}
-
-/** 근거 조문이 바뀐 행 바로 아래에 옛 조문과 새 조문을 표 너비로 펼친다. '내용' 열은 좁아 나란히 읽기 어렵다. */
-const RevisionRow: FunctionComponent<{row: ReviewRow}> = ({row}) => {
-  const {decree, ordinance} = row
-  return (
-    <div className='flex flex-col gap-2'>
-      {[...decree, ...ordinance].map((item) => (
-        <ProvisionRevisionNotice
-          key={item.ruleId}
-          previousEffectiveFrom={item.effectiveFrom}
-          revision={item.revision}
-        />
-      ))}
-    </div>
-  )
-}
-
-/** 한도를 확정값이 아니라 참고값으로 보여 주는 이유 */
-const referenceText = ({isAbolished, isRevised}: ReviewRow): string => {
-  if (isAbolished) return '폐지 전 수치 참고값(대신 적용할 규정 확인 필요)'
-  if (isRevised) return '개정 전 수치 참고값(새 조문 확인 필요)'
-  return '시행령 상한 참고값(조례 확인 필요)'
-}
-
-/** 비고 열. 적합 판정은 하지 않고 산출 상태와 검토 사유를 보여 준다. */
-const RemarkCell: FunctionComponent<{row: ReviewRow}> = ({row}) => {
-  const {status, isReferenceOnly, unapproved, reasons} = row
-  return (
-    <div className='flex flex-col gap-1'>
-      <div>
-        <ReviewStatusChip status={limitStatus[status]} />
-        {unapproved && <Tag>실무자 승인 전</Tag>}
+    <div className='flex min-w-0 flex-col gap-1'>
+      <div className='flex flex-wrap items-baseline justify-between gap-x-2'>
+        <span className='secondary'>
+          {authorityLevel === '시행령' ? '시행령 위임 범위' : '조례 상한'}
+        </span>
+        <strong className='strong'>
+          {minPercent !== null ? `${minPercent}% 이상 ` : ''}
+          {maxPercent}% 이하
+        </strong>
       </div>
-      {isReferenceOnly && (
-        <span className='body-copy'>{referenceText(row)}</span>
-      )}
-      {reasons.map((reason) => (
-        <Typography.Text key={reason}>{reason}</Typography.Text>
+      <LawArticleLink
+        title={sourceTitle}
+        article={sourceArticle}
+        isOrdinance={authorityLevel === '조례'}
+        fallbackUrl={sourceUrl}
+      />
+      <div className='flex flex-wrap items-center justify-between gap-1'>
+        <span className='caption muted'>{effectiveFrom} 시행</span>
+        <EvidenceDrawer
+          title={sourceTitle}
+          jurisdiction={jurisdiction}
+          article={sourceArticle}
+          effectiveFrom={effectiveFrom}
+          url={sourceUrl}
+          text={sourceText}
+        />
+      </div>
+      {provisos.map((proviso) => (
+        <span key={proviso.condition}>{provisoText(proviso)}</span>
       ))}
+      <ProvisionRevisionNotice
+        previousEffectiveFrom={effectiveFrom}
+        revision={revision}
+      />
     </div>
   )
 }
 
-/** 대지 정보만으로 산출한 건폐율·용적률 법정 한도를 법규검토서 형식(항목·법·시행령·규칙·조례·내용·비고)으로 보여 준다. */
-const RegulationReviewTable: FunctionComponent<RegulationReviewTableProps> = ({
-  data,
-  metricName,
+const LimitColumn = ({
+  row,
+  siteArea,
+}: {
+  row: ReviewRow
+  siteArea: string | null
 }) => {
+  const {
+    metric,
+    law,
+    limitPercent,
+    maxAreaSqm,
+    status,
+    isReferenceOnly,
+    decree,
+    ordinance,
+    isAbolished,
+    isRevised,
+    unapproved,
+    reasons,
+  } = row
+  const qualifier = isAbolished
+    ? '폐지 전 참고'
+    : isRevised
+      ? '개정 전 참고'
+      : '참고'
+  // 원래 면적에 소수 셋째 자리 이하의 유효한 값이 있으면 반올림한 결과임을 알린다.
+  const rounded = maxAreaSqm !== null && /\.\d{2}0*[1-9]/.test(maxAreaSqm)
+  return (
+    <section className='limit-column grid min-w-0 gap-y-3'>
+      <div>
+        <div className='flex flex-wrap items-center justify-between gap-1'>
+          <h5 className='strong m-0'>{metric}</h5>
+          <ReviewStatusChip status={limitStatus[status]} />
+        </div>
+        <div className='section-title strong mt-1'>
+          {limitPercent === null ? '산출 불가' : `${limitPercent}% 이하`}
+          {isReferenceOnly && (
+            <span className='caption secondary ml-1'>({qualifier})</span>
+          )}
+        </div>
+        {maxAreaSqm !== null && (
+          <div className='secondary mt-1'>
+            <div>{METRIC[metric].area}</div>
+            {siteArea &&
+              limitPercent !== null &&
+              `${roundNumber(siteArea, 4)}㎡ × ${limitPercent}% ${rounded ? '≈' : '='} `}
+            <strong className='strong body-copy'>
+              {roundNumber(maxAreaSqm)}㎡
+            </strong>
+          </div>
+        )}
+      </div>
+      {Object.entries({시행령: decree, 조례: ordinance}).map(
+        ([name, items]) => (
+          <div
+            key={name}
+            className='separated flex min-w-0 flex-col gap-3 pt-3'
+          >
+            {items.length === 0 && (
+              <span className='secondary'>{name} 기준 확인 필요</span>
+            )}
+            {items.map((item) => (
+              <Basis key={item.ruleId} item={item} />
+            ))}
+          </div>
+        ),
+      )}
+      <div className='separated flex min-w-0 flex-col gap-1 pt-3'>
+        <span className='secondary'>근거 법률</span>
+        <LawArticleLink title={law.title} article={law.article} />
+        {unapproved && <span className='caption muted'>실무자 승인 전</span>}
+        {reasons.map((reason) => (
+          <p key={reason} className='m-0'>
+            {reason}
+          </p>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/** 대지 조건과 공통 경고는 한 번만, 한도와 적용 근거는 같은 용도지역끼리 대조한다. */
+const RegulationReviewTable = ({data}: {data: RegulationLimits}) => {
   const {
     address,
     siteAreaSqm,
     siteAreaSource,
     referenceDate,
-    metrics: allMetrics,
     siteReasons,
     mixedZoning,
   } = data
-  const zones = zoneNames(data)
-  const metrics = allMetrics.filter((item) => item.metric === metricName)
-  const rows = toReviewRows(data).filter((item) => item.metric === metricName)
+  const zones = groupBy(toReviewRows(data), 'zoningDistrictName')
   return (
-    <div className='flex flex-col gap-4'>
-      <Descriptions
-        title={`${metricName} 산출 근거`}
-        size='small'
-        bordered
-        column={1}
-        items={[
-          {label: '대지위치', children: address ?? '확인 못 함'},
-          {
-            label: '지역지구',
-            children: zones.length > 0 ? zones.join(', ') : '확인 못 함',
-          },
-          {
-            label: '대지면적',
-            children: siteAreaSqm
-              ? `${roundNumber(siteAreaSqm)}㎡(${siteAreaSource})`
-              : '확인 못 함',
-          },
-          ...metrics.flatMap((metric) => [
-            {
-              label: METRIC[metric.metric].label,
-              children: `법정: ${metricLimitText(metric)}`,
-            },
-            ...(metric.maxAreaSqm !== null
-              ? [
-                  {
-                    label: METRIC[metric.metric].area,
-                    children:
-                      siteAreaSqm && metric.limitPercent != null
-                        ? `${siteAreaSqm}㎡ × ${metric.limitPercent}% ≈ ${roundNumber(metric.maxAreaSqm)}㎡`
-                        : `${roundNumber(metric.maxAreaSqm)}㎡`,
-                  },
-                ]
-              : []),
-          ]),
-          {label: '법규 기준일', children: referenceDate},
-        ]}
-      />
-      {mixedZoning && <MixedZoningSection data={mixedZoning} />}
-      <Table<ReviewRow>
-        scroll={{x: 1100}}
-        size='small'
-        bordered
-        pagination={false}
-        rowKey='key'
-        dataSource={rows}
-        expandable={{
-          expandedRowKeys: rows
-            .filter(({isRevised}) => isRevised)
-            .map(({key}) => key),
-          expandedRowRender: (row) => <RevisionRow row={row} />,
-          showExpandColumn: false,
-        }}
-        columns={[
-          {title: '항목', dataIndex: 'item', width: 160},
-          {
-            title: '법',
-            width: 160,
-            render: (_, {law}) => (
-              <LawArticleLink title={law.title} article={law.article} />
-            ),
-          },
-          {
-            title: '시행령',
-            width: 160,
-            render: (_, {decree}) => <ArticleCell basis={decree} />,
-          },
-          // 건폐율·용적률은 시행규칙에 해당 조문이 없다.
-          {title: '규칙', width: 70, render: () => '-'},
-          {
-            title: '조례',
-            width: 160,
-            render: (_, {ordinance}) => <ArticleCell basis={ordinance} />,
-          },
-          {title: '내용', render: (_, row) => <ContentCell row={row} />},
-          {title: '비고', render: (_, row) => <RemarkCell row={row} />},
-        ]}
-      />
+    <div className='limit-review flex min-w-0 flex-col gap-3'>
+      <div className='secondary flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1'>
+        <span>{address ?? '대지 위치 확인 필요'}</span>
+        <span>
+          {siteAreaSqm
+            ? `대지 ${roundNumber(siteAreaSqm, 4)}㎡`
+            : '대지면적 확인 필요'}
+          {siteAreaSource && ` (${siteAreaSource})`}
+        </span>
+        <span className='caption'>법규 기준일 {referenceDate}</span>
+      </div>
       {siteReasons.length > 0 && (
         <ArchiAlert
           type='warning'
@@ -225,6 +181,20 @@ const RegulationReviewTable: FunctionComponent<RegulationReviewTableProps> = ({
           description={siteReasons}
         />
       )}
+      {mixedZoning && <MixedZoningSection data={mixedZoning} />}
+      {Object.keys(zones).length === 0 && (
+        <span>용도지역을 확인할 수 없어 한도를 산출하지 못했습니다.</span>
+      )}
+      {Object.entries(zones).map(([name, rows]) => (
+        <section className='surface min-w-0' key={name}>
+          <h4 className='strong m-0 px-4 py-3'>{name}</h4>
+          <div className='limit-pair grid min-w-0'>
+            {rows.map((row) => (
+              <LimitColumn key={row.key} row={row} siteArea={siteAreaSqm} />
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   )
 }

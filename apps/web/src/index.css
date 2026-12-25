@@ -533,6 +533,37 @@
   .review-list {
     container-type: inline-size;
   }
+  .limit-review {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+  .limit-column {
+    border-top: var(--ant-line-width) solid var(--ant-color-border-secondary);
+    padding: var(--ant-padding-sm);
+  }
+  .limit-column h5 {
+    font-size: var(--ant-font-size);
+  }
+  .limit-review a {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  /* 두 지표의 수치, 시행령, 조례, 법률을 같은 높이에서 대조한다. */
+  @container (min-width: 560px) {
+    .limit-pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .limit-column {
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      padding: var(--ant-padding);
+    }
+    .limit-column + .limit-column {
+      border-inline-start: var(--ant-line-width) solid
+        var(--ant-color-border-secondary);
+    }
+  }
   .review-heading,
   .review-body {
     background: var(--ant-color-bg-layout);

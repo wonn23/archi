@@ -2,12 +2,12 @@ import type {
   MixedZoning,
   MixedZoningLimit,
   MixedZoningMethod,
-  RegulationLimitMetric,
 } from '@archi/types'
-import {Table, Tag, Typography} from 'antd'
+import {Tag, Typography} from 'antd'
 import type {FunctionComponent} from 'react'
 import ArchiAlert from '@/components/ArchiAlert'
 import {roundNumber} from '@/lib/roundNumber'
+import {METRIC} from '@/regulation-limits/regulationReview'
 import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
 
 interface MixedZoningRow {
@@ -56,59 +56,46 @@ const toRows = (data: MixedZoning): MixedZoningRow[] => {
   ]
 }
 
-const limitColumns = (metric: RegulationLimitMetric, areaTitle: string) => {
-  const find = ({limits}: MixedZoningRow) =>
-    limits.find((limit) => limit.metric === metric)
-  return [
-    {
-      title: metric,
-      align: 'right' as const,
-      render: (_: unknown, row: MixedZoningRow) => {
-        const limit = find(row)
-        return `${valueText(limit?.limitPercent, '%')}${limit?.isReferenceOnly ? '(참고)' : ''}`
-      },
-    },
-    {
-      title: areaTitle,
-      align: 'right' as const,
-      render: (_: unknown, row: MixedZoningRow) =>
-        valueText(find(row)?.maxAreaSqm, '㎡'),
-    },
-  ]
-}
-
 /** 둘 이상의 용도지역에 걸친 대지의 적용 방식과 용도지역별 면적·건폐율·용적률. 수치는 화면에서만 반올림한다. */
 const MixedZoningSection: FunctionComponent<{data: MixedZoning}> = ({data}) => {
   const {method, methodReason, reasons, basis} = data
   return (
     <section className='flex flex-col gap-2'>
-      <div className='flex items-center gap-2'>
+      <div className='flex flex-wrap items-center gap-2'>
         <span className='section-title strong'>용도지역별 건폐율·용적률</span>
         <Tag color={METHOD[method].color}>{METHOD[method].label}</Tag>
       </div>
       <Typography.Text>{methodReason}</Typography.Text>
-      <Table<MixedZoningRow>
-        size='small'
-        bordered
-        pagination={false}
-        scroll={{x: 'max-content'}}
-        dataSource={toRows(data)}
-        columns={[
-          {title: '용도지역', dataIndex: 'name'},
-          {
-            title: '면적',
-            align: 'right',
-            render: (_, {areaSqm}) => valueText(areaSqm, '㎡'),
-          },
-          {
-            title: '비율',
-            align: 'right',
-            render: (_, {ratioPercent}) => valueText(ratioPercent, '%'),
-          },
-          ...limitColumns('건폐율', '건축면적 상한'),
-          ...limitColumns('용적률', '연면적 상한(용적률 산정용)'),
-        ]}
-      />
+      <dl className='surface m-0 px-3'>
+        {toRows(data).map(({key, name, areaSqm, ratioPercent, limits}) => (
+          <div key={key} className='separated grid gap-1 py-3'>
+            <dt className='flex flex-wrap items-baseline justify-between gap-x-2'>
+              <span className='strong'>{name}</span>
+              <span className='secondary'>
+                {valueText(areaSqm, '㎡')}
+                {ratioPercent !== null && ` (${valueText(ratioPercent, '%')})`}
+              </span>
+            </dt>
+            <dd className='m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-x-4 gap-y-1'>
+              {(['건폐율', '용적률'] as const).map((metric) => {
+                const limit = limits.find((item) => item.metric === metric)
+                return (
+                  <div key={metric}>
+                    {metric}{' '}
+                    <strong className='strong'>
+                      {valueText(limit?.limitPercent, '%')}
+                    </strong>
+                    {limit?.isReferenceOnly && ' (참고)'}
+                    <div className='secondary'>
+                      {METRIC[metric].area} {valueText(limit?.maxAreaSqm, '㎡')}
+                    </div>
+                  </div>
+                )
+              })}
+            </dd>
+          </div>
+        ))}
+      </dl>
       {reasons.length > 0 && (
         <ArchiAlert
           type='warning'

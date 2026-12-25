@@ -202,13 +202,25 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
   const metrics = (['건폐율', '용적률'] as const).map((name) => {
     const metric = limits.data?.metrics.find((item) => item.metric === name)
     const {value, note} = limitSummary(metric)
-    const status = queryStatus(
-      limits,
-      [],
-      metric ? limitStatus[metric.status] : '확인 필요',
-    )
-    return {name, value, note, status, metric}
+    const reference = value !== '—' && metric?.limitPercent == null
+    return {
+      name,
+      value,
+      note,
+      reference,
+      multiple: (metric?.zones.length ?? 0) > 1,
+    }
   })
+  const limitHeadline = () => {
+    if (metrics.some(({multiple}) => multiple)) return '용도지역별 기준'
+    if (metrics.every(({value}) => value === '—')) return '—'
+    if (metrics.every(({reference}) => reference)) {
+      return `참고 ${metrics.map(({value}) => value).join(' · ')}`
+    }
+    return metrics
+      .map(({value, reference}) => (reference ? `${value}\u00a0(참고)` : value))
+      .join(' · ')
+  }
   const useEntry: ReviewEntry = {
     key: 'use',
     title: '건물 용도',
@@ -232,26 +244,22 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
       </div>
     ),
   }
-  const limitEntries: ReviewEntry[] = metrics.map(
-    ({name, value, status, metric}) => ({
-      key: name,
-      title: name,
-      status,
-      headline:
-        value === '—'
-          ? metric?.zones.length
-            ? '지역별 확인'
-            : '—'
-          : metric?.limitPercent != null
-            ? `${value} 이하`
-            : `${value} (참고)`,
-      children: (
-        <QueryState query={limits} title={name}>
-          {(data) => <RegulationReviewTable data={data} metricName={name} />}
-        </QueryState>
-      ),
-    }),
-  )
+  const limitEntry: ReviewEntry = {
+    key: 'limits',
+    title: '건폐율·용적률',
+    searchKeyword: metrics.map(({name}) => name),
+    status: queryStatus(
+      limits,
+      [],
+      limits.data && limitStatus[limits.data.status],
+    ),
+    headline: limitHeadline(),
+    children: (
+      <QueryState query={limits} title='건폐율·용적률'>
+        {(data) => <RegulationReviewTable data={data} />}
+      </QueryState>
+    ),
+  }
   const siteEntries: ReviewEntry[] = [
     {
       key: 'open-space',
@@ -320,7 +328,7 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
     ),
   }
   const groups = [
-    {title: '용도와 규모', entries: [useEntry, ...limitEntries]},
+    {title: '용도와 규모', entries: [useEntry, limitEntry]},
     {title: '대지와 배치', entries: siteEntries},
     {title: '주차', entries: [parkingEntry]},
   ]
