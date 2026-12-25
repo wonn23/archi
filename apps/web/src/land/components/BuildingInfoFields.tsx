@@ -24,7 +24,11 @@ const BuildingInfoFields: FunctionComponent<BuildingInfoFieldsProps> = ({
     >
       <LandUseActivitySelect />
     </Form.Item>
-    <Form.Item name='siteArea' label={<FieldLabel>대지면적</FieldLabel>}>
+    <Form.Item
+      className='col-span-2'
+      name='siteArea'
+      label={<FieldLabel>대지면적</FieldLabel>}
+    >
       <NumberInput
         suffix='㎡'
         step={100}
@@ -50,16 +54,6 @@ const BuildingInfoFields: FunctionComponent<BuildingInfoFieldsProps> = ({
     </Form.Item>
     <Form.Item name='basementFloors' label={<FieldLabel>지하 층수</FieldLabel>}>
       <NumberInput suffix='층' precision={0} />
-    </Form.Item>
-    <Form.Item name='buildingHeight' label={<FieldLabel>건물 높이</FieldLabel>}>
-      <NumberInput suffix='m' step={0.1} />
-    </Form.Item>
-    <Form.Item
-      className='col-span-2'
-      name='northBoundaryDistance'
-      label={<FieldLabel>정북 경계까지 거리</FieldLabel>}
-    >
-      <NumberInput suffix='m' step={0.1} />
     </Form.Item>
   </div>
 )

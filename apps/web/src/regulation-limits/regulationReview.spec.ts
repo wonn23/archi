@@ -4,8 +4,11 @@ import type {
   RegulationLimits,
   RegulationZoneLimit,
 } from '@archi/types'
+import {createElement} from 'react'
+import {renderToStaticMarkup} from 'react-dom/server'
 import {describe, expect, it} from 'vitest'
-import {metricLimitText, toReviewRows, zoneNames} from './regulationReview'
+import RegulationReviewTable from '@/regulation-limits/components/RegulationReviewTable'
+import {toReviewRows, zoneNames} from './regulationReview'
 
 const basis = (
   authorityLevel: RegulationLimitBasis['authorityLevel'],
@@ -86,21 +89,23 @@ const mixed: RegulationLimits = {
 describe('toReviewRows', () => {
   it('혼재 대지는 지표마다 용도지역 수만큼 행을 만든다', () => {
     const rows = toReviewRows(mixed)
-    expect(rows.map((row) => row.item)).toEqual([
-      '제2종일반주거지역에서의 건폐율',
-      '준주거지역에서의 건폐율',
-      '제2종일반주거지역에서의 용적률',
-      '준주거지역에서의 용적률',
+    expect(
+      rows.map(({zoningDistrictName, metric}) => [zoningDistrictName, metric]),
+    ).toEqual([
+      ['제2종일반주거지역', '건폐율'],
+      ['준주거지역', '건폐율'],
+      ['제2종일반주거지역', '용적률'],
+      ['준주거지역', '용적률'],
     ])
   })
 
-  it('법 열은 지표별 고정 조문(건폐율 제77조, 용적률 제78조)이다', () => {
+  it('지표별 근거 법률은 건폐율 제77조, 용적률 제78조다', () => {
     const [coverage, , floorArea] = toReviewRows(mixed)
     expect(coverage!.law.article).toBe('제77조')
     expect(floorArea!.law.article).toBe('제78조')
   })
 
-  it('시행령·조례 조문이 단계별 열에 나뉘어 들어간다', () => {
+  it('시행령과 조례 조문을 구별한다', () => {
     const [coverage] = toReviewRows(mixed)
     expect(coverage!.decree.map((item) => item.sourceArticle)).toEqual([
       '제84조제1항제4호',
@@ -112,15 +117,15 @@ describe('toReviewRows', () => {
 
   it('수치는 api 문자열을 그대로 쓴다', () => {
     const rows = toReviewRows(mixed)
-    expect(rows.map((row) => row.summary)).toEqual([
-      '제2종일반주거지역 : 60% 이하',
-      '준주거지역 : 70% 이하',
-      '제2종일반주거지역 : 250% 이하',
-      '준주거지역 : 500% 이하',
+    expect(rows.map((row) => row.limitPercent)).toEqual([
+      '60',
+      '70',
+      '250',
+      '500',
     ])
   })
 
-  it('조례 규칙이 없으면 참고값으로 표시하고 조례 열은 비운다', () => {
+  it('조례 규칙이 없으면 시행령 상한만 참고값으로 표시한다', () => {
     const data: RegulationLimits = {
       ...mixed,
       metrics: [
@@ -141,7 +146,7 @@ describe('toReviewRows', () => {
     const [row] = toReviewRows(data)
     expect(row!.ordinance).toEqual([])
     expect(row!.isReferenceOnly).toBe(true)
-    expect(row!.summary).toBe('제2종일반주거지역 : 60% 이하(참고)')
+    expect(row!.limitPercent).toBe('60')
   })
 
   it('실무자 승인(승인)이 아닌 규칙이 있으면 승인 전으로 표시한다', () => {
@@ -185,16 +190,57 @@ describe('toReviewRows', () => {
 })
 
 describe('설계 개요', () => {
-  it('혼재 대지의 법정 한도는 용도지역별 값을 나열한다', () => {
-    expect(metricLimitText(mixed.metrics[0]!)).toBe(
-      '제2종일반주거지역 60% 이하, 준주거지역 70% 이하',
+  it('공통 경고는 한 번만 표시하고 지역별로 두 비율의 조문을 함께 제공한다', () => {
+    const html = renderToStaticMarkup(
+      createElement(RegulationReviewTable, {data: mixed}),
     )
+    expect(html.match(/대지 조건 확인 필요/g)).toHaveLength(1)
+    expect(html.match(/법규 기준일/g)).toHaveLength(1)
+    const districts = html.split(/<h4[^>]*>/).slice(1)
+    expect(districts).toHaveLength(2)
+    for (const district of districts) {
+      expect(district).toContain('건폐율')
+      expect(district).toContain('용적률')
+      expect(district).toContain('제77조')
+      expect(district).toContain('제78조')
+      expect(district.match(/aria-label="[^"]+ 근거 보기"/g)).toHaveLength(4)
+    }
   })
 
-  it('확정된 대지 전체 한도는 N% 이하로 보여 준다', () => {
-    expect(metricLimitText({...mixed.metrics[0]!, limitPercent: '60'})).toBe(
-      '60% 이하',
-    )
+  it('대지 전체의 검토가 필요하면 지역 한도만 참고값으로 표시한다', () => {
+    for (const row of toReviewRows(mixed)) {
+      expect(row).toMatchObject({
+        status: 'NEEDS_REVIEW',
+        isReferenceOnly: true,
+        maxAreaSqm: null,
+      })
+    }
+  })
+
+  it('한 지표만 확정됐으면 해당 지표만 대지 전체의 한도와 환산 면적을 표시한다', () => {
+    const [coverage, floorArea] = toReviewRows({
+      ...mixed,
+      metrics: [
+        {
+          ...mixed.metrics[0]!,
+          zones: [mixed.metrics[0]!.zones[0]!],
+          status: 'CONFIRMED',
+          limitPercent: '60',
+          maxAreaSqm: '3516.66',
+        },
+        {...mixed.metrics[1]!, zones: [mixed.metrics[1]!.zones[0]!]},
+      ],
+    })
+    expect(coverage).toMatchObject({
+      limitPercent: '60',
+      isReferenceOnly: false,
+      maxAreaSqm: '3516.66',
+    })
+    expect(floorArea).toMatchObject({
+      limitPercent: '250',
+      isReferenceOnly: true,
+      maxAreaSqm: null,
+    })
   })
 
   it('지역지구는 용도지역 이름을 모은다', () => {

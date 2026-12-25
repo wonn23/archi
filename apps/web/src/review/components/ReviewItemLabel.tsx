@@ -5,8 +5,8 @@ import ReviewStatusChip from './ReviewStatusChip'
 export interface ReviewEntry {
   key: string
   title: string
-  /** 항목명이 법령 본문에서 쓰이는 표현과 다를 때 사용할 검색어 */
-  searchKeyword?: string
+  /** 한 행에서 여러 기준을 대조할 때는 검색어별로 법규 검색을 제공한다. */
+  searchKeyword?: string | string[]
   headline?: string | null
   status: ReviewStatus
   children: ReactNode

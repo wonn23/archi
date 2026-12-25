@@ -191,14 +191,10 @@ const LandReviewPage = () => {
   const registeredArea = registerArea(useLandRegisterQuery(pnu).data)
   const input = useMemo(() => ({pnu, values}), [pnu, values])
   const debounced = useDebouncedValue(input)
-  // 대지를 바꾼 직후에는 이전 대지의 면적·거리가 아직 남아 있다. 그 값으로 새 대지를 조회하지 않게 뺀다.
+  // 입력 지연 중에 이전 대지의 면적으로 새 대지를 조회하지 않는다.
   const isMoved = debounced.pnu !== null && debounced.pnu !== pnu
   const settled = isMoved
-    ? {
-        ...debounced.values,
-        siteArea: undefined,
-        northBoundaryDistance: undefined,
-      }
+    ? {...debounced.values, siteArea: undefined}
     : debounced.values
   const design = {
     ...settled,
@@ -217,9 +213,8 @@ const LandReviewPage = () => {
   const handleSelectAddress = (selected: Address) => {
     // 출력 화면을 새로고침한 경우 새로 선택한 대지는 검토 화면에서 시작한다.
     if (!address && params.has('output')) setParams({}, {replace: true})
-    // 다른 대지로 바꾸면 이전 대지의 거리와 면적으로 판정하지 않게 지운다. 면적은 새 대지의 토지대장 면적으로 다시 채운다.
+    // 새 대지의 토지대장 면적으로 다시 채울 수 있도록 기존 면적을 지운다.
     if (address && address.pnu !== selected.pnu) {
-      form.setFieldValue('northBoundaryDistance', undefined)
       form.setFieldValue('siteArea', undefined)
     }
     setAddress(selected)

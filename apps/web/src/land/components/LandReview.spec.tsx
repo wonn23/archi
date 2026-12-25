@@ -1,0 +1,67 @@
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
+import {Form} from 'antd'
+import {renderToStaticMarkup} from 'react-dom/server'
+import {describe, expect, it} from 'vitest'
+import BuildingInfoFields from './BuildingInfoFields'
+import LandSummary from './LandSummary'
+import LandUseRegulationPanel from './LandUseRegulationPanel'
+
+const summary = (roadAddress: string) =>
+  renderToStaticMarkup(
+    <QueryClientProvider client={new QueryClient()}>
+      <LandSummary
+        address={{
+          id: 'example',
+          pnu: null,
+          roadAddress,
+          jibunAddress: '예시동 1-1',
+          buildingName: '',
+          zipCode: '',
+        }}
+        landUseNm='연립주택'
+        limitsQuery={null}
+        onChangeAddress={() => {}}
+        onSearch={() => {}}
+        onExport={() => {}}
+      />
+    </QueryClientProvider>,
+  )
+
+describe('대지 검토', () => {
+  it('도로명주소 아래에 지번주소와 대지 요약을 순서대로 표시한다', () => {
+    expect(summary('예시로 1')).toMatch(/예시로 1.*예시동 1-1.*연립주택/s)
+    expect(summary('').match(/예시동 1-1/g)).toHaveLength(1)
+  })
+
+  it('건물 용도에 지역지구 이름과 근거 법령을 표시하고 내부 코드는 감춘다', () => {
+    const html = renderToStaticMarkup(
+      <LandUseRegulationPanel
+        data={[
+          {
+            ucode: 'UQA130',
+            uname: '준주거지역',
+            ucodeRefLawCd: 'test',
+            ucodeRefLawNm: '예시 법률',
+            acts: [
+              {actNm: '건축', regNm: '가능', conditions: [], landUses: []},
+            ],
+          },
+        ]}
+      />,
+    )
+    expect(html).toContain('준주거지역')
+    expect(html).toContain('예시 법률')
+    expect(html).not.toContain('UQA130')
+  })
+
+  it('공지 검토에 쓰는 지상 층수는 유지하고 일조 전용 입력은 제외한다', () => {
+    const html = renderToStaticMarkup(
+      <Form>
+        <BuildingInfoFields registeredArea={null} />
+      </Form>,
+    )
+    expect(html).toContain('지상 층수')
+    expect(html).not.toContain('건물 높이')
+    expect(html).not.toContain('정북 경계')
+  })
+})

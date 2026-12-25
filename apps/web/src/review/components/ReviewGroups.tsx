@@ -1,5 +1,6 @@
 import {SearchOutlined} from '@ant-design/icons'
 import {Button, Collapse, Segmented} from 'antd'
+import {castArray} from 'lodash'
 import {useLayoutEffect, useState} from 'react'
 import ArchiAlert from '@/components/ArchiAlert'
 import {needsAttention} from '@/review/reviewStatus'
@@ -120,18 +121,25 @@ const ReviewGroups = ({groups, sources, onSearch}: ReviewGroupsProps) => {
                   children: (
                     <>
                       {entry.children}
-                      <Button
-                        type='link'
-                        className='mt-2 px-0 max-[481px]:min-h-11'
-                        icon={<SearchOutlined aria-hidden='true' />}
-                        aria-label={`${entry.title} 관련 법규 검색`}
-                        aria-haspopup='dialog'
-                        onClick={() =>
-                          onSearch(entry.searchKeyword ?? entry.title)
-                        }
-                      >
-                        관련 법규 검색
-                      </Button>
+                      <div className='mt-2 flex flex-wrap gap-x-4'>
+                        {castArray(entry.searchKeyword ?? entry.title).map(
+                          (keyword) => (
+                            <Button
+                              key={keyword}
+                              type='link'
+                              className='px-0 max-[481px]:min-h-11'
+                              icon={<SearchOutlined aria-hidden='true' />}
+                              aria-label={`${Array.isArray(entry.searchKeyword) ? keyword : entry.title} 관련 법규 검색`}
+                              aria-haspopup='dialog'
+                              onClick={() => onSearch(keyword)}
+                            >
+                              {Array.isArray(entry.searchKeyword)
+                                ? `${keyword} 법규 검색`
+                                : '관련 법규 검색'}
+                            </Button>
+                          ),
+                        )}
+                      </div>
                     </>
                   ),
                 }))}

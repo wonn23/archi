@@ -39,16 +39,16 @@ const LandSummary = ({
     <div className='flex flex-wrap items-center justify-between gap-4'>
       <div className='min-w-0'>
         <h2 className='address-title strong m-0'>{addressText(address)}</h2>
-        <p className='secondary mt-2 mb-0 break-keep'>
+        {address.roadAddress && address.jibunAddress && (
+          <p className='address-text caption muted mt-1 mb-0'>
+            {address.jibunAddress}
+          </p>
+        )}
+        <p className='accent mt-2 mb-0 break-keep'>
           {[zone, area && `대지 ${area}`, landUseNm || '용도 미입력']
             .filter(Boolean)
             .join('  ·  ')}
         </p>
-        {address.roadAddress && (
-          <div className='address-text caption secondary mt-1'>
-            {address.jibunAddress}
-          </div>
-        )}
         {!address.pnu && (
           <div className='danger'>대지 식별번호(PNU)를 확인할 수 없습니다.</div>
         )}
@@ -92,7 +92,7 @@ const LandSummary = ({
         footer={null}
         onCancel={() => setChanging(false)}
       >
-        <p>대지를 변경하면 대지면적과 정북 경계 거리를 다시 확인해야 합니다.</p>
+        <p>대지를 변경하면 대지면적을 다시 확인해야 합니다.</p>
         <AddressSearch
           landing={false}
           onSelect={(selected) => {
