@@ -1,4 +1,3 @@
-import PageLayout from '@/components/PageLayout'
 import {QueryState} from '@/land/components/QueryState'
 import LegalChangeList from '@/legal-changes/components/LegalChangeList'
 import LegalCheckStatus from '@/legal-changes/components/LegalCheckStatus'
@@ -9,19 +8,17 @@ const LegalChangesPage = () => {
   const query = useLegalChangesQuery()
 
   return (
-    <PageLayout title='법령 개정'>
-      <QueryState query={query}>
-        {(legalChanges) => (
-          <div className='flex flex-col gap-6'>
-            <LegalCheckStatus
-              legalChanges={legalChanges}
-              now={query.dataUpdatedAt}
-            />
-            <LegalChangeList changes={legalChanges.changes} />
-          </div>
-        )}
-      </QueryState>
-    </PageLayout>
+    <QueryState query={query}>
+      {(legalChanges) => (
+        <div className='flex flex-col gap-6'>
+          <LegalCheckStatus
+            legalChanges={legalChanges}
+            now={query.dataUpdatedAt}
+          />
+          <LegalChangeList changes={legalChanges.changes} />
+        </div>
+      )}
+    </QueryState>
   )
 }
 

@@ -106,25 +106,14 @@ export const useLandUseRegulationsQuery = (
   })
 }
 
-/** 상세 조회 네 가지의 결과. 모두 성공했을 때만 값이 있다. 화면의 상세 조회와 같은 조회 결과를 쓴다. */
-export const useLandDetail = (pnu: string | null, landUseNm: string) => {
+/** 원자료와 Excel 화면이 동일한 네 가지 조회의 결과와 진행 상태를 공유한다. */
+export const useLandDetailQuery = (pnu: string | null, landUseNm: string) => {
   const characteristic = useLandCharacteristicQuery(pnu)
   const {plans, areaCd, ucodeList} = useRegulationTarget(pnu)
   const laws = useLandUseLawsQuery(areaCd, ucodeList)
   const regulations = useLandUseRegulationsQuery(areaCd, ucodeList, landUseNm)
 
-  if (
-    !characteristic.isSuccess ||
-    !plans.isSuccess ||
-    !laws.isSuccess ||
-    !regulations.isSuccess
-  ) {
-    return null
-  }
-  return {
-    characteristic: characteristic.data,
-    plans: plans.data,
-    laws: laws.data,
-    regulations: regulations.data,
-  }
+  return {characteristic, plans, laws, regulations}
 }
+
+export type LandDetailQueries = ReturnType<typeof useLandDetailQuery>

@@ -2,7 +2,7 @@ import type {LegalChangeDetail, LegalChanges} from '@archi/types'
 import {useQuery} from '@tanstack/react-query'
 import {getApi} from '@/lib/api'
 
-/** 법령 개정 목록과 마지막 확인 결과. 상단 메뉴의 배지도 같은 조회를 쓴다. */
+/** 법령 개정 목록과 마지막 확인 결과. 운영 홈과 운영 메뉴도 같은 조회를 쓴다. */
 export const useLegalChangesQuery = () => {
   return useQuery({
     queryKey: ['legal-changes'],

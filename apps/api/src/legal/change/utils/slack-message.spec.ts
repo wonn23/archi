@@ -36,7 +36,7 @@ const OPTIONS = {failures: [], checkedCount: 160, webUrl: 'https://archi.test/'}
 describe('toSlackMessage', () => {
   it('알릴 개정도 실패도 없으면 변경사항 없음과 확인한 수를 적는다', () => {
     expect(toSlackMessage({...OPTIONS, notices: []})).toBe(
-      '[ARCHI] 법령 변경사항 없음 (법령·조례 160개 확인)\n\n<https://archi.test/legal-changes|ARCHI에서 확인>',
+      '[ARCHI] 법령 변경사항 없음 (법령·조례 160개 확인)\n\n<https://archi.test/admin/legal-changes|ARCHI에서 확인>',
     )
   })
 
@@ -56,7 +56,7 @@ describe('toSlackMessage', () => {
           '<https://www.law.go.kr/a?b=1&amp;c=2|원문 보기>',
         ].join('\n'),
         '확인 실패:\n• ○○시 도시계획 조례 - LawConnectionError',
-        '<https://archi.test/legal-changes|ARCHI에서 확인>',
+        '<https://archi.test/admin/legal-changes|ARCHI에서 확인>',
       ].join('\n\n'),
     )
   })

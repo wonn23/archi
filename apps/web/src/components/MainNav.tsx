@@ -1,68 +1,50 @@
-import {useLegalChangesQuery} from '@/legal-changes/legalChanges.queries'
-import {MenuOutlined} from '@ant-design/icons'
-import {Badge, Button, Drawer, Grid} from 'antd'
-import {type FunctionComponent, useState} from 'react'
+import {FolderOpenOutlined} from '@ant-design/icons'
+import {Button} from 'antd'
 import {NavLink} from 'react-router'
+import NavDrawer from './NavDrawer'
 
-const LEGAL_CHANGES_PATH = '/legal-changes'
-
-const MENUS = [
+const USER_LINKS = [
+  {to: '/', label: '대지 검토'},
   {to: '/legal-search', label: '법규 검색'},
-  {to: '/regulation-limit-rules', label: '건폐율·용적률 조례'},
-  {to: '/building-ordinance-clauses', label: '일조·높이 조례'},
-  {to: '/parking-requirement-rules', label: '주차장 조례'},
-  {to: LEGAL_CHANGES_PATH, label: '법령 개정'},
 ]
 
-/** 좁은 화면에서는 메뉴를 따로 열어 긴 조례 이름도 한 줄로 읽을 수 있게 한다. */
-const MainNav: FunctionComponent = () => {
-  const {data} = useLegalChangesQuery()
-  const {lg} = Grid.useBreakpoint()
-  const [open, setOpen] = useState(false)
-  const links = (
-    <nav
-      aria-label='주 메뉴'
-      className={lg ? 'ml-auto flex gap-4' : 'flex flex-col gap-2'}
-    >
-      {MENUS.map(({to, label}) => (
-        <NavLink
-          key={to}
-          to={to}
-          className='nav-link flex min-h-11 items-center gap-1 py-2'
-          onClick={() => setOpen(false)}
-        >
-          {label}
-          {to === LEGAL_CHANGES_PATH && (
-            <Badge
-              size='small'
-              count={data?.reviewRuleCount}
-              title='재확인이 필요한 규칙 수'
-            />
-          )}
-        </NavLink>
-      ))}
-    </nav>
-  )
-  if (lg) return links
-  return (
-    <div className='ml-auto shrink-0'>
-      <Button
-        aria-label='주 메뉴 열기'
-        aria-expanded={open}
-        aria-haspopup='dialog'
-        icon={<MenuOutlined />}
-        size='large'
-        onClick={() => setOpen(true)}
-      />
-      <Drawer
-        title='주 메뉴'
-        size='min(320px, 90vw)'
-        open={open}
-        onClose={() => setOpen(false)}
+const MainNav = ({mobile}: {mobile: boolean}) => {
+  const menu = (close?: () => void) => (
+    <>
+      <nav
+        aria-label='주 메뉴'
+        className={mobile ? 'flex flex-col gap-2' : 'flex gap-8 self-stretch'}
       >
-        {links}
-      </Drawer>
-    </div>
+        {USER_LINKS.map(({to, label}) => (
+          <NavLink
+            key={to}
+            to={to}
+            end
+            className='nav-link flex min-h-11 items-center gap-2 px-1'
+            onClick={close}
+          >
+            {label}
+          </NavLink>
+        ))}
+      </nav>
+      <Button
+        className='justify-self-end'
+        icon={<FolderOpenOutlined />}
+        disabled
+        title='준비 중'
+        aria-label='내 프로젝트 (준비 중)'
+      >
+        내 프로젝트
+      </Button>
+    </>
+  )
+
+  return mobile ? (
+    <NavDrawer title='주 메뉴'>
+      {(close) => <div className='flex flex-col gap-4'>{menu(close)}</div>}
+    </NavDrawer>
+  ) : (
+    menu()
   )
 }
 

@@ -1,10 +1,13 @@
 import type {
   RegulationLimitBasis,
   RegulationLimits,
-  RegulationLimitStatus,
+  RegulationLimitMetric,
 } from '@archi/types'
 import {Alert, Descriptions, Table, Tag, Typography} from 'antd'
 import type {FunctionComponent} from 'react'
+import EvidenceDrawer from '@/review/components/EvidenceDrawer'
+import ReviewStatusChip from '@/review/components/ReviewStatusChip'
+import {limitStatus} from '@/review/reviewStatus'
 import {roundNumber} from '@/lib/roundNumber'
 import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
 import MixedZoningSection from '@/regulation-limits/components/MixedZoningSection'
@@ -20,20 +23,8 @@ import {
 
 interface RegulationReviewTableProps {
   data: RegulationLimits
+  metricName: RegulationLimitMetric
 }
-
-const STATUS: Record<RegulationLimitStatus, {label: string; color: string}> = {
-  CONFIRMED: {label: '확정', color: 'success'},
-  NEEDS_REVIEW: {label: '검토필요', color: 'warning'},
-  MANUAL_REVIEW: {label: '수동검토', color: 'error'},
-  UNDETERMINABLE: {label: '판단불가', color: 'default'},
-}
-
-export const RegulationStatusTag: FunctionComponent<{
-  status: RegulationLimitStatus
-}> = ({status}) => (
-  <Tag color={STATUS[status].color}>{STATUS[status].label}</Tag>
-)
 
 /** 시행령·조례 열. 근거 규칙의 조문을 링크로 보여 준다. 없으면 '-'. */
 const ArticleCell: FunctionComponent<{basis: RegulationLimitBasis[]}> = ({
@@ -70,10 +61,18 @@ const ContentCell: FunctionComponent<{row: ReviewRow}> = ({row}) => {
           </Typography.Text>
         ))}
       {[...decree, ...ordinance].map((item) => (
-        <Typography.Text key={item.ruleId} type='secondary'>
-          [{item.authorityLevel === '시행령' ? '시행령' : '조례'}]{' '}
-          {item.sourceText} ({item.effectiveFrom} 시행)
-        </Typography.Text>
+        <div key={item.ruleId} className='flex flex-wrap items-center gap-1'>
+          <span className='secondary'>
+            {item.authorityLevel} · {item.effectiveFrom} 시행
+          </span>
+          <EvidenceDrawer
+            title={item.sourceTitle}
+            article={item.sourceArticle}
+            effectiveFrom={item.effectiveFrom}
+            url={item.sourceUrl}
+            text={item.sourceText}
+          />
+        </div>
       ))}
     </div>
   )
@@ -108,16 +107,14 @@ const RemarkCell: FunctionComponent<{row: ReviewRow}> = ({row}) => {
   return (
     <div className='flex flex-col gap-1'>
       <div>
-        <RegulationStatusTag status={status} />
+        <ReviewStatusChip status={limitStatus[status]} />
         {unapproved && <Tag>실무자 승인 전</Tag>}
       </div>
       {isReferenceOnly && (
-        <Typography.Text type='warning'>{referenceText(row)}</Typography.Text>
+        <span className='body-copy'>{referenceText(row)}</span>
       )}
       {reasons.map((reason) => (
-        <Typography.Text key={reason} type='warning'>
-          {reason}
-        </Typography.Text>
+        <Typography.Text key={reason}>{reason}</Typography.Text>
       ))}
     </div>
   )
@@ -126,22 +123,24 @@ const RemarkCell: FunctionComponent<{row: ReviewRow}> = ({row}) => {
 /** 대지 정보만으로 산출한 건폐율·용적률 법정 한도를 법규검토서 형식(항목·법·시행령·규칙·조례·내용·비고)으로 보여 준다. */
 const RegulationReviewTable: FunctionComponent<RegulationReviewTableProps> = ({
   data,
+  metricName,
 }) => {
   const {
     address,
     siteAreaSqm,
     siteAreaSource,
     referenceDate,
-    metrics,
+    metrics: allMetrics,
     siteReasons,
     mixedZoning,
   } = data
   const zones = zoneNames(data)
-  const rows = toReviewRows(data)
+  const metrics = allMetrics.filter((item) => item.metric === metricName)
+  const rows = toReviewRows(data).filter((item) => item.metric === metricName)
   return (
     <div className='flex flex-col gap-4'>
       <Descriptions
-        title='설계 개요'
+        title={`${metricName} 산출 근거`}
         size='small'
         bordered
         column={1}
@@ -166,7 +165,10 @@ const RegulationReviewTable: FunctionComponent<RegulationReviewTableProps> = ({
               ? [
                   {
                     label: METRIC[metric.metric].area,
-                    children: `${roundNumber(metric.maxAreaSqm)}㎡`,
+                    children:
+                      siteAreaSqm && metric.limitPercent != null
+                        ? `${siteAreaSqm}㎡ × ${metric.limitPercent}% ≈ ${roundNumber(metric.maxAreaSqm)}㎡`
+                        : `${roundNumber(metric.maxAreaSqm)}㎡`,
                   },
                 ]
               : []),

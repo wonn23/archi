@@ -39,7 +39,7 @@ export const theme: ThemeConfig = {
     colorBgLayout: '#f4f8f9',
     colorBgContainer: '#ffffff',
     fontFamily:
-      'Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
+      '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
     fontFamilyCode: 'D2Coding, ui-monospace, monospace',
     fontSize: 14,
     lineHeight: 22 / 14,

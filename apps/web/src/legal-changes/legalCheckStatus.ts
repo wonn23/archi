@@ -1,7 +1,11 @@
-import type {LegalChanges} from '@archi/types'
+import type {LegalChange, LegalChanges} from '@archi/types'
 
 // 매일 한 번 확인하므로, 하루에 확인이 늦어질 수 있는 여유 2시간을 더했다
 const STALE_MS = 26 * 60 * 60 * 1000
+
+/** 근거가 연결되지 않은 규칙도 재확인 대상에 포함한다. */
+export const needsRuleReview = ({rules, unlinkedRuleCount}: LegalChange) =>
+  rules.length > 0 || unlinkedRuleCount > 0
 
 /** 한국 시간 일시. 예: 2026. 12. 24. 04:01 */
 export const toSeoulDateTime = (iso: string): string =>

@@ -1,31 +1,45 @@
+import {Navigate, Route, Routes, useLocation} from 'react-router'
+import AdminHomePage from '@/admin/AdminHomePage'
+import AdminLayout from '@/admin/AdminLayout'
+import {ADMIN_HOME, ADMIN_TOOLS} from '@/admin/adminRoutes'
 import LandReviewPage from '@/land/LandReviewPage'
 import BuildingOrdinanceClausesPage from '@/regulation-limits/BuildingOrdinanceClausesPage'
 import RegulationLimitRulesPage from '@/regulation-limits/RegulationLimitRulesPage'
 import ParkingRequirementRulesPage from '@/parking-requirements/ParkingRequirementRulesPage'
 import LegalChangesPage from '@/legal-changes/LegalChangesPage'
 import LegalSearchPage from '@/legal-search/LegalSearchPage'
-import {Route, Routes} from 'react-router'
 
-const App = () => {
-  return (
-    <Routes>
-      <Route path='/' element={<LandReviewPage />} />
+/** 기존 북마크와 알림에 담긴 검색 조건과 위치를 보존한다. */
+const LegacyAdminRedirect = ({to}: {to: string}) => {
+  const {search, hash} = useLocation()
+  return <Navigate replace to={{pathname: to, search, hash}} />
+}
+
+const App = () => (
+  <Routes>
+    <Route path='/' element={<LandReviewPage />} />
+    <Route path='/legal-search' element={<LegalSearchPage />} />
+    <Route path={ADMIN_HOME} element={<AdminLayout />}>
+      <Route index element={<AdminHomePage />} />
       <Route
-        path='/regulation-limit-rules'
+        path={ADMIN_TOOLS.limits.path}
         element={<RegulationLimitRulesPage />}
       />
       <Route
-        path='/building-ordinance-clauses'
+        path={ADMIN_TOOLS.building.path}
         element={<BuildingOrdinanceClausesPage />}
       />
       <Route
-        path='/parking-requirement-rules'
+        path={ADMIN_TOOLS.parking.path}
         element={<ParkingRequirementRulesPage />}
       />
-      <Route path='/legal-search' element={<LegalSearchPage />} />
-      <Route path='/legal-changes' element={<LegalChangesPage />} />
-    </Routes>
-  )
-}
+      <Route path={ADMIN_TOOLS.changes.path} element={<LegalChangesPage />} />
+      <Route path='*' element={<Navigate replace to={ADMIN_HOME} />} />
+    </Route>
+    {Object.values(ADMIN_TOOLS).map(({path, to}) => (
+      <Route key={path} path={path} element={<LegacyAdminRedirect to={to} />} />
+    ))}
+  </Routes>
+)
 
 export default App

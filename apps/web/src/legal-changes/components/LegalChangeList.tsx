@@ -1,5 +1,6 @@
 import LegalChangeBody from '@/legal-changes/components/LegalChangeBody'
 import LegalChangeTitle from '@/legal-changes/components/LegalChangeTitle'
+import {needsRuleReview} from '@/legal-changes/legalCheckStatus'
 import type {LegalChange} from '@archi/types'
 import {Card, Collapse, Empty} from 'antd'
 import {partition} from 'lodash'
@@ -14,10 +15,7 @@ const LegalChangeList: FunctionComponent<LegalChangeListProps> = ({
   changes,
 }) => {
   if (changes.length === 0) return <Empty description='찾은 개정이 없습니다' />
-  const [reviews, others] = partition(
-    changes,
-    ({rules, unlinkedRuleCount}) => rules.length > 0 || unlinkedRuleCount > 0,
-  )
+  const [reviews, others] = partition(changes, needsRuleReview)
   return (
     <div className='flex flex-col gap-6'>
       <section className='flex flex-col gap-3'>

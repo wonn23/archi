@@ -1,98 +1,104 @@
-import type {
-  Address,
-  RegulationLimitMetric,
-  RegulationLimitsQuery,
-} from '@archi/types'
-import {Card, Descriptions, Flex, Spin, Tag} from 'antd'
-import type {FunctionComponent} from 'react'
-import {formatNumber, orDash} from '@/land/landFormat'
-import {
-  useLandCharacteristicQuery,
-  useLandUsePlansQuery,
-} from '@/land/land.queries'
+import {FileExcelOutlined, SearchOutlined} from '@ant-design/icons'
+import type {Address, RegulationLimitsQuery} from '@archi/types'
+import {Button, Modal} from 'antd'
+import {useState} from 'react'
+import AddressSearch from '@/address/components/AddressSearch'
+import {addressText} from '@/address/address'
+import {formatNumber} from '@/land/landFormat'
+import {useLandCharacteristicQuery} from '@/land/land.queries'
 import {roundNumber} from '@/lib/roundNumber'
 import {useRegulationLimitsQuery} from '@/regulation-limits/regulationLimits.queries'
-import {metricLimitText, zoneNames} from '@/regulation-limits/regulationReview'
-import ExcelDownloadButton from './ExcelDownloadButton'
+import {zoneNames} from '@/regulation-limits/regulationReview'
 
 interface LandSummaryProps {
   address: Address
-  /** Excel에 담을 행위제한정보의 토지이용행위명. */
   landUseNm: string
-  /** 건폐율·용적률 한도 조회. 상세 조회와 같은 요청이라 결과를 함께 쓴다. */
   limitsQuery: RegulationLimitsQuery | null
+  onChangeAddress: (address: Address) => void
+  onSearch: () => void
+  onExport: () => void
 }
 
-/** 고른 대지의 주소와 규제를 요약한다. 상세 조회와 같은 조회 결과를 쓴다. */
-const LandSummary: FunctionComponent<LandSummaryProps> = ({
+const LandSummary = ({
   address,
   landUseNm,
   limitsQuery,
-}) => {
-  const characteristic = useLandCharacteristicQuery(address.pnu)
-  const plans = useLandUsePlansQuery(address.pnu)
-  const limits = useRegulationLimitsQuery(limitsQuery)
-  const land = characteristic.data
-  const zones = limits.data ? zoneNames(limits.data) : []
-
-  const limitText = (name: RegulationLimitMetric) => {
-    if (limits.isLoading) return <Spin size='small' />
-    const metric = limits.data?.metrics.find((item) => item.metric === name)
-    if (!metric) return '-'
-    const {maxAreaSqm} = metric
-    const area = maxAreaSqm === null ? '' : ` = ${roundNumber(maxAreaSqm)}㎡`
-    return `${metricLimitText(metric)}${area}`
-  }
-
-  const siteAreaText = () => {
-    if (limits.data?.siteAreaSqm) {
-      const {siteAreaSqm, siteAreaSource} = limits.data
-      return `${roundNumber(siteAreaSqm)}㎡ (${siteAreaSource})`
-    }
-    return land ? formatNumber(land.lndpclAr, '㎡') : '-'
-  }
+  onChangeAddress,
+  onSearch,
+  onExport,
+}: LandSummaryProps) => {
+  const [changing, setChanging] = useState(false)
+  const {data: land} = useLandCharacteristicQuery(address.pnu)
+  const {data: limits} = useRegulationLimitsQuery(limitsQuery)
+  const zone = (limits && zoneNames(limits).join(', ')) || land?.prposArea1Nm
+  const area = limits?.siteAreaSqm
+    ? `${roundNumber(limits.siteAreaSqm)}㎡ (${limits.siteAreaSource})`
+    : land && formatNumber(land.lndpclAr, '㎡')
 
   return (
-    <div className='flex flex-col gap-4'>
-      <Flex justify='space-between' align='center' wrap gap='small'>
-        <div className='flex flex-col gap-1'>
-          <div className='address-title strong body-copy'>
-            {address.roadAddress || address.jibunAddress}
-          </div>
-          <div className='flex flex-wrap items-center gap-2 secondary'>
-            {address.roadAddress && <span>{address.jibunAddress}</span>}
-            <Tag color={address.pnu ? 'blue' : 'error'}>
-              PNU {address.pnu ?? '확인할 수 없음'}
-            </Tag>
-          </div>
-        </div>
-        <ExcelDownloadButton address={address} landUseNm={landUseNm} />
-      </Flex>
-      <Card size='small' title='대지' loading={characteristic.isLoading}>
-        <Descriptions
-          size='small'
-          column={{xs: 1, md: 2}}
-          items={[
-            {label: '대지면적', children: siteAreaText()},
-            {
-              label: '용도지역',
-              children: zones.join(', ') || orDash(land?.prposArea1Nm),
-            },
-            {label: '건폐율 한도', children: limitText('건폐율')},
-            {label: '용적률 한도', children: limitText('용적률')},
-            {label: '지목', children: orDash(land?.lndcgrCodeNm)},
-            {label: '도로접면', children: orDash(land?.roadSideCodeNm)},
-            {
-              label: '공시지가',
-              children: land ? formatNumber(land.pblntfPclnd, '원/㎡') : '-',
-            },
-            {
-              label: '걸린 용도지역·지구',
-              children: plans.data ? `${plans.data.length}건` : '-',
-            },
-          ]}
+    <div className='flex flex-wrap items-center justify-between gap-4'>
+      <div className='min-w-0'>
+        <h2 className='address-title strong m-0'>{addressText(address)}</h2>
+        <p className='secondary mt-2 mb-0 break-keep'>
+          {[zone, area && `대지 ${area}`, landUseNm || '용도 미입력']
+            .filter(Boolean)
+            .join('  ·  ')}
+        </p>
+        {address.roadAddress && (
+          <div className='caption secondary mt-1'>{address.jibunAddress}</div>
+        )}
+        {!address.pnu && (
+          <div className='danger'>대지 식별번호(PNU)를 확인할 수 없습니다.</div>
+        )}
+      </div>
+      <div className='flex flex-wrap gap-2'>
+        <Button
+          className='max-[481px]:px-1.5'
+          onClick={() => setChanging(true)}
+        >
+          주소 변경
+        </Button>
+        <Button
+          className='max-[481px]:px-1.5'
+          icon={
+            <SearchOutlined aria-hidden='true' className='max-[481px]:hidden' />
+          }
+          aria-haspopup='dialog'
+          onClick={onSearch}
+        >
+          법규 검색
+        </Button>
+        <Button
+          id='land-excel-button'
+          type='primary'
+          className='max-[481px]:px-1.5'
+          icon={
+            <FileExcelOutlined
+              aria-hidden='true'
+              className='max-[481px]:hidden'
+            />
+          }
+          onClick={onExport}
+        >
+          대지 자료 Excel
+        </Button>
+      </div>
+      <Modal
+        title='주소 변경'
+        open={changing}
+        destroyOnHidden
+        footer={null}
+        onCancel={() => setChanging(false)}
+      >
+        <p>대지를 변경하면 대지면적과 정북 경계 거리를 다시 확인해야 합니다.</p>
+        <AddressSearch
+          landing={false}
+          onSelect={(selected) => {
+            onChangeAddress(selected)
+            setChanging(false)
+          }}
         />
-      </Card>
+      </Modal>
     </div>
   )
 }

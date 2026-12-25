@@ -12,7 +12,9 @@ interface LawTextProps {
  */
 const LawText: FunctionComponent<LawTextProps> = ({text, className = ''}) => {
   if (!isTextTable(text))
-    return <div className={`whitespace-pre-wrap ${className}`}>{text}</div>
+    return (
+      <div className={`law-body whitespace-pre-wrap ${className}`}>{text}</div>
+    )
 
   return (
     <div

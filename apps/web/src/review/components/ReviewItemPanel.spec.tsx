@@ -42,11 +42,11 @@ describe('ReviewItemPanel', () => {
   it('정해진 순서로 보여 준다', () => {
     const html = renderToStaticMarkup(<ReviewItemPanel item={ITEM} />)
     const positions = [
-      '최종 기준',
+      '검토 내용',
       '계산식',
       '직접 판단할 것',
-      '확인필요 사유',
-      '법적기준',
+      '확인 필요 사유',
+      '근거 법령과 조례',
       '>지구단위계획<',
       '>안내<',
     ].map((title) => html.indexOf(title))
@@ -61,9 +61,11 @@ describe('ReviewItemPanel', () => {
     expect(html).not.toContain('<input')
   })
 
-  it('조문 원문은 접어 두고 기준 요약과 원문 링크를 보여 준다', () => {
+  it('조문 본문은 근거 패널로 분리하고 요약과 공식 링크를 보여 준다', () => {
     const html = renderToStaticMarkup(<ReviewItemPanel item={ITEM} />)
     expect(html).not.toContain('원문 전체')
+    expect(html).toContain('근거 보기')
+    expect(html).toContain('aria-haspopup="dialog"')
     expect(html).toContain('대지면적의 5% 이상')
     expect(html).toContain('ordinSeq=1')
     expect(html).toContain('시행 2026-01-01')

@@ -1,6 +1,8 @@
 import type {ReactNode} from 'react'
-import {Link} from 'react-router'
+import {Link, matchPath, useLocation} from 'react-router'
+import clsx from 'clsx'
 import MainNav from './MainNav'
+import {useMobile} from './useMobile'
 
 interface PageLayoutProps {
   title: string
@@ -8,8 +10,13 @@ interface PageLayoutProps {
   compact?: boolean
 }
 
+const container =
+  'mx-auto w-[94%] max-w-[1190px] [@media(max-width:460px)]:w-[92%]'
+
 const PageLayout = ({title, children, compact}: PageLayoutProps) => {
-  const width = compact ? 'max-w-6xl' : 'max-w-7xl'
+  const {pathname} = useLocation()
+  const mobile = useMobile()
+  const search = !!matchPath('/legal-search', pathname)
   return (
     <div className='page-shell min-h-screen'>
       <a href='#main-content' className='skip-link'>
@@ -17,29 +24,43 @@ const PageLayout = ({title, children, compact}: PageLayoutProps) => {
       </a>
       <header className='page-header'>
         <div
-          className={`mx-auto flex items-center gap-3 px-3 py-3 sm:px-6 sm:py-4 ${width}`}
+          className={clsx(
+            container,
+            'items-center gap-3',
+            mobile ? 'flex justify-between' : 'grid grid-cols-[1fr_auto_1fr]',
+          )}
         >
           <Link
             to='/'
-            className='brand flex shrink-0 items-center gap-2'
+            reloadDocument={pathname === '/'}
+            className='brand flex shrink-0 items-center gap-2.5 justify-self-start'
             aria-label='ARCHI 홈'
           >
-            <img src='/favicon.png' alt='' className='h-8 w-8 sm:h-9 sm:w-9' />
+            <img src='/favicon.png' alt='' className='size-[34px]' />
             ARCHI
           </Link>
-          <h1 className='page-title m-0'>{title}</h1>
-          <MainNav />
+          <MainNav mobile={mobile} />
         </div>
       </header>
       <main
         id='main-content'
         tabIndex={-1}
-        className={`mx-auto flex flex-col gap-6 px-3 py-4 sm:px-6 sm:py-8 ${width}`}
+        className={clsx(container, 'pt-8 pb-12')}
       >
-        {children}
+        <div
+          className={clsx(
+            'flex min-w-0 flex-col gap-6',
+            search &&
+              'surface mx-auto max-w-[860px] p-3 min-[841px]:p-4 min-[1021px]:p-8',
+          )}
+        >
+          <h1 className={compact ? 'sr-only' : 'address-title strong m-0'}>
+            {title}
+          </h1>
+          {children}
+        </div>
       </main>
     </div>
   )
 }
-
 export default PageLayout
