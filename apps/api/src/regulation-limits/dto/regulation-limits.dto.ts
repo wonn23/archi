@@ -5,7 +5,9 @@ import type {
   MixedZoning,
   MixedZoningBasis,
   MixedZoningLimit,
-  MixedZoningMethod,
+  RegulationComparison,
+  RegulationCandidate,
+  RegulationReferenceKind,
   MixedZoningPart,
   RegulationAuthorityLevel,
   RegulationLimitBasis,
@@ -65,7 +67,7 @@ export class ProvisionChangeDto implements ProvisionChange {
 export class ProvisionRevisionDto implements ProvisionRevision {
   @ApiProperty({
     description:
-      '근거 조문이 기준일에 시행 중인 버전에서도 그대로인지. 연결안됨은 규칙이 조문과 연결되지 않아 판단하지 못한 것이고, 폐지됨은 기준일에 그 법령·조례가 폐지된 것이다',
+      '근거 조문이 기준일에 시행 중인 버전에서도 그대로인지. 연결안됨은 기준일 시행본 또는 조문 연결이 없어 판단하지 못한 것이고, 폐지됨은 기준일에 그 법령·조례가 폐지된 것이다',
     enum: REVISION_RESULTS,
     example: '변경없음',
   })
@@ -96,7 +98,7 @@ export class ProvisionRevisionDto implements ProvisionRevision {
   changes: ProvisionChangeDto[]
 }
 
-/** 안내로만 보여 주는 단서 하나. */
+/** 적용 여부를 확인할 단서 하나. */
 export class RegulationLimitProvisoDto implements RegulationLimitProviso {
   @ApiProperty({
     description:
@@ -178,7 +180,7 @@ export class RegulationLimitBasisDto implements RegulationLimitBasis {
 
   @ApiProperty({
     description:
-      '해당 여부를 사람이 확인할 단서. 한도와 상태에는 반영하지 않는다. 없으면 빈 배열',
+      '해당 여부를 사람이 확인할 단서. 해당 사유가 있으면 비교를 보류한다. 없으면 빈 배열',
     type: [RegulationLimitProvisoDto],
   })
   provisos: RegulationLimitProvisoDto[]
@@ -195,6 +197,46 @@ export class RegulationLimitBasisDto implements RegulationLimitBasis {
     type: ProvisionRevisionDto,
   })
   revision: ProvisionRevisionDto
+}
+
+export class RegulationCandidateDto implements RegulationCandidate {
+  @ApiProperty({example: '서울도심'}) condition: string
+  @ApiProperty({example: '600'}) limitPercent: string
+  @ApiProperty({example: '제48조제8호'}) sourceArticle: string
+}
+
+export class RegulationComparisonDto implements RegulationComparison {
+  @ApiProperty({
+    type: String,
+    enum: [
+      '한도산출',
+      '기준충족',
+      '기준초과',
+      '직접판단',
+      '확인필요',
+      '입력필요',
+    ],
+  })
+  status: RegulationComparison['status']
+  @ApiProperty({type: String, nullable: true, example: '550'}) planAreaSqm:
+    string | null
+  @ApiProperty({type: String, nullable: true, example: '55'}) planPercent:
+    string | null
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: '최대 면적 − 계획 면적(㎡)',
+    example: '50',
+  })
+  marginSqm: string | null
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: '상한 − 계획 비율(%p)',
+    example: '5',
+  })
+  marginPercentPoint: string | null
+  @ApiProperty({type: [String]}) reasons: string[]
 }
 
 /** 용도지역 하나의 한도. */
@@ -222,6 +264,22 @@ export class RegulationZoneLimitDto implements RegulationZoneLimit {
 
   @ApiProperty({description: '근거 규칙', type: [RegulationLimitBasisDto]})
   basis: RegulationLimitBasisDto[]
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    enum: [
+      '시행령위임범위',
+      '개정미검증',
+      '개정전',
+      '폐지전',
+      '조건별',
+      '일반상한',
+      '근거충돌',
+    ],
+  })
+  referenceKind: RegulationReferenceKind | null
+  @ApiProperty({type: [RegulationCandidateDto]})
+  candidates: RegulationCandidateDto[]
 
   @ApiProperty({description: '확정하지 못한 사유', type: [String], example: []})
   reasons: string[]
@@ -261,13 +319,9 @@ export class RegulationMetricLimitDto implements RegulationMetricLimit {
 
   @ApiProperty({description: '용도지역별 한도', type: [RegulationZoneLimitDto]})
   zones: RegulationZoneLimitDto[]
+  @ApiProperty({type: RegulationComparisonDto})
+  comparison: RegulationComparisonDto
 }
-
-const MIXED_ZONING_METHODS: MixedZoningMethod[] = [
-  '가중평균',
-  '각각적용',
-  '확인필요',
-]
 
 /** 복수용도지역 판정의 근거 조문. */
 export class MixedZoningBasisDto implements MixedZoningBasis {
@@ -294,7 +348,7 @@ export class MixedZoningBasisDto implements MixedZoningBasis {
   sourceText: string
 }
 
-/** 용도지역 부분 하나 또는 대지 전체의 한도. */
+/** 용도지역별 참고 상한. */
 export class MixedZoningLimitDto implements MixedZoningLimit {
   @ApiProperty({
     description: '항목(건폐율, 용적률)',
@@ -312,16 +366,8 @@ export class MixedZoningLimitDto implements MixedZoningLimit {
   limitPercent: string | null
 
   @ApiProperty({
-    description: '면적 × 한도(㎡). 반올림하지 않는다',
-    example: '3367.91',
-    nullable: true,
-    type: String,
-  })
-  maxAreaSqm: string | null
-
-  @ApiProperty({
-    description: '참고값(조례 규칙 없음, 단서 조건 등)이 섞였는지',
-    example: false,
+    description: '복수 지역은 항상 참고값',
+    example: true,
   })
   isReferenceOnly: boolean
 }
@@ -345,7 +391,7 @@ export class MixedZoningPartDto implements MixedZoningPart {
   ratioPercent: string
 
   @ApiProperty({
-    description: '비율 × 대지면적(㎡, 0.01㎡ 반올림). 대지면적을 모르면 null',
+    description: '비율 × 대지면적(㎡, 0.0001㎡ 반올림). 대지면적을 모르면 null',
     example: '4811.3',
     nullable: true,
     type: String,
@@ -369,7 +415,7 @@ export class MixedZoningSmallestPartDto {
   areaSqm: string
 }
 
-/** 둘 이상의 용도지역에 걸친 대지의 적용 방식과 부분별 면적. */
+/** 둘 이상의 용도지역에 걸친 대지의 부분별 면적. */
 export class MixedZoningDto implements MixedZoning {
   @ApiProperty({
     description: `${STATUS_DESCRIPTION}. 면적이 브이월드 추정값이라 항상 NEEDS_REVIEW`,
@@ -378,21 +424,6 @@ export class MixedZoningDto implements MixedZoning {
   })
   status: RegulationLimitStatus
 
-  @ApiProperty({
-    description:
-      '적용 방식. 가중평균(법 제84조제1항·제3항 괄호), 각각적용, 확인필요(영 제94조 단서의 띠 모양 상업지역인지 확인, 또는 용도지역이 비거나 겹친 면적이 1% 초과)',
-    enum: MIXED_ZONING_METHODS,
-    example: '각각적용',
-  })
-  method: MixedZoningMethod
-
-  @ApiProperty({
-    description: '적용 방식을 정한 이유',
-    example:
-      '가장 작은 부분(제2종일반주거지역 1048.3㎡)이 330㎡를 넘으므로 각 용도지역의 건폐율·용적률을 각각 적용합니다(법 제84조제1항, 영 제94조).',
-  })
-  methodReason: string
-
   @ApiProperty({description: '검토 사유', type: [String]})
   reasons: string[]
 
@@ -400,24 +431,17 @@ export class MixedZoningDto implements MixedZoning {
   basis: MixedZoningBasisDto[]
 
   @ApiProperty({
-    description: '가장 작은 부분',
+    description: '추정 최소 부분. 경계·중첩 불확실 시 null',
     type: MixedZoningSmallestPartDto,
+    nullable: true,
   })
-  smallestPart: MixedZoningSmallestPartDto
+  smallestPart: MixedZoningSmallestPartDto | null
 
   @ApiProperty({
     description: '용도지역별 부분(넓은 순)',
     type: [MixedZoningPartDto],
   })
   parts: MixedZoningPartDto[]
-
-  @ApiProperty({
-    description:
-      '대지 전체 한도(가중평균). 각각적용이면 null, 확인필요면 띠 모양 상업지역일 때의 값(비거나 겹친 면적이 1%를 넘으면 값 없음)',
-    type: [MixedZoningLimitDto],
-    nullable: true,
-  })
-  weightedAverage: MixedZoningLimitDto[] | null
 
   @ApiProperty({description: '필지 도형 면적(㎡)', example: '5871.54'})
   parcelGeometryAreaSqm: string
@@ -436,7 +460,7 @@ export class MixedZoningDto implements MixedZoning {
 
   @ApiProperty({
     description:
-      '부분 면적과 상한을 계산한 대지면적(㎡). 입력한 면적, 없으면 토지대장 면적. 둘 다 없으면 null',
+      '부분 면적을 계산한 대지면적(㎡). 입력한 면적, 없으면 토지대장 면적. 둘 다 없으면 null',
     example: '5859.6',
     nullable: true,
     type: String,
@@ -466,7 +490,7 @@ export class ZoningSliverDto implements ZoningSliver {
   zoningDistrictName: string
 
   @ApiProperty({
-    description: '필지 도형과 용도지역 도형의 교차 면적(㎡)',
+    description: '필지 도형과 용도지역 도형의 교차 면적(㎡, 0.0001㎡ 반올림)',
     example: '0.02',
   })
   geometryAreaSqm: string
@@ -518,10 +542,17 @@ export class RegulationLimitsDto implements RegulationLimits {
 
   @ApiProperty({description: '대지 전체의 검토필요 사유', type: [String]})
   siteReasons: string[]
+  @ApiProperty({type: [String], description: '공통 안내'})
+  siteNotes: string[]
+  @ApiProperty({
+    type: [MixedZoningBasisDto],
+    description: '도형 누락 시에도 제공하는 복수 지역 근거',
+  })
+  mixedBasis: MixedZoningBasisDto[]
 
   @ApiProperty({
     description:
-      '용도지역이 둘 이상일 때의 적용 방식과 부분별 면적(법 제84조, 영 제94조). 하나이거나 도형을 가져오지 못하면 null',
+      '용도지역이 둘 이상일 때의 부분별 면적(법 제84조, 영 제94조). 하나이거나 도형을 가져오지 못하면 null',
     type: MixedZoningDto,
     nullable: true,
   })
@@ -536,7 +567,7 @@ export class RegulationLimitsDto implements RegulationLimits {
 
   @ApiProperty({
     description: '산출 엔진 버전',
-    example: 'regulation-limits/1.4.0',
+    example: 'regulation-limits/2.0.0',
   })
   engineVersion: string
 }

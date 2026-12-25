@@ -9,7 +9,9 @@ export type {
   MixedZoning,
   MixedZoningBasis,
   MixedZoningLimit,
-  MixedZoningMethod,
+  RegulationComparison,
+  RegulationReferenceKind,
+  RegulationCandidate,
   MixedZoningPart,
   ZoningSliver,
 } from './regulation-limit.ts'

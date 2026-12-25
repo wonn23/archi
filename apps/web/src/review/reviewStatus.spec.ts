@@ -9,13 +9,15 @@ import {
 } from './reviewStatus'
 
 describe('검토 상태 표시', () => {
-  it('적합 판정만 녹색으로 표시한다', () => {
+  it('적합과 일반 상한 기준 충족만 녹색으로 표시한다', () => {
     expect(
       Object.keys(statusTone).filter(
         (label) => statusTone[label as keyof typeof statusTone] === 'success',
       ),
-    ).toEqual(['적합'])
-    expect(limitStatus.CONFIRMED).toBe('한도 산출')
+    ).toEqual(['적합', '일반 상한 기준 충족'])
+    expect(needsAttention('일반 상한 기준 충족')).toBe(false)
+    expect(needsAttention('일반 상한 기준 초과')).toBe(true)
+    expect(limitStatus.한도산출).toBe('한도 산출')
     expect(applicabilityStatus.해당).toBe('해당')
     expect(verdictStatus.COMPLIANT).toBe('적합')
   })
@@ -34,8 +36,8 @@ describe('검토 상태 표시', () => {
   })
   it('미확정 상태와 부적합을 추가 확인에 포함한다', () => {
     for (const state of [
-      limitStatus.MANUAL_REVIEW,
-      limitStatus.UNDETERMINABLE,
+      limitStatus.직접판단,
+      limitStatus.확인필요,
       verdictStatus.NEEDS_REVIEW,
       verdictStatus.NON_COMPLIANT,
       applicabilityStatus.직접판단,

@@ -185,7 +185,10 @@ describe('toReviewRows', () => {
         },
       ],
     })
-    expect(rows.map(({isRevised}) => isRevised)).toEqual([true, false])
+    expect(rows.map(({referenceKind}) => referenceKind)).toEqual([
+      '개정전',
+      null,
+    ])
   })
 })
 
@@ -203,8 +206,30 @@ describe('설계 개요', () => {
       expect(district).toContain('용적률')
       expect(district).toContain('제77조')
       expect(district).toContain('제78조')
-      expect(district.match(/aria-label="[^"]+ 근거 보기"/g)).toHaveLength(4)
+      expect(district).not.toContain('근거 보기')
+      const text = district.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+      expect(text).toContain('시행령 제84조 제1항 제4호 원문 제84조제1항제4호')
+      expect(text).toContain(
+        '김천시 도시계획 조례 제59조 제4호 원문 제59조제4호',
+      )
+      expect(text).toContain('시행령 제85조 제1항 제4호 원문 제85조제1항제4호')
+      expect(text).toContain(
+        '김천시 도시계획 조례 제64조 제1항 제4호 원문 제64조제1항제4호',
+      )
+      expect(district.match(/원문 제/g)).toHaveLength(4)
     }
+  })
+
+  it('발췌문이 비어도 조문 링크와 시행본을 남기고 원문 확인을 안내한다', () => {
+    const data = structuredClone(mixed)
+    data.metrics[0]!.zones[0]!.basis[1]!.sourceText = '  '
+    const html = renderToStaticMarkup(
+      createElement(RegulationReviewTable, {data}),
+    )
+    expect(html).toContain('/제59조"')
+    expect(html).toContain('발췌문이 없어 원문 확인이 필요합니다.')
+    expect(html).toContain('시행일 2026-02-26')
+    expect(html).toContain('href="https://example.test"')
   })
 
   it('대지 전체의 검토가 필요하면 지역 한도만 참고값으로 표시한다', () => {

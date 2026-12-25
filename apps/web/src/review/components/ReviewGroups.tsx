@@ -26,7 +26,13 @@ const ReviewGroups = ({groups, sources, onSearch}: ReviewGroupsProps) => {
   const allOpen = keys.every((key) => expanded.includes(key))
   const attention = groups
     .flatMap((group) => group.entries)
-    .filter((item) => needsAttention(item.status))
+    .flatMap((entry) => {
+      const {key} = entry
+      const results = 'indicators' in entry ? entry.indicators : [entry]
+      return results
+        .filter(({status}) => needsAttention(status))
+        .map(({title, status}) => ({key, title, status}))
+    })
 
   // 한 묶음을 조작해도 다른 묶음과 다른 탭의 펼침 상태는 보존한다.
   const update = (range: string[], next: string[]) => {
@@ -59,9 +65,9 @@ const ReviewGroups = ({groups, sources, onSearch}: ReviewGroupsProps) => {
             <div className='flex flex-wrap gap-x-4 max-[481px]:flex-col'>
               {attention.map(({key, title, status}) => (
                 <Button
-                  key={key}
+                  key={`${key}-${title}`}
                   type='link'
-                  className='h-auto min-h-8 justify-start p-0 max-[481px]:min-h-11'
+                  className='review-jump h-auto min-h-8 justify-start p-0 max-[481px]:min-h-11'
                   onClick={() => jumpTo(key)}
                 >
                   {title} · {status} ↗

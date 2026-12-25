@@ -76,25 +76,27 @@ export class RegulationLimitsService {
   async getRegulationLimits(
     query: RegulationLimitsQuery,
   ): Promise<RegulationLimits> {
-    const referenceDate = query.referenceDate ?? seoulToday()
+    const {
+      pnu,
+      siteArea,
+      referenceDate = seoulToday(),
+      buildingArea,
+      floorAreaForFar,
+    } = query
     const [plans, characteristic, register, geometry] = await Promise.all([
-      this.vworldService.getLandUsePlans({pnu: query.pnu}),
+      this.vworldService.getLandUsePlans({pnu}),
       // 토지이용계획에 세분 용도지역이 없는 필지가 있어 토지특성의 용도지역명도 함께 읽는다.
-      this.vworldService
-        .getLandCharacteristics({pnu: query.pnu})
-        .catch(nullIfNotFound),
+      this.vworldService.getLandCharacteristics({pnu}).catch(nullIfNotFound),
       // 대장 면적이 없어도 한도(%)는 산출할 수 있다. 면적 상한만 비운다.
-      this.vworldService
-        .getLandRegister({pnu: query.pnu})
-        .catch(nullIfNotFound),
+      this.vworldService.getLandRegister({pnu}).catch(nullIfNotFound),
       // 복수용도지역 면적 계산용. 실패해도 한도(%)는 산출하고 실패를 검토 사유로 남긴다.
       this.vworldService
-        .getParcelZonings({pnu: query.pnu})
+        .getParcelZonings({pnu})
         .then(zoningParts)
         .catch((error: unknown) => this.geometryFailure(error)),
     ])
     const site = toSiteContext(
-      query.pnu,
+      pnu,
       plans,
       characteristic,
       register,
@@ -132,7 +134,8 @@ export class RegulationLimitsService {
         ),
       ),
       geometry,
-      query.siteArea ?? null,
+      siteArea ?? null,
+      {buildingArea, floorAreaForFar},
     )
   }
 

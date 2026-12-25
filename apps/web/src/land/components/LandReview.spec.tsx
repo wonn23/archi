@@ -19,7 +19,6 @@ const summary = (roadAddress: string) =>
           zipCode: '',
         }}
         landUseNm='연립주택'
-        limitsQuery={null}
         onChangeAddress={() => {}}
         onSearch={() => {}}
         onExport={() => {}}

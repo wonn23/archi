@@ -16,6 +16,7 @@ const PNU = '4715010500102980003'
 const DB_RULES = [
   {
     id: '1',
+    provisionId: '11',
     metric: '건폐율',
     zoningDistrict: '제2종일반주거지역',
     authorityLevel: '시행령',
@@ -29,6 +30,7 @@ const DB_RULES = [
   },
   {
     id: '2',
+    provisionId: '12',
     metric: '건폐율',
     zoningDistrict: '제2종일반주거지역',
     authorityLevel: '조례',
@@ -99,7 +101,19 @@ const setup = (
   }
   const repository = {find: vi.fn(async () => DB_RULES)}
   const revisions = {
-    getRevisions: vi.fn(async () => new Map()),
+    getRevisions: vi.fn(
+      async () =>
+        new Map(
+          DB_RULES.map((rule) => [
+            rule.provisionId,
+            {
+              result: '변경없음',
+              effectiveFrom: rule.effectiveFrom,
+              changes: [],
+            },
+          ]),
+        ),
+    ),
     getAbolitions: vi.fn(async () => new Map()),
   }
   const service = new RegulationLimitsService(
@@ -110,7 +124,7 @@ const setup = (
       find: vi.fn(async () => []),
     } as unknown as Repository<BuildingOrdinanceClause>,
   )
-  return {service, vworld, repository}
+  return {service, vworld, repository, revisions}
 }
 
 describe('RegulationLimitsService', () => {
@@ -213,7 +227,7 @@ describe('RegulationLimitsService', () => {
     })
   })
 
-  it('용도지역 도형 조회에 실패해도 한도를 산출하고, 실패를 대지 전체 사유로 적는다', async () => {
+  it('용도지역 도형 조회에 실패해도 한도를 산출하고, 실패를 공통 안내로 적는다', async () => {
     const {service, vworld} = setup(async () => ({lndpclAr: '1000'}))
     vworld.getParcelZonings.mockRejectedValue(
       new VworldConnectionError('https://example.test?key=SECRET'),
@@ -228,9 +242,9 @@ describe('RegulationLimitsService', () => {
       limitPercent: '60',
     })
     expect(result.mixedZoning).toBeNull()
-    expect(result.siteReasons).toEqual([
+    expect(result.siteNotes).toContain(
       '필지·용도지역 도형을 가져오지 못해 용도지역별 면적을 계산하지 못했습니다(VworldConnectionError).',
-    ])
+    )
     // 오류 이름만 로그에 남기고, 키가 들어 있을 수 있는 메시지는 남기지 않는다.
     expect(warn.mock.calls).toEqual([
       ['용도지역별 면적을 계산하지 못했습니다(VworldConnectionError)'],
@@ -253,5 +267,34 @@ describe('RegulationLimitsService', () => {
     const {service} = setup(async () => ({lndpclAr: '1000'}))
     const result = await service.getRegulationLimits({pnu: PNU})
     expect(result.referenceDate).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+})
+
+it('기준일에 개정 확인 결과가 없으면 비교하지 않는다', async () => {
+  const {service, revisions} = setup(async () => ({lndpclAr: '1000'}))
+  revisions.getRevisions.mockResolvedValueOnce(new Map())
+  const result = await service.getRegulationLimits({
+    pnu: PNU,
+    referenceDate: '2026-12-26',
+    buildingArea: '0',
+  })
+  expect(result.metrics[0]).toMatchObject({
+    limitPercent: null,
+    comparison: {status: '확인필요', planAreaSqm: '0'},
+  })
+})
+
+it('전체 연면적은 자동 대입하지 않고 산정용 면적에서 재공제하지 않는다', async () => {
+  const {service} = setup(async () => ({lndpclAr: '1000'}))
+  const input = {pnu: PNU, referenceDate: '2026-12-26', grossFloorArea: '2500'}
+  const grossOnly = await service.getRegulationLimits(input)
+  expect(grossOnly.metrics[1]?.comparison?.planAreaSqm).toBeNull()
+  const explicit = await service.getRegulationLimits({
+    ...input,
+    floorAreaForFar: '2000',
+  })
+  expect(explicit.metrics[1]?.comparison).toMatchObject({
+    planAreaSqm: '2000',
+    planPercent: '200',
   })
 })
