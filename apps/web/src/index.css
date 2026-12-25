@@ -377,6 +377,10 @@
     color: var(--ant-color-text-secondary);
   }
 
+  .muted {
+    color: var(--ant-color-text-tertiary);
+  }
+
   .danger {
     color: var(--ant-color-error-active);
   }
@@ -408,6 +412,7 @@
     font-size: var(--ant-font-size-heading-3);
     line-height: var(--ant-line-height-heading-3);
     word-break: keep-all;
+    overflow-wrap: anywhere;
     text-wrap: balance;
   }
 

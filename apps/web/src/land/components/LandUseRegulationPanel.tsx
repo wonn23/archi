@@ -15,7 +15,7 @@ const regColor = (regNm: string): string => {
 }
 
 const ActView: FunctionComponent<{act: LandUseAct}> = ({act}) => (
-  <div className='flex flex-col gap-2 separated pt-3 first:pt-0'>
+  <div className='separated flex flex-col gap-1 pt-2 first:pt-0'>
     <div className='flex items-center gap-2'>
       <Tag color={regColor(act.regNm)}>{act.regNm}</Tag>
       <Typography.Text strong>{act.actNm}</Typography.Text>
@@ -62,17 +62,17 @@ const LandUseRegulationPanel: FunctionComponent<
         <Card
           key={regulation.ucode}
           size='small'
-          title={
-            <div className='whitespace-normal'>
-              {regulation.uname} ({regulation.ucode})
-            </div>
-          }
+          title={<div className='whitespace-normal'>{regulation.uname}</div>}
         >
-          <div className='flex flex-col gap-3'>
-            <span className='secondary'>{regulation.ucodeRefLawNm}</span>
-            {regulation.acts.map((act, index) => (
-              <ActView key={`${act.actNm}-${index}`} act={act} />
-            ))}
+          <div className='flex flex-col gap-2'>
+            {regulation.ucodeRefLawNm?.trim() && (
+              <span className='secondary'>{regulation.ucodeRefLawNm}</span>
+            )}
+            <div className='flex flex-col gap-2'>
+              {regulation.acts.map((act, index) => (
+                <ActView key={`${act.actNm}-${index}`} act={act} />
+              ))}
+            </div>
           </div>
         </Card>
       ))}
