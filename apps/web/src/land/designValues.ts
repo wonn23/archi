@@ -1,5 +1,6 @@
 /** 주소 검색 카드에서 넣는 설계값과, 그 값으로 만드는 조회 요청. */
 import type {
+  BuildingUseReviewQuery,
   LandRegister,
   NorthSunlightReviewQuery,
   OpenSpaceReviewQuery,
@@ -57,6 +58,23 @@ export const facilityArea = (values: DesignValues): number | null => {
 /** 행위제한정보를 조회하려면 더 필요한 입력값 */
 export const regulationMissing = ({landUseNm}: DesignValues): string[] =>
   landUseNm ? [] : ['용도']
+
+/** 용도만 있으면 조회한다. 면적이나 층수에 따라 결과가 갈리면 api가 더 넣을 값을 알려 준다. */
+export const toBuildingUseQuery = (
+  pnu: string | null,
+  values: DesignValues,
+): BuildingUseReviewQuery | null => {
+  const {landUseNm, groundFloors} = values
+  if (!pnu || !landUseNm) return null
+  const area = facilityArea(values)
+  return {
+    pnu,
+    buildingUse: landUseNm,
+    ...(area !== null && area > 0 ? {floorArea: String(area)} : {}),
+    ...(groundFloors ? {groundFloors: String(groundFloors)} : {}),
+    ...siteAreaParam(values),
+  }
+}
 
 /** 주차대수를 산정하려면 더 필요한 입력값 */
 export const parkingMissing = (values: DesignValues): string[] => {

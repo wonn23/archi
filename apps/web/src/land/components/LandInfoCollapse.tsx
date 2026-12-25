@@ -1,5 +1,4 @@
 import type {Address, RegulationMetricLimit} from '@archi/types'
-import ArchiAlert from '@/components/ArchiAlert'
 import {metricGridClass} from '@/components/metricGrid'
 import ReviewGroups from '@/review/components/ReviewGroups'
 import type {ReviewEntry} from '@/review/components/ReviewItemLabel'
@@ -18,6 +17,7 @@ import {characteristicZoneText} from '@/land/landFormat'
 import RegulationReviewTable from '@/regulation-limits/components/RegulationReviewTable'
 import HeightRegulationPanel from '@/height-regulations/components/HeightRegulationPanel'
 import {useHeightRegulationsQuery} from '@/height-regulations/heightRegulations.queries'
+import {useBuildingUseReviewQuery} from '@/building-use/buildingUseReview.queries'
 import {useOpenSpaceReviewQuery} from '@/open-space/openSpaceReview.queries'
 import {toParkingReviewItem} from '@/parking-requirements/parkingReviewItem'
 import {useParkingRequirementQuery} from '@/parking-requirements/parkingRequirement.queries'
@@ -30,6 +30,7 @@ import {
   parkingMissing,
   regulationMissing,
   setbackMissing,
+  toBuildingUseQuery,
   toOpenSpaceQuery,
   toParkingQuery,
   toRegulationLimitsQuery,
@@ -87,6 +88,7 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
   const {characteristic, plans, laws, regulations} = queries
   const limits = useRegulationLimitsQuery(toRegulationLimitsQuery(pnu, design))
   const height = useHeightRegulationsQuery(pnu)
+  const buildingUse = useBuildingUseReviewQuery(toBuildingUseQuery(pnu, design))
   const openSpace = useOpenSpaceReviewQuery(toOpenSpaceQuery(pnu, design))
   const setback = useSetbackReviewQuery(toSetbackQuery(pnu, design))
   const parkingQuery = toParkingQuery(pnu, design)
@@ -227,22 +229,29 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
     key: 'use',
     title: '건물 용도',
     searchKeyword: landUseNm || '건축물의 용도',
-    headline: landUseNm,
-    status: plans.isError
-      ? '조회 실패'
-      : noPlans && !useMissing.length
-        ? '확인 필요'
-        : queryStatus(regulations, useMissing, '직접 판단'),
+    headline: buildingUse.data
+      ? [landUseNm, buildingUse.data.headline].filter(Boolean).join(' · ')
+      : landUseNm,
+    status: queryStatus(
+      buildingUse,
+      useMissing,
+      buildingUse.data && applicabilityStatus[buildingUse.data.applicability],
+    ),
     children: (
-      <div className='flex flex-col gap-3'>
-        {regulations.data && (
-          <ArchiAlert
-            type='info'
-            title='용도별 허용 여부'
-            description='지역지구별 조건과 예외를 대조해 판단하세요.'
-          />
+      <div className='flex flex-col gap-5'>
+        <QueryState
+          title='건물 용도'
+          query={buildingUse}
+          waiting={missingText(useMissing)}
+        >
+          {(data) => <ReviewItemPanel item={data} />}
+        </QueryState>
+        {!useMissing.length && (
+          <section className='flex flex-col gap-2'>
+            <div className='strong body-copy'>지역지구별 행위제한정보</div>
+            {useDetails}
+          </section>
         )}
-        {useDetails}
       </div>
     ),
   }
