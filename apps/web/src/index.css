@@ -256,7 +256,7 @@
 
   .page-shell :where(a, button, summary, [tabindex='0']):focus-visible,
   .nav-drawer :where(a, button):focus-visible,
-  .legal-drawer :where(a, button, [tabindex='0']):focus-visible,
+  .legal-drawer :where(a, button, summary, [tabindex='0']):focus-visible,
   .rule-select:has(input:focus-visible),
   .rule-actions label:has(input:focus-visible),
   #rules-title:focus-visible,

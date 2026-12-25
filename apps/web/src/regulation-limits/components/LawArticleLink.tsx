@@ -32,7 +32,12 @@ const LawArticleLink: FunctionComponent<LawArticleLinkProps> = ({
     : `${title} ${formatArticle(article)}`
   if (!href) return <>{text}</>
   return (
-    <Typography.Link href={href} target='_blank' rel='noreferrer'>
+    <Typography.Link
+      href={href}
+      aria-label={hideTitle ? `${title} ${text}` : undefined}
+      target='_blank'
+      rel='noreferrer'
+    >
       {text}
     </Typography.Link>
   )

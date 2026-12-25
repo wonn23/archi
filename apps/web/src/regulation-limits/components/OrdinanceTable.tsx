@@ -1,0 +1,172 @@
+import {RightOutlined} from '@ant-design/icons'
+import type {
+  BuildingOrdinanceClauseRow,
+  RegulationLimitRuleRow,
+} from '@archi/types'
+import {Button, Empty, Table} from 'antd'
+import type {ColumnsType, ColumnType} from 'antd/es/table'
+import {type ReactNode, useState} from 'react'
+import {useMobile} from '@/components/useMobile'
+import {compareArticles} from '@/regulation-limits/articleOrder'
+import {clauseLabel} from '@/regulation-limits/clauseFilters'
+import {formatArticle} from '@/regulation-limits/lawLink'
+import LawArticleLink from './LawArticleLink'
+
+type Row = RegulationLimitRuleRow | BuildingOrdinanceClauseRow
+
+interface OrdinanceTableProps<T extends Row> {
+  rows: T[]
+  itemName: '규칙' | '조문'
+  columns: ColumnsType<T>
+  summary: ColumnType<T>
+  page: number
+  onPageChange: (page: number) => void
+  renderDrawer: (props: {
+    selected?: T
+    open: boolean
+    onClose: () => void
+  }) => ReactNode
+}
+
+const articleOf = (row: Row) =>
+  'article' in row ? row.article : row.sourceArticle
+
+const articleLink = (row: Row) => {
+  if ('ordinanceTitle' in row) {
+    const {ordinanceTitle, article, promulgationNo, sourceUrl} = row
+    return (
+      <LawArticleLink
+        title={ordinanceTitle}
+        article={article}
+        isOrdinance
+        promulgationNo={promulgationNo}
+        hideTitle
+        fallbackUrl={sourceUrl}
+      />
+    )
+  }
+  const {sourceTitle, sourceArticle, authorityLevel, sourceUrl} = row
+  return (
+    <LawArticleLink
+      title={sourceTitle}
+      article={sourceArticle}
+      isOrdinance={authorityLevel === '조례'}
+      hideTitle
+      fallbackUrl={sourceUrl}
+    />
+  )
+}
+
+const subjectOf = (row: Row) => {
+  if ('zoningDistrict' in row) {
+    const {zoningDistrict, metric} = row
+    return `${zoningDistrict} ${metric}`
+  }
+  const {ordinanceTitle, metric, kind} = row
+  return `${ordinanceTitle} ${clauseLabel(metric)} ${clauseLabel(kind)}`
+}
+
+/** 정렬·페이지·스크롤 위치를 보존한 채 선택한 행의 근거만 열고 닫는다. */
+const OrdinanceTable = <T extends Row>({
+  rows,
+  itemName,
+  columns,
+  summary,
+  page,
+  onPageChange,
+  renderDrawer,
+}: OrdinanceTableProps<T>) => {
+  const mobile = useMobile()
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [open, setOpen] = useState(false)
+  const selected = rows.find(({id}) => id === selectedId)
+  const detail = (row: T) => {
+    const {id, jurisdiction, effectiveFrom} = row
+    const article = formatArticle(articleOf(row))
+    return (
+      <Button
+        type='link'
+        className='px-1 max-[841px]:min-h-11'
+        aria-label={`${jurisdiction} ${subjectOf(row)} ${article} ${effectiveFrom} 시행 근거 보기`}
+        aria-haspopup='dialog'
+        aria-expanded={open && selectedId === id}
+        onClick={({currentTarget}) => {
+          currentTarget.focus({preventScroll: true})
+          setSelectedId(id)
+          setOpen(true)
+        }}
+      >
+        근거 보기
+        <RightOutlined aria-hidden='true' />
+      </Button>
+    )
+  }
+
+  const article: ColumnType<T> = {
+    title: '근거 조문',
+    key: 'sourceArticle',
+    sorter: (a, b) => compareArticles(articleOf(a), articleOf(b)),
+    width: mobile ? 108 : 154,
+    align: mobile ? 'center' : 'start',
+    render: (_, row) =>
+      mobile ? (
+        <div className='flex flex-col items-center gap-1'>
+          {articleLink(row)}
+          {detail(row)}
+        </div>
+      ) : (
+        articleLink(row)
+      ),
+  }
+  const action: ColumnType<T> = {
+    title: '상세',
+    key: 'detail',
+    fixed: 'end',
+    width: 104,
+    align: 'center',
+    render: (_, row) => detail(row),
+  }
+
+  return (
+    <>
+      <Table<T>
+        rowKey='id'
+        size='small'
+        classNames={{
+          header: {cell: 'rule-heading'},
+          body: {cell: 'rule-cell'},
+          content: 'min-[841px]:scroll-pe-[104px]',
+        }}
+        columns={mobile ? [summary, article] : [...columns, article, action]}
+        dataSource={rows}
+        tableLayout='fixed'
+        scroll={mobile ? undefined : {x: 888}}
+        rowClassName={({id}) =>
+          open && id === selectedId ? 'rule-selected' : ''
+        }
+        locale={{
+          emptyText: (
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description={`선택한 조건에 맞는 ${itemName}이 없습니다.`}
+            />
+          ),
+        }}
+        pagination={{
+          current: page,
+          onChange: onPageChange,
+          defaultPageSize: 50,
+          showSizeChanger: {'aria-label': `페이지당 ${itemName} 수`},
+          pageSizeOptions: [20, 50, 100, 200],
+          simple: mobile ? {readOnly: true} : false,
+          showLessItems: true,
+          hideOnSinglePage: rows.length <= 20,
+          placement: [mobile ? 'bottomCenter' : 'bottomEnd'],
+        }}
+      />
+      {renderDrawer({selected, open, onClose: () => setOpen(false)})}
+    </>
+  )
+}
+
+export default OrdinanceTable

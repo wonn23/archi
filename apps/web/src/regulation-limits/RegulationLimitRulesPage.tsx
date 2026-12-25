@@ -1,8 +1,9 @@
 import {ReloadOutlined} from '@ant-design/icons'
 import type {RegulationLimitRuleRow} from '@archi/types'
-import {Alert, Button, Checkbox, Empty, Select, Spin} from 'antd'
+import {Button, Checkbox, Select} from 'antd'
 import {uniq} from 'lodash'
 import {useMemo, useRef, useState} from 'react'
+import OrdinanceQueryState from '@/regulation-limits/components/OrdinanceQueryState'
 import RegulationLimitRulesTable from '@/regulation-limits/components/RegulationLimitRulesTable'
 import {useRegulationLimitRulesQuery} from './regulationLimits.queries'
 import {filterRules, initialRuleFilters, type RuleFilters} from './ruleFilters'
@@ -129,43 +130,15 @@ const RuleList = ({rules}: {rules: RegulationLimitRuleRow[]}) => {
 }
 
 const RegulationLimitRulesPage = () => {
-  const {data, isError, isFetching, isPaused, refetch} =
-    useRegulationLimitRulesQuery()
-  if (!data && !isError) {
-    return (
-      <div role='status' className='secondary flex items-center gap-2'>
-        {!isPaused && <Spin size='small' />}
-        {isPaused ? '연결 대기 중' : '규칙 목록을 불러오는 중입니다.'}
-      </div>
-    )
-  }
+  const query = useRegulationLimitRulesQuery()
   return (
-    <>
-      {isError && (
-        <Alert
-          type='error'
-          showIcon
-          title='건폐율·용적률 조례 조회 실패'
-          description={
-            data
-              ? '최신 규칙을 불러오지 못해 이전 목록을 표시합니다.'
-              : '규칙 목록과 근거를 불러오지 못했습니다.'
-          }
-          action={
-            <Button loading={isFetching} onClick={() => void refetch()}>
-              다시 조회
-            </Button>
-          }
-        />
-      )}
-      {data &&
-        (data.length ? (
-          <RuleList rules={data} />
-        ) : (
-          <Empty description='등록된 규칙이 없습니다.' />
-        ))}
-    </>
+    <OrdinanceQueryState
+      query={query}
+      title='건폐율·용적률 조례'
+      itemName='규칙'
+    >
+      {(rules) => <RuleList rules={rules} />}
+    </OrdinanceQueryState>
   )
 }
-
 export default RegulationLimitRulesPage
