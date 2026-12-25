@@ -24,7 +24,7 @@ const LandUseActivitySelect: FunctionComponent<LandUseActivitySelectProps> = ({
   return (
     <Cascader
       id={id}
-      className='w-full'
+      className='focus-field w-full'
       size='large'
       disabled={disabled}
       options={LAND_USE_OPTIONS}

@@ -152,7 +152,12 @@ export const toSlackMessage = (input: SlackMessageInput): string => {
         ]
       : []),
     ...(webUrl
-      ? [link(`${webUrl.replace(/\/+$/, '')}/legal-changes`, 'ARCHI에서 확인')]
+      ? [
+          link(
+            `${webUrl.replace(/\/+$/, '')}/admin/legal-changes`,
+            'ARCHI에서 확인',
+          ),
+        ]
       : []),
   ].join('\n\n')
 }

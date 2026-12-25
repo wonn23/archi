@@ -30,6 +30,7 @@ export interface ReviewJudgment {
 /** 근거 조문 하나 */
 export interface ReviewSource {
   authorityLevel: ReviewAuthorityLevel
+  jurisdiction: string
   sourceTitle: string
   sourceArticle: string
   sourceUrl: string

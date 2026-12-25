@@ -138,6 +138,12 @@ export class RegulationLimitBasisDto implements RegulationLimitBasis {
   })
   authorityLevel: RegulationAuthorityLevel
 
+  @ApiProperty({
+    description: '관할 지자체 또는 전국',
+    example: '경상북도 김천시',
+  })
+  jurisdiction: string
+
   @ApiProperty({description: '법령·조례명', example: '김천시 도시계획 조례'})
   sourceTitle: string
 

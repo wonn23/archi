@@ -48,4 +48,15 @@ describe('compareArticles', () => {
       '별표 1',
     ])
   })
+
+  it('주차장 조례의 조항 뒤에 붙는 별표와 호도 숫자순으로 정렬한다', () => {
+    const articles = [
+      '제6조제1항, 별표 1 제2호',
+      '제6조제1항, 별표 1 제10호',
+      '제6조제1항, 별표 2 제1호',
+      '별표 3 제2호',
+      '별표 3 제10호',
+    ]
+    expect([...articles].reverse().sort(compareArticles)).toEqual(articles)
+  })
 })

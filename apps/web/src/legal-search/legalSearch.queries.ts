@@ -4,7 +4,7 @@ import type {
   LegalSearchResult,
   OrdinanceSummary,
 } from '@archi/types'
-import {keepPreviousData, useQuery} from '@tanstack/react-query'
+import {useQuery} from '@tanstack/react-query'
 import {getApi} from '@/lib/api'
 import type {LegalSearchScope} from '@/legal-search/legalSearchParams'
 
@@ -37,7 +37,6 @@ export const useLawsQuery = (
         statuses,
       }),
     enabled: !!search.keyword,
-    placeholderData: keepPreviousData,
     staleTime: STALE_TIME,
     retry: false,
   })
@@ -53,7 +52,6 @@ export const useOrdinancesQuery = (query: LegalSearchQuery) => {
         toRequest(query),
       ),
     enabled: !!query.keyword,
-    placeholderData: keepPreviousData,
     staleTime: STALE_TIME,
     retry: false,
   })
@@ -69,7 +67,6 @@ export const useInterpretationsQuery = (query: LegalSearchQuery) => {
         toRequest(query),
       ),
     enabled: !!query.keyword,
-    placeholderData: keepPreviousData,
     staleTime: STALE_TIME,
     retry: false,
   })

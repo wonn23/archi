@@ -127,9 +127,14 @@ describe('예시 화면의 문구', () => {
       '건축선: 조례가 이 용도와 규모(공공업무시설, 10,000㎡, 5층)에는 띄어야 할 거리를 정하지 않음',
       '인접 대지경계선: 조례가 이 용도와 규모에는 띄어야 할 거리를 정하지 않음',
     ])
-    expect(item.legalBasis.map(({authorityLevel}) => authorityLevel)).toEqual([
-      '조례',
-      '법률',
+    expect(
+      item.legalBasis.map(({authorityLevel, jurisdiction}) => [
+        authorityLevel,
+        jurisdiction,
+      ]),
+    ).toEqual([
+      ['조례', '경상북도 김천시'],
+      ['법률', '전국'],
     ])
     expect(item.legalBasis[0]!.summary).toEqual([
       '거리를 정한 용도: 공장, 창고, 판매시설, 숙박시설, 문화 및 집회시설, 종교시설, 공동주택 등',

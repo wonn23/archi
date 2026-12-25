@@ -1,48 +1,71 @@
-import {useLandDetail} from '@/land/land.queries'
-import {downloadLandExcel} from '@/land/landExcel'
 import {DownloadOutlined} from '@ant-design/icons'
 import type {Address} from '@archi/types'
 import {useMutation} from '@tanstack/react-query'
-import {App as AntdApp, Button, Tooltip} from 'antd'
-import type {FunctionComponent} from 'react'
+import {Alert, Button} from 'antd'
+import {
+  downloadLandExcel,
+  type LandDetail,
+  landExcelFileName,
+} from '@/land/landExcel'
 
 interface ExcelDownloadButtonProps {
   address: Address
   landUseNm: string
+  detail: LandDetail | null
+  onBack: () => void
 }
 
-/** 상세 조회 결과가 모두 정상적으로 얻어졌을 때만 눌러 Excel 파일로 내려받는다. */
-const ExcelDownloadButton: FunctionComponent<ExcelDownloadButtonProps> = ({
+const ExcelDownloadButton = ({
   address,
   landUseNm,
-}) => {
-  const detail = useLandDetail(address.pnu, landUseNm)
-  const {message} = AntdApp.useApp()
+  detail,
+  onBack,
+}: ExcelDownloadButtonProps) => {
   const download = useMutation({
-    mutationFn: () => downloadLandExcel(address, landUseNm, detail!),
-    onError: (error) =>
-      message.error(`Excel 파일을 만들지 못했습니다: ${error.message}`),
+    mutationFn: (data: LandDetail) =>
+      downloadLandExcel(address, landUseNm, data),
   })
 
   return (
-    <Tooltip
-      title={
-        detail ? undefined : '상세 조회 결과가 모두 조회되면 받을 수 있습니다'
-      }
-    >
-      <Button
-        size='large'
-        color='green'
-        variant='solid'
-        iconPlacement='end'
-        icon={<DownloadOutlined />}
-        disabled={!detail}
-        loading={download.isPending}
-        onClick={() => download.mutate()}
-      >
-        Excel
-      </Button>
-    </Tooltip>
+    <>
+      {download.isError && (
+        <Alert
+          type='error'
+          showIcon
+          title='Excel 파일을 만들지 못했습니다.'
+          description={download.error.message}
+        />
+      )}
+      {download.isSuccess && (
+        <div role='status' className='secondary break-keep'>
+          Excel 파일을 만들었습니다.
+          <div>{landExcelFileName(address, landUseNm)}</div>
+        </div>
+      )}
+      <div className='flex flex-wrap justify-end gap-2 max-[481px]:flex-col'>
+        <Button onClick={onBack} className='max-[481px]:min-h-11'>
+          검토로 돌아가기
+        </Button>
+        <Button
+          type='primary'
+          className='max-[481px]:min-h-11'
+          icon={<DownloadOutlined aria-hidden='true' />}
+          aria-describedby='excel-scope excel-readiness'
+          disabled={!detail}
+          aria-busy={download.isPending}
+          loading={download.isPending}
+          onClick={() => {
+            if (detail && !download.isPending) download.mutate(detail)
+          }}
+        >
+          {download.isPending
+            ? '파일 만드는 중'
+            : download.isError
+              ? '다시 내려받기'
+              : '4개 시트 내려받기'}
+        </Button>
+      </div>
+    </>
   )
 }
 

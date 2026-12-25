@@ -32,6 +32,7 @@ const toSource = (
 ): ReviewSource => {
   const {
     authorityLevel,
+    jurisdiction,
     sourceTitle,
     sourceArticle,
     sourceUrl,
@@ -48,6 +49,7 @@ const toSource = (
     : spacesText(spaces)
   return {
     authorityLevel,
+    jurisdiction,
     sourceTitle,
     sourceArticle,
     sourceUrl,

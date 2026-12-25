@@ -18,6 +18,14 @@ export interface LandDetail {
   regulations: LandUseRegulation[]
 }
 
+/** 기존 파일의 시트명은 유지하고 화면에서도 같은 이름을 안내한다. */
+export const LAND_SHEET_NAMES = {
+  characteristic: '토지특성',
+  plans: '토지이용계획',
+  laws: '법령정보',
+  regulations: '행위제한정보',
+} as const satisfies Record<keyof LandDetail, string>
+
 // Excel은 한 칸에 32,767자까지만 담는다. 넘는 별표는 다음 행에 이어 적는다.
 const CELL_LIMIT = 32767
 // 글자 그림 표는 상자 문자를 2칸으로 그리는 고정폭 글꼴이어야 칸이 맞는다.
@@ -76,7 +84,7 @@ const characteristicSheet = (
   data: LandCharacteristic,
 ): Sheet<Blob> => {
   return toSheet(
-    '토지특성',
+    LAND_SHEET_NAMES.characteristic,
     [
       {title: '항목', width: 20},
       {title: '내용', width: 60},
@@ -92,7 +100,7 @@ const characteristicSheet = (
 
 const planSheet = (plans: LandUsePlan[]): Sheet<Blob> => {
   return toSheet(
-    '토지이용계획',
+    LAND_SHEET_NAMES.plans,
     [
       {title: '저촉여부', width: 10},
       {title: '용도지역지구명', width: 40},
@@ -124,7 +132,7 @@ const lawSheet = (laws: LandUseLaw[]): Sheet<Blob> => {
     ]),
   )
   return toSheet(
-    '법령정보',
+    LAND_SHEET_NAMES.laws,
     [
       {title: '지역지구', width: 30},
       {title: '지역지구코드', width: 14},
@@ -139,7 +147,11 @@ const lawSheet = (laws: LandUseLaw[]): Sheet<Blob> => {
 /** 행위와 토지이용 하나가 한 행이다. 규제 정보가 없는 지역지구도 빠뜨리지 않고 적는다. */
 const regulationSheet = (regulations: LandUseRegulation[]): Sheet<Blob> => {
   const rows = regulations.flatMap((regulation) => {
-    const zone = [regulation.uname, regulation.ucode, regulation.ucodeRefLawNm ?? '']
+    const zone = [
+      regulation.uname,
+      regulation.ucode,
+      regulation.ucodeRefLawNm ?? '',
+    ]
     if (regulation.acts.length === 0) {
       return [[...zone, '', '규제 정보 없음(별도 확인 필요)', '', '', '', '']]
     }
@@ -156,7 +168,7 @@ const regulationSheet = (regulations: LandUseRegulation[]): Sheet<Blob> => {
   })
 
   return toSheet(
-    '행위제한정보',
+    LAND_SHEET_NAMES.regulations,
     [
       {title: '지역지구', width: 24},
       {title: '지역지구코드', width: 14},

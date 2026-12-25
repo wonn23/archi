@@ -16,13 +16,17 @@ const FieldLabel = ({children}: {children: string}) => (
 const BuildingInfoFields: FunctionComponent<BuildingInfoFieldsProps> = ({
   registeredArea,
 }) => (
-  <div className='grid grid-cols-1 items-end gap-4 sm:grid-cols-2 lg:grid-cols-4'>
-    <Form.Item name='landUseNm' label={<FieldLabel>건물 용도</FieldLabel>}>
+  <div className='grid grid-cols-2 items-end gap-3 min-[1021px]:gap-4'>
+    <Form.Item
+      className='col-span-2'
+      name='landUseNm'
+      label={<FieldLabel>건물 용도</FieldLabel>}
+    >
       <LandUseActivitySelect />
     </Form.Item>
     <Form.Item name='siteArea' label={<FieldLabel>대지면적</FieldLabel>}>
       <NumberInput
-        suffix='m²'
+        suffix='㎡'
         step={100}
         min={0.01}
         placeholder={
@@ -33,24 +37,25 @@ const BuildingInfoFields: FunctionComponent<BuildingInfoFieldsProps> = ({
       />
     </Form.Item>
     <Form.Item name='grossFloorArea' label={<FieldLabel>연면적</FieldLabel>}>
-      <NumberInput suffix='m²' step={100} placeholder='예: 1,000' />
+      <NumberInput suffix='㎡' step={100} placeholder='예: 1,000' />
     </Form.Item>
     <Form.Item
       name='parkingFloorArea'
-      label={<FieldLabel>연면적 중 주차장 면적</FieldLabel>}
+      label={<FieldLabel>주차장 면적</FieldLabel>}
     >
-      <NumberInput suffix='m²' step={100} />
+      <NumberInput suffix='㎡' step={100} />
     </Form.Item>
     <Form.Item name='groundFloors' label={<FieldLabel>지상 층수</FieldLabel>}>
-      <NumberInput precision={0} />
+      <NumberInput suffix='층' precision={0} />
     </Form.Item>
     <Form.Item name='basementFloors' label={<FieldLabel>지하 층수</FieldLabel>}>
-      <NumberInput precision={0} />
+      <NumberInput suffix='층' precision={0} />
     </Form.Item>
     <Form.Item name='buildingHeight' label={<FieldLabel>건물 높이</FieldLabel>}>
       <NumberInput suffix='m' step={0.1} />
     </Form.Item>
     <Form.Item
+      className='col-span-2'
       name='northBoundaryDistance'
       label={<FieldLabel>정북 경계까지 거리</FieldLabel>}
     >

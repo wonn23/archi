@@ -1,7 +1,7 @@
 import type {ReviewItem, ReviewJudgment, ReviewSource} from '@archi/types'
-import {Alert, Card, Collapse, Tag, Typography} from 'antd'
+import {Alert, Card, Tag, Typography} from 'antd'
 import type {FunctionComponent, ReactNode} from 'react'
-import ArticleText from '@/regulation-limits/components/ArticleText'
+import EvidenceDrawer from './EvidenceDrawer'
 import {formatArticle} from '@/regulation-limits/lawLink'
 import ReviewApplicabilityTag from './ReviewApplicabilityTag'
 
@@ -31,9 +31,12 @@ const JudgmentCard: FunctionComponent<{judgment: ReviewJudgment}> = ({
 }) => {
   const {question, cases, reference} = judgment
   return (
-    <Card size='small' title={question}>
+    <Card
+      size='small'
+      title={<div className='whitespace-normal'>{question}</div>}
+    >
       <div className='flex flex-col gap-2'>
-        <div className='grid grid-cols-1 gap-2 md:grid-cols-2'>
+        <div className='grid grid-cols-[repeat(auto-fit,minmax(min(100%,210px),1fr))] gap-2'>
           {cases.map(({label, applicability, result}) => (
             <div key={label} className='flex flex-col gap-1 surface p-3'>
               <div className='flex items-start justify-between gap-2'>
@@ -56,6 +59,7 @@ const JudgmentCard: FunctionComponent<{judgment: ReviewJudgment}> = ({
 const SourceCard: FunctionComponent<{source: ReviewSource}> = ({source}) => {
   const {
     authorityLevel,
+    jurisdiction,
     sourceTitle,
     sourceArticle,
     sourceUrl,
@@ -68,8 +72,9 @@ const SourceCard: FunctionComponent<{source: ReviewSource}> = ({source}) => {
     <Card
       size='small'
       title={
-        <div className='flex flex-wrap items-center gap-2'>
+        <div className='flex flex-wrap items-center gap-2 whitespace-normal'>
           <Tag className='m-0'>{authorityLevel}</Tag>
+          {verificationStatus !== '승인' && <Tag>실무자 승인 전</Tag>}
           {/* 이름이 같은 조례가 있어 이름으로 주소를 만들지 않고 저장된 원문 주소를 쓴다. */}
           <Typography.Link href={sourceUrl} target='_blank' rel='noreferrer'>
             {sourceTitle} {formatArticle(sourceArticle)}
@@ -79,24 +84,19 @@ const SourceCard: FunctionComponent<{source: ReviewSource}> = ({source}) => {
           </Typography.Text>
         </div>
       }
-      extra={
-        verificationStatus !== '승인' && (
-          <Tag className='m-0'>실무자 승인 전</Tag>
-        )
-      }
     >
       <div className='flex flex-col gap-2'>
         {summary.length > 0 && <TextList items={summary} />}
-        <Collapse
-          size='small'
-          items={[
-            {
-              key: 'text',
-              label: '조문 원문',
-              children: <ArticleText text={sourceText} />,
-            },
-          ]}
-        />
+        <div>
+          <EvidenceDrawer
+            jurisdiction={jurisdiction}
+            title={sourceTitle}
+            article={sourceArticle}
+            effectiveFrom={effectiveFrom}
+            url={sourceUrl}
+            text={sourceText}
+          />
+        </div>
       </div>
     </Card>
   )
@@ -116,7 +116,7 @@ const ReviewItemPanel: FunctionComponent<{item: ReviewItem}> = ({item}) => {
   return (
     <div className='flex flex-col gap-5'>
       {conclusions.length > 0 && (
-        <Section title='최종 기준'>
+        <Section title='검토 내용'>
           <TextList items={conclusions} />
         </Section>
       )}
@@ -133,12 +133,12 @@ const ReviewItemPanel: FunctionComponent<{item: ReviewItem}> = ({item}) => {
         </Section>
       )}
       {reasons.length > 0 && (
-        <Section title='확인필요 사유'>
+        <Section title='확인 필요 사유'>
           <Alert type='warning' title={<TextList items={reasons} />} />
         </Section>
       )}
       {legalBasis.length > 0 && (
-        <Section title='법적기준'>
+        <Section title='근거 법령과 조례'>
           {legalBasis.map((source) => (
             <SourceCard
               key={`${source.sourceTitle} ${source.sourceArticle}`}
