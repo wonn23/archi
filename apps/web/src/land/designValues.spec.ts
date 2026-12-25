@@ -1,6 +1,8 @@
 import {describe, expect, it} from 'vitest'
 import type {LandRegister} from '@archi/types'
 import {
+  areaErrors,
+  areaFormatError,
   editedSiteArea,
   northSunlightMissing,
   openSpaceMissing,
@@ -35,6 +37,11 @@ describe('대지면적', () => {
     expect(query(500.5)).toEqual({pnu: PNU, siteArea: '500.5'})
     expect(query(5859.6)).toEqual({pnu: PNU})
     expect(query(null)).toEqual({pnu: PNU})
+    expect(editedSiteArea(0, 5859.6)).toBe(0)
+    expect(query(0)).toBeNull()
+    expect(query(-1)).toBeNull()
+    expect(query(0.0001)).toEqual({pnu: PNU, siteArea: '0.0001'})
+    expect(query(1.00001)).toBeNull()
     expect(toRegulationLimitsQuery(null, {landUseNm: ''})).toBeNull()
   })
 })
@@ -178,5 +185,97 @@ describe('toNorthSunlightQuery', () => {
     const values = {landUseNm: '', buildingHeight: 10}
     expect(northSunlightMissing(values)).toEqual(['정북 경계까지 거리'])
     expect(toNorthSunlightQuery(PNU, values)).toBeNull()
+  })
+})
+
+describe('건폐율·용적률 면적 입력', () => {
+  const base = {landUseNm: '단독주택'}
+  it('계획의 공란과 0을 구별하고 산정용 면적 단독 입력을 허용한다', () => {
+    expect(
+      toRegulationLimitsQuery(PNU, {
+        ...base,
+        buildingArea: 0,
+        floorAreaForFar: null,
+      }),
+    ).toEqual({pnu: PNU, buildingArea: '0'})
+    expect(
+      toRegulationLimitsQuery(PNU, {...base, floorAreaForFar: 1800}),
+    ).toEqual({pnu: PNU, floorAreaForFar: '1800'})
+    expect(
+      toRegulationLimitsQuery(PNU, {
+        ...base,
+        grossFloorArea: 0,
+        floorAreaForFar: 0,
+      }),
+    ).toEqual({pnu: PNU, grossFloorArea: '0', floorAreaForFar: '0'})
+  })
+  it('전체 연면적을 자동 복사하지 않고 주차장 면적은 주차 계산에만 반영한다', () => {
+    const plan = {...base, grossFloorArea: 2500, parkingFloorArea: 400}
+    expect(toRegulationLimitsQuery(PNU, plan)).toEqual({
+      pnu: PNU,
+      grossFloorArea: '2500',
+    })
+    expect(toOpenSpaceQuery(PNU, plan)?.grossFloorArea).toBe('2500')
+    expect(toParkingQuery(PNU, plan)?.facilityAreaSqm).toBe('2100')
+    expect(
+      toRegulationLimitsQuery(PNU, {...plan, floorAreaForFar: 2000})
+        ?.floorAreaForFar,
+    ).toBe('2000')
+  })
+  it('전체를 넘은 산정용·주차 면적은 각각 안내하며 건폐율 조회는 유지한다', () => {
+    const plan = {
+      ...base,
+      buildingArea: 600.0001,
+      grossFloorArea: 1900,
+      floorAreaForFar: 2000,
+      parkingFloorArea: 1901,
+    }
+    expect(areaErrors(plan)).toMatchObject({
+      floorAreaForFar: expect.any(String),
+      parkingFloorArea: expect.any(String),
+    })
+    expect(toRegulationLimitsQuery(PNU, plan)).toEqual({
+      pnu: PNU,
+      buildingArea: '600.0001',
+      grossFloorArea: '1900',
+    })
+  })
+  it.each([-1, 0.00001, 1000000000, Infinity])(
+    '건축면적 %s 오류는 용적률 요청을 막지 않는다',
+    (buildingArea) => {
+      const plan = {...base, buildingArea, floorAreaForFar: 900}
+      expect(areaErrors(plan).buildingArea).toBeDefined()
+      expect(toRegulationLimitsQuery(PNU, plan)).toEqual({
+        pnu: PNU,
+        floorAreaForFar: '900',
+      })
+    },
+  )
+  it('건축면적이 대지면적보다 크면 경고만 하고 조회한다', () => {
+    expect(
+      toRegulationLimitsQuery(PNU, {
+        ...base,
+        siteArea: 1000,
+        buildingArea: 1100,
+      })?.buildingArea,
+    ).toBe('1100')
+  })
+})
+
+describe('숫자로 바뀌지 않은 면적 입력', () => {
+  it.each(['-', '550.1.1', '550abc', '1e3', '0.00001'])(
+    '%s는 직전 건폐율 판정을 지운다',
+    (value) => {
+      const error = areaFormatError(value)
+      expect(error).toBeTruthy()
+      const plan = {landUseNm: '', buildingArea: 550, floorAreaForFar: 2000}
+      expect(toRegulationLimitsQuery(PNU, plan, {buildingArea: error})).toEqual(
+        {pnu: PNU, floorAreaForFar: '2000'},
+      )
+      expect(toRegulationLimitsQuery(PNU, plan, {siteArea: error})).toBeNull()
+    },
+  )
+  it.each(['', '0', '0.0001', '1,000.1234'])('%s는 정상 입력이다', (value) => {
+    expect(areaFormatError(value)).toBeUndefined()
   })
 })

@@ -1,12 +1,11 @@
 /**
- * 둘 이상의 용도지역에 걸친 대지의 건폐율·용적률 적용 방식을 정한다(법 제84조, 영 제94조).
+ * 둘 이상의 용도지역에 걸친 대지의 건폐율·용적률 참고 자료를 산출한다(법 제84조, 영 제94조).
  * 부분 면적은 브이월드 도형으로 추정한 값이라 결과는 늘 검토필요다. 설계안과의 적합 판정은 하지 않는다.
  */
 import type {
   MixedZoning,
   MixedZoningBasis,
   MixedZoningLimit,
-  MixedZoningMethod,
   MixedZoningPart,
   RegulationLimitMetric,
 } from '@archi/types'
@@ -14,11 +13,7 @@ import Decimal from 'decimal.js'
 import {isEqual, sortBy, uniq} from 'lodash'
 import type {ParcelZoningParts, ZoningPart} from './zoning-parts'
 
-/** 영 제94조 본문의 "대통령령으로 정하는 규모"(법 제84조제1항·제3항에 같이 쓴다). */
-export const SMALL_PART_SQM = new Decimal(330)
-/** 영 제94조 단서: 도로변에 띠 모양으로 지정된 상업지역에 걸쳐 있는 토지의 규모. */
-export const COMMERCIAL_STRIP_PART_SQM = new Decimal(660)
-/** 필지 도형 가운데 용도지역이 비거나 겹친 비율이 이보다 크면 가중평균을 구하지 않고 적용 방식도 확인필요로 둔다(%). 이하이면 도형 오차로 본다. */
+/** 도형 오차 허용 비율(%) */
 export const UNASSIGNED_LIMIT_PERCENT = new Decimal(1)
 /** 필지 도형 면적과 토지대장 면적의 차이가 이 이상이면 검토 사유로 적는다(%). */
 export const AREA_DIFF_LIMIT_PERCENT = new Decimal(5)
@@ -62,60 +57,6 @@ export type ZoneLimitLookup = (
   zoningDistrictName: string,
 ) => {limitPercent: string | null; isReferenceOnly: boolean}
 
-const isCommercial = (name: string) => /상업지역$/.test(name)
-const isGreen = (name: string) => /녹지지역$/.test(name)
-
-/** 가장 작은 부분을 영 제94조의 규모와 비교한다. 상업지역이 있으면 330㎡ 초과 660㎡ 이하는 띠 모양인지에 따라 갈린다. */
-const compareSize = (
-  areaSqm: Decimal,
-  hasCommercial: boolean,
-): '이하' | '초과' | '띠모양확인' => {
-  if (areaSqm.lte(SMALL_PART_SQM)) return '이하'
-  return hasCommercial && areaSqm.lte(COMMERCIAL_STRIP_PART_SQM)
-    ? '띠모양확인'
-    : '초과'
-}
-
-/**
- * 녹지 규칙(법 제84조제3항)을 먼저 본다. 제3항이 "제1항에도 불구하고"로 시작하기 때문이다.
- * 녹지가 섞였는데 가장 작은 부분이 녹지가 아니면 각각적용으로 끝난다(상업 규칙은 영향 없음).
- * 가장 작은 부분이 녹지이면 그 면적을 규모와 비교하고, 이때 상업 규칙이 규모(330·660㎡)를 정한다.
- */
-export const decideMethod = (
-  zoningDistrictNames: string[],
-  smallest: {zoningDistrictName: string; areaSqm: Decimal},
-): {method: MixedZoningMethod; reason: string} => {
-  const hasCommercial = zoningDistrictNames.some(isCommercial)
-  const hasGreen = zoningDistrictNames.some(isGreen)
-  const label = `${smallest.zoningDistrictName} ${smallest.areaSqm}㎡`
-  if (hasGreen && !isGreen(smallest.zoningDistrictName)) {
-    return {
-      method: '각각적용',
-      reason: `녹지지역이 섞여 있고 가장 작은 부분(${label})이 녹지지역이 아니므로, 법 제84조제3항에 따라 각 용도지역의 건폐율·용적률을 각각 적용합니다.`,
-    }
-  }
-  const article = hasGreen
-    ? '법 제84조제3항 괄호(가장 작은 부분이 녹지지역으로서 규모 이하)'
-    : '법 제84조제1항'
-  switch (compareSize(smallest.areaSqm, hasCommercial)) {
-    case '이하':
-      return {
-        method: '가중평균',
-        reason: `가장 작은 부분(${label})이 ${SMALL_PART_SQM}㎡ 이하이므로 ${article}에 따라 건폐율·용적률을 가중평균합니다.`,
-      }
-    case '띠모양확인':
-      return {
-        method: '확인필요',
-        reason: `상업지역에 걸쳐 있고 가장 작은 부분(${label})이 ${SMALL_PART_SQM}㎡ 초과 ${COMMERCIAL_STRIP_PART_SQM}㎡ 이하입니다. 도로변에 띠 모양으로 지정된 상업지역이면 가중평균, 아니면 각각적용입니다(영 제94조 단서). 지정 형태를 확인해야 하며, 가중평균 값은 띠 모양일 때의 값입니다.`,
-      }
-    case '초과':
-      return {
-        method: '각각적용',
-        reason: `가장 작은 부분(${label})이 ${hasCommercial ? COMMERCIAL_STRIP_PART_SQM : SMALL_PART_SQM}㎡를 넘으므로 각 용도지역의 건폐율·용적률을 각각 적용합니다(법 제84조${hasGreen ? '제3항' : '제1항'}, 영 제94조).`,
-      }
-  }
-}
-
 /** 도형으로 찾은 용도지역과 토지특성·토지이용계획의 용도지역이 다르면 그 사유. 같으면 null. */
 export const zoningMismatchReason = (
   geometryZones: string[],
@@ -128,12 +69,12 @@ export const zoningMismatchReason = (
 }
 
 const percentOf = (part: Decimal, whole: Decimal): Decimal =>
-  part.div(whole).mul(100).toDecimalPlaces(2)
+  part.div(whole).mul(100)
 
 interface MeasuredPart extends ZoningPart {
   /** 필지 도형에서 차지하는 비율 */
   ratio: Decimal
-  /** 비율 × 대지면적. 추정값이라 0.01㎡ 단위로 반올림한다. 대지면적을 모르면 null */
+  /** 비율 × 대지면적. 추정값이라 0.0001㎡ 단위로 반올림한다. 대지면적을 모르면 null */
   areaSqm: Decimal | null
 }
 
@@ -146,15 +87,17 @@ const measure = (
     return {
       ...part,
       ratio,
-      areaSqm: siteArea ? ratio.mul(siteArea).toDecimalPlaces(2) : null,
+      areaSqm: siteArea ? ratio.mul(siteArea).toDecimalPlaces(4) : null,
     }
   })
 
 const sizeOf = ({areaSqm, geometryAreaSqm}: MeasuredPart): Decimal =>
-  areaSqm ?? geometryAreaSqm.toDecimalPlaces(2)
+  areaSqm ?? geometryAreaSqm.toDecimalPlaces(4)
 
 const minByArea = (parts: MeasuredPart[]): MeasuredPart =>
-  parts.reduce((min, part) => (sizeOf(part).lt(sizeOf(min)) ? part : min))
+  parts.reduce((min, part) =>
+    part.geometryAreaSqm.lt(min.geometryAreaSqm) ? part : min,
+  )
 
 const sum = (values: Decimal[]): Decimal =>
   values.reduce((total, value) => total.plus(value), new Decimal(0))
@@ -166,10 +109,10 @@ const coverageReason = (
 ): string | null => {
   const reasons = [
     unassignedPercent.gt(UNASSIGNED_LIMIT_PERCENT)
-      ? `필지 도형의 ${unassignedPercent}%가 어느 용도지역 도형에도 속하지 않습니다(기준 ${UNASSIGNED_LIMIT_PERCENT}%).`
+      ? `필지 도형의 ${unassignedPercent.toDecimalPlaces(6)}%가 어느 용도지역 도형에도 속하지 않습니다(기준 ${UNASSIGNED_LIMIT_PERCENT}%).`
       : null,
     overlapPercent.gt(UNASSIGNED_LIMIT_PERCENT)
-      ? `용도지역 도형이 서로 겹쳐 부분 면적의 합이 실제로 덮은 면적보다 필지 도형의 ${overlapPercent}%만큼 큽니다(기준 ${UNASSIGNED_LIMIT_PERCENT}%).`
+      ? `용도지역 도형이 서로 겹쳐 부분 면적의 합이 실제로 덮은 면적보다 필지 도형의 ${overlapPercent.toDecimalPlaces(6)}%만큼 큽니다(기준 ${UNASSIGNED_LIMIT_PERCENT}%).`
       : null,
   ].filter((reason) => reason !== null)
   return reasons.length > 0
@@ -207,98 +150,23 @@ const areaDiffReason = (
   areaDiffPercent: Decimal | null,
 ): string | null =>
   areaDiffPercent?.abs().gte(AREA_DIFF_LIMIT_PERCENT)
-    ? `필지 도형 면적(${parcelAreaSqm.toDecimalPlaces(2)}㎡)과 토지대장 면적(${register}㎡)이 ${areaDiffPercent}% 차이 납니다(기준 ${AREA_DIFF_LIMIT_PERCENT}%). 부분 면적 환산을 확인해야 합니다.`
+    ? `필지 도형 면적(${parcelAreaSqm.toDecimalPlaces(2)}㎡)과 토지대장 면적(${register}㎡)이 ${areaDiffPercent.toDecimalPlaces(2)}% 차이 납니다(기준 ${AREA_DIFF_LIMIT_PERCENT}%). 부분 면적 환산을 확인해야 합니다.`
     : null
-
-const partLimits = (
-  {zoningDistrictName, areaSqm}: MeasuredPart,
-  limitOf: ZoneLimitLookup,
-): MixedZoningLimit[] =>
-  METRICS.map((metric) => {
-    const {limitPercent, isReferenceOnly} = limitOf(metric, zoningDistrictName)
-    return {
-      metric,
-      limitPercent,
-      maxAreaSqm:
-        limitPercent !== null && areaSqm
-          ? areaSqm.mul(limitPercent).div(100).toString()
-          : null,
-      isReferenceOnly,
-    }
-  })
-
-/**
- * 법 제84조제1항 각 호: (f1x1 + … + fnxn) ÷ 전체 대지 면적.
- * 1% 이하로 비거나 겹친 면적은 도형 오차이므로 부분 면적의 합을 전체로 삼는다. siteArea가 null이면 값을 비운다.
- */
-const weightedAverage = (
-  metric: RegulationLimitMetric,
-  parts: MeasuredPart[],
-  siteArea: Decimal | null,
-  limitOf: ZoneLimitLookup,
-): MixedZoningLimit => {
-  const limits = parts.map((part) => limitOf(metric, part.zoningDistrictName))
-  const isReferenceOnly = limits.some((limit) => limit.isReferenceOnly)
-  if (!siteArea || limits.some(({limitPercent}) => limitPercent === null)) {
-    return {metric, limitPercent: null, maxAreaSqm: null, isReferenceOnly}
-  }
-  const areas = parts.map(sizeOf)
-  const weighted = sum(
-    areas.map((area, index) => area.mul(limits[index]!.limitPercent!)),
-  )
-  const total = sum(areas)
-  return {
-    metric,
-    limitPercent: weighted.div(total).toString(),
-    maxAreaSqm: weighted.mul(siteArea).div(total).div(100).toString(),
-    isReferenceOnly,
-  }
-}
-
-/** 가중평균 값을 쓰는 방식인데 한도를 모르는 용도지역이 있으면 항목마다 사유를 적는다. */
-const missingLimitReasons = (
-  parts: MeasuredPart[],
-  limitOf: ZoneLimitLookup,
-): string[] =>
-  METRICS.filter((metric) =>
-    parts.some(
-      ({zoningDistrictName}) =>
-        limitOf(metric, zoningDistrictName).limitPercent === null,
-    ),
-  ).map(
-    (metric) =>
-      `${metric} 한도를 산출하지 못한 용도지역이 있어 ${metric} 가중평균을 구하지 못했습니다.`,
-  )
 
 const toPart = (
   part: MeasuredPart,
   limitOf: ZoneLimitLookup,
 ): MixedZoningPart => ({
   zoningDistrictName: part.zoningDistrictName,
-  geometryAreaSqm: part.geometryAreaSqm.toDecimalPlaces(2).toString(),
+  geometryAreaSqm: part.geometryAreaSqm.toDecimalPlaces(4).toString(),
   ratioPercent: part.ratio.mul(100).toDecimalPlaces(2).toString(),
   areaSqm: part.areaSqm?.toString() ?? null,
-  limits: partLimits(part, limitOf),
+  limits: METRICS.map((metric): MixedZoningLimit => ({
+    metric,
+    limitPercent: limitOf(metric, part.zoningDistrictName).limitPercent,
+    isReferenceOnly: true,
+  })),
 })
-
-/** 비거나 겹친 면적이 기준을 넘으면(coverage) 방식을 정하지 않고, 아니면 가장 작은 부분으로 정한다. */
-const chooseMethod = (
-  parts: MeasuredPart[],
-  smallest: MeasuredPart,
-  coverage: string | null,
-): {method: MixedZoningMethod; reason: string} =>
-  coverage
-    ? {
-        method: '확인필요',
-        reason: `${coverage} 이 부분이 어느 용도지역인지에 따라 가장 작은 부분의 면적이 달라지므로 적용 방식을 정하지 않습니다.`,
-      }
-    : decideMethod(
-        parts.map((part) => part.zoningDistrictName),
-        {
-          zoningDistrictName: smallest.zoningDistrictName,
-          areaSqm: sizeOf(smallest),
-        },
-      )
 
 interface AreaCheck {
   unassignedPercent: Decimal
@@ -331,7 +199,7 @@ const checkAreas = (
       : null,
     register || entered
       ? null
-      : '토지대장 면적이 없어 도형 면적으로 가장 작은 부분을 판정했습니다. 부분 면적과 가중평균은 구하지 않았습니다.',
+      : '토지대장 면적이 없어 도형 면적으로 최소 부분을 추정했습니다. 부분 면적은 환산하지 않았습니다.',
     coverage,
     areaDiffReason(parcelAreaSqm, register, areaDiffPercent),
   ].filter((reason) => reason !== null)
@@ -344,7 +212,7 @@ const checkAreas = (
   }
 }
 
-/** 용도지역이 둘 이상인 대지의 적용 방식과 부분별 면적·한도. 용도지역이 하나 이하이면 null. */
+/** 용도지역이 둘 이상인 대지의 부분별 면적·한도. 용도지역이 하나 이하이면 null. */
 export const toMixedZoning = (input: {
   geometry: ParcelZoningParts
   /** 토지대장 면적(㎡, 10진 문자열). 모르면 null */
@@ -369,35 +237,47 @@ export const toMixedZoning = (input: {
     coverage,
     reasons,
   } = checkAreas(geometry, register, entered)
-  const {method, reason} = chooseMethod(parts, smallest, coverage)
-  const usesAverage = method !== '각각적용'
-  // null이면 가중평균 값을 비운다.
-  const wholeArea = coverage ? null : siteArea
-
+  const measured = parts.map((part) => toPart(part, limitOf))
+  for (const {limits, zoningDistrictName} of measured) {
+    for (const {metric, limitPercent} of limits) {
+      if (limitPercent === null)
+        reasons.push(
+          `${zoningDistrictName}의 ${metric} 일반 상한을 확인하세요.`,
+        )
+    }
+  }
+  if (
+    parts.some(({zoningDistrictName}) =>
+      zoningDistrictName.endsWith('상업지역'),
+    )
+  )
+    reasons.push(
+      '도시·군관리계획 결정도와 지정 고시에서 도로변 띠 모양 상업지역 지정 여부를 확인하세요(영 제94조 단서, 660㎡).',
+    )
+  if (
+    parts.some(({zoningDistrictName}) =>
+      zoningDistrictName.endsWith('녹지지역'),
+    )
+  )
+    reasons.push(
+      '법 제84조제3항 본문과 괄호 예외를 확인하세요. 녹지 부분이 최소이면서 영 제94조 규모 이하인지, 중첩 면적은 어떻게 산정했는지 확인하세요.',
+    )
   return {
     status: 'NEEDS_REVIEW',
-    method,
-    methodReason: reason,
-    reasons:
-      usesAverage && wholeArea
-        ? [...reasons, ...missingLimitReasons(parts, limitOf)]
-        : reasons,
+    reasons,
     basis: MIXED_ZONING_BASIS,
-    smallestPart: {
-      zoningDistrictName: smallest.zoningDistrictName,
-      areaSqm: sizeOf(smallest).toString(),
-    },
-    parts: parts.map((part) => toPart(part, limitOf)),
-    weightedAverage: usesAverage
-      ? METRICS.map((metric) =>
-          weightedAverage(metric, parts, wholeArea, limitOf),
-        )
-      : null,
+    smallestPart: coverage
+      ? null
+      : {
+          zoningDistrictName: smallest.zoningDistrictName,
+          areaSqm: sizeOf(smallest).toString(),
+        },
+    parts: measured,
     parcelGeometryAreaSqm: geometry.parcelAreaSqm.toDecimalPlaces(2).toString(),
-    unassignedPercent: unassignedPercent.toString(),
-    overlapPercent: overlapPercent.toString(),
+    unassignedPercent: unassignedPercent.toDecimalPlaces(2).toString(),
+    overlapPercent: overlapPercent.toDecimalPlaces(2).toString(),
     siteAreaSqm: siteArea?.toString() ?? null,
     registerAreaSqm: register?.toString() ?? null,
-    areaDiffPercent: areaDiffPercent?.toString() ?? null,
+    areaDiffPercent: areaDiffPercent?.toDecimalPlaces(2).toString() ?? null,
   }
 }

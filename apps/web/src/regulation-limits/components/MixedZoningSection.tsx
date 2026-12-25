@@ -1,110 +1,76 @@
-import type {
-  MixedZoning,
-  MixedZoningLimit,
-  MixedZoningMethod,
-} from '@archi/types'
-import {Tag, Typography} from 'antd'
-import type {FunctionComponent} from 'react'
-import ArchiAlert from '@/components/ArchiAlert'
+import type {MixedZoning, MixedZoningBasis} from '@archi/types'
 import {roundNumber} from '@/lib/roundNumber'
-import {METRIC} from '@/regulation-limits/regulationReview'
-import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
+import LawArticleLink from './LawArticleLink'
 
-interface MixedZoningRow {
-  key: string
+const defaultBasis = [
+  {sourceTitle: '국토의 계획 및 이용에 관한 법률', sourceArticle: '제84조'},
+  {
+    sourceTitle: '국토의 계획 및 이용에 관한 법률 시행령',
+    sourceArticle: '제94조',
+  },
+]
+
+/** 추정 최소 부분은 API가 반올림 전에 선정한 지역만 표시한다. */
+export const PartEstimate = ({
+  data,
+  name,
+}: {
+  data: MixedZoning
   name: string
-  areaSqm: string | null
-  ratioPercent: string | null
-  limits: MixedZoningLimit[]
+}) => {
+  const {parts, smallestPart} = data
+  const part = parts.find(({zoningDistrictName}) => zoningDistrictName === name)
+  if (!part) return null
+  const {areaSqm, ratioPercent, geometryAreaSqm} = part
+  const smallest = smallestPart?.zoningDistrictName === name
+  const area = smallest ? smallestPart.areaSqm : (areaSqm ?? geometryAreaSqm)
+  return (
+    <div className='secondary flex flex-wrap items-baseline gap-x-3 gap-y-1'>
+      {smallest && <span className='strong body-copy'>추정 최소 부분</span>}
+      {area != null && (
+        <span>
+          {areaSqm == null ? '도형 면적' : '추정 편입면적'}{' '}
+          {roundNumber(area, 4)}㎡
+        </span>
+      )}
+      {ratioPercent != null && (
+        <span>비율 {roundNumber(ratioPercent, 4)}%</span>
+      )}
+    </div>
+  )
 }
 
-const METHOD: Record<MixedZoningMethod, {label: string; color: string}> = {
-  가중평균: {label: '가중평균', color: 'blue'},
-  각각적용: {label: '각각 적용', color: 'blue'},
-  확인필요: {label: '확인 필요', color: 'warning'},
-}
-
-const valueText = (value: string | null | undefined, unit: string): string =>
-  value ? `${roundNumber(value)}${unit}` : '-'
-
-/** 용도지역별 부분에, 가중평균이면 대지 전체 행을 더한다. */
-const toRows = (data: MixedZoning): MixedZoningRow[] => {
-  const {parts, weightedAverage, siteAreaSqm, method} = data
-  const rows = parts.map((part): MixedZoningRow => {
-    const {zoningDistrictName, areaSqm, ratioPercent, limits} = part
-    return {
-      key: zoningDistrictName,
-      name: zoningDistrictName,
-      areaSqm,
-      ratioPercent,
-      limits,
-    }
-  })
-  if (!weightedAverage) return rows
-  return [
-    ...rows,
-    {
-      key: '대지 전체',
-      name:
-        method === '확인필요'
-          ? '대지 전체(가중평균일 때)'
-          : '대지 전체(가중평균)',
-      areaSqm: siteAreaSqm,
-      ratioPercent: null,
-      limits: weightedAverage,
-    },
-  ]
-}
-
-/** 둘 이상의 용도지역에 걸친 대지의 적용 방식과 용도지역별 면적·건폐율·용적률. 수치는 화면에서만 반올림한다. */
-const MixedZoningSection: FunctionComponent<{data: MixedZoning}> = ({data}) => {
-  const {method, methodReason, reasons, basis} = data
+const MixedZoningSection = ({
+  data,
+  mixedBasis,
+}: {
+  data: MixedZoning | null
+  mixedBasis?: MixedZoningBasis[]
+}) => {
+  const hasParts = !!data?.parts.length
+  const basis = mixedBasis?.length
+    ? mixedBasis
+    : data?.basis.length
+      ? data.basis
+      : defaultBasis
   return (
     <section className='flex flex-col gap-2'>
-      <div className='flex flex-wrap items-center gap-2'>
-        <span className='section-title strong'>용도지역별 건폐율·용적률</span>
-        <Tag color={METHOD[method].color}>{METHOD[method].label}</Tag>
+      <div className='strong'>복수 용도지역 · 지역별 일반 상한 참고</div>
+      <div>
+        {hasParts
+          ? '도형 자료로 추정한 편입면적입니다. 결정도에서 용도지역·지구·구역 경계와 적용 기준을 확인하세요.'
+          : '도형 자료가 없어 편입면적과 최소 부분을 확인할 수 없습니다. 결정도에서 각 부분의 면적과 예외를 확인하세요.'}
       </div>
-      <Typography.Text>{methodReason}</Typography.Text>
-      <dl className='surface m-0 px-3'>
-        {toRows(data).map(({key, name, areaSqm, ratioPercent, limits}) => (
-          <div key={key} className='separated grid gap-1 py-3'>
-            <dt className='flex flex-wrap items-baseline justify-between gap-x-2'>
-              <span className='strong'>{name}</span>
-              <span className='secondary'>
-                {valueText(areaSqm, '㎡')}
-                {ratioPercent !== null && ` (${valueText(ratioPercent, '%')})`}
-              </span>
-            </dt>
-            <dd className='m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-x-4 gap-y-1'>
-              {(['건폐율', '용적률'] as const).map((metric) => {
-                const limit = limits.find((item) => item.metric === metric)
-                return (
-                  <div key={metric}>
-                    {metric}{' '}
-                    <strong className='strong'>
-                      {valueText(limit?.limitPercent, '%')}
-                    </strong>
-                    {limit?.isReferenceOnly && ' (참고)'}
-                    <div className='secondary'>
-                      {METRIC[metric].area} {valueText(limit?.maxAreaSqm, '㎡')}
-                    </div>
-                  </div>
-                )
-              })}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      {reasons.length > 0 && (
-        <ArchiAlert
-          type='warning'
-          title='확인이 필요한 사유'
-          description={reasons}
-        />
+      {hasParts && (
+        <div className='caption secondary'>
+          브이월드 연속지적도·용도지역 도형 기준으로 측량 면적과 다를 수
+          있습니다.
+        </div>
+      )}
+      {hasParts && data.siteAreaSqm == null && (
+        <div>대지면적이 없어 도형 면적을 표시합니다.</div>
       )}
       <div className='flex flex-wrap gap-x-4 gap-y-1'>
-        <Typography.Text type='secondary'>근거</Typography.Text>
         {basis.map(({sourceTitle, sourceArticle}) => (
           <LawArticleLink
             key={`${sourceTitle}-${sourceArticle}`}

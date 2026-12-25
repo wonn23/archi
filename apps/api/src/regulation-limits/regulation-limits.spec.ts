@@ -21,9 +21,14 @@ const SEED_RULES: RegulationLimitRuleData[] = REGULATION_LIMIT_RULE_SEEDS.map(
   (rule, index) => ({
     ...rule,
     id: String(index + 1),
-    effectiveTo: null,
+    effectiveTo: rule.effectiveTo ?? null,
     verificationStatus: '원문대조',
-    revision: NOT_LINKED,
+    revision: {
+      ...NOT_LINKED,
+      result: '변경없음',
+      effectiveFrom: rule.effectiveFrom,
+      sourceUrl: rule.sourceUrl,
+    },
   }),
 )
 
@@ -445,11 +450,10 @@ describe('toSiteContext', () => {
       zoningDistricts: ['제2종일반주거지역', '준주거지역'],
       inGrowthManagementPlanArea: false,
     })
-    expect(context.siteReasons).toHaveLength(2)
-    expect(context.siteReasons[0]).toContain('둘 이상의 용도지역')
-    expect(context.siteReasons[1]).toContain('도시·군계획시설(공공청사)')
+    expect(context.siteReasons[0]).toContain('도시·군계획시설(공공청사)')
 
     const result = computeRegulationLimits(context, SEED_RULES)
+    expect(result.siteReasons.join()).toContain('둘 이상의 용도지역')
     expect(result.status).toBe('NEEDS_REVIEW')
     expect(
       coverage(result).zones.map((z) => [
@@ -532,7 +536,7 @@ describe('toSiteContext', () => {
     )
     expect(context.inGrowthManagementPlanArea).toBe(true)
     expect(context.siteReasons.join('\n')).toMatch(/지구단위계획구역/)
-    expect(context.siteReasons.join('\n')).toMatch(/방화지구/)
+    expect(context.siteNotes?.join()).toMatch(/방화지구/)
     expect(context.siteAreaSqm).toBeNull()
   })
 
@@ -668,14 +672,322 @@ describe('근거 조문의 개정', () => {
     })
   })
 
-  it('새 버전이 나왔어도 조문이 그대로거나, 연결되지 않은 규칙이면 결과가 그대로다', () => {
-    const unchanged = compute({...revised, result: '변경없음', changes: []})
-    for (const result of [unchanged, compute(NOT_LINKED)]) {
-      expect(result).toMatchObject({status: 'CONFIRMED', limitPercent: '60'})
-      expect(result.zones[0]).toMatchObject({
-        isReferenceOnly: false,
-        reasons: [],
+  it('시행본의 조문이 그대로면 비교한다', () => {
+    expect(
+      compute({...revised, result: '변경없음', changes: []}),
+    ).toMatchObject({status: 'CONFIRMED', limitPercent: '60'})
+  })
+  it('연결되지 않은 규칙은 종전값만 보여 준다', () => {
+    expect(compute(NOT_LINKED)).toMatchObject({
+      status: 'NEEDS_REVIEW',
+      limitPercent: null,
+      comparison: {status: '확인필요'},
+      zones: [
+        {
+          limitPercent: '60',
+          referenceKind: '개정미검증',
+          isReferenceOnly: true,
+        },
+      ],
+    })
+  })
+})
+
+describe('일반 상한 비교와 보류 사유', () => {
+  const seoul = site({address: '서울특별시 중구 명동1가'})
+  const compare = (buildingArea?: string, floorAreaForFar?: string) =>
+    computeRegulationLimits(seoul, SEED_RULES, null, null, {
+      buildingArea,
+      floorAreaForFar,
+    }).metrics.map((m) => m.comparison!)
+  it('두 지표의 기준 충족과 초과를 독립적으로 계산한다', () => {
+    expect(compare('550', '2150')).toMatchObject([
+      {
+        status: '기준충족',
+        planPercent: '55',
+        marginSqm: '50',
+        marginPercentPoint: '5',
+      },
+      {
+        status: '기준초과',
+        planPercent: '215',
+        marginSqm: '-150',
+        marginPercentPoint: '-15',
+      },
+    ])
+    expect(compare()).toMatchObject([
+      {status: '한도산출', planPercent: null},
+      {status: '한도산출', planAreaSqm: null},
+    ])
+    expect(compare('0')).toMatchObject([
+      {status: '기준충족', planPercent: '0'},
+      {status: '한도산출'},
+    ])
+    expect(compare(undefined, '1800')).toMatchObject([
+      {status: '한도산출'},
+      {status: '기준충족', planPercent: '180'},
+    ])
+    expect(
+      compare('600', '2000').every(
+        (m) => m.status === '기준충족' && m.marginSqm === '0',
+      ),
+    ).toBe(true)
+    expect(compare('600.0001', '900')).toMatchObject([
+      {
+        status: '기준초과',
+        marginSqm: '-0.0001',
+        marginPercentPoint: '-0.00001',
+      },
+      {status: '기준충족', planPercent: '90'},
+    ])
+    expect(compare('610')[0]).toMatchObject({
+      planPercent: '61',
+      marginSqm: '-10',
+    })
+  })
+  it('대지면적 미확보와 경계 미확인, 단순 면적 수정은 다르다', () => {
+    const compute = (context: SiteContext, area: string | null) =>
+      computeRegulationLimits(context, SEED_RULES, null, area, {
+        buildingArea: '550',
+      }).metrics[0]
+    expect(compute({...seoul, siteAreaSqm: null}, null)).toMatchObject({
+      limitPercent: '60',
+      maxAreaSqm: null,
+      comparison: {status: '입력필요', planPercent: null},
+    })
+    expect(compute({...seoul, uncertainArea: true}, '500')).toMatchObject({
+      limitPercent: null,
+      maxAreaSqm: null,
+      comparison: {status: '확인필요', planPercent: null, planAreaSqm: '550'},
+    })
+    expect(compute(seoul, '500')?.comparison?.status).toBe('기준초과')
+  })
+  it('서울도심 경계 미확인 시 조건·비율·조문을 모두 남긴다', () => {
+    const result = computeRegulationLimits(
+      {...seoul, zoningDistricts: ['일반상업지역']},
+      SEED_RULES,
+      null,
+      null,
+      {buildingArea: '550', floorAreaForFar: '2150'},
+    )
+    expect(coverage(result).comparison?.status).toBe('기준충족')
+    expect(floorArea(result)).toMatchObject({
+      limitPercent: null,
+      comparison: {status: '직접판단', marginSqm: null},
+      zones: [
+        {
+          referenceKind: '조건별',
+          candidates: [
+            {
+              condition: '서울도심',
+              limitPercent: '600',
+              sourceArticle: '제48조제8호',
+            },
+            {condition: '그 밖의 지역', limitPercent: '800'},
+          ],
+        },
+      ],
+    })
+  })
+  it('부산 대지면적 단서는 입력 대지면적의 정확한 경계로 비교한다', () => {
+    const busan = {...seoul, address: '부산광역시 동구'}
+    expect(
+      floorArea(computeRegulationLimits(busan, SEED_RULES)).limitPercent,
+    ).toBe('220')
+    expect(
+      floorArea(computeRegulationLimits(busan, SEED_RULES, null, '1000.0001'))
+        .limitPercent,
+    ).toBe('200')
+  })
+  const review = (
+    district: string,
+    name: string,
+    conflict: LandUsePlan['cnflcAt'] = '1',
+    code = 'UQB300',
+  ) => {
+    const context = toSiteContext(
+      KIMCHEON_PNU,
+      [plan(district, 'UQA122'), plan(name, code, conflict)],
+      null,
+      register('1000'),
+      '2026-12-26',
+    )
+    const rules = SEED_RULES.map((r) => ({
+      ...r,
+      conditionFlag: null,
+      provisos: [],
+    }))
+    return computeRegulationLimits(context, rules, null, null, {
+      buildingArea: '0',
+      floorAreaForFar: '0',
+    })
+  }
+  it.each([
+    ['제2종일반주거지역', '방재지구', '기준충족', '직접판단'],
+    ['자연녹지지역', '방재지구', '직접판단', '기준충족'],
+    ['제2종일반주거지역', '취락지구', '직접판단', '기준충족'],
+    ['준주거지역', '방화지구', '직접판단', '기준충족'],
+    ['일반공업지역', '일반산업단지', '직접판단', '기준충족'],
+    ['자연녹지지역', '개발진흥지구', '직접판단', '기준충족'],
+    ['일반공업지역', '농공단지', '직접판단', '기준충족'],
+    ['계획관리지역', '농공단지', '직접판단', '직접판단'],
+    ['계획관리지역', '개발진흥지구', '직접판단', '직접판단'],
+    ['계획관리지역', '성장관리계획구역', '확인필요', '확인필요'],
+    ['제2종일반주거지역', '지구단위계획구역', '확인필요', '확인필요'],
+    ['제2종일반주거지역', '개발제한구역', '확인필요', '확인필요'],
+  ])('%s의 %s에서 영향 지표만 보류한다', (zone, name, bcr, far) => {
+    expect(review(zone, name).metrics.map((m) => m.comparison?.status)).toEqual(
+      [bcr, far],
+    )
+  })
+  it('생산관리지역 용적률은 성장관리계획 완화 대상으로 안내하지 않는다', () => {
+    expect(
+      floorArea(
+        review('생산관리지역', '성장관리계획구역'),
+      ).comparison?.reasons.join(),
+    ).not.toContain('완화')
+  })
+  it.each(['고도지구', '방화지구'])(
+    '%s 일부 저촉은 배치를 안내한다',
+    (name) => {
+      const result = review('제2종일반주거지역', name, '2')
+      expect(result.siteNotes?.join()).toContain('배치도')
+      expect(
+        result.metrics.every((m) => m.comparison?.status === '기준충족'),
+      ).toBe(true)
+    },
+  )
+  it('도로 접합과 시설 편입을 구분한다', () => {
+    expect(review('제2종일반주거지역', '도로', '3', 'UQS100').status).toBe(
+      'CONFIRMED',
+    )
+    for (const m of review('제2종일반주거지역', '도로', '2', 'UQS100').metrics)
+      expect(m).toMatchObject({
+        limitPercent: null,
+        maxAreaSqm: null,
+        comparison: {planPercent: null, status: '확인필요'},
       })
+  })
+  it('녹지와 경관지구 중첩은 별도 확인하고 분모를 임의 공제하지 않는다', () => {
+    const result = review('자연녹지지역', '경관지구', '2')
+    expect(result.siteReasons.join()).toContain('18-0606')
+    expect(result.siteAreaSqm).toBe('1000')
+    expect(result.metrics[0]?.comparison?.status).toBe('확인필요')
+  })
+})
+
+it('시장정비사업구역 적용제외 단서가 실제 계획에 걸린 지표만 보류한다', () => {
+  const context = site({plans: [plan('시장정비사업구역', 'UQQ000')]})
+  const rules = SEED_RULES.map((r) =>
+    r.metric === '건폐율' && r.authorityLevel === '조례'
+      ? {
+          ...r,
+          provisos: [
+            {
+              condition: '시장정비사업구역',
+              kind: '적용제외' as const,
+              sourceText: '시장정비사업구역 제외',
+              maxPercent: null,
+            },
+          ],
+        }
+      : r,
+  )
+  const result = computeRegulationLimits(context, rules)
+  expect(coverage(result).comparison?.status).toBe('직접판단')
+  expect(coverage(result).comparison?.reasons.join()).toContain('적용제외')
+  expect(floorArea(result).comparison?.status).toBe('한도산출')
+})
+it('서울 학교이적지는 예외를 확인하고 제51조 신청일은 추정하지 않는다', () => {
+  const context = site({
+    address: '서울특별시 중구',
+    plans: [plan('학교이적지', 'UQQ000')],
+  })
+  const result = computeRegulationLimits(context, SEED_RULES, null, null, {
+    floorAreaForFar: '2150',
+  })
+  expect(result.siteNotes?.join()).toContain('2028-05-18까지')
+  expect(result.metrics.map((m) => m.comparison?.status)).toEqual([
+    '확인필요',
+    '확인필요',
+  ])
+  expect(floorArea(result).limitPercent).toBeNull()
+})
+
+it('청운동의 도시자연공원구역은 자연공원으로 분류하지 않고 건축선 저촉은 공제 범위를 확인한다', () => {
+  const context = toSiteContext(
+    '1111010100100890025',
+    [
+      plan('자연녹지지역', 'UQA430'),
+      plan('도시자연공원구역', 'UQQ810'),
+      plan('건축선', 'ZA0013', '2'),
+    ].map((row) => ({
+      ...row,
+      pnu: '1111010100100890025',
+      ldCodeNm: '서울특별시 종로구 청운동',
+    })),
+    null,
+    null,
+    '2026-12-26',
+  )
+  const result = computeRegulationLimits(context, SEED_RULES, null, '376.9', {
+    buildingArea: '50',
+  })
+  expect(result.siteReasons.join()).toContain('도시자연공원구역')
+  expect(result.siteReasons.join()).toContain('건축선')
+  expect(coverage(result).comparison).toMatchObject({
+    status: '확인필요',
+    planPercent: null,
+    reasons: [],
+  })
+})
+
+describe('조례 시행본별 단서', () => {
+  it('울진군은 12월 18일 시행본부터 개정 단서를 연결하고 성장관리계획 상한은 자동 적용하지 않는다', () => {
+    const result = (
+      referenceDate: string,
+      inGrowthManagementPlanArea = false,
+    ) =>
+      computeRegulationLimits(
+        site({
+          address: '경상북도 울진군',
+          zoningDistricts: ['계획관리지역'],
+          referenceDate,
+          inGrowthManagementPlanArea,
+        }),
+        SEED_RULES,
+      )
+    for (const [day, serial] of [
+      ['2026-12-17', '1807053'],
+      ['2026-12-18', '2198341'],
+    ] as const) {
+      const {metrics} = result(day)
+      expect(metrics.map((m) => m.limitPercent)).toEqual(['40', '100'])
+      for (const m of metrics)
+        expect(
+          m.zones[0]?.basis.some((b) => b.sourceUrl?.endsWith(serial)),
+        ).toBe(true)
     }
+    expect(
+      result('2026-12-18', true).metrics.map((m) => m.limitPercent),
+    ).toEqual([null, null])
+  })
+  it('영천시 생산관리지역의 성장관리계획 확인과 울산 준주거지역의 주택 조건은 해당 지표만 보류한다', () => {
+    const review = (
+      address: string,
+      zoningDistricts: SiteContext['zoningDistricts'],
+    ) =>
+      computeRegulationLimits(
+        site({address, zoningDistricts}),
+        SEED_RULES,
+      ).metrics.map((m) => m.status)
+    expect(review('경상북도 영천시', ['생산관리지역'])).toEqual([
+      'NEEDS_REVIEW',
+      'CONFIRMED',
+    ])
+    expect(review('울산광역시 남구', ['준주거지역'])).toEqual([
+      'CONFIRMED',
+      'NEEDS_REVIEW',
+    ])
   })
 })

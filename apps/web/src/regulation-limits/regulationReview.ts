@@ -1,5 +1,7 @@
 import type {
   RegulationLimitBasis,
+  RegulationReferenceKind,
+  RegulationCandidate,
   RegulationLimitMetric,
   RegulationLimits,
   RegulationLimitStatus,
@@ -26,12 +28,10 @@ export interface ReviewRow {
   ordinance: RegulationLimitBasis[]
   status: RegulationLimitStatus
   isReferenceOnly: boolean
+  referenceKind: RegulationReferenceKind | null
+  candidates: RegulationCandidate[]
   /** 근거 규칙 중 실무자 승인(승인) 전인 것이 있는지 */
   unapproved: boolean
-  /** 근거 조문이 개정돼 기존 수치를 다시 확인해야 하는지 */
-  isRevised: boolean
-  /** 근거 법령·조례가 기준일에 폐지됐는지 */
-  isAbolished: boolean
   reasons: string[]
 }
 
@@ -54,37 +54,107 @@ export const METRIC: Record<
   },
 }
 
+const referenceKindFor = ({
+  basis,
+  referenceKind,
+  candidates,
+}: RegulationZoneLimit): RegulationReferenceKind | null => {
+  if (basis.some(({revision}) => revision.result === '폐지됨')) return '폐지전'
+  if (
+    basis.some(({revision}) => ['변경됨', '삭제됨'].includes(revision.result))
+  )
+    return '개정전'
+  if (basis.some(({revision}) => revision.result === '연결안됨'))
+    return '개정미검증'
+  if (referenceKind) return referenceKind
+  if (candidates?.length) return '조건별'
+  if (
+    basis.length &&
+    basis.every(({authorityLevel}) => authorityLevel === '시행령')
+  )
+    return '시행령위임범위'
+  return null
+}
+
 const toRow = (
   result: RegulationMetricLimit,
   zone: RegulationZoneLimit,
+  mixed: boolean,
 ): ReviewRow => {
   const {metric, limitPercent, maxAreaSqm, status} = result
   const {zoningDistrictName, basis, reasons} = zone
   // 지역 기준이 있어도 대지 전체에 적용할 수 없으면 참고값으로만 보여 준다.
-  const isReferenceOnly = zone.isReferenceOnly || limitPercent === null
+  const referenceKind = referenceKindFor(zone)
+  const held =
+    result.comparison?.status === '직접판단' ||
+    result.comparison?.status === '확인필요'
+  const isReferenceOnly =
+    mixed ||
+    held ||
+    zone.isReferenceOnly ||
+    zone.status !== 'CONFIRMED' ||
+    status !== 'CONFIRMED' ||
+    !!referenceKind ||
+    limitPercent === null
   return {
     key: `${metric}-${zoningDistrictName}`,
     metric,
     zoningDistrictName,
-    limitPercent: limitPercent ?? zone.limitPercent,
+    limitPercent: isReferenceOnly ? zone.limitPercent : limitPercent,
+    referenceKind,
+    candidates: zone.candidates ?? [],
     maxAreaSqm: isReferenceOnly ? null : maxAreaSqm,
     law: METRIC[metric].law,
     decree: basis.filter((item) => item.authorityLevel === '시행령'),
     ordinance: basis.filter((item) => item.authorityLevel === '조례'),
     status: zone.status === 'CONFIRMED' ? status : zone.status,
-    isReferenceOnly: isReferenceOnly && zone.limitPercent !== null,
+    isReferenceOnly,
     unapproved: basis.some((item) => item.verificationStatus !== '승인'),
-    isRevised: basis.some(({revision}) =>
-      ['변경됨', '삭제됨'].includes(revision.result),
-    ),
-    isAbolished: basis.some(({revision}) => revision.result === '폐지됨'),
     reasons,
   }
 }
 
-export const toReviewRows = ({metrics}: RegulationLimits): ReviewRow[] =>
-  metrics.flatMap((result) => result.zones.map((zone) => toRow(result, zone)))
+export const zoneNames = ({
+  metrics,
+  mixedZoning,
+}: RegulationLimits): string[] => [
+  ...new Set([
+    ...metrics.flatMap(({zones}) =>
+      zones.map(({zoningDistrictName}) => zoningDistrictName),
+    ),
+    ...(mixedZoning?.parts.map(({zoningDistrictName}) => zoningDistrictName) ??
+      []),
+  ]),
+]
 
-/** 설계 개요의 지역지구. 지표마다 같은 용도지역 목록이므로 첫 지표에서 가져온다. */
-export const zoneNames = (data: RegulationLimits): string[] =>
-  data.metrics[0]?.zones.map((zone) => zone.zoningDistrictName) ?? []
+export const isMixedSite = (data: RegulationLimits) =>
+  !!data.mixedZoning || !!data.mixedBasis?.length || zoneNames(data).length > 1
+
+/** 구 응답의 전체 한도는 복수 지역에서 사용하지 않는다. 도형에만 있는 지역도 보존한다. */
+export const toReviewRows = (data: RegulationLimits): ReviewRow[] => {
+  const {metrics, mixedZoning} = data
+  const mixed = isMixedSite(data)
+  return metrics.flatMap((result) => {
+    const rows = result.zones.map((zone) => toRow(result, zone, mixed))
+    for (const {zoningDistrictName, limits} of mixedZoning?.parts ?? []) {
+      if (rows.some((row) => row.zoningDistrictName === zoningDistrictName))
+        continue
+      const part = limits.find(({metric}) => metric === result.metric)
+      rows.push(
+        toRow(
+          result,
+          {
+            zoningDistrictName,
+            status: 'NEEDS_REVIEW',
+            limitPercent: part?.limitPercent ?? null,
+            isReferenceOnly: true,
+            basis: [],
+            reasons: [],
+          },
+          true,
+        ),
+      )
+    }
+    return rows
+  })
+}

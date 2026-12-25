@@ -15,7 +15,9 @@ export interface DesignValues {
   landUseNm: string
   groundFloors?: number | null
   basementFloors?: number | null
+  buildingArea?: number | null
   grossFloorArea?: number | null
+  floorAreaForFar?: number | null
   /** 연면적 가운데 주차를 위한 시설의 바닥면적. 비우면 0으로 본다. */
   parkingFloorArea?: number | null
   siteArea?: number | null
@@ -34,18 +36,86 @@ export const editedSiteArea = (
   siteArea: number | null | undefined,
   registered: number | null,
 ): number | undefined =>
-  siteArea && siteArea !== registered ? siteArea : undefined
+  siteArea != null && siteArea !== registered ? siteArea : undefined
 
-// api는 면적을 소수점 넷째 자리까지 받는다.
-const siteAreaParam = ({siteArea}: DesignValues): {siteArea?: string} =>
-  siteArea ? {siteArea: String(round(siteArea, 4))} : {}
+const areaKeys = [
+  'siteArea',
+  'buildingArea',
+  'grossFloorArea',
+  'floorAreaForFar',
+  'parkingFloorArea',
+] as const
+export type AreaErrors = Partial<Record<(typeof areaKeys)[number], string>>
 
-/** 대지면적이 비면 api가 토지대장 면적을 쓴다. */
+// InputNumber는 해석할 수 없는 문자열을 입력해도 직전 숫자를 유지한다.
+export const areaFormatError = (text: string) => {
+  const value = text.trim()
+  if (
+    !value ||
+    /^(?:\d+(?:\.\d{0,4})?|\.\d{1,4})$/.test(value.replaceAll(',', ''))
+  )
+    return undefined
+  return '0 이상인 숫자를 소수 넷째 자리까지 입력하세요.'
+}
+
+/** 입력칸과 요청이 같은 기준으로 오류를 판단한다. 반올림으로 잘못된 값을 통과시키지 않는다. */
+export const areaErrors = (
+  values: DesignValues,
+  formatErrors: AreaErrors = {},
+): AreaErrors => {
+  const {siteArea, grossFloorArea, floorAreaForFar, parkingFloorArea} = values
+  const errors: AreaErrors = {...formatErrors}
+  for (const key of areaKeys) {
+    const area = values[key]
+    if (area != null && !/^\d{1,9}(?:\.\d{1,4})?$/.test(String(area))) {
+      errors[key] = '0 이상, 정수 9자리·소수 4자리 이내로 입력하세요.'
+    }
+  }
+  if (siteArea != null && siteArea <= 0)
+    errors.siteArea = '대지면적은 0보다 커야 합니다.'
+  if (grossFloorArea != null && !errors.grossFloorArea) {
+    if (floorAreaForFar != null && floorAreaForFar > grossFloorArea) {
+      errors.floorAreaForFar = '산정용 연면적은 전체 연면적을 넘을 수 없습니다.'
+    }
+    if (parkingFloorArea != null && parkingFloorArea > grossFloorArea) {
+      errors.parkingFloorArea = '주차장 면적은 전체 연면적을 넘을 수 없습니다.'
+    }
+  }
+  return errors
+}
+
+// 공란은 대장값 사용, 0 이하는 잘못된 분모다. 다른 검토는 기존 양수만 전송한다.
+const siteAreaParam = ({
+  siteArea,
+}: DesignValues): {siteArea?: string} | null => {
+  if (siteArea == null) return {}
+  return siteArea > 0 ? {siteArea: String(round(siteArea, 4))} : null
+}
+
+/** 대지면적 오류는 조회 자체를 막고 계획 면적 오류는 해당 입력만 제외한다. */
 export const toRegulationLimitsQuery = (
   pnu: string | null,
   values: DesignValues,
-): RegulationLimitsQuery | null =>
-  pnu ? {pnu, ...siteAreaParam(values)} : null
+  formatErrors?: AreaErrors,
+): RegulationLimitsQuery | null => {
+  const {buildingArea, grossFloorArea, floorAreaForFar} = values
+  const errors = areaErrors(values, formatErrors)
+  const site = siteAreaParam(values)
+  if (!pnu || site === null || errors.siteArea) return null
+  return {
+    pnu,
+    ...site,
+    ...(buildingArea != null && !errors.buildingArea
+      ? {buildingArea: String(buildingArea)}
+      : {}),
+    ...(grossFloorArea != null && !errors.grossFloorArea
+      ? {grossFloorArea: String(grossFloorArea)}
+      : {}),
+    ...(floorAreaForFar != null && !errors.floorAreaForFar
+      ? {floorAreaForFar: String(floorAreaForFar)}
+      : {}),
+  }
+}
 
 /** 시설면적 = 연면적 − 주차장 면적(주차장법 시행령 별표 1 비고). 연면적이 없으면 null */
 export const facilityArea = (values: DesignValues): number | null => {

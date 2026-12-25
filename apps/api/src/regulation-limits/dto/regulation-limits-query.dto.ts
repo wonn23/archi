@@ -1,7 +1,13 @@
 import type {RegulationLimitsQuery} from '@archi/types'
 import {ApiProperty, ApiPropertyOptional} from '@nestjs/swagger'
-import {IsDateString, IsOptional, Matches} from 'class-validator'
+import Decimal from 'decimal.js'
+import {Transform} from 'class-transformer'
+import {ValidateBy, IsDateString, IsOptional, Matches} from 'class-validator'
 
+const AREA = /^\d{1,9}(\.\d{1,4})?$/
+const omitEmpty = Transform(({value}: {value: unknown}) =>
+  value === '' ? undefined : value,
+)
 const POSITIVE_DECIMAL = /^(?!0+(\.0+)?$)\d{1,9}(\.\d{1,4})?$/
 
 /** 법정 한도 조회 요청. */
@@ -18,6 +24,7 @@ export class RegulationLimitsQueryDto implements RegulationLimitsQuery {
     example: '5859.6',
   })
   @IsOptional()
+  @omitEmpty
   @Matches(POSITIVE_DECIMAL, {
     message: '대지면적은 0보다 큰 숫자(㎡, 소수점 넷째 자리까지)여야 합니다',
   })
@@ -33,4 +40,58 @@ export class RegulationLimitsQueryDto implements RegulationLimitsQuery {
   })
   @IsDateString({strict: true}, {message: '기준일이 올바른 날짜가 아닙니다'})
   referenceDate?: string
+
+  @ApiPropertyOptional({
+    description: '건축면적(㎡), 0 이상 소수 4자리 이내',
+    example: '550',
+  })
+  @omitEmpty
+  @IsOptional()
+  @Matches(AREA, {
+    message:
+      '건축면적은 0 이상 숫자(㎡, 정수 9자리·소수 4자리 이내)여야 합니다',
+  })
+  buildingArea?: string
+
+  @ApiPropertyOptional({
+    description: '전체 연면적(㎡), 0 이상 소수 4자리 이내',
+    example: '550',
+  })
+  @omitEmpty
+  @IsOptional()
+  @Matches(AREA, {
+    message:
+      '전체 연면적은 0 이상 숫자(㎡, 정수 9자리·소수 4자리 이내)여야 합니다',
+  })
+  grossFloorArea?: string
+
+  @ApiPropertyOptional({
+    description: '용적률 산정용 연면적(㎡), 0 이상 소수 4자리 이내',
+    example: '550',
+  })
+  @omitEmpty
+  @IsOptional()
+  @Matches(AREA, {
+    message:
+      '용적률 산정용 연면적은 0 이상 숫자(㎡, 정수 9자리·소수 4자리 이내)여야 합니다',
+  })
+  @ValidateBy(
+    {
+      name: 'withinGrossArea',
+      validator: {
+        validate: (value: unknown, args) => {
+          const {grossFloorArea} = args?.object as RegulationLimitsQuery
+          return (
+            typeof value !== 'string' ||
+            !AREA.test(value) ||
+            typeof grossFloorArea !== 'string' ||
+            !AREA.test(grossFloorArea) ||
+            new Decimal(value).lte(grossFloorArea)
+          )
+        },
+      },
+    },
+    {message: '용적률 산정용 연면적은 전체 연면적을 넘을 수 없습니다'},
+  )
+  floorAreaForFar?: string
 }

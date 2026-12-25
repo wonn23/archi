@@ -1,6 +1,6 @@
 import type {
   NorthSunlightVerdict,
-  RegulationLimitStatus,
+  RegulationComparison,
   ReviewApplicability,
 } from '@archi/types'
 
@@ -18,6 +18,8 @@ export const statusTone = {
   '검토 필요': 'warning',
   '일부 누락': 'warning',
   적합: 'success',
+  '일반 상한 기준 충족': 'success',
+  '일반 상한 기준 초과': 'error',
   부적합: 'error',
   '조회 실패': 'error',
 } as const
@@ -38,12 +40,16 @@ export const verdictStatus: Record<NorthSunlightVerdict, ReviewStatus> = {
   NEEDS_REVIEW: '검토 필요',
   NOT_APPLICABLE: '해당 없음',
 }
-export const limitStatus: Record<RegulationLimitStatus, ReviewStatus> = {
-  CONFIRMED: '한도 산출',
-  NEEDS_REVIEW: '검토 필요',
-  MANUAL_REVIEW: '직접 판단',
-  UNDETERMINABLE: '확인 필요',
-}
+export const limitStatus: Record<RegulationComparison['status'], ReviewStatus> =
+  {
+    한도산출: '한도 산출',
+    기준충족: '일반 상한 기준 충족',
+    기준초과: '일반 상한 기준 초과',
+    직접판단: '직접 판단',
+    확인필요: '확인 필요',
+    입력필요: '입력 필요',
+  }
+
 export const needsAttention = (status: ReviewStatus) =>
   status === '입력 필요' ||
   statusTone[status] === 'warning' ||

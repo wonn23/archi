@@ -1,22 +1,39 @@
 import type {RegulationLimitBasis, RegulationLimits} from '@archi/types'
+import {Typography} from 'antd'
 import {groupBy} from 'lodash'
 import ArchiAlert from '@/components/ArchiAlert'
+import LawText from '@/land/components/LawText'
 import {roundNumber} from '@/lib/roundNumber'
+import {lawArticleUrl} from '@/regulation-limits/lawLink'
 import {provisoText} from '@/regulation-limits/provisoText'
 import {
   METRIC,
+  isMixedSite,
   type ReviewRow,
   toReviewRows,
 } from '@/regulation-limits/regulationReview'
-import EvidenceDrawer from '@/review/components/EvidenceDrawer'
 import ReviewStatusChip from '@/review/components/ReviewStatusChip'
-import {limitStatus} from '@/review/reviewStatus'
+import {
+  type LimitView,
+  limitViews,
+  measured,
+  planRateText,
+  referenceText,
+  registerNotice,
+  siteAreaText,
+} from '@/regulation-limits/limitPresentation'
 import LawArticleLink from './LawArticleLink'
-import MixedZoningSection from './MixedZoningSection'
+import MixedZoningSection, {PartEstimate} from './MixedZoningSection'
 import ProvisionRevisionNotice from './ProvisionRevisionNotice'
 
-/** 비율과 해당 조문을 한 묶음으로 읽고, 시행본의 발췌문은 바로 열어 본다. */
-const Basis = ({item}: {item: RegulationLimitBasis}) => {
+/** 조문 제목 바로 아래에 해당 호의 발췌문을 두고 시행본 정보를 덧붙인다. */
+const Basis = ({
+  item,
+  conditional,
+}: {
+  item: RegulationLimitBasis
+  conditional: boolean
+}) => {
   const {
     authorityLevel,
     minPercent,
@@ -30,34 +47,61 @@ const Basis = ({item}: {item: RegulationLimitBasis}) => {
     revision,
     provisos,
   } = item
+  const {result, effectiveFrom: comparedDate} = revision
+  const prior = result !== '변경없음'
+  const isOrdinance = authorityLevel === '조례'
+  const articleUrl = lawArticleUrl(sourceTitle, sourceArticle, isOrdinance)
   return (
     <div className='flex min-w-0 flex-col gap-1'>
       <div className='flex flex-wrap items-baseline justify-between gap-x-2'>
         <span className='secondary'>
           {authorityLevel === '시행령' ? '시행령 위임 범위' : '조례 상한'}
         </span>
-        <strong className='strong'>
-          {minPercent !== null ? `${minPercent}% 이상 ` : ''}
-          {maxPercent}% 이하
-        </strong>
+        {conditional ? (
+          <strong className='strong'>조건별 참고</strong>
+        ) : (
+          <strong className='strong'>
+            {minPercent !== null ? `${minPercent}% 이상 ` : ''}
+            {maxPercent}% 이하
+          </strong>
+        )}
       </div>
       <LawArticleLink
         title={sourceTitle}
         article={sourceArticle}
-        isOrdinance={authorityLevel === '조례'}
+        isOrdinance={isOrdinance}
         fallbackUrl={sourceUrl}
       />
-      <div className='flex flex-wrap items-center justify-between gap-1'>
-        <span className='caption muted'>{effectiveFrom} 시행</span>
-        <EvidenceDrawer
-          title={sourceTitle}
-          jurisdiction={jurisdiction}
-          article={sourceArticle}
-          effectiveFrom={effectiveFrom}
-          url={sourceUrl}
-          text={sourceText}
-        />
+      {sourceText.trim() ? (
+        <LawText text={sourceText} variant='body' />
+      ) : (
+        <span className='secondary'>발췌문이 없어 원문 확인이 필요합니다.</span>
+      )}
+      <div className='caption muted flex flex-wrap items-baseline gap-x-2 gap-y-1'>
+        {jurisdiction && <span>{jurisdiction}</span>}
+        <span>
+          {prior ? '종전 시행일' : '시행일'} {effectiveFrom}
+        </span>
+        {sourceUrl && articleUrl && sourceUrl !== articleUrl && (
+          <Typography.Link
+            className='caption'
+            href={sourceUrl}
+            target='_blank'
+            rel='noreferrer'
+          >
+            시행본 원문 ↗
+          </Typography.Link>
+        )}
       </div>
+      {prior && (
+        <div className='secondary'>
+          {result === '연결안됨'
+            ? '조문 연결 안 됨 · 현행 기준 확인 필요'
+            : result === '폐지됨'
+              ? `폐지 시행일 ${comparedDate ?? '확인 필요'}`
+              : `조문 ${result} · 대조 시행일 ${comparedDate ?? '확인 필요'}`}
+        </div>
+      )}
       {provisos.map((proviso) => (
         <span key={proviso.condition}>{provisoText(proviso)}</span>
       ))}
@@ -69,57 +113,110 @@ const Basis = ({item}: {item: RegulationLimitBasis}) => {
   )
 }
 
-const LimitColumn = ({
-  row,
+/** 비교와 차이는 응답값만 쓴다. 반올림한 산식은 등호로 표시하지 않는다. */
+const Calculation = ({
+  view,
   siteArea,
+  mixed = false,
 }: {
-  row: ReviewRow
+  mixed?: boolean
+  view: LimitView
   siteArea: string | null
 }) => {
   const {
-    metric,
-    law,
-    limitPercent,
-    maxAreaSqm,
+    title,
+    rate,
+    maximum,
+    planArea,
+    planRate,
+    margin,
     status,
-    isReferenceOnly,
-    decree,
-    ordinance,
-    isAbolished,
-    isRevised,
-    unapproved,
+    headline,
     reasons,
-  } = row
-  const qualifier = isAbolished
-    ? '폐지 전 참고'
-    : isRevised
-      ? '개정 전 참고'
-      : '참고'
-  // 원래 면적에 소수 셋째 자리 이하의 유효한 값이 있으면 반올림한 결과임을 알린다.
-  const rounded = maxAreaSqm !== null && /\.\d{2}0*[1-9]/.test(maxAreaSqm)
+  } = view
+  const site = siteArea != null ? roundNumber(siteArea, 4) : null
+  const percent = planRateText(view)
+  return (
+    <div className='flex min-w-0 flex-col gap-2'>
+      <div className='flex flex-wrap items-center justify-between gap-1'>
+        <h5 className='strong m-0'>{title}</h5>
+        <ReviewStatusChip status={status} />
+      </div>
+      {!mixed && (
+        <div className='section-title strong'>
+          {rate != null ? `일반 상한 ${rate}%` : headline}
+        </div>
+      )}
+      {maximum != null && site && rate != null && (
+        <div className='secondary'>
+          <div>{METRIC[title].area}</div>
+          {site}㎡ × {rate}% {/\.\d{2}0*[1-9]/.test(maximum) ? '≈' : '='}{' '}
+          <strong className='strong body-copy'>
+            {measured(maximum, '㎡')}
+          </strong>
+        </div>
+      )}
+      {planArea != null && (
+        <div className='secondary'>
+          <div>
+            계획 {title === '건폐율' ? '건축면적' : '용적률 산정용 연면적'}
+          </div>
+          {roundNumber(planArea, 4)}㎡
+          {site && planRate != null && (
+            <>
+              {' '}
+              × 100 ÷ {site}㎡{' '}
+              {Number(percent.replace(/[,％%]/g, '')) === Number(planRate)
+                ? '='
+                : '≈'}{' '}
+              <strong className='strong body-copy'>{percent}</strong>
+            </>
+          )}
+        </div>
+      )}
+      {margin && <div className='strong'>{margin}</div>}
+      {reasons.map((reason) => (
+        <p key={reason} className='secondary m-0'>
+          {reason}
+        </p>
+      ))}
+    </div>
+  )
+}
+
+const LimitColumn = ({
+  row,
+  view,
+  siteArea,
+  mixed,
+}: {
+  row: ReviewRow
+  view: LimitView
+  siteArea: string | null
+  mixed: boolean
+}) => {
+  const {metric, law, decree, ordinance, unapproved, candidates} = row
   return (
     <section className='limit-column grid min-w-0 gap-y-3'>
       <div>
-        <div className='flex flex-wrap items-center justify-between gap-1'>
-          <h5 className='strong m-0'>{metric}</h5>
-          <ReviewStatusChip status={limitStatus[status]} />
-        </div>
-        <div className='section-title strong mt-1'>
-          {limitPercent === null ? '산출 불가' : `${limitPercent}% 이하`}
-          {isReferenceOnly && (
-            <span className='caption secondary ml-1'>({qualifier})</span>
-          )}
-        </div>
-        {maxAreaSqm !== null && (
-          <div className='secondary mt-1'>
-            <div>{METRIC[metric].area}</div>
-            {siteArea &&
-              limitPercent !== null &&
-              `${roundNumber(siteArea, 4)}㎡ × ${limitPercent}% ${rounded ? '≈' : '='} `}
-            <strong className='strong body-copy'>
-              {roundNumber(maxAreaSqm)}㎡
-            </strong>
-          </div>
+        {mixed ? (
+          <>
+            <h5 className='strong m-0'>{metric}</h5>
+            <div className='strong mt-1'>{referenceText(row)}</div>
+          </>
+        ) : (
+          <Calculation view={view} siteArea={siteArea} />
+        )}
+        {[...new Set(candidates.map(({sourceArticle}) => sourceArticle))].map(
+          (article) => (
+            <div key={article} className='caption secondary mt-1'>
+              {candidates
+                .filter(({sourceArticle}) => sourceArticle === article)
+                .map(({condition}) => condition)
+                .join(' · ')}{' '}
+              근거 {article}
+            </div>
+          ),
         )}
       </div>
       {Object.entries({시행령: decree, 조례: ordinance}).map(
@@ -132,7 +229,11 @@ const LimitColumn = ({
               <span className='secondary'>{name} 기준 확인 필요</span>
             )}
             {items.map((item) => (
-              <Basis key={item.ruleId} item={item} />
+              <Basis
+                key={item.ruleId}
+                item={item}
+                conditional={name === '조례' && candidates.length > 0}
+              />
             ))}
           </div>
         ),
@@ -141,60 +242,124 @@ const LimitColumn = ({
         <span className='secondary'>근거 법률</span>
         <LawArticleLink title={law.title} article={law.article} />
         {unapproved && <span className='caption muted'>실무자 승인 전</span>}
-        {reasons.map((reason) => (
-          <p key={reason} className='m-0'>
-            {reason}
-          </p>
-        ))}
       </div>
     </section>
   )
 }
 
-/** 대지 조건과 공통 경고는 한 번만, 한도와 적용 근거는 같은 용도지역끼리 대조한다. */
-const RegulationReviewTable = ({data}: {data: RegulationLimits}) => {
+interface ReviewTableProps {
+  data: RegulationLimits
+  characteristic?: string
+  views?: LimitView[]
+}
+
+const RegulationReviewTable = ({
+  data,
+  characteristic,
+  views = limitViews(data),
+}: ReviewTableProps) => {
   const {
     address,
     siteAreaSqm,
     siteAreaSource,
     referenceDate,
     siteReasons,
+    siteNotes = [],
     mixedZoning,
+    mixedBasis,
   } = data
+  const mixed = isMixedSite(data)
   const zones = groupBy(toReviewRows(data), 'zoningDistrictName')
+  const common = views[0].reasons.filter((reason) =>
+    views[1].reasons.includes(reason),
+  )
+  // 구 응답에 남은 자동 계산 안내만 생략하고 도형 오차·누락 등 확인 사유는 유지한다.
+  const geometryReasons = (mixedZoning?.reasons ?? []).filter(
+    (reason) =>
+      !reason.endsWith('가중평균을 구하지 못했습니다.') &&
+      !reason.endsWith('부분 면적과 가중평균은 구하지 않았습니다.') &&
+      reason !==
+        '부분 면적은 브이월드 연속지적도·용도지역 도형으로 추정한 값입니다. 측량 면적과 다를 수 있으니 확인해야 합니다.',
+  )
+  const reasons = [...new Set([...siteReasons, ...geometryReasons, ...common])]
+  const notes = [...new Set(siteNotes)].filter(
+    (note) =>
+      !reasons.includes(note) &&
+      !(siteAreaSource === '토지대장' && note === registerNotice),
+  )
+  const metrics = views.map((view) => ({
+    ...view,
+    reasons: view.reasons.filter(
+      (reason) => !reasons.includes(reason) && !notes.includes(reason),
+    ),
+  }))
   return (
     <div className='limit-review flex min-w-0 flex-col gap-3'>
       <div className='secondary flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1'>
         <span>{address ?? '대지 위치 확인 필요'}</span>
-        <span>
-          {siteAreaSqm
-            ? `대지 ${roundNumber(siteAreaSqm, 4)}㎡`
-            : '대지면적 확인 필요'}
-          {siteAreaSource && ` (${siteAreaSource})`}
-        </span>
         <span className='caption'>법규 기준일 {referenceDate}</span>
+        <span className='w-full'>
+          대지 {siteAreaText(data, characteristic)}
+        </span>
       </div>
-      {siteReasons.length > 0 && (
+      {reasons.length > 0 && (
         <ArchiAlert
           type='warning'
           title='대지 조건 확인 필요'
-          description={siteReasons}
+          description={reasons}
         />
       )}
-      {mixedZoning && <MixedZoningSection data={mixedZoning} />}
-      {Object.keys(zones).length === 0 && (
-        <span>용도지역을 확인할 수 없어 한도를 산출하지 못했습니다.</span>
+      {mixed && (
+        <MixedZoningSection data={mixedZoning} mixedBasis={mixedBasis} />
+      )}
+      {(!Object.keys(zones).length || mixed) && (
+        <div className='limit-pair grid min-w-0 gap-3'>
+          {metrics.map((view) => (
+            <Calculation
+              key={view.title}
+              view={view}
+              siteArea={siteAreaSqm}
+              mixed={mixed}
+            />
+          ))}
+        </div>
       )}
       {Object.entries(zones).map(([name, rows]) => (
         <section className='surface min-w-0' key={name}>
-          <h4 className='strong m-0 px-4 py-3'>{name}</h4>
+          <div className='flex flex-wrap items-baseline justify-between gap-2 px-4 py-3'>
+            <h4 className='strong m-0'>{name}</h4>
+            {mixedZoning && <PartEstimate data={mixedZoning} name={name} />}
+          </div>
           <div className='limit-pair grid min-w-0'>
-            {rows.map((row) => (
-              <LimitColumn key={row.key} row={row} siteArea={siteAreaSqm} />
-            ))}
+            {metrics.map((view) => {
+              const row = rows.find(({metric}) => metric === view.title)
+              return row ? (
+                <LimitColumn
+                  key={row.key}
+                  row={row}
+                  view={view}
+                  siteArea={siteAreaSqm}
+                  mixed={mixed}
+                />
+              ) : (
+                !mixed && (
+                  <div className='limit-column min-w-0' key={view.title}>
+                    <Calculation view={view} siteArea={siteAreaSqm} />
+                  </div>
+                )
+              )
+            })}
           </div>
         </section>
       ))}
+      <ArchiAlert
+        type='info'
+        title='일반 상한 비교 안내'
+        description={[
+          '표시한 대지면적과 계획값을 기준으로 용도지역별 일반 상한만 비교합니다. 충족·초과는 인허가 판단이 아닙니다. 개별 고시나 특례에 따라 적용 기준이 달라질 수 있습니다. 최대 환산 면적은 배치·일조·주차 등을 반영한 실제 설계 가능 규모와 다를 수 있습니다.',
+          ...notes,
+        ]}
+      />
     </div>
   )
 }

@@ -1,13 +1,16 @@
-import type {Address, RegulationMetricLimit} from '@archi/types'
+import type {Address, RegulationLimits} from '@archi/types'
+import type {UseQueryResult} from '@tanstack/react-query'
+import {
+  limitViews,
+  measured,
+  planRateText,
+} from '@/regulation-limits/limitPresentation'
+import ReviewStatusChip from '@/review/components/ReviewStatusChip'
+import ArchiAlert from '@/components/ArchiAlert'
 import {metricGridClass} from '@/components/metricGrid'
 import ReviewGroups from '@/review/components/ReviewGroups'
 import type {ReviewEntry} from '@/review/components/ReviewItemLabel'
-import {
-  applicabilityStatus,
-  limitStatus,
-  queryStatus,
-} from '@/review/reviewStatus'
-import {roundNumber} from '@/lib/roundNumber'
+import {applicabilityStatus, queryStatus} from '@/review/reviewStatus'
 import {spacesText} from '@/parking-requirements/parkingFormat'
 import ParkingRequirementCard from '@/parking-requirements/components/ParkingRequirementCard'
 import {sumBy} from 'lodash'
@@ -25,6 +28,7 @@ import {useSetbackReviewQuery} from '@/setback/setbackReview.queries'
 import ReviewItemPanel from '@/review/components/ReviewItemPanel'
 import {
   type DesignValues,
+  type AreaErrors,
   missingText,
   openSpaceMissing,
   parkingMissing,
@@ -33,11 +37,9 @@ import {
   toBuildingUseQuery,
   toOpenSpaceQuery,
   toParkingQuery,
-  toRegulationLimitsQuery,
   toSetbackQuery,
 } from '@/land/designValues'
 import {groupLandUseLaws} from '@/land/landUseLawGroups'
-import {useRegulationLimitsQuery} from '@/regulation-limits/regulationLimits.queries'
 import LandCharacteristicPanel from './LandCharacteristicPanel'
 import LandUseLawPanel from './LandUseLawPanel'
 import LandUsePlanPanel from './LandUsePlanPanel'
@@ -49,29 +51,9 @@ interface LandInfoCollapseProps {
   queries: LandDetailQueries
   /** 입력 카드의 용도·규모. 행위제한정보·법정 한도·공개공지·대지 안의 공지·주차대수 조회에 쓴다. */
   design: DesignValues
+  limits: UseQueryResult<RegulationLimits>
+  errors: AreaErrors
   onSearch: (keyword: string) => void
-}
-
-/** 대지 전체 한도가 없을 때 단일 지역 수치는 참고값으로만 제시한다. */
-const limitSummary = (metric: RegulationMetricLimit | undefined) => {
-  if (!metric) return {value: '—', note: '한도 확인 필요'}
-  const {limitPercent, maxAreaSqm, zones} = metric
-  if (limitPercent !== null) {
-    return {
-      value: `${limitPercent}%`,
-      note:
-        maxAreaSqm !== null
-          ? `${roundNumber(maxAreaSqm)}㎡ 이하`
-          : '면적 확인 필요',
-    }
-  }
-  if (zones.length === 1 && zones[0].limitPercent !== null) {
-    return {value: `${zones[0].limitPercent}%`, note: '지역 기준 · 참고'}
-  }
-  return {
-    value: '—',
-    note: zones.length > 1 ? '지역별 기준 확인' : '한도 확인 필요',
-  }
 }
 
 const WAITING_PLANS = '토지이용계획 조회가 끝나면 조회합니다'
@@ -81,12 +63,13 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
   address,
   queries,
   design,
+  limits,
+  errors,
   onSearch,
 }) => {
   const {pnu} = address
   const {landUseNm} = design
   const {characteristic, plans, laws, regulations} = queries
-  const limits = useRegulationLimitsQuery(toRegulationLimitsQuery(pnu, design))
   const height = useHeightRegulationsQuery(pnu)
   const buildingUse = useBuildingUseReviewQuery(toBuildingUseQuery(pnu, design))
   const openSpace = useOpenSpaceReviewQuery(toOpenSpaceQuery(pnu, design))
@@ -203,28 +186,17 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
     },
   ]
 
-  const metrics = (['건폐율', '용적률'] as const).map((name) => {
-    const metric = limits.data?.metrics.find((item) => item.metric === name)
-    const {value, note} = limitSummary(metric)
-    const reference = value !== '—' && metric?.limitPercent == null
-    return {
-      name,
-      value,
-      note,
-      reference,
-      multiple: (metric?.zones.length ?? 0) > 1,
-    }
-  })
-  const limitHeadline = () => {
-    if (metrics.some(({multiple}) => multiple)) return '용도지역별 기준'
-    if (metrics.every(({value}) => value === '—')) return '—'
-    if (metrics.every(({reference}) => reference)) {
-      return `참고 ${metrics.map(({value}) => value).join(' · ')}`
-    }
-    return metrics
-      .map(({value, reference}) => (reference ? `${value}\u00a0(참고)` : value))
-      .join(' · ')
-  }
+  const metrics = limitViews(
+    limits.isError ? undefined : limits.data,
+    errors,
+    limits.isError
+      ? '조회 실패'
+      : !pnu
+        ? '확인 필요'
+        : limits.isPending || limits.isPlaceholderData
+          ? '조회 중'
+          : '확인 필요',
+  )
   const useEntry: ReviewEntry = {
     key: 'use',
     title: '건물 용도',
@@ -258,16 +230,34 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
   const limitEntry: ReviewEntry = {
     key: 'limits',
     title: '건폐율·용적률',
-    searchKeyword: metrics.map(({name}) => name),
-    status: queryStatus(
-      limits,
-      [],
-      limits.data && limitStatus[limits.data.status],
-    ),
-    headline: limitHeadline(),
-    children: (
-      <QueryState query={limits} title='건폐율·용적률'>
-        {(data) => <RegulationReviewTable data={data} />}
+    searchKeyword: metrics.map(({title}) => title),
+    indicators: metrics.map((item) => {
+      const {title, rate, planRate, headline, status} = item
+      const value =
+        rate != null && planRate != null
+          ? `상한 ${headline} · 계획 ${planRateText(item)}`
+          : headline
+      return {title, headline: value, status}
+    }),
+    children: errors.siteArea ? (
+      <ArchiAlert
+        type='warning'
+        title='대지면적 입력 필요'
+        description={errors.siteArea}
+      />
+    ) : (
+      <QueryState
+        query={limits}
+        title='건폐율·용적률'
+        waiting={pnu ? '조회 중' : '대지 식별번호를 확인하세요.'}
+      >
+        {(data) => (
+          <RegulationReviewTable
+            data={data}
+            views={metrics}
+            characteristic={characteristic.data?.lndpclAr}
+          />
+        )}
       </QueryState>
     ),
   }
@@ -347,7 +337,7 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
   const spaces = parking.isError ? null : parking.data?.minSpaces
   const parkingValue = spaces != null ? spacesText(spaces) : '—'
   const gridClass = metricGridClass([
-    ...metrics.map(({value}) => value),
+    ...metrics.map(({rate}) => rate ?? ''),
     parkingValue,
   ])
   const parkingNote = () => {
@@ -362,21 +352,32 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
     <>
       <dl
         aria-live='polite'
-        className={`${gridClass} surface m-0 grid grid-cols-3 gap-2 p-3 min-[841px]:p-4 min-[1021px]:p-6`}
+        className={`${gridClass} limit-summary surface m-0 grid gap-3 p-3 min-[841px]:p-4 min-[1021px]:p-6`}
       >
-        {metrics.map(({name, value, note}) => {
+        {metrics.map((item) => {
+          const {title, headline, status, rate, maximum, planRate, margin} =
+            item
           return (
-            <div key={name} className='min-w-0'>
-              <dt className='secondary'>{name} 한도</dt>
-              <dd className='metric-value mx-0 my-1'>
-                {limits.isError ? '—' : value}
+            <div key={title} className='min-w-0'>
+              <dt className='secondary'>{title} 일반 상한</dt>
+              <dd
+                className={`${rate || headline === '—' ? 'metric-value' : 'strong'} mx-0 my-1`}
+              >
+                {headline}
               </dd>
-              <dd className='caption secondary m-0'>
-                {limits.isLoading
-                  ? '조회 중'
-                  : limits.isError
-                    ? '조회 실패'
-                    : note}
+              {maximum != null && (
+                <dd className='caption secondary m-0'>
+                  {measured(maximum, '㎡')} 이하
+                </dd>
+              )}
+              {planRate != null && (
+                <dd className='secondary mx-0 mt-1'>
+                  계획 {planRateText(item)}
+                </dd>
+              )}
+              {margin && <dd className='caption strong m-0'>{margin}</dd>}
+              <dd className='mx-0 mt-2'>
+                <ReviewStatusChip status={status} />
               </dd>
             </div>
           )

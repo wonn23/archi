@@ -12,7 +12,7 @@ import type {
  * - 성장관리계획구역: 토지이용계획으로 판별한다.
  * - 서울도심: 서울특별시 도시계획 조례의 서울도심 구역. 대지 정보로 판별하지 못하므로 늘 확인을 요구한다.
  * - 건축물용도: 건축물 용도에 따라 수치가 달라지는 단서. 설계안 전이므로 늘 확인을 요구한다.
- * - 대지면적: 대지면적에 따라 수치가 달라지는 단서. 기준 면적은 conditionNote에 있고 늘 확인을 요구한다.
+ * - 대지면적: 대지면적에 따라 수치가 달라지는 단서. 확인한 면적 조건만 적용한다.
  * - 세종해제지역: 세종특별자치시 도시계획 조례의 해제지역(행복도시 예정지역에서 해제된 지역). 대지 정보로 판별하지 못하므로 늘 확인을 요구한다.
  */
 export type RuleConditionFlag =
@@ -39,7 +39,7 @@ export interface RegulationLimitRuleData {
   minPercent: string | null
   conditionFlag: RuleConditionFlag | null
   conditionNote: string | null
-  /** 안내로만 보여 주는 단서. 한도와 상태를 정하는 데 쓰지 않는다 */
+  /** 계획에 해당하는 단서가 있으면 비교를 보류한다. */
   provisos: RegulationLimitProviso[]
   sourceTitle: string
   sourceArticle: string
