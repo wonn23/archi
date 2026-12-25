@@ -10,7 +10,14 @@ import type {
 } from '@archi/types'
 import {ApiProperty} from '@nestjs/swagger'
 
-const APPLICABILITY = ['해당', '해당없음', '직접판단', '확인필요']
+const APPLICABILITY = [
+  '해당',
+  '해당없음',
+  '적합',
+  '부적합',
+  '직접판단',
+  '확인필요',
+]
 
 export class ReviewJudgmentCaseDto implements ReviewJudgmentCase {
   @ApiProperty({
@@ -123,7 +130,7 @@ export class ReviewItemDto implements ReviewItem {
 
   @ApiProperty({
     description:
-      '의무가 있는지. 설계값이 기준을 지키는지는 뜻하지 않는다. 직접판단은 해석에 따라 갈리는 경우, 확인필요는 자료가 없는 경우다',
+      '의무가 있는지. 설계값이 기준을 지키는지는 뜻하지 않는다. 적합·부적합은 건물 용도처럼 허용되는지를 보는 항목에만 쓴다. 직접판단은 해석에 따라 갈리는 경우, 확인필요는 자료가 없는 경우다',
     enum: APPLICABILITY,
     example: '해당',
   })

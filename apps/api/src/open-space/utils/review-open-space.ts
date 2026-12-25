@@ -1,9 +1,5 @@
 /** 규칙 데이터로 공개공지 설치 대상인지와 최소 면적을 판정한다. 지자체 이름과 수치는 규칙에만 있다. */
-import type {
-  ReviewApplicability,
-  ReviewItem,
-  ReviewJudgment,
-} from '@archi/types'
+import type {ReviewItem, ReviewJudgment, ReviewObligation} from '@archi/types'
 import Decimal from 'decimal.js'
 import {partition, uniqBy} from 'lodash'
 import {sqm} from '@/common/review/format-area'
@@ -258,7 +254,7 @@ const describeCases = (cases: AreaCase[]): string | null => {
 /** 대상인 경우의 결과 문장 */
 const targetCase = (
   minimum: MinimumArea | null,
-): {applicability: ReviewApplicability; result: string} =>
+): {applicability: ReviewObligation; result: string} =>
   minimum
     ? {
         applicability: '해당',
@@ -338,7 +334,7 @@ const zoneJudgment = (
 const overall = (
   verdicts: Verdict[],
   hasMissing: boolean,
-): ReviewApplicability => {
+): ReviewObligation => {
   if (verdicts.includes('불충족')) return '해당없음'
   if (verdicts.includes('모름') || hasMissing) return '확인필요'
   return verdicts.includes('갈림') ? '직접판단' : '해당'
@@ -362,7 +358,7 @@ const standards = ({ordinance, decree}: SelectedRules): string[] => {
 }
 
 const conclude = (
-  applicability: ReviewApplicability,
+  applicability: ReviewObligation,
   checks: Check[],
   cases: AreaCase[],
   selected: SelectedRules,

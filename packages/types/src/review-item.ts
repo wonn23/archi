@@ -1,11 +1,16 @@
 import type {RegulationRuleVerificationStatus} from './regulation-limit.ts'
 
 /**
- * 검토 항목의 적용 여부. 의무가 있는지만 뜻하고, 설계값이 기준을 지키는지(적합·부적합)는 뜻하지 않는다.
+ * 검토 항목의 결과. 해당·해당없음은 의무가 있는지만 뜻하고, 설계값이 기준을 지키는지는 뜻하지 않는다.
+ * - 적합·부적합: 건물 용도처럼 의무가 아니라 허용되는지를 보는 항목에만 쓴다.
  * - 직접판단: 자료는 다 있지만 해석에 따라 결과가 갈린다. 경우별 결과만 보여 주고 고르지 않는다.
  * - 확인필요: 조례 미수집처럼 자료가 없어 결과를 낼 수 없다.
  */
-export type ReviewApplicability = '해당' | '해당없음' | '직접판단' | '확인필요'
+export type ReviewApplicability =
+  '해당' | '해당없음' | '적합' | '부적합' | '직접판단' | '확인필요'
+
+/** 설치 의무가 있는지를 보는 항목의 결과 */
+export type ReviewObligation = Exclude<ReviewApplicability, '적합' | '부적합'>
 
 /** 근거의 법령 단계 */
 export type ReviewAuthorityLevel = '법률' | '시행령' | '조례'

@@ -6,6 +6,7 @@ import {
   openSpaceMissing,
   parkingMissing,
   registerArea,
+  toBuildingUseQuery,
   toNorthSunlightQuery,
   setbackMissing,
   toOpenSpaceQuery,
@@ -65,6 +66,30 @@ describe('toParkingQuery', () => {
     }
     expect(parkingMissing(over)).toEqual(['연면적보다 작은 주차장 면적'])
     expect(toParkingQuery(PNU, over)).toBeNull()
+  })
+})
+
+describe('toBuildingUseQuery', () => {
+  it('용도만 있어도 조회하고, 면적은 주차장을 뺀 값을 넘긴다', () => {
+    expect(toBuildingUseQuery(PNU, {landUseNm: '의원'})).toEqual({
+      pnu: PNU,
+      buildingUse: '의원',
+    })
+    expect(
+      toBuildingUseQuery(PNU, {
+        landUseNm: '의원',
+        grossFloorArea: 1200,
+        parkingFloorArea: 300,
+        groundFloors: 4,
+      }),
+    ).toEqual({
+      pnu: PNU,
+      buildingUse: '의원',
+      floorArea: '900',
+      groundFloors: '4',
+    })
+    expect(toBuildingUseQuery(PNU, {landUseNm: ''})).toBeNull()
+    expect(toBuildingUseQuery(null, {landUseNm: '의원'})).toBeNull()
   })
 })
 
