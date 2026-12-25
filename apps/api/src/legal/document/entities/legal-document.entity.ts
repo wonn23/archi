@@ -48,7 +48,12 @@ export class LegalDocument {
   })
   serialNo: string
 
-  @Column({length: 255, comment: '법령명 또는 자치법규명'})
+  // DB 기본 정렬 규칙은 한글을 가나다순으로 정렬하지 못한다
+  @Column({
+    length: 255,
+    collation: 'ko-KR-x-icu',
+    comment: '법령명 또는 자치법규명',
+  })
   name: string
 
   @Column({
