@@ -1,4 +1,6 @@
 import type {MixedZoning, MixedZoningBasis} from '@archi/types'
+import {isEqual} from 'lodash'
+import {memo} from 'react'
 import {roundNumber} from '@/lib/roundNumber'
 import LawArticleLink from './LawArticleLink'
 
@@ -40,47 +42,48 @@ export const PartEstimate = ({
   )
 }
 
-const MixedZoningSection = ({
-  data,
-  mixedBasis,
-}: {
-  data: MixedZoning | null
-  mixedBasis?: MixedZoningBasis[]
-}) => {
-  const hasParts = !!data?.parts.length
-  const basis = mixedBasis?.length
-    ? mixedBasis
-    : data?.basis.length
-      ? data.basis
-      : defaultBasis
-  return (
-    <section className='flex flex-col gap-2'>
-      <div className='strong'>복수 용도지역 · 지역별 일반 상한 참고</div>
-      <div>
-        {hasParts
-          ? '도형 자료로 추정한 편입면적입니다. 결정도에서 용도지역·지구·구역 경계와 적용 기준을 확인하세요.'
-          : '도형 자료가 없어 편입면적과 최소 부분을 확인할 수 없습니다. 결정도에서 각 부분의 면적과 예외를 확인하세요.'}
-      </div>
-      {hasParts && (
-        <div className='caption secondary'>
-          브이월드 연속지적도·용도지역 도형 기준으로 측량 면적과 다를 수
-          있습니다.
+const MixedZoningSection = memo(
+  ({
+    hasParts,
+    missingArea,
+    basis,
+  }: {
+    hasParts: boolean
+    missingArea: boolean
+    basis?: MixedZoningBasis[]
+  }) => {
+    return (
+      <section className='flex flex-col gap-2'>
+        <div className='strong'>복수 용도지역 · 지역별 일반 상한 참고</div>
+        <div>
+          {hasParts
+            ? '도형 자료로 추정한 편입면적입니다. 결정도에서 용도지역·지구·구역 경계와 적용 기준을 확인하세요.'
+            : '도형 자료가 없어 편입면적과 최소 부분을 확인할 수 없습니다. 결정도에서 각 부분의 면적과 예외를 확인하세요.'}
         </div>
-      )}
-      {hasParts && data.siteAreaSqm == null && (
-        <div>대지면적이 없어 도형 면적을 표시합니다.</div>
-      )}
-      <div className='flex flex-wrap gap-x-4 gap-y-1'>
-        {basis.map(({sourceTitle, sourceArticle}) => (
-          <LawArticleLink
-            key={`${sourceTitle}-${sourceArticle}`}
-            title={sourceTitle}
-            article={sourceArticle}
-          />
-        ))}
-      </div>
-    </section>
-  )
-}
+        {hasParts && (
+          <div className='caption secondary'>
+            브이월드 연속지적도·용도지역 도형 기준으로 측량 면적과 다를 수
+            있습니다.
+          </div>
+        )}
+        {hasParts && missingArea && (
+          <div>대지면적이 없어 도형 면적을 표시합니다.</div>
+        )}
+        <div className='flex flex-wrap gap-x-4 gap-y-1'>
+          {(basis?.length ? basis : defaultBasis).map(
+            ({sourceTitle, sourceArticle}) => (
+              <LawArticleLink
+                key={`${sourceTitle}-${sourceArticle}`}
+                title={sourceTitle}
+                article={sourceArticle}
+              />
+            ),
+          )}
+        </div>
+      </section>
+    )
+  },
+  isEqual,
+)
 
 export default MixedZoningSection

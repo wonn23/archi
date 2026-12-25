@@ -104,7 +104,8 @@ describe('일반 상한 비교', () => {
     expect(links).toContain('추가 확인 1건')
     expect(links).toContain('용적률 · 일반 상한 기준 초과')
     expect(links).not.toContain('건폐율 · 일반 상한 기준 충족')
-    expect(links.match(/id="review-limits"/g)).toHaveLength(1)
+    expect(links).toMatch(/id="review-limits"[^>]*>건폐율·용적률<\/span>/)
+    expect(links).not.toMatch(/일반 상한 기준 충족|55%|215%/)
   })
   it.each([undefined, comparison('한도산출')])(
     '구 응답과 계획 미입력은 비율·최대 면적만 표시한다 (%j)',
@@ -460,25 +461,46 @@ describe('조회 키와 응답 전환', () => {
   ])('%s 변경으로 조회 키가 바뀐다', (key) => {
     expect(limitsKey(query)).not.toEqual(limitsKey({...query, [key]: '0'}))
   })
-  it('다른 대지와 다른 분모는 이전 결과를 사용하지 않는다', () => {
+  it('필지나 법규 기준일이 바뀌면 이전 조문도 사용하지 않는다', () => {
     expect(unchangedLimits(sample, query, {...query, pnu: '2'})).toBeUndefined()
     expect(
-      unchangedLimits(sample, query, {...query, siteArea: '900'}),
+      unchangedLimits(sample, query, {...query, referenceDate: '2026-12-24'}),
     ).toBeUndefined()
     expect(unchangedLimits(sample, query, null)).toBeUndefined()
   })
-  it('계획 수정이나 삭제 시 변경한 지표의 결과를 즉시 지운다', () => {
-    expect(
-      unchangedLimits(sample, query, {...query, buildingArea: undefined})
-        ?.metrics,
-    ).toEqual([far])
-    expect(
-      unchangedLimits(sample, query, {...query, floorAreaForFar: '900'})
-        ?.metrics,
-    ).toEqual([coverage])
-    expect(
-      unchangedLimits(sample, query, {...query, grossFloorArea: '1900'})
-        ?.metrics,
-    ).toEqual([coverage])
+  it.each([
+    [{buildingArea: undefined}, 0],
+    [{floorAreaForFar: '900'}, 1],
+    [{grossFloorArea: '1900'}, 1],
+  ] as const)(
+    '계획 수정 시 해당 비교만 지우고 두 지표의 근거를 유지한다 (%j)',
+    (edit, index) => {
+      const next = unchangedLimits(sample, query, {...query, ...edit})!
+      const views = limitViews(next)
+      expect(views[index]).toMatchObject({
+        status: '조회 중',
+        planArea: null,
+        planRate: null,
+        margin: null,
+        maximum: sample.metrics[index].maxAreaSqm,
+      })
+      expect(next.metrics[index].zones).toBe(sample.metrics[index].zones)
+      expect(next.metrics[1 - index]).toBe(sample.metrics[1 - index])
+      expect(views[1 - index]).toEqual(limitViews(sample)[1 - index])
+      expect(detail(next)).toContain('제77조')
+      expect(detail(next)).toContain('제78조')
+    },
+  )
+  it('대지면적이 바뀌면 두 계산과 이전 면적을 비우고 조문은 남긴다', () => {
+    const next = unchangedLimits(sample, query, {...query, siteArea: '900'})!
+    const html = detail(next)
+    expect(siteAreaText(next)).toBe('면적 확인 중')
+    expect(html).not.toMatch(/1,000㎡|일반 상한 기준 (충족|초과)|%p/)
+    expect(html).toContain('제77조')
+    expect(html).toContain('제78조')
+    expect(limitViews(next).map(({status}) => status)).toEqual([
+      '조회 중',
+      '조회 중',
+    ])
   })
 })
