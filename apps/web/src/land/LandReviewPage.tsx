@@ -4,6 +4,10 @@ import BuildingInfoFields from '@/land/components/BuildingInfoFields'
 import ExcelDownloadPage from '@/land/components/ExcelDownloadPage'
 import LandInfoCollapse from '@/land/components/LandInfoCollapse'
 import LandSummary from '@/land/components/LandSummary'
+import LimitConfirmModal from '@/massing/components/LimitConfirmModal'
+import MassingPage from '@/massing/components/MassingPage'
+import {type LimitDraft, newDraft} from '@/massing/limitDraft'
+import type {ConfirmedLimits} from '@/massing/massingLimits'
 import LegalSearchDrawer from '@/legal-search/components/LegalSearchDrawer'
 import {
   type DesignValues,
@@ -180,17 +184,27 @@ const LandReviewPage = () => {
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const showExcel = !!address && params.get('output') === 'excel'
-  const reviewScroll = useRef<number | null>(null)
+  /** 상한 확인 창에서 정한 값. 대지가 바뀌면 지운다 */
+  const [massing, setMassing] = useState<{
+    limits: ConfirmedLimits
+    draft: LimitDraft
+  } | null>(null)
+  const [isConfirming, setIsConfirming] = useState(false)
+  const showMassing =
+    !!address && !!massing && params.get('output') === 'massing'
+  const output = showExcel ? 'excel' : showMassing ? 'massing' : null
+  const reviewReturn = useRef<{scroll: number; buttonId: string} | null>(null)
   useLayoutEffect(() => {
-    if (showExcel) {
+    if (output) {
       window.scrollTo(0, 0)
-      document.getElementById('excel-title')?.focus({preventScroll: true})
-    } else if (reviewScroll.current !== null) {
-      window.scrollTo(0, reviewScroll.current)
-      document.getElementById('land-excel-button')?.focus({preventScroll: true})
-      reviewScroll.current = null
+      document.getElementById(`${output}-title`)?.focus({preventScroll: true})
+    } else if (reviewReturn.current) {
+      const {scroll, buttonId} = reviewReturn.current
+      window.scrollTo(0, scroll)
+      document.getElementById(buttonId)?.focus({preventScroll: true})
+      reviewReturn.current = null
     }
-  }, [showExcel])
+  }, [output])
   const pnu = address?.pnu ?? null
   const detailQueries = useLandDetailQuery(pnu, landUseNm)
   const registeredArea = registerArea(useLandRegisterQuery(pnu).data)
@@ -243,6 +257,7 @@ const LandReviewPage = () => {
     if (!address && params.has('output')) setParams({}, {replace: true})
     // 새 대지의 토지대장 면적으로 다시 채울 수 있도록 기존 면적을 지운다.
     if (address && address.pnu !== selected.pnu) {
+      setMassing(null)
       setFormatErrors(({grossFloorArea, parkingFloorArea}) => ({
         grossFloorArea,
         parkingFloorArea,
@@ -254,6 +269,22 @@ const LandReviewPage = () => {
       })
     }
     setAddress(selected)
+  }
+
+  const handleConfirmLimits = (limits: ConfirmedLimits, draft: LimitDraft) => {
+    setMassing({limits, draft})
+    setIsConfirming(false)
+    if (showMassing) return
+    reviewReturn.current = {
+      scroll: window.scrollY,
+      buttonId: 'massing-button',
+    }
+    setParams({output: 'massing'})
+  }
+
+  const handleApplyMassing = (applied: DesignValues) => {
+    setFormatErrors({})
+    form.setFieldsValue(applied)
   }
 
   return (
@@ -284,7 +315,7 @@ const LandReviewPage = () => {
       ) : (
         <>
           {/* 검토 화면을 유지해 출력 후에도 입력값과 펼친 항목을 보존한다. */}
-          <div className={showExcel ? 'hidden' : 'contents'}>
+          <div className={output ? 'hidden' : 'contents'}>
             <LandSummary
               address={address}
               landUseNm={landUseNm}
@@ -293,9 +324,13 @@ const LandReviewPage = () => {
               onChangeAddress={handleSelectAddress}
               onSearch={() => setSearchKeyword('건폐율')}
               onExport={() => {
-                reviewScroll.current = window.scrollY
+                reviewReturn.current = {
+                  scroll: window.scrollY,
+                  buttonId: 'land-excel-button',
+                }
                 setParams({output: 'excel'})
               }}
+              onSimulate={() => setIsConfirming(true)}
             />
             <div className='grid grid-cols-1 items-start gap-5 min-[841px]:grid-cols-[minmax(0,66fr)_minmax(0,34fr)]'>
               <section
@@ -350,6 +385,45 @@ const LandReviewPage = () => {
               onBack={() => void navigate(-1)}
             />
           )}
+          {showMassing && (
+            <MassingPage
+              key={pnu}
+              address={address}
+              plan={values}
+              limits={massing.limits}
+              onBack={() => void navigate(-1)}
+              onEditLimits={() => setIsConfirming(true)}
+              onApply={handleApplyMassing}
+            />
+          )}
+          <LimitConfirmModal
+            open={isConfirming}
+            pnu={pnu}
+            limits={
+              limits.isError || limits.isPlaceholderData
+                ? undefined
+                : limits.data
+            }
+            isLoading={
+              limitsQuery !== null &&
+              !limits.isError &&
+              (limits.isPending || limits.isPlaceholderData)
+            }
+            isError={limits.isError}
+            onRetry={() => void limits.refetch()}
+            registeredArea={registeredArea}
+            initialDraft={{
+              ...(massing?.draft ?? newDraft(landUseNm, null)),
+              ...(showMassing
+                ? {}
+                : {
+                    buildingUse: landUseNm,
+                    siteArea: values.siteArea ?? registeredArea,
+                  }),
+            }}
+            onConfirm={handleConfirmLimits}
+            onCancel={() => setIsConfirming(false)}
+          />
         </>
       )}
     </PageLayout>

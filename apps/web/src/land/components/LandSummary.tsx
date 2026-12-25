@@ -1,4 +1,8 @@
-import {FileExcelOutlined, SearchOutlined} from '@ant-design/icons'
+import {
+  BuildOutlined,
+  FileExcelOutlined,
+  SearchOutlined,
+} from '@ant-design/icons'
 import type {Address, RegulationLimits} from '@archi/types'
 import {Button, Modal} from 'antd'
 import {useState} from 'react'
@@ -16,6 +20,7 @@ interface LandSummaryProps {
   onChangeAddress: (address: Address) => void
   onSearch: () => void
   onExport: () => void
+  onSimulate: () => void
 }
 
 const LandSummary = ({
@@ -26,6 +31,7 @@ const LandSummary = ({
   onChangeAddress,
   onSearch,
   onExport,
+  onSimulate,
 }: LandSummaryProps) => {
   const [changing, setChanging] = useState(false)
   const {data: land} = useLandCharacteristicQuery(address.pnu)
@@ -70,6 +76,17 @@ const LandSummary = ({
           onClick={onSearch}
         >
           법규 검색
+        </Button>
+        <Button
+          id='massing-button'
+          className='max-[481px]:px-1.5'
+          icon={
+            <BuildOutlined aria-hidden='true' className='max-[481px]:hidden' />
+          }
+          aria-haspopup='dialog'
+          onClick={onSimulate}
+        >
+          규모 시뮬레이션
         </Button>
         <Button
           id='land-excel-button'
