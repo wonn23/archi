@@ -42,12 +42,14 @@ export class LegalChangeJobService {
   }
 
   private async runSteps(): Promise<LegalSyncRun> {
-    const isFirst = !(await this.runs.existsBy({finishedAt: Not(IsNull())}))
+    const hasFinishedRun = await this.runs.existsBy({finishedAt: Not(IsNull())})
     const run = await this.runs.save(
       this.runs.create({startedAt: new Date(), finishedAt: null}),
     )
     const {startedAt} = run
-    const firstRunStartedAt = isFirst ? await this.findFirstStart() : null
+    const firstRunStartedAt = hasFinishedRun
+      ? null
+      : await this.findFirstStart()
     const failures: LegalCheckFailure[] = []
     const fail = (target: string) => (error: unknown) => {
       const reason = toErrorReason(error)
