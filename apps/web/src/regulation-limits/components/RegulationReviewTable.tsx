@@ -3,8 +3,9 @@ import type {
   RegulationLimits,
   RegulationLimitMetric,
 } from '@archi/types'
-import {Alert, Descriptions, Table, Tag, Typography} from 'antd'
+import {Descriptions, Table, Tag, Typography} from 'antd'
 import type {FunctionComponent} from 'react'
+import ArchiAlert from '@/components/ArchiAlert'
 import EvidenceDrawer from '@/review/components/EvidenceDrawer'
 import ReviewStatusChip from '@/review/components/ReviewStatusChip'
 import {limitStatus} from '@/review/reviewStatus'
@@ -217,9 +218,13 @@ const RegulationReviewTable: FunctionComponent<RegulationReviewTableProps> = ({
           {title: '비고', render: (_, row) => <RemarkCell row={row} />},
         ]}
       />
-      {siteReasons.map((reason) => (
-        <Alert key={reason} type='warning' showIcon title={reason} />
-      ))}
+      {siteReasons.length > 0 && (
+        <ArchiAlert
+          type='warning'
+          title='대지 조건 확인 필요'
+          description={siteReasons}
+        />
+      )}
     </div>
   )
 }

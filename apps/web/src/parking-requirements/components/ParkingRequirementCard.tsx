@@ -1,6 +1,7 @@
 import type {ParkingRequirement, ParkingRequirementQuery} from '@archi/types'
-import {Alert, Card, Empty, Spin, Table, Tag, Typography} from 'antd'
+import {Card, Empty, Spin, Table, Tag, Typography} from 'antd'
 import type {FunctionComponent} from 'react'
+import ArchiAlert from '@/components/ArchiAlert'
 import ReviewStatusChip from '@/review/components/ReviewStatusChip'
 import {roundNumber} from '@/lib/roundNumber'
 import CalculationNotes from '@/parking-requirements/components/CalculationNotes'
@@ -20,11 +21,10 @@ const Summary: FunctionComponent<{data: ParkingRequirement}> = ({data}) => {
     basisLevel,
     jurisdiction,
     evidence,
-    reasons,
     buildingUse,
     facilityAreaSqm,
   } = data
-  // 조례와 시행령 모두 산출하지 못했으면 표에 볼 값이 없으므로 이유만 안내한다.
+  // 산출하지 못한 사유는 바로 아래 검토 상세의 ‘확인 필요 사유’에서 한 번만 안내한다.
   const isCalculated = evidence.some(({spaces}) => spaces !== null)
   return (
     <div className='flex flex-col gap-3'>
@@ -84,19 +84,6 @@ const Summary: FunctionComponent<{data: ParkingRequirement}> = ({data}) => {
           <CalculationNotes />
         </>
       )}
-      {reasons.length > 0 && (
-        <Alert
-          type='warning'
-          showIcon
-          title={
-            <ul className='m-0 list-none p-0'>
-              {reasons.map((reason) => (
-                <li key={reason}>{reason}</li>
-              ))}
-            </ul>
-          }
-        />
-      )}
     </div>
   )
 }
@@ -114,7 +101,11 @@ const ParkingRequirementCard: FunctionComponent<
       )}
       {isFetching && <Spin />}
       {error && !isFetching && (
-        <Alert type='error' showIcon title={error.message} />
+        <ArchiAlert
+          type='error'
+          title='주차대수 조회 실패'
+          description={error.message}
+        />
       )}
       {data && !isFetching && <Summary data={data} />}
     </Card>

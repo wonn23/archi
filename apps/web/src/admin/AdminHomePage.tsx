@@ -1,7 +1,8 @@
 import {RightOutlined} from '@ant-design/icons'
 import type {UseQueryResult} from '@tanstack/react-query'
-import {Alert, Button} from 'antd'
+import {Button} from 'antd'
 import {Link} from 'react-router'
+import ArchiAlert from '@/components/ArchiAlert'
 import LegalChangeMetrics from '@/legal-changes/components/LegalChangeMetrics'
 import {
   legalCheckWarnings,
@@ -52,12 +53,11 @@ const Task = <T,>({tool, query, summary}: TaskProps<T>) => {
         />
       </Link>
       {isError && (
-        <Alert
+        <ArchiAlert
           className='mb-3'
           type='error'
-          showIcon
           title={`${label} 현황을 불러오지 못했습니다.`}
-          description={
+          action={
             <Button
               aria-label={`${label} 다시 조회`}
               loading={isFetching}
@@ -100,19 +100,14 @@ const AdminHomePage = () => {
         className='surface p-3 min-[841px]:p-4 min-[1021px]:p-6'
       />
       {warnings.length > 0 && (
-        <Alert
+        <ArchiAlert
           type='warning'
-          showIcon
           title='법령 개정 확인 필요'
-          description={
-            <div className='flex flex-col gap-1'>
-              {warnings.map((warning) => (
-                <span key={warning}>{warning}</span>
-              ))}
-              <Link to={ADMIN_TOOLS.changes.to} className='accent'>
-                법령 개정 이력 보기
-              </Link>
-            </div>
+          description={warnings}
+          action={
+            <Link to={ADMIN_TOOLS.changes.to} className='accent'>
+              법령 개정 이력 보기
+            </Link>
           }
         />
       )}

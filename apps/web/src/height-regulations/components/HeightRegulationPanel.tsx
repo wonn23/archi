@@ -4,8 +4,9 @@ import type {
   HeightRegulationClause,
   HeightRegulations,
 } from '@archi/types'
-import {Alert, Descriptions, Tag} from 'antd'
+import {Descriptions, Tag} from 'antd'
 import type {FunctionComponent} from 'react'
+import ArchiAlert from '@/components/ArchiAlert'
 import ArticleText from '@/regulation-limits/components/ArticleText'
 import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
 
@@ -128,7 +129,8 @@ const HeightRegulationPanel: FunctionComponent<HeightRegulationPanelProps> = ({
   data,
 }) => {
   const {address, ordinance, laws, ordinanceArticles, notes} = data
-  const {collectedClauses, failures} = data
+  const {collectedClauses, failures, ordinanceReviewNote} = data
+  const generalNotes = notes.filter((note) => note !== ordinanceReviewNote)
   // 광주처럼 조례 이름이 지자체 이름과 달라 법제처에서 찾지 못해도 모아 둔 조례에는 있을 수 있다
   const collectedTitle = collectedClauses.find(({title}) =>
     title.includes('건축'),
@@ -136,17 +138,10 @@ const HeightRegulationPanel: FunctionComponent<HeightRegulationPanelProps> = ({
   return (
     <div className='flex flex-col gap-4'>
       {failures.length > 0 && (
-        <Alert
+        <ArchiAlert
           type='warning'
-          showIcon
           title='일부 조문을 지금 받지 못했습니다'
-          description={
-            <ul className='m-0 list-disc pl-4'>
-              {failures.map((failure) => (
-                <li key={failure}>{failure}</li>
-              ))}
-            </ul>
-          }
+          description={failures}
         />
       )}
       <Descriptions
@@ -189,18 +184,24 @@ const HeightRegulationPanel: FunctionComponent<HeightRegulationPanelProps> = ({
         articles={laws}
         empty='건축법령 조문을 가져오지 못했습니다.'
       />
-      <Alert
-        type='info'
-        showIcon
-        title='확인할 사항'
-        description={
-          <ul className='m-0 list-disc pl-4'>
-            {notes.map((note) => (
-              <li key={note}>{note}</li>
-            ))}
-          </ul>
-        }
-      />
+      {(ordinanceReviewNote || generalNotes.length > 0) && (
+        <div className='flex flex-col gap-3'>
+          {ordinanceReviewNote && (
+            <ArchiAlert
+              type='warning'
+              title='개정 조례 원문 확인 필요'
+              description={ordinanceReviewNote}
+            />
+          )}
+          {generalNotes.length > 0 && (
+            <ArchiAlert
+              type='info'
+              title='조문 검색과 검토 범위'
+              description={generalNotes}
+            />
+          )}
+        </div>
+      )}
     </div>
   )
 }

@@ -4,8 +4,9 @@ import type {
   MixedZoningMethod,
   RegulationLimitMetric,
 } from '@archi/types'
-import {Alert, Table, Tag, Typography} from 'antd'
+import {Table, Tag, Typography} from 'antd'
 import type {FunctionComponent} from 'react'
+import ArchiAlert from '@/components/ArchiAlert'
 import {roundNumber} from '@/lib/roundNumber'
 import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
 
@@ -108,18 +109,13 @@ const MixedZoningSection: FunctionComponent<{data: MixedZoning}> = ({data}) => {
           ...limitColumns('용적률', '연면적 상한(용적률 산정용)'),
         ]}
       />
-      <Alert
-        type='warning'
-        showIcon
-        title='확인이 필요한 사유'
-        description={
-          <ul className='m-0 pl-5'>
-            {reasons.map((reason) => (
-              <li key={reason}>{reason}</li>
-            ))}
-          </ul>
-        }
-      />
+      {reasons.length > 0 && (
+        <ArchiAlert
+          type='warning'
+          title='확인이 필요한 사유'
+          description={reasons}
+        />
+      )}
       <div className='flex flex-wrap gap-x-4 gap-y-1'>
         <Typography.Text type='secondary'>근거</Typography.Text>
         {basis.map(({sourceTitle, sourceArticle}) => (

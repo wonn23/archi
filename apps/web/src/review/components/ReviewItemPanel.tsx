@@ -1,6 +1,7 @@
 import type {ReviewItem, ReviewJudgment, ReviewSource} from '@archi/types'
-import {Alert, Card, Tag, Typography} from 'antd'
+import {Card, Tag, Typography} from 'antd'
 import type {FunctionComponent, ReactNode} from 'react'
+import ArchiAlert from '@/components/ArchiAlert'
 import EvidenceDrawer from './EvidenceDrawer'
 import {formatArticle} from '@/regulation-limits/lawLink'
 import ReviewApplicabilityTag from './ReviewApplicabilityTag'
@@ -133,9 +134,11 @@ const ReviewItemPanel: FunctionComponent<{item: ReviewItem}> = ({item}) => {
         </Section>
       )}
       {reasons.length > 0 && (
-        <Section title='확인 필요 사유'>
-          <Alert type='warning' title={<TextList items={reasons} />} />
-        </Section>
+        <ArchiAlert
+          type='warning'
+          title='확인 필요 사유'
+          description={reasons}
+        />
       )}
       {legalBasis.length > 0 && (
         <Section title='근거 법령과 조례'>
@@ -148,14 +151,14 @@ const ReviewItemPanel: FunctionComponent<{item: ReviewItem}> = ({item}) => {
         </Section>
       )}
       {districtPlan && (
-        <Section title='지구단위계획'>
-          <Alert type='info' title={districtPlan.message} />
-        </Section>
+        <ArchiAlert
+          type='info'
+          title='지구단위계획'
+          description={districtPlan.message}
+        />
       )}
       {notices.length > 0 && (
-        <Section title='안내'>
-          <TextList items={notices} />
-        </Section>
+        <ArchiAlert type='info' title='안내' description={notices} />
       )}
     </div>
   )
