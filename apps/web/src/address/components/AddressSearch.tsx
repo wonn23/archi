@@ -136,7 +136,7 @@ const AddressSearch: FunctionComponent<AddressSearchProps> = ({onSelect}) => {
         name='land-search'
         aria-label='검토할 주소'
         prefix={<SearchOutlined />}
-        placeholder='도로명 또는 지번으로 주소를 검색하세요'
+        placeholder='도로명 또는 지번 검색'
         onPressEnter={handleEnter}
         onKeyUp={(e) => {
           if (e.key === 'Enter') isSearchEnterDown.current = false

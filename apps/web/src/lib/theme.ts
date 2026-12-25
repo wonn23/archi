@@ -1,47 +1,71 @@
 import type {ThemeConfig} from 'antd'
 
-const INK = '#111111'
-const INK_ACTIVE = '#242424'
-const BODY = '#374151'
-const MUTED = '#6b7280'
-const HAIRLINE = '#e5e7eb'
-const SURFACE = '#f5f5f5'
+const INK = '#0c191a'
+const SOFT_BLUE = '#c9e0fc'
+const TEAL = '#0b6b86'
+const TEAL_HOVER = '#08556b'
+const TEAL_ACTIVE = '#074555'
+const BODY = '#344b50'
+const MUTED = '#566b70'
+const HAIRLINE = '#d8e4e6'
+const SURFACE = '#e8f0f2'
 
 /**
- * Cal.com 디자인(getdesign.md/cal)의 색과 모서리를 antd 토큰으로 옮긴 테마.
+ * HP Soft Blue를 선택 배경에 쓰고 글자와 조작 요소는 청록색으로 대비를 확보한다.
  * 성공·경고·오류·안내 색은 판정 결과를 나타내므로 antd 기본값을 그대로 쓴다.
  */
 export const theme: ThemeConfig = {
   token: {
-    colorPrimary: INK,
-    colorPrimaryHover: BODY,
-    colorPrimaryActive: INK_ACTIVE,
-    // antd가 검은색에서 만드는 옅은 색은 짙은 회색이라 선택된 항목의 글자가 묻힌다.
-    colorPrimaryBg: SURFACE,
-    colorPrimaryBgHover: HAIRLINE,
-    colorPrimaryBorder: HAIRLINE,
-    colorPrimaryBorderHover: MUTED,
-    controlOutline: 'rgba(17, 17, 17, 0.08)',
-    // 링크가 본문과 같은 검은색이므로 밑줄로 구분한다.
-    colorLink: INK,
-    colorLinkHover: BODY,
-    colorLinkActive: INK_ACTIVE,
+    colorPrimary: TEAL,
+    colorPrimaryHover: TEAL_HOVER,
+    colorPrimaryActive: TEAL_ACTIVE,
+    colorPrimaryBg: SOFT_BLUE,
+    colorPrimaryBgHover: '#b8dce6',
+    colorPrimaryBorder: SOFT_BLUE,
+    colorPrimaryBorderHover: TEAL_HOVER,
+    controlOutline: SOFT_BLUE,
+    lineWidthFocus: 2,
+    colorLink: TEAL,
+    colorLinkHover: TEAL_HOVER,
+    colorLinkActive: TEAL_ACTIVE,
     linkDecoration: 'underline',
     linkHoverDecoration: 'underline',
     colorText: INK,
     colorTextSecondary: BODY,
     colorTextTertiary: MUTED,
-    colorBorder: HAIRLINE,
+    colorTextPlaceholder: MUTED,
+    colorBorder: '#71878d',
     colorBorderSecondary: HAIRLINE,
-    colorBgLayout: '#f8f9fa',
+    colorBgLayout: '#f4f8f9',
+    colorBgContainer: '#ffffff',
+    fontFamily:
+      'Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
+    fontFamilyCode: 'D2Coding, ui-monospace, monospace',
+    fontSize: 14,
+    lineHeight: 22 / 14,
+    fontSizeSM: 12,
+    lineHeightSM: 18 / 12,
+    fontSizeLG: 16,
+    fontWeightStrong: 600,
+    fontSizeHeading2: 28,
+    lineHeightHeading2: 36 / 28,
+    fontSizeHeading3: 24,
+    lineHeightHeading3: 32 / 24,
+    controlHeightSM: 32,
+    controlHeight: 40,
+    controlHeightLG: 48,
     borderRadius: 8,
     borderRadiusLG: 12,
     borderRadiusSM: 6,
   },
   components: {
-    Button: {fontWeight: 600},
+    Button: {fontWeight: 600, primaryShadow: 'none'},
+    Card: {headerFontSize: 18},
     Form: {itemMarginBottom: 0},
-    // 기본 바탕색은 페이지 배경과 같아 보이지 않는다.
-    Segmented: {trackBg: HAIRLINE},
+    Segmented: {
+      trackBg: SURFACE,
+      itemSelectedBg: SOFT_BLUE,
+      itemSelectedColor: TEAL_HOVER,
+    },
   },
 }

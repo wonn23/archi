@@ -15,8 +15,69 @@
   }
 
   .page-header {
-    background: var(--ant-color-bg-container);
+    background: var(--ant-color-bg-layout);
     border-bottom: var(--ant-line-width) solid var(--ant-color-border-secondary);
+  }
+
+  .page-shell:has(.site-intro) {
+    --grid-size: clamp(48px, 7vw, 96px);
+    --grid-line: var(--ant-color-border-secondary);
+    background-image:
+      radial-gradient(circle, var(--grid-line) 1.5px, transparent 1.6px),
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: var(--grid-size) var(--grid-size);
+    background-position: center top;
+  }
+
+  .site-intro {
+    margin-top: clamp(2rem, 10vh, 8rem);
+    padding: clamp(3rem, 9vh, 6rem) clamp(1rem, 6vw, 5rem);
+    background: var(--ant-color-bg-layout);
+    border: var(--ant-line-width) solid var(--ant-color-border-secondary);
+    word-break: keep-all;
+    font-size: var(--ant-font-size-lg);
+  }
+
+  .site-intro::before,
+  .site-intro::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 1.5rem;
+    aspect-ratio: 1;
+    background: radial-gradient(
+      circle,
+      var(--ant-color-primary) 18%,
+      var(--ant-color-bg-container) 20%
+    );
+    border: var(--ant-line-width) solid var(--ant-color-border-secondary);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .site-intro::before {
+    left: 0;
+  }
+  .site-intro::after {
+    left: 100%;
+  }
+
+  .site-title {
+    font-size: clamp(1.9rem, 5vw, 3.75rem);
+    font-weight: var(--ant-font-weight-strong);
+    line-height: 1.18;
+    letter-spacing: -0.055em;
+    color: var(--ant-color-text);
+  }
+
+  .site-title span {
+    color: var(--ant-color-primary);
+  }
+
+  .site-search {
+    box-shadow: var(--ant-box-shadow-tertiary);
+    border-radius: var(--ant-border-radius-lg);
   }
 
   .brand {
@@ -36,7 +97,10 @@
     word-break: keep-all;
   }
 
-  .nav-link,
+  .nav-link {
+    color: var(--ant-color-text);
+  }
+
   .accent,
   .skip-link {
     color: var(--ant-color-link-active);
