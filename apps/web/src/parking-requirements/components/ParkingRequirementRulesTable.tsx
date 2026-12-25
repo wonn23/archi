@@ -3,7 +3,7 @@ import type {ParkingRequirementRuleRow} from '@archi/types'
 import type {ColumnsType, ColumnType} from 'antd/es/table'
 import {VerificationChip} from '@/regulation-limits/components/OrdinanceDrawer'
 import OrdinanceTable from '@/regulation-limits/components/OrdinanceTable'
-import ParkingRequirementRuleDrawer from './ParkingRequirementRuleDrawer'
+import {ParkingRequirementEvidence} from './ParkingRequirementEvidence'
 
 interface ParkingRequirementRulesTableProps {
   rules: ParkingRequirementRuleRow[]
@@ -128,13 +128,7 @@ const ParkingRequirementRulesTable = ({
       summary={summary}
       page={page}
       onPageChange={onPageChange}
-      renderDrawer={({selected, open, onClose}) => (
-        <ParkingRequirementRuleDrawer
-          rule={selected}
-          open={open}
-          onClose={onClose}
-        />
-      )}
+      renderEvidence={(rule) => <ParkingRequirementEvidence rule={rule} />}
     />
   )
 }

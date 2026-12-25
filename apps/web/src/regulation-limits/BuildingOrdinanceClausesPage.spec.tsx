@@ -2,7 +2,7 @@ import type {BuildingOrdinanceClauseRow} from '@archi/types'
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {describe, expect, it} from 'vitest'
-import {BuildingOrdinanceEvidence} from '@/regulation-limits/components/BuildingOrdinanceClauseDrawer'
+import {BuildingOrdinanceEvidence} from '@/regulation-limits/components/BuildingOrdinanceEvidence'
 import BuildingOrdinanceClausesPage from './BuildingOrdinanceClausesPage'
 import {filterClauses, matchesClauseOption} from './clauseFilters'
 

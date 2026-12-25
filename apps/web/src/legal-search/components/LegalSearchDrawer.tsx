@@ -1,5 +1,6 @@
 import {Button, Drawer} from 'antd'
 import {useState} from 'react'
+import {legalDrawerClassNames} from '@/components/legalDrawer'
 import type {LegalSearchState} from '@/legal-search/legalSearchParams'
 import LegalSearchPanel from './LegalSearchPanel'
 
@@ -28,11 +29,7 @@ const LegalSearchDrawer = ({keyword, onClose}: LegalSearchDrawerProps) => (
     open={keyword !== null}
     onClose={onClose}
     destroyOnHidden
-    classNames={{
-      section: 'legal-drawer',
-      header: 'max-[481px]:px-3',
-      body: 'max-[481px]:p-3',
-    }}
+    classNames={legalDrawerClassNames}
     extra={<Button onClick={onClose}>검토로 돌아가기</Button>}
   >
     <RelatedSearch keyword={keyword ?? ''} />

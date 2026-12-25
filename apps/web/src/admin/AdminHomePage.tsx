@@ -97,7 +97,7 @@ const AdminHomePage = () => {
       <LegalChangeMetrics
         data={data}
         busy={changes.isFetching}
-        className='surface px-3 py-5 min-[841px]:p-4 min-[1021px]:p-6'
+        className='surface p-3 min-[841px]:p-4 min-[1021px]:p-6'
       />
       {warnings.length > 0 && (
         <Alert

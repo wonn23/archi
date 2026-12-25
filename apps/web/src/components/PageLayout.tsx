@@ -51,7 +51,7 @@ const PageLayout = ({title, children, compact}: PageLayoutProps) => {
           className={clsx(
             'flex min-w-0 flex-col gap-6',
             search &&
-              'surface mx-auto max-w-[860px] p-3 min-[841px]:p-4 min-[1021px]:p-8',
+              'surface mx-auto max-w-[860px] p-3 min-[841px]:p-4 min-[1021px]:p-6',
           )}
         >
           <h1 className={compact ? 'sr-only' : 'address-title strong m-0'}>

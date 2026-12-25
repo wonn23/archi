@@ -2,6 +2,7 @@ import {ExclamationCircleOutlined, InfoCircleOutlined} from '@ant-design/icons'
 import type {RegulationRuleVerificationStatus} from '@archi/types'
 import {Button, Drawer, Typography} from 'antd'
 import type {ReactNode} from 'react'
+import {legalDrawerClassNames} from '@/components/legalDrawer'
 import LawText from '@/land/components/LawText'
 import {isTextTable} from '@/land/lawText'
 import {formatArticle, lawArticleUrl} from '@/regulation-limits/lawLink'
@@ -96,6 +97,7 @@ interface OrdinanceDrawerProps {
   title: string
   open: boolean
   onClose: () => void
+  onAfterClose: () => void
   children: ReactNode
 }
 
@@ -103,6 +105,7 @@ const OrdinanceDrawer = ({
   title,
   open,
   onClose,
+  onAfterClose,
   children,
 }: OrdinanceDrawerProps) => (
   <Drawer
@@ -111,12 +114,12 @@ const OrdinanceDrawer = ({
     placement='right'
     open={open}
     onClose={onClose}
-    destroyOnHidden
-    classNames={{
-      section: 'legal-drawer',
-      header: 'max-[841px]:px-3',
-      body: 'max-[841px]:p-3',
+    focusable={{focusTriggerAfterClose: false}}
+    afterOpenChange={(visible) => {
+      if (!visible) onAfterClose()
     }}
+    destroyOnHidden
+    classNames={legalDrawerClassNames}
     extra={
       <Button className='max-[841px]:min-h-11' onClick={onClose}>
         목록으로 복귀

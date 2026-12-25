@@ -9,6 +9,11 @@ const BODY = '#344b50'
 const MUTED = '#566b70'
 const HAIRLINE = '#d8e4e6'
 const SURFACE = '#e8f0f2'
+const CONTROL_RADIUS = 8
+const controlCorners = {
+  borderRadiusLG: CONTROL_RADIUS,
+  borderRadiusSM: CONTROL_RADIUS,
+}
 
 /**
  * HP Soft Blue를 선택 배경에 쓰고 글자와 조작 요소는 청록색으로 대비를 확보한다.
@@ -54,12 +59,15 @@ export const theme: ThemeConfig = {
     controlHeightSM: 32,
     controlHeight: 40,
     controlHeightLG: 48,
-    borderRadius: 8,
+    borderRadius: CONTROL_RADIUS,
     borderRadiusLG: 12,
     borderRadiusSM: 6,
   },
   components: {
-    Button: {fontWeight: 600, primaryShadow: 'none'},
+    Button: {...controlCorners, fontWeight: 600, primaryShadow: 'none'},
+    Input: controlCorners,
+    InputNumber: controlCorners,
+    Select: controlCorners,
     Card: {headerFontSize: 18},
     Form: {itemMarginBottom: 0},
     Segmented: {

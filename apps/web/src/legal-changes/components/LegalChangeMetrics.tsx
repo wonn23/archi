@@ -1,4 +1,5 @@
 import type {LegalChanges} from '@archi/types'
+import {metricGridClass} from '@/components/metricGrid'
 
 const count = (value: number) => value.toLocaleString('ko-KR')
 
@@ -27,21 +28,25 @@ const LegalChangeMetrics = ({
   data,
   busy,
   className = '',
-}: LegalChangeMetricsProps) => (
-  <dl
-    aria-label='법령 개정 현황'
-    aria-busy={busy}
-    className={`admin-metrics m-0 grid grid-cols-3 ${className}`}
-  >
-    {metrics(data).map(([label, value]) => (
-      <div
-        key={label}
-        className='flex min-w-0 flex-col justify-between gap-2 px-2 min-[601px]:px-5'
-      >
-        <dt className='secondary'>{label}</dt>
-        <dd className='metric-value m-0'>{value}</dd>
-      </div>
-    ))}
-  </dl>
-)
+}: LegalChangeMetricsProps) => {
+  const entries = metrics(data)
+  const gridClass = metricGridClass(entries.map(([, value]) => value))
+  return (
+    <dl
+      aria-label='법령 개정 현황'
+      aria-busy={busy}
+      className={`admin-metrics ${gridClass} m-0 grid grid-cols-3 ${className}`}
+    >
+      {entries.map(([label, value]) => (
+        <div
+          key={label}
+          className='flex min-w-0 flex-col justify-between gap-2 px-1 min-[361px]:px-2 min-[601px]:px-5'
+        >
+          <dt className='secondary'>{label}</dt>
+          <dd className='metric-value m-0'>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
 export default LegalChangeMetrics

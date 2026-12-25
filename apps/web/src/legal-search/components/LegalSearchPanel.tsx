@@ -178,9 +178,7 @@ const LegalSearchPanel = ({state, onChange}: LegalSearchPanelProps) => {
               className='legal-input min-w-0 flex-1'
               aria-label='법규 검색어'
               placeholder={
-                searchScope === 'BODY'
-                  ? '조문 내용 입력'
-                  : '법령명이나 안건명 입력'
+                searchScope === 'BODY' ? '조문 내용 입력' : '법령명·안건명 입력'
               }
               prefix={
                 <SearchOutlined aria-hidden='true' className='secondary' />

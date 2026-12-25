@@ -121,6 +121,7 @@
   .site-recent {
     color: var(--ant-color-text-secondary);
     font: inherit;
+    text-align: start;
     border: none;
     padding: 0;
     background: transparent;
@@ -130,6 +131,12 @@
   .site-recent:hover {
     text-decoration: underline;
     text-underline-offset: 0.2em;
+  }
+
+  .address-text {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
   }
 
   @media (max-width: 460px) {
@@ -261,12 +268,16 @@
   }
 
   .page-shell :where(a, button, summary, [tabindex='0']):focus-visible,
+  :where(.page-shell, .legal-drawer) div:has(> table):focus-visible,
   .nav-drawer :where(a, button):focus-visible,
   .legal-drawer :where(a, button, summary, [tabindex='0']):focus-visible,
+  .query-result:focus-visible,
+  .focus-field:has(input:focus-visible),
   .rule-select:has(input:focus-visible),
-  .rule-actions label:has(input:focus-visible),
+  :where(.rule-actions, .legal-search, .review-list)
+    label:has(input:focus-visible),
   #rules-title:focus-visible,
-  .legal-search :where(.legal-input, label):has(input:focus-visible),
+  .legal-input:has(input:focus-visible),
   .site-search:has(input:focus-visible),
   .nav-link:focus-visible {
     outline: var(--ant-line-width-focus) solid var(--ant-color-primary-hover);
@@ -333,6 +344,38 @@
     font-weight: var(--ant-font-weight-strong);
   }
 
+  /* 세 칸의 폭을 기준으로 숫자와 단위를 한 줄에 담되 기본 크기 이상 키우지 않는다. */
+  .metric-grid > div,
+  .number-field {
+    container-type: inline-size;
+  }
+
+  .metric-grid .metric-value {
+    font-size: clamp(
+      var(--ant-font-size-lg),
+      var(--metric-size, 35cqi),
+      var(--ant-font-size-heading-2)
+    );
+  }
+
+  .metric-grid-medium {
+    --metric-size: 25cqi;
+  }
+
+  .metric-grid-long {
+    --metric-size: 20cqi;
+  }
+
+  /* 좁은 입력칸은 증감 버튼이 값을 가리지 않게 하고 키보드 증감은 유지한다. */
+  @container (max-width: 130px) {
+    .number-actions {
+      display: none;
+    }
+    .number-unit {
+      margin-inline-end: 0;
+    }
+  }
+
   .article-toggle {
     cursor: pointer;
     border: none;
@@ -362,20 +405,12 @@
     .site-title {
       font-size: clamp(32px, 7vw, 44px);
     }
-
-    .metric-value {
-      font-size: clamp(17px, 4vw, 24px);
-    }
   }
 
   @media (max-width: 480px) {
     .admin-role {
       font-size: var(--ant-font-size-sm);
       line-height: var(--ant-line-height-sm);
-    }
-
-    .address-title {
-      font-size: var(--ant-font-size-heading-4);
     }
 
     .site-title {

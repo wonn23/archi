@@ -2,7 +2,7 @@ import {ExclamationCircleOutlined} from '@ant-design/icons'
 import type {BuildingOrdinanceClauseRow} from '@archi/types'
 import type {ColumnsType, ColumnType} from 'antd/es/table'
 import {clauseLabel} from '@/regulation-limits/clauseFilters'
-import BuildingOrdinanceClauseDrawer from './BuildingOrdinanceClauseDrawer'
+import {BuildingOrdinanceEvidence} from './BuildingOrdinanceEvidence'
 import {VerificationChip} from './OrdinanceDrawer'
 import OrdinanceTable from './OrdinanceTable'
 
@@ -107,13 +107,7 @@ const BuildingOrdinanceClausesTable = ({
     summary={summary}
     page={page}
     onPageChange={onPageChange}
-    renderDrawer={({selected, open, onClose}) => (
-      <BuildingOrdinanceClauseDrawer
-        clause={selected}
-        open={open}
-        onClose={onClose}
-      />
-    )}
+    renderEvidence={(clause) => <BuildingOrdinanceEvidence clause={clause} />}
   />
 )
 

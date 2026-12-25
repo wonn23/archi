@@ -45,7 +45,9 @@ const LandSummary = ({
             .join('  ·  ')}
         </p>
         {address.roadAddress && (
-          <div className='caption secondary mt-1'>{address.jibunAddress}</div>
+          <div className='address-text caption secondary mt-1'>
+            {address.jibunAddress}
+          </div>
         )}
         {!address.pnu && (
           <div className='danger'>대지 식별번호(PNU)를 확인할 수 없습니다.</div>

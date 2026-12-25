@@ -1,5 +1,6 @@
 import type {Address, RegulationMetricLimit} from '@archi/types'
 import {Alert} from 'antd'
+import {metricGridClass} from '@/components/metricGrid'
 import ReviewGroups from '@/review/components/ReviewGroups'
 import type {ReviewEntry} from '@/review/components/ReviewItemLabel'
 import {
@@ -356,6 +357,11 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
   ]
 
   const spaces = parking.isError ? null : parking.data?.minSpaces
+  const parkingValue = spaces != null ? spacesText(spaces) : '—'
+  const gridClass = metricGridClass([
+    ...metrics.map(({value}) => value),
+    parkingValue,
+  ])
   const parkingNote = () => {
     if (parking.isLoading) return '조회 중'
     if (parking.isError) return '조회 실패'
@@ -368,7 +374,7 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
     <>
       <dl
         aria-live='polite'
-        className='surface m-0 grid grid-cols-3 gap-2 p-3 min-[841px]:p-4 min-[1021px]:p-6'
+        className={`${gridClass} surface m-0 grid grid-cols-3 gap-2 p-3 min-[841px]:p-4 min-[1021px]:p-6`}
       >
         {metrics.map(({name, value, note}) => {
           return (
@@ -389,9 +395,7 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
         })}
         <div className='min-w-0'>
           <dt className='secondary'>부설주차장</dt>
-          <dd className='metric-value mx-0 my-1'>
-            {spaces != null ? spacesText(spaces) : '—'}
-          </dd>
+          <dd className='metric-value mx-0 my-1'>{parkingValue}</dd>
           <dd className='caption secondary m-0'>{parkingNote()}</dd>
         </div>
       </dl>

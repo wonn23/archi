@@ -6,12 +6,13 @@ import type {
 } from '@archi/types'
 import {Button, Empty, Table} from 'antd'
 import type {ColumnsType, ColumnType} from 'antd/es/table'
-import {type ReactNode, useState} from 'react'
+import {type ReactNode, useRef, useState} from 'react'
 import {useMobile} from '@/components/useMobile'
 import {compareArticles} from '@/regulation-limits/articleOrder'
 import {clauseLabel} from '@/regulation-limits/clauseFilters'
 import {formatArticle} from '@/regulation-limits/lawLink'
 import LawArticleLink from './LawArticleLink'
+import OrdinanceDrawer from './OrdinanceDrawer'
 
 type Row =
   | RegulationLimitRuleRow
@@ -25,11 +26,7 @@ interface OrdinanceTableProps<T extends Row> {
   summary: ColumnType<T>
   page: number
   onPageChange: (page: number) => void
-  renderDrawer: (props: {
-    selected?: T
-    open: boolean
-    onClose: () => void
-  }) => ReactNode
+  renderEvidence: (row: T) => ReactNode
 }
 
 const articleOf = (row: Row) =>
@@ -83,24 +80,28 @@ const OrdinanceTable = <T extends Row>({
   summary,
   page,
   onPageChange,
-  renderDrawer,
+  renderEvidence,
 }: OrdinanceTableProps<T>) => {
   const mobile = useMobile()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
   const selected = rows.find(({id}) => id === selectedId)
+  const authority =
+    selected && 'authorityLevel' in selected ? selected.authorityLevel : '조례'
+  // 화면 폭이 바뀌면 상세 버튼이 다른 열에 다시 생기므로 현재 행의 버튼으로 복귀한다.
+  const selectedButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null)
   const detail = (row: T) => {
     const {id, jurisdiction, effectiveFrom} = row
     const article = formatArticle(articleOf(row))
     return (
       <Button
+        ref={selectedId === id ? selectedButton : undefined}
         type='link'
         className='px-1 max-[841px]:min-h-11'
         aria-label={`${jurisdiction} ${subjectOf(row)} ${article} ${effectiveFrom} 시행 근거 보기`}
         aria-haspopup='dialog'
         aria-expanded={open && selectedId === id}
-        onClick={({currentTarget}) => {
-          currentTarget.focus({preventScroll: true})
+        onClick={() => {
           setSelectedId(id)
           setOpen(true)
         }}
@@ -173,7 +174,14 @@ const OrdinanceTable = <T extends Row>({
           placement: [mobile ? 'bottomCenter' : 'bottomEnd'],
         }}
       />
-      {renderDrawer({selected, open, onClose: () => setOpen(false)})}
+      <OrdinanceDrawer
+        title={`${authority} 근거 대조`}
+        open={open && !!selected}
+        onClose={() => setOpen(false)}
+        onAfterClose={() => selectedButton.current?.focus()}
+      >
+        {selected && renderEvidence(selected)}
+      </OrdinanceDrawer>
     </>
   )
 }

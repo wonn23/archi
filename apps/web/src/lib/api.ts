@@ -16,9 +16,16 @@ export class ApiError extends Error {
 const toError = (error: unknown): Error => {
   if (axios.isAxiosError<ApiErrorResponse>(error)) {
     if (!error.response) return new Error('서버에 연결하지 못했습니다')
-    const {message, error: code} = error.response.data ?? {}
-    if (Array.isArray(message)) return new ApiError(message.join(', '), code)
-    if (message) return new ApiError(message, code)
+    const {data, status} = error.response
+    const {message, error: code} = data ?? {}
+    const detail = Array.isArray(message) ? message.join(', ') : message
+    // 프록시가 오류 본문을 보내지 않아도 영문 통신 오류 대신 재시도 방법을 안내한다.
+    if (typeof detail === 'string' && detail.trim())
+      return new ApiError(detail, code)
+    return new ApiError(
+      `서버가 요청을 처리하지 못했습니다. 잠시 후 다시 시도하세요. (HTTP ${status})`,
+      code,
+    )
   }
   return error instanceof Error ? error : new Error(String(error))
 }

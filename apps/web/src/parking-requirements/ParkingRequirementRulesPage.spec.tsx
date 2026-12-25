@@ -5,7 +5,7 @@ import type {
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {describe, expect, it} from 'vitest'
-import {ParkingRequirementEvidence} from '@/parking-requirements/components/ParkingRequirementRuleDrawer'
+import {ParkingRequirementEvidence} from '@/parking-requirements/components/ParkingRequirementEvidence'
 import ParkingRequirementRulesPage from './ParkingRequirementRulesPage'
 import {filterParkingRules} from './parkingRuleFilters'
 

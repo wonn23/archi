@@ -1,14 +1,8 @@
 import type {ParkingRequirementRuleRow} from '@archi/types'
-import OrdinanceDrawer, {
+import {
   OrdinanceSource,
   VerificationChip,
 } from '@/regulation-limits/components/OrdinanceDrawer'
-
-interface ParkingRequirementRuleDrawerProps {
-  rule?: ParkingRequirementRuleRow
-  open: boolean
-  onClose: () => void
-}
 
 export const ParkingRequirementEvidence = ({
   rule,
@@ -68,19 +62,3 @@ export const ParkingRequirementEvidence = ({
     </div>
   )
 }
-
-const ParkingRequirementRuleDrawer = ({
-  rule,
-  open,
-  onClose,
-}: ParkingRequirementRuleDrawerProps) => (
-  <OrdinanceDrawer
-    title={`${rule?.authorityLevel ?? '조례'} 근거 대조`}
-    open={open && !!rule}
-    onClose={onClose}
-  >
-    {rule && <ParkingRequirementEvidence rule={rule} />}
-  </OrdinanceDrawer>
-)
-
-export default ParkingRequirementRuleDrawer

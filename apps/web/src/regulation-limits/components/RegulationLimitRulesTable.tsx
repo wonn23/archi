@@ -2,7 +2,7 @@ import {ExclamationCircleOutlined} from '@ant-design/icons'
 import type {RegulationLimitRuleRow} from '@archi/types'
 import type {ColumnsType, ColumnType} from 'antd/es/table'
 import OrdinanceTable from './OrdinanceTable'
-import RegulationLimitRuleDrawer from './RegulationLimitRuleDrawer'
+import {RegulationLimitEvidence} from './RegulationLimitEvidence'
 
 interface RegulationLimitRulesTableProps {
   rules: RegulationLimitRuleRow[]
@@ -103,13 +103,7 @@ const RegulationLimitRulesTable = ({
     summary={summary}
     page={page}
     onPageChange={onPageChange}
-    renderDrawer={({selected, open, onClose}) => (
-      <RegulationLimitRuleDrawer
-        open={open}
-        rule={selected}
-        onClose={onClose}
-      />
-    )}
+    renderEvidence={(rule) => <RegulationLimitEvidence rule={rule} />}
   />
 )
 

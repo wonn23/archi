@@ -2,16 +2,7 @@ import type {RegulationLimitRuleRow} from '@archi/types'
 import LawText from '@/land/components/LawText'
 import {stripOuterParentheses} from '@/regulation-limits/conditionNote'
 import {provisoText} from '@/regulation-limits/provisoText'
-import OrdinanceDrawer, {
-  OrdinanceSource,
-  VerificationChip,
-} from './OrdinanceDrawer'
-
-interface RegulationLimitRuleDrawerProps {
-  open: boolean
-  rule?: RegulationLimitRuleRow
-  onClose: () => void
-}
+import {OrdinanceSource, VerificationChip} from './OrdinanceDrawer'
 
 export const RegulationLimitEvidence = ({
   rule,
@@ -107,18 +98,3 @@ export const RegulationLimitEvidence = ({
     </div>
   )
 }
-
-const RegulationLimitRuleDrawer = ({
-  open,
-  rule,
-  onClose,
-}: RegulationLimitRuleDrawerProps) => (
-  <OrdinanceDrawer
-    title={`${rule?.authorityLevel ?? '조례'} 근거 대조`}
-    open={open && !!rule}
-    onClose={onClose}
-  >
-    {rule && <RegulationLimitEvidence rule={rule} />}
-  </OrdinanceDrawer>
-)
-export default RegulationLimitRuleDrawer

@@ -120,7 +120,7 @@ const AddressSearch: FunctionComponent<AddressSearchProps> = ({
   const recent = addresses[0]
   return (
     <>
-      <div className={landing ? 'site-search relative isolate' : undefined}>
+      <div className={landing ? 'site-search relative isolate' : 'focus-field'}>
         <AutoComplete
           ref={inputRef}
           className='w-full'
@@ -202,12 +202,12 @@ const AddressSearch: FunctionComponent<AddressSearchProps> = ({
           className='site-recent mt-4 flex min-h-11 max-w-full items-center gap-2'
           onClick={() => selectAddress(recent)}
         >
-          <HistoryOutlined />
+          <HistoryOutlined aria-hidden='true' />
           <span className='shrink-0'>최근 조회</span>
-          <span className='body-copy strong truncate'>
+          <span className='address-text body-copy strong min-w-0'>
             {addressText(recent)}
           </span>
-          <RightOutlined />
+          <RightOutlined aria-hidden='true' />
         </button>
       )}
     </>

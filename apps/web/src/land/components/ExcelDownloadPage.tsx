@@ -83,7 +83,7 @@ const ExcelDownloadPage = ({
       onKeyDown={(event) => {
         if (event.key === 'Escape') onBack()
       }}
-      className='surface mx-auto flex w-full max-w-[860px] flex-col gap-5 p-3 min-[841px]:p-4 min-[1021px]:p-8'
+      className='surface mx-auto flex w-full max-w-[860px] flex-col gap-5 p-3 min-[841px]:p-4 min-[1021px]:p-6'
     >
       <div>
         <div className='accent strong mb-2 flex items-center gap-2'>
@@ -99,7 +99,7 @@ const ExcelDownloadPage = ({
       </div>
       <div>
         <div className='flex items-center justify-between gap-2 pb-2'>
-          <h3 className='strong m-0'>내려받을 시트</h3>
+          <h3 className='section-title strong m-0'>내려받을 시트</h3>
           <span className='accent strong'>
             준비 완료 {readyCount} / {rows.length}
           </span>
@@ -108,7 +108,8 @@ const ExcelDownloadPage = ({
           {rows.map(({key, title, description, status, query}, index) => (
             <li
               key={key}
-              className='separated grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-3'
+              tabIndex={-1}
+              className='query-result separated grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-3'
             >
               <span aria-hidden='true' className='accent strong'>
                 0{index + 1}
@@ -123,7 +124,12 @@ const ExcelDownloadPage = ({
                       size='small'
                       className='max-[481px]:min-h-11'
                       aria-label={`${title} 다시 조회`}
-                      onClick={() => void query.refetch()}
+                      onClick={({currentTarget}) => {
+                        currentTarget
+                          .closest('li')
+                          ?.focus({preventScroll: true})
+                        void query.refetch()
+                      }}
                     >
                       다시 조회
                     </Button>

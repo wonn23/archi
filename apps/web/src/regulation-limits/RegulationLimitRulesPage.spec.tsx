@@ -2,7 +2,7 @@ import type {RegulationLimitRuleRow} from '@archi/types'
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {describe, expect, it} from 'vitest'
-import {RegulationLimitEvidence} from '@/regulation-limits/components/RegulationLimitRuleDrawer'
+import {RegulationLimitEvidence} from '@/regulation-limits/components/RegulationLimitEvidence'
 import RegulationLimitRulesPage from './RegulationLimitRulesPage'
 import {filterRules, initialRuleFilters} from './ruleFilters'
 

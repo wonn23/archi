@@ -4,16 +4,7 @@ import {clauseLabel} from '@/regulation-limits/clauseFilters'
 import {splitProvision} from '@/regulation-limits/lawLink'
 import ClauseStructure from './ClauseStructure'
 import LawArticleLink from './LawArticleLink'
-import OrdinanceDrawer, {
-  OrdinanceSource,
-  VerificationChip,
-} from './OrdinanceDrawer'
-
-interface BuildingOrdinanceClauseDrawerProps {
-  open: boolean
-  clause?: BuildingOrdinanceClauseRow
-  onClose: () => void
-}
+import {OrdinanceSource, VerificationChip} from './OrdinanceDrawer'
 
 export const BuildingOrdinanceEvidence = ({
   clause,
@@ -96,18 +87,3 @@ export const BuildingOrdinanceEvidence = ({
     </div>
   )
 }
-
-const BuildingOrdinanceClauseDrawer = ({
-  open,
-  clause,
-  onClose,
-}: BuildingOrdinanceClauseDrawerProps) => (
-  <OrdinanceDrawer
-    title='조례 근거 대조'
-    open={open && !!clause}
-    onClose={onClose}
-  >
-    {clause && <BuildingOrdinanceEvidence clause={clause} />}
-  </OrdinanceDrawer>
-)
-export default BuildingOrdinanceClauseDrawer

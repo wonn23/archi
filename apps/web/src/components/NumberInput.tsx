@@ -9,7 +9,8 @@ const formatThousands = (value?: number | string): string => {
 
 const NumberInput: FunctionComponent<InputNumberProps<number>> = (props) => (
   <InputNumber
-    className='w-full'
+    className='focus-field number-field w-full'
+    classNames={{actions: 'number-actions', suffix: 'number-unit'}}
     min={0}
     size='large'
     formatter={formatThousands}
