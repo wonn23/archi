@@ -1,0 +1,557 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-25T04:48:21.320Z",
+  "title": "Design System: ARCHI",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "짙은 청록",
+        "canonical": "#0b6b86",
+        "tonalRamp": [
+          "oklch(15% 0.049 223.9)",
+          "oklch(27% 0.071 223.9)",
+          "oklch(38% 0.089 223.9)",
+          "oklch(50% 0.089 223.9)",
+          "oklch(61% 0.085 223.9)",
+          "oklch(73% 0.067 223.9)",
+          "oklch(84% 0.045 223.9)",
+          "oklch(95% 0.022 223.9)"
+        ]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "깊은 청록",
+        "canonical": "#08556b",
+        "tonalRamp": [
+          "oklch(15% 0.042 223.9)",
+          "oklch(27% 0.061 223.9)",
+          "oklch(38% 0.076 223.9)",
+          "oklch(50% 0.076 223.9)",
+          "oklch(61% 0.072 223.9)",
+          "oklch(73% 0.057 223.9)",
+          "oklch(84% 0.038 223.9)",
+          "oklch(95% 0.019 223.9)"
+        ]
+      },
+      "primary-active": {
+        "role": "primary",
+        "displayName": "가장 깊은 청록",
+        "canonical": "#074555",
+        "tonalRamp": [
+          "oklch(15% 0.035 220.9)",
+          "oklch(27% 0.051 220.9)",
+          "oklch(38% 0.063 220.9)",
+          "oklch(50% 0.063 220.9)",
+          "oklch(61% 0.060 220.9)",
+          "oklch(73% 0.047 220.9)",
+          "oklch(84% 0.032 220.9)",
+          "oklch(95% 0.016 220.9)"
+        ]
+      },
+      "soft-blue": {
+        "role": "secondary",
+        "displayName": "HP Soft Blue",
+        "canonical": "#c9e0fc",
+        "tonalRamp": [
+          "oklch(15% 0.025 253.4)",
+          "oklch(27% 0.037 253.4)",
+          "oklch(38% 0.046 253.4)",
+          "oklch(50% 0.046 253.4)",
+          "oklch(61% 0.043 253.4)",
+          "oklch(73% 0.034 253.4)",
+          "oklch(84% 0.023 253.4)",
+          "oklch(95% 0.011 253.4)"
+        ]
+      },
+      "soft-blue-hover": {
+        "role": "secondary",
+        "displayName": "물빛 하늘",
+        "canonical": "#b8dce6",
+        "tonalRamp": [
+          "oklch(15% 0.022 216.4)",
+          "oklch(27% 0.032 216.4)",
+          "oklch(38% 0.040 216.4)",
+          "oklch(50% 0.040 216.4)",
+          "oklch(61% 0.038 216.4)",
+          "oklch(73% 0.030 216.4)",
+          "oklch(84% 0.020 216.4)",
+          "oklch(95% 0.010 216.4)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "먹빛",
+        "canonical": "#0c191a",
+        "tonalRamp": [
+          "oklch(15% 0.010 202.0)",
+          "oklch(27% 0.015 202.0)",
+          "oklch(38% 0.018 202.0)",
+          "oklch(50% 0.018 202.0)",
+          "oklch(61% 0.017 202.0)",
+          "oklch(73% 0.014 202.0)",
+          "oklch(84% 0.009 202.0)",
+          "oklch(95% 0.005 202.0)"
+        ]
+      },
+      "body": {
+        "role": "neutral",
+        "displayName": "설명 글자",
+        "canonical": "#344b50",
+        "tonalRamp": [
+          "oklch(15% 0.016 212.6)",
+          "oklch(27% 0.024 212.6)",
+          "oklch(38% 0.030 212.6)",
+          "oklch(50% 0.030 212.6)",
+          "oklch(61% 0.028 212.6)",
+          "oklch(73% 0.022 212.6)",
+          "oklch(84% 0.015 212.6)",
+          "oklch(95% 0.007 212.6)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "보조 글자",
+        "canonical": "#566b70",
+        "tonalRamp": [
+          "oklch(15% 0.014 213.8)",
+          "oklch(27% 0.021 213.8)",
+          "oklch(38% 0.026 213.8)",
+          "oklch(50% 0.026 213.8)",
+          "oklch(61% 0.025 213.8)",
+          "oklch(73% 0.020 213.8)",
+          "oklch(84% 0.013 213.8)",
+          "oklch(95% 0.007 213.8)"
+        ]
+      },
+      "control-border": {
+        "role": "neutral",
+        "displayName": "입력 경계선",
+        "canonical": "#71878d",
+        "tonalRamp": [
+          "oklch(15% 0.015 216.1)",
+          "oklch(27% 0.022 216.1)",
+          "oklch(38% 0.027 216.1)",
+          "oklch(50% 0.027 216.1)",
+          "oklch(61% 0.026 216.1)",
+          "oklch(73% 0.020 216.1)",
+          "oklch(84% 0.013 216.1)",
+          "oklch(95% 0.007 216.1)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "구분선",
+        "canonical": "#d8e4e6",
+        "tonalRamp": [
+          "oklch(15% 0.007 208.8)",
+          "oklch(27% 0.011 208.8)",
+          "oklch(38% 0.013 208.8)",
+          "oklch(50% 0.013 208.8)",
+          "oklch(61% 0.013 208.8)",
+          "oklch(73% 0.010 208.8)",
+          "oklch(84% 0.007 208.8)",
+          "oklch(95% 0.003 208.8)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "전환 바탕",
+        "canonical": "#e8f0f2",
+        "tonalRamp": [
+          "oklch(15% 0.005 214.3)",
+          "oklch(27% 0.007 214.3)",
+          "oklch(38% 0.009 214.3)",
+          "oklch(50% 0.009 214.3)",
+          "oklch(61% 0.009 214.3)",
+          "oklch(73% 0.007 214.3)",
+          "oklch(84% 0.004 214.3)",
+          "oklch(95% 0.002 214.3)"
+        ]
+      },
+      "chip-neutral": {
+        "role": "neutral",
+        "displayName": "중립 칩",
+        "canonical": "#edf2f3",
+        "tonalRamp": [
+          "oklch(15% 0.003 211.0)",
+          "oklch(27% 0.004 211.0)",
+          "oklch(38% 0.006 211.0)",
+          "oklch(50% 0.006 211.0)",
+          "oklch(61% 0.005 211.0)",
+          "oklch(73% 0.004 211.0)",
+          "oklch(84% 0.003 211.0)",
+          "oklch(95% 0.001 211.0)"
+        ]
+      },
+      "layout": {
+        "role": "neutral",
+        "displayName": "화면 바탕",
+        "canonical": "#f4f8f9",
+        "tonalRamp": [
+          "oklch(15% 0.002 214.3)",
+          "oklch(27% 0.004 214.3)",
+          "oklch(38% 0.004 214.3)",
+          "oklch(50% 0.004 214.3)",
+          "oklch(61% 0.004 214.3)",
+          "oklch(73% 0.003 214.3)",
+          "oklch(84% 0.002 214.3)",
+          "oklch(95% 0.001 214.3)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "흰 카드",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(27% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(50% 0.000 0)",
+          "oklch(61% 0.000 0)",
+          "oklch(73% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "info-bg": {
+        "role": "status",
+        "displayName": "적용 대상 배경",
+        "canonical": "#e6f4ff",
+        "tonalRamp": [
+          "oklch(15% 0.012 241.3)",
+          "oklch(27% 0.017 241.3)",
+          "oklch(38% 0.021 241.3)",
+          "oklch(50% 0.021 241.3)",
+          "oklch(61% 0.020 241.3)",
+          "oklch(73% 0.016 241.3)",
+          "oklch(84% 0.010 241.3)",
+          "oklch(95% 0.005 241.3)"
+        ]
+      },
+      "info-icon": {
+        "role": "status",
+        "displayName": "적용 대상 아이콘",
+        "canonical": "#0958d9",
+        "tonalRamp": [
+          "oklch(15% 0.115 261.0)",
+          "oklch(27% 0.168 261.0)",
+          "oklch(38% 0.210 261.0)",
+          "oklch(50% 0.210 261.0)",
+          "oklch(61% 0.199 261.0)",
+          "oklch(73% 0.157 261.0)",
+          "oklch(84% 0.105 261.0)",
+          "oklch(95% 0.052 261.0)"
+        ]
+      },
+      "warning-bg": {
+        "role": "status",
+        "displayName": "추가 확인 배경",
+        "canonical": "#fffbe6",
+        "tonalRamp": [
+          "oklch(15% 0.015 98.1)",
+          "oklch(27% 0.022 98.1)",
+          "oklch(38% 0.028 98.1)",
+          "oklch(50% 0.028 98.1)",
+          "oklch(61% 0.026 98.1)",
+          "oklch(73% 0.021 98.1)",
+          "oklch(84% 0.014 98.1)",
+          "oklch(95% 0.007 98.1)"
+        ]
+      },
+      "warning-icon": {
+        "role": "status",
+        "displayName": "추가 확인 아이콘",
+        "canonical": "#d48806",
+        "tonalRamp": [
+          "oklch(15% 0.081 70.1)",
+          "oklch(27% 0.118 70.1)",
+          "oklch(38% 0.148 70.1)",
+          "oklch(50% 0.148 70.1)",
+          "oklch(61% 0.141 70.1)",
+          "oklch(73% 0.111 70.1)",
+          "oklch(84% 0.074 70.1)",
+          "oklch(95% 0.037 70.1)"
+        ]
+      },
+      "success-bg": {
+        "role": "status",
+        "displayName": "적합 배경",
+        "canonical": "#f6ffed",
+        "tonalRamp": [
+          "oklch(15% 0.014 128.7)",
+          "oklch(27% 0.020 128.7)",
+          "oklch(38% 0.025 128.7)",
+          "oklch(50% 0.025 128.7)",
+          "oklch(61% 0.024 128.7)",
+          "oklch(73% 0.019 128.7)",
+          "oklch(84% 0.013 128.7)",
+          "oklch(95% 0.006 128.7)"
+        ]
+      },
+      "success-icon": {
+        "role": "status",
+        "displayName": "적합 아이콘",
+        "canonical": "#389e0d",
+        "tonalRamp": [
+          "oklch(15% 0.105 139.4)",
+          "oklch(27% 0.153 139.4)",
+          "oklch(38% 0.191 139.4)",
+          "oklch(50% 0.191 139.4)",
+          "oklch(61% 0.182 139.4)",
+          "oklch(73% 0.143 139.4)",
+          "oklch(84% 0.096 139.4)",
+          "oklch(95% 0.048 139.4)"
+        ]
+      },
+      "error-bg": {
+        "role": "status",
+        "displayName": "오류·부적합 배경",
+        "canonical": "#fff2f0",
+        "tonalRamp": [
+          "oklch(15% 0.008 28.0)",
+          "oklch(27% 0.011 28.0)",
+          "oklch(38% 0.014 28.0)",
+          "oklch(50% 0.014 28.0)",
+          "oklch(61% 0.014 28.0)",
+          "oklch(73% 0.011 28.0)",
+          "oklch(84% 0.007 28.0)",
+          "oklch(95% 0.004 28.0)"
+        ]
+      },
+      "error-icon": {
+        "role": "status",
+        "displayName": "오류·부적합 아이콘",
+        "canonical": "#d9363e",
+        "tonalRamp": [
+          "oklch(15% 0.109 23.5)",
+          "oklch(27% 0.159 23.5)",
+          "oklch(38% 0.199 23.5)",
+          "oklch(50% 0.199 23.5)",
+          "oklch(61% 0.189 23.5)",
+          "oklch(73% 0.149 23.5)",
+          "oklch(84% 0.099 23.5)",
+          "oklch(95% 0.050 23.5)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "시작 화면 제목",
+        "purpose": "시작 화면 제목에 쓴다."
+      },
+      "metric": {
+        "displayName": "핵심 수치",
+        "purpose": "핵심 수치에 쓴다."
+      },
+      "headline": {
+        "displayName": "업무 화면 제목과 주소",
+        "purpose": "업무 화면 제목과 주소에 쓴다."
+      },
+      "title": {
+        "displayName": "카드 제목",
+        "purpose": "카드 제목에 쓴다."
+      },
+      "alert-title": {
+        "displayName": "Alert 제목",
+        "purpose": "Alert 제목에 쓴다."
+      },
+      "body": {
+        "displayName": "본문과 결과 항목",
+        "purpose": "본문과 결과 항목에 쓴다."
+      },
+      "chip": {
+        "displayName": "상태 칩",
+        "purpose": "상태 칩에 쓴다."
+      },
+      "caption": {
+        "displayName": "보조 문구",
+        "purpose": "보조 문구에 쓴다."
+      },
+      "law-body": {
+        "displayName": "법령 본문",
+        "purpose": "법령 본문에 쓴다."
+      },
+      "law-table": {
+        "displayName": "법령 별표",
+        "purpose": "법령 별표에 쓴다."
+      }
+    },
+    "shadows": [
+      {
+        "name": "search-tertiary",
+        "value": "0 1px 2px 0 rgba(0,0,0,0.05), 0 1px 6px -1px rgba(0,0,0,0.03), 0 2px 4px 0 rgba(0,0,0,0.03)",
+        "purpose": "시작 화면의 주소 검색창(boxShadowTertiary)."
+      },
+      {
+        "name": "drawer-right",
+        "value": "-6px 0 16px 0 rgba(0,0,0,0.08), -3px 0 6px -4px rgba(0,0,0,0.12), -9px 0 28px 8px rgba(0,0,0,0.05)",
+        "purpose": "오른쪽에서 열리는 근거·검색 패널(antd 기본값)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "duration-mid",
+        "value": "0.2s",
+        "purpose": "antd 기본값. 버튼과 입력의 상태 전환."
+      },
+      {
+        "name": "duration-slow",
+        "value": "0.3s",
+        "purpose": "antd 기본값. Drawer와 Modal 여닫기."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.645, 0.045, 0.355, 1)",
+        "purpose": "antd 기본 전환 곡선."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "460px"
+      },
+      {
+        "name": "phone",
+        "value": "480px"
+      },
+      {
+        "name": "mobile",
+        "value": "840px"
+      },
+      {
+        "name": "compact",
+        "value": "1020px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "주 버튼",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "화면의 주 행동. 예: 대지 자료 Excel.",
+      "html": "<button class=\"ds-btn-primary\">대지 자료 Excel</button>",
+      "css": ".ds-btn-primary{font-family:\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif;font-size:14px;font-weight:600;line-height:22px;height:40px;padding:0 15px;border-radius:8px;border:1px solid transparent;background:#0b6b86;color:#ffffff;cursor:pointer;transition:all .2s cubic-bezier(.645,.045,.355,1)}.ds-btn-primary:hover{background:#08556b}.ds-btn-primary:active{background:#074555}.ds-btn-primary:focus-visible{outline:2px solid #08556b;outline-offset:2px;}.ds-btn-primary:disabled{color:rgba(0,0,0,.25);background:rgba(0,0,0,.04);border-color:#71878d;cursor:not-allowed}"
+    },
+    {
+      "name": "기본 버튼",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "보조 행동. 예: 주소 변경, 근거 보기.",
+      "html": "<button class=\"ds-btn-default\">주소 변경</button>",
+      "css": ".ds-btn-default{font-family:\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif;font-size:14px;font-weight:600;line-height:22px;height:40px;padding:0 15px;border-radius:8px;border:1px solid #71878d;background:#ffffff;color:#0c191a;cursor:pointer;transition:all .2s cubic-bezier(.645,.045,.355,1)}.ds-btn-default:hover{color:#08556b;border-color:#08556b}.ds-btn-default:active{color:#074555;border-color:#074555}.ds-btn-default:focus-visible{outline:2px solid #08556b;outline-offset:2px;}.ds-btn-default:disabled{color:rgba(0,0,0,.25);background:rgba(0,0,0,.04);border-color:#71878d;cursor:not-allowed}"
+    },
+    {
+      "name": "수치 입력",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "라벨은 위에, 단위는 값 오른쪽에 두는 건축계획 입력란.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">연면적</span><span class=\"ds-field-box\"><input class=\"ds-field-input\" inputmode=\"decimal\" placeholder=\"예: 1,000\"><span class=\"ds-field-unit\">㎡</span></span></label>",
+      "css": ".ds-field{font-family:\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif;display:flex;flex-direction:column;gap:4px;max-width:220px;font-size:14px;line-height:22px;color:#0c191a}.ds-field-label{font-weight:600}.ds-field-box{box-sizing:border-box;display:flex;align-items:center;gap:8px;height:48px;padding:0 12px;background:#fff;border:1px solid #71878d;border-radius:8px;transition:border-color .2s}.ds-field-box:hover{border-color:#08556b}.ds-field-box:has(input:focus-visible){outline:2px solid #08556b;outline-offset:2px;}.ds-field-box:active{border-color:#0b6b86}.ds-field-input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:inherit;font:inherit;font-size:16px}.ds-field-input::placeholder{color:#566b70}.ds-field-unit{color:#344b50}"
+    },
+    {
+      "name": "보기 전환",
+      "kind": "custom",
+      "refersTo": "segmented-selected",
+      "description": "검토 결과와 원자료를 바꾸는 Segmented.",
+      "html": "<div class=\"ds-seg\" role=\"group\" aria-label=\"자료 구분\"><button class=\"ds-seg-item\" aria-pressed=\"true\">검토 결과</button><button class=\"ds-seg-item\" aria-pressed=\"false\">원자료</button></div>",
+      "css": ".ds-seg{display:inline-flex;padding:2px;background:#e8f0f2;border-radius:8px}.ds-seg-item{font-family:\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif;font-size:14px;line-height:22px;min-height:36px;padding:0 11px;border:0;border-radius:6px;background:transparent;color:#344b50;cursor:pointer;transition:background .2s}.ds-seg-item:hover{color:#0c191a}.ds-seg-item[aria-pressed=true]{background:#c9e0fc;color:#08556b}.ds-seg-item:active{background:#b8dce6}.ds-seg-item:focus-visible{outline:2px solid #08556b;outline-offset:2px;}"
+    },
+    {
+      "name": "상태 칩",
+      "kind": "chip",
+      "refersTo": "status-chip",
+      "description": "아이콘, 상태명, 옅은 배경으로 표시하는 검토 상태.",
+      "html": "<div class=\"ds-chips\"><span class=\"ds-chip\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"6.5\"/><path d=\"M5 8h6\"/></svg>한도 산출</span><span class=\"ds-chip ds-chip-info\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"6.5\"/><path d=\"M8 7.2v4M8 4.8v.1\"/></svg>해당</span><span class=\"ds-chip ds-chip-warning\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"6.5\"/><path d=\"M8 4.5v4.3M8 11.2v.1\"/></svg>확인 필요</span><span class=\"ds-chip ds-chip-success\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"6.5\"/><path d=\"M5.2 8.2l2 2 3.6-4.2\"/></svg>적합</span><span class=\"ds-chip ds-chip-error\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"6.5\"/><path d=\"M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4\"/></svg>부적합</span></div>",
+      "css": ".ds-chips{display:flex;flex-wrap:wrap;gap:8px}.ds-chip{font-family:\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif;display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:6px;background:#edf2f3;color:#0c191a;font-size:13px;font-weight:500;line-height:20px;white-space:nowrap}.ds-chip svg{color:#344b50}.ds-chip-info{background:#e6f4ff}.ds-chip-info svg{color:#0958d9}.ds-chip-warning{background:#fffbe6}.ds-chip-warning svg{color:#d48806}.ds-chip-success{background:#f6ffed}.ds-chip-success svg{color:#389e0d}.ds-chip-error{background:#fff2f0}.ds-chip-error svg{color:#d9363e}"
+    },
+    {
+      "name": "주 메뉴",
+      "kind": "nav",
+      "refersTo": "nav-link-current",
+      "description": "일반 화면 헤더의 메뉴. 현재 메뉴는 아래 3px 선.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"주 메뉴\"><a class=\"ds-nav-link\" href=\"#\" aria-current=\"page\">대지 검토</a><a class=\"ds-nav-link\" href=\"#\">법규 검색</a></nav>",
+      "css": ".ds-nav{display:flex;gap:32px;background:#f4f8f9}.ds-nav-link{font-family:\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif;font-size:14px;font-weight:600;display:flex;align-items:center;min-height:44px;padding:0 4px;color:#0c191a;text-decoration:none}.ds-nav-link:hover{color:#08556b}.ds-nav-link:active{color:#074555}.ds-nav-link[aria-current=page]{color:#0b6b86;box-shadow:inset 0 -3px currentColor}.ds-nav-link:focus-visible{outline:2px solid #08556b;outline-offset:2px;}"
+    },
+    {
+      "name": "핵심 수치",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "같은 폭의 세 칸에 한도와 예상 대수를 표시하는 카드. 수치는 표시 예시다.",
+      "html": "<dl class=\"ds-metrics\"><div><dt>건폐율 한도</dt><dd class=\"ds-metric-value\">60%</dd><dd class=\"ds-metric-note\">면적 확인 필요</dd></div><div><dt>용적률 한도</dt><dd class=\"ds-metric-value\">200%</dd><dd class=\"ds-metric-note\">면적 확인 필요</dd></div><div><dt>부설주차장</dt><dd class=\"ds-metric-value\">—</dd><dd class=\"ds-metric-note\">입력 필요</dd></div></dl>",
+      "css": ".ds-metrics{font-family:\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif;margin:0;padding:24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#fff;border:1px solid #d8e4e6;border-radius:12px;font-size:14px;line-height:22px;color:#344b50}.ds-metrics dd{margin:0}.ds-metrics .ds-metric-value{margin:4px 0;font-size:28px;line-height:36px;font-weight:600;font-variant-numeric:tabular-nums;color:#0b6b86}.ds-metric-note{font-size:12px;line-height:18px}"
+    },
+    {
+      "name": "검토 행",
+      "kind": "custom",
+      "description": "항목명, 결론, 상태, 펼침 아이콘 순의 검토 결과 행.",
+      "html": "<button class=\"ds-row\" aria-expanded=\"false\"><strong>건폐율</strong><span class=\"ds-row-value\">60%</span><span class=\"ds-chip\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"6.5\"/><path d=\"M5 8h6\"/></svg>한도 산출</span><svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" aria-hidden=\"true\"><path d=\"M4 2l4 4-4 4\"/></svg></button>",
+      "css": ".ds-row{font-family:\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) 108px 12px;gap:12px;align-items:center;padding:14px 4px;border:0;border-bottom:1px solid #d8e4e6;background:#fff;color:#0c191a;font-size:14px;line-height:22px;text-align:start;font-variant-numeric:tabular-nums;cursor:pointer}.ds-row strong{font-weight:600}.ds-row-value{color:#344b50}.ds-row .ds-chip{justify-self:start}.ds-row:hover,.ds-row:active{background:#f4f8f9}.ds-row:focus-visible{outline:2px solid #08556b;outline-offset:2px;}.ds-chip{font-family:\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif;display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:6px;background:#edf2f3;color:#0c191a;font-size:13px;font-weight:500;line-height:20px;white-space:nowrap}.ds-chip svg{color:#344b50}.ds-chip-info{background:#e6f4ff}.ds-chip-info svg{color:#0958d9}.ds-chip-warning{background:#fffbe6}.ds-chip-warning svg{color:#d48806}.ds-chip-success{background:#f6ffed}.ds-chip-success svg{color:#389e0d}.ds-chip-error{background:#fff2f0}.ds-chip-error svg{color:#d9363e}"
+    },
+    {
+      "name": "경고 안내",
+      "kind": "custom",
+      "description": "먼저 확인할 내용을 알리는 ArchiAlert 경고.",
+      "html": "<div class=\"ds-alert\" role=\"note\"><div class=\"ds-alert-title\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"6.5\"/><path d=\"M8 4.5v4.3M8 11.2v.1\"/></svg><span>개정 조례 원문 확인 필요</span></div><div class=\"ds-alert-body\">시행일과 공포 순서가 엇갈린 개정본이 있어 공식 원문을 확인해야 합니다.</div></div>",
+      "css": ".ds-alert{font-family:\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif;padding:16px;background:#fffbe6;border:1px solid #ffe58f;border-radius:12px;word-break:keep-all}.ds-alert-title{display:flex;gap:8px;align-items:flex-start;color:#7e580f;font-size:15px;font-weight:600;line-height:22px;letter-spacing:-.012em}.ds-alert-title svg{flex-shrink:0;margin-top:2px}.ds-alert-body{margin-top:8px;color:#344b50;font-size:14px;line-height:22px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "검토 책상",
+    "overview": "건축사가 한쪽에 건축계획을, 다른 쪽에 법규 검토 결과를 펴 놓고 대조하는 책상이다. 계획 수치를 고치면 옆의 한도와 상태가 함께 바뀌고, 근거 조문은 오른쪽에서 꺼내 읽은 뒤 제자리로 돌려놓는다.\n\n책상은 조용하고 자료가 앞에 선다. 화면 바탕은 푸른 기가 도는 옅은 회색, 자료는 흰 카드, 경계는 얇은 선이다. 짙은 청록은 누를 수 있는 것과 핵심 수치에, 옅은 하늘색은 지금 선택한 면에 쓴다. 상태 색은 검토 결과를 전할 때만 나온다.\n\nARCHI는 AI 챗봇처럼 보이지 않아야 한다. 자동 판단을 내세우는 대신 사용한 입력값, 산식, 조문을 보여 주고 결론 내리지 못한 항목은 사람에게 넘긴다.",
+    "keyCharacteristics": [
+      "결과 66%, 건축계획 34%의 두 열로 대조한다.",
+      "흰 카드와 1px 선으로 면을 나누고 그림자는 거의 쓰지 않는다.",
+      "강조색은 청록 한 계열이며 선택한 면만 옅은 하늘색이다.",
+      "상태는 아이콘, 한국어 상태명, 옅은 배경을 함께 쓴다.",
+      "모든 결과에서 산식과 근거 조문으로 이어진다."
+    ],
+    "rules": [
+      {
+        "name": "The 선택 면 Rule",
+        "body": "옅은 하늘색(`#C9E0FC`) 위의 글자는 깊은 청록(`#08556B`, 6.17:1)이나 먹빛을 쓴다. 짙은 청록(`#0B6B86`)은 4.49:1로 기준 4.5:1에 못 미친다.",
+        "section": "colors"
+      },
+      {
+        "name": "The 판정 색 Rule",
+        "body": "녹색은 계획과 기준을 대조해 적합 판정이 나온 때에만 쓴다. 조회나 계산이 끝났다는 이유로 녹색을 쓰지 않는다. 작업 완료를 알리는 성공 Alert만 예외다.",
+        "section": "colors"
+      },
+      {
+        "name": "The 한국어 줄바꿈 Rule",
+        "body": "주소, 상태명, 표의 글은 단어 중간에서 끊지 않는다(`word-break: keep-all`). 칸보다 긴 값만 `overflow-wrap: anywhere`로 넘긴다. 시행일, 공포번호, 조문 번호는 한 줄에 둔다.",
+        "section": "typography"
+      },
+      {
+        "name": "The 숫자 정렬 Rule",
+        "body": "비교하는 수치는 고정폭 숫자(`tabular-nums`)로 쓴다.",
+        "section": "typography"
+      },
+      {
+        "name": "The 얇은 선 Rule",
+        "body": "화면에 놓인 카드는 1px 구분선으로만 나눈다. 카드와 주 버튼에 그림자를 넣지 않는다.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do 상태를 아이콘, 한국어 상태명, 옅은 배경으로 함께 표시한다.",
+      "Do 수치 옆이나 바로 아래에 산식과 근거 조문으로 가는 길을 둔다.",
+      "Do 선택한 면은 `#C9E0FC`, 그 위의 글자는 `#08556B`로 쓴다.",
+      "Do 공통값은 `theme.ts`의 토큰에 두고 화면에서는 `var(--ant-...)`로 참조한다.",
+      "Do 긴 표와 별표는 해당 영역 안에서만 가로로 스크롤한다."
+    ],
+    "donts": [
+      "Don't AI 챗봇처럼 보이게 하기: 반짝이 아이콘, 보라색 계열, 자동 판단을 내세우는 문구.",
+      "Don't 조회하지 못한 항목을 ‘해당 없음’으로, 계산만 끝난 항목을 ‘적합’으로 표시하기.",
+      "Don't 카드와 주 버튼에 그림자 넣기.",
+      "Don't 시작 화면의 격자와 건축 선화를 검토 화면에 쓰기.",
+      "Don't 화면마다 색상과 서체를 복제하거나 내부 `.ant-*` 선택자, 인라인 스타일, `!important`로 덮어쓰기."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "113b64c2d7d8cc032f4ca858121906da347935cf6e544b029fae21e39f503d8a"
+  }
+}
