@@ -1,5 +1,5 @@
 import type {BuildingOrdinanceClauseRow} from '@archi/types'
-import {Alert} from 'antd'
+import ArchiAlert from '@/components/ArchiAlert'
 import {clauseLabel} from '@/regulation-limits/clauseFilters'
 import {splitProvision} from '@/regulation-limits/lawLink'
 import ClauseStructure from './ClauseStructure'
@@ -43,9 +43,8 @@ export const BuildingOrdinanceEvidence = ({
         </div>
       </section>
       {citesRepealedProvision && (
-        <Alert
+        <ArchiAlert
           type='warning'
-          showIcon
           title='삭제된 조문을 인용합니다.'
           description='위임 근거와 조례의 개정 여부를 확인하세요.'
         />

@@ -3,8 +3,9 @@ import type {
   NorthSunlightEvidence,
   NorthSunlightReview,
 } from '@archi/types'
-import {Alert, Card, Descriptions, Tag, Typography} from 'antd'
+import {Card, Descriptions, Tag, Typography} from 'antd'
 import type {FunctionComponent} from 'react'
+import ArchiAlert from '@/components/ArchiAlert'
 import EvidenceDrawer from '@/review/components/EvidenceDrawer'
 import ReviewStatusChip from '@/review/components/ReviewStatusChip'
 import type {ReviewStatus} from '@/review/reviewStatus'
@@ -174,18 +175,7 @@ const NorthSunlightReviewResult: FunctionComponent<{
         ]}
       />
       {reasons.length > 0 && (
-        <Alert
-          type='warning'
-          showIcon
-          title='판정 사유'
-          description={
-            <ul className='m-0 pl-5'>
-              {reasons.map((reason) => (
-                <li key={reason}>{reason}</li>
-              ))}
-            </ul>
-          }
-        />
+        <ArchiAlert type='warning' title='판정 사유' description={reasons} />
       )}
       {evidence.map((item) => (
         <EvidenceCard
@@ -195,17 +185,7 @@ const NorthSunlightReviewResult: FunctionComponent<{
         />
       ))}
       {notices.length > 0 && (
-        <Alert
-          type='info'
-          title='참고'
-          description={
-            <ul className='m-0 pl-5'>
-              {notices.map((notice) => (
-                <li key={notice}>{notice}</li>
-              ))}
-            </ul>
-          }
-        />
+        <ArchiAlert type='info' title='참고' description={notices} />
       )}
     </div>
   )

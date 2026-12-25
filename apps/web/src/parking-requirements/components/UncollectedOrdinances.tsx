@@ -1,5 +1,6 @@
 import type {UncollectedParkingOrdinance} from '@archi/types'
-import {Alert, Typography} from 'antd'
+import {Typography} from 'antd'
+import ArchiAlert from '@/components/ArchiAlert'
 
 interface UncollectedOrdinancesProps {
   ordinances: UncollectedParkingOrdinance[]
@@ -8,10 +9,9 @@ interface UncollectedOrdinancesProps {
 const UncollectedOrdinances = ({ordinances}: UncollectedOrdinancesProps) => {
   if (!ordinances.length) return null
   return (
-    <Alert
+    <ArchiAlert
       type='warning'
-      showIcon
-      className='rule-evidence max-[841px]:p-3'
+      className='rule-evidence'
       title={`설치기준 미수집 ${ordinances.length}곳`}
       description={
         <details>

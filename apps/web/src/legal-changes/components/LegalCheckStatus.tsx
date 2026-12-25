@@ -1,9 +1,9 @@
 import type {LegalChanges} from '@archi/types'
-import {Alert} from 'antd'
 import {
   legalCheckWarnings,
   toSeoulDateTime,
 } from '@/legal-changes/legalCheckStatus'
+import ArchiAlert from '@/components/ArchiAlert'
 import LegalChangeMetrics from './LegalChangeMetrics'
 
 interface LegalCheckStatusProps {
@@ -33,28 +33,28 @@ const LegalCheckStatus = ({legalChanges, now}: LegalCheckStatusProps) => {
       </div>
       <LegalChangeMetrics data={legalChanges} />
       {warnings.length > 0 && (
-        <Alert
+        <ArchiAlert
           type={failures.length ? 'error' : 'warning'}
-          showIcon
-          className='max-[841px]:p-3'
-          title={warnings[0]}
+          title={
+            failures.length ? '일부 법령·조례 조회 실패' : '법령 개정 확인 필요'
+          }
           description={
-            warnings.length > 1 || failures.length ? (
-              <div className='flex flex-col gap-1'>
-                {warnings.slice(1).map((warning) => (
-                  <div key={warning}>{warning}</div>
-                ))}
-                {failures.length > 0 && (
-                  <ul className='m-0 list-disc pl-5'>
-                    {failures.map(({target, reason}) => (
-                      <li key={target}>
-                        {target} <span className='secondary'>{reason}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            ) : undefined
+            <div className='flex flex-col gap-2'>
+              {warnings.map((warning) => (
+                <p className='m-0' key={warning}>
+                  {warning}
+                </p>
+              ))}
+              {failures.length > 0 && (
+                <ul className='m-0 list-disc pl-5'>
+                  {failures.map(({target, reason}) => (
+                    <li key={target}>
+                      {target} <span className='secondary'>{reason}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           }
         />
       )}
