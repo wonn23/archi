@@ -3,6 +3,7 @@ import {isTextTable, splitLawText} from '@/land/lawText'
 
 interface LawTextProps {
   text: string
+  variant?: 'law' | 'body'
   className?: string
 }
 
@@ -10,11 +11,19 @@ interface LawTextProps {
  * 법령 글을 보여 준다. 별표 같은 글자 그림 표는 줄을 바꾸지 않고 고정폭 글꼴(D2Coding)로 그려 칸을 맞추고, 넘치면 가로로 스크롤한다.
  * 상자 문자는 가로로 두 배 늘려 그리고, 늘어난 만큼 뒤에 공백을 두어 다음 글자를 민다(transform은 자리를 차지하지 않으므로).
  */
-const LawText: FunctionComponent<LawTextProps> = ({text, className = ''}) => {
-  if (!isTextTable(text))
+const LawText: FunctionComponent<LawTextProps> = ({
+  text,
+  variant = 'law',
+  className = '',
+}) => {
+  if (!isTextTable(text)) {
+    const textClass = variant === 'law' ? 'law-body' : 'break-keep'
     return (
-      <div className={`law-body whitespace-pre-wrap ${className}`}>{text}</div>
+      <div className={`${textClass} whitespace-pre-wrap ${className}`}>
+        {text}
+      </div>
     )
+  }
 
   return (
     <div

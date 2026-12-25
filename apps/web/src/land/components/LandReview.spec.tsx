@@ -54,6 +54,36 @@ describe('대지 검토', () => {
     expect(html).not.toContain('UQA130')
   })
 
+  it('조건·예외사항은 카드 본문 크기로 표시하고 별표의 고정폭과 키보드 접근을 유지한다', () => {
+    const html = renderToStaticMarkup(
+      <LandUseRegulationPanel
+        data={[
+          {
+            ucode: 'UQA122',
+            uname: '제2종일반주거지역',
+            ucodeRefLawCd: 'test',
+            acts: [
+              {
+                actNm: '건축',
+                regNm: '가능',
+                conditions: [
+                  '첫 번째 조건\n두 번째 조건',
+                  '┌────┐\n│ 별표 │\n└────┘',
+                ],
+                landUses: [],
+              },
+            ],
+          },
+        ]}
+      />,
+    )
+    expect(html).toContain('조건·예외사항')
+    expect(html).toContain('첫 번째 조건\n두 번째 조건')
+    expect(html).not.toContain('law-body')
+    expect(html).toContain('law-table')
+    expect(html).toMatch(/aria-label="법령 별표"[^>]*tabindex="0"/i)
+  })
+
   it('공지 검토에 쓰는 지상 층수는 유지하고 일조 전용 입력은 제외한다', () => {
     const html = renderToStaticMarkup(
       <Form>

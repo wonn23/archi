@@ -26,7 +26,7 @@ const ActView: FunctionComponent<{act: LandUseAct}> = ({act}) => (
         <ul className='m-0 list-disc pl-5'>
           {act.conditions.map((condition, index) => (
             <li key={index}>
-              <LawText text={condition} />
+              <LawText text={condition} variant='body' />
             </li>
           ))}
         </ul>
