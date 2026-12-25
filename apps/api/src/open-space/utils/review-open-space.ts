@@ -1,5 +1,9 @@
 /** 규칙 데이터로 공개공지 설치 대상인지와 최소 면적을 판정한다. 지자체 이름과 수치는 규칙에만 있다. */
-import type {ReviewItem, ReviewJudgment, ReviewObligation} from '@archi/types'
+import type {
+  OpenSpaceReview,
+  ReviewJudgment,
+  ReviewObligation,
+} from '@archi/types'
 import Decimal from 'decimal.js'
 import {partition, uniqBy} from 'lodash'
 import {sqm} from '@/common/review/format-area'
@@ -428,7 +432,7 @@ const toNotices = (
 export const reviewOpenSpace = (
   input: OpenSpaceInput,
   allRules: OpenSpaceRuleData[],
-): ReviewItem => {
+): OpenSpaceReview => {
   const {
     address,
     buildingUse,
@@ -479,6 +483,10 @@ export const reviewOpenSpace = (
     headline: isConfirmed ? `${minimum!.areaText} 이상` : null,
     conclusions: conclude(applicability, list, cases, selected, isAreaOnly),
     calculation: isConfirmed ? minimum!.calculation : null,
+    minimumAreas: cases.map(({label, minimum: area}) => ({
+      label,
+      minimumAreaSqm: area?.areaSqm ?? null,
+    })),
     legalBasis: [ordinance, decree, act]
       .filter((rule) => rule !== null)
       .map(toSource),

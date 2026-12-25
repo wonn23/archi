@@ -131,8 +131,18 @@ export type {
   ReviewSource,
 } from './review-item.ts'
 export type {BuildingUseReviewQuery} from './building-use.ts'
-export type {OpenSpaceReviewQuery} from './open-space.ts'
-export type {SetbackReviewQuery} from './setback.ts'
+export type {
+  OpenSpaceAreaCase,
+  OpenSpaceReview,
+  OpenSpaceReviewQuery,
+} from './open-space.ts'
+export type {
+  SetbackBoundary,
+  SetbackBoundaryDistance,
+  SetbackDistanceCase,
+  SetbackReview,
+  SetbackReviewQuery,
+} from './setback.ts'
 export type {
   LegalChange,
   LegalChangeArticleText,

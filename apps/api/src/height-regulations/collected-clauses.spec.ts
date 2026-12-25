@@ -127,4 +127,18 @@ describe('selectCollectedClauses', () => {
         .sort(),
     ).toEqual(['1', '3'])
   })
+
+  it('조문의 종류와 층수·높이 상한을 숫자로 준다', () => {
+    expect(select({effect: {maxFloors: '3'}})).toMatchObject([
+      {kind: '한도', maxFloors: '3', maxHeightM: null},
+    ])
+    expect(
+      select({kind: '조건부한도', effect: {maxHeightM: '12'}}),
+    ).toMatchObject([
+      {kind: '조건부한도', maxFloors: null, maxHeightM: '12'},
+    ])
+    expect(select({effect: null})).toMatchObject([
+      {maxFloors: null, maxHeightM: null},
+    ])
+  })
 })

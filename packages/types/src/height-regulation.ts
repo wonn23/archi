@@ -1,4 +1,7 @@
-import type {RegulationRuleVerificationStatus} from './regulation-limit.ts'
+import type {
+  BuildingOrdinanceClauseKind,
+  RegulationRuleVerificationStatus,
+} from './regulation-limit.ts'
 
 /** 층수·높이 관련 조문 조회 요청(GET /api/height-regulations). */
 export interface HeightRegulationsQuery {
@@ -53,6 +56,12 @@ export interface HeightRegulationClause {
   article: string
   /** 제한 항목(예: '최고층수', '최고높이', '높이완화') */
   metric: string
+  /** 조문의 종류. '조건부한도'는 조건이 맞을 때만 적용한다 */
+  kind: BuildingOrdinanceClauseKind
+  /** 조문이 정한 층수 상한(10진 문자열). 정하지 않았으면 null */
+  maxFloors: string | null
+  /** 조문이 정한 높이 상한(m, 10진 문자열). 정하지 않았으면 null */
+  maxHeightM: string | null
   text: string
   sourceUrl: string
   /** 검증 상태. '초안'은 사람이 원문과 대조하기 전이다. */

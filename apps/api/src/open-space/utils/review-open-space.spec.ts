@@ -123,6 +123,11 @@ describe('최소 면적', () => {
     const item = review({siteArea: site('1234.567')}, ordinance({ratio: BANDS}))
     expect(item.calculation).toBe('1,234.567㎡ × 7% = 86.41969㎡')
     expect(item.headline).toBe('86.42㎡ 이상')
+    expect(item.minimumAreas).toEqual([{label: null, minimumAreaSqm: '86.42'}])
+  })
+
+  it('설치 대상이 아니면 최소 면적의 숫자를 주지 않는다', () => {
+    expect(review({grossFloorArea: '4999'}).minimumAreas).toEqual([])
   })
 
   it('면적구간의 경계는 이상으로 본다', () => {
