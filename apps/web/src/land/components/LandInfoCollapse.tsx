@@ -1,25 +1,26 @@
-import type {Address, RegulationMetricLimit} from '@archi/types'
+import type {Address, RegulationLimits} from '@archi/types'
+import type {UseQueryResult} from '@tanstack/react-query'
+import {
+  limitViews,
+  measured,
+  planRateText,
+} from '@/regulation-limits/limitPresentation'
+import ReviewStatusChip from '@/review/components/ReviewStatusChip'
 import ArchiAlert from '@/components/ArchiAlert'
 import {metricGridClass} from '@/components/metricGrid'
 import ReviewGroups from '@/review/components/ReviewGroups'
 import type {ReviewEntry} from '@/review/components/ReviewItemLabel'
-import {
-  applicabilityStatus,
-  limitStatus,
-  queryStatus,
-  verdictStatus,
-} from '@/review/reviewStatus'
-import {roundNumber} from '@/lib/roundNumber'
+import {applicabilityStatus, queryStatus} from '@/review/reviewStatus'
 import {spacesText} from '@/parking-requirements/parkingFormat'
 import ParkingRequirementCard from '@/parking-requirements/components/ParkingRequirementCard'
 import {sumBy} from 'lodash'
 import type {FunctionComponent} from 'react'
 import type {LandDetailQueries} from '@/land/land.queries'
+import {characteristicZoneText} from '@/land/landFormat'
 import RegulationReviewTable from '@/regulation-limits/components/RegulationReviewTable'
-import NorthSunlightReviewResult from '@/north-sunlight-review/components/NorthSunlightReviewResult'
-import {useNorthSunlightReviewQuery} from '@/north-sunlight-review/northSunlightReview.queries'
 import HeightRegulationPanel from '@/height-regulations/components/HeightRegulationPanel'
 import {useHeightRegulationsQuery} from '@/height-regulations/heightRegulations.queries'
+import {useBuildingUseReviewQuery} from '@/building-use/buildingUseReview.queries'
 import {useOpenSpaceReviewQuery} from '@/open-space/openSpaceReview.queries'
 import {toParkingReviewItem} from '@/parking-requirements/parkingReviewItem'
 import {useParkingRequirementQuery} from '@/parking-requirements/parkingRequirement.queries'
@@ -27,20 +28,18 @@ import {useSetbackReviewQuery} from '@/setback/setbackReview.queries'
 import ReviewItemPanel from '@/review/components/ReviewItemPanel'
 import {
   type DesignValues,
+  type AreaErrors,
   missingText,
-  northSunlightMissing,
   openSpaceMissing,
   parkingMissing,
   regulationMissing,
   setbackMissing,
-  toNorthSunlightQuery,
+  toBuildingUseQuery,
   toOpenSpaceQuery,
   toParkingQuery,
-  toRegulationLimitsQuery,
   toSetbackQuery,
 } from '@/land/designValues'
 import {groupLandUseLaws} from '@/land/landUseLawGroups'
-import {useRegulationLimitsQuery} from '@/regulation-limits/regulationLimits.queries'
 import LandCharacteristicPanel from './LandCharacteristicPanel'
 import LandUseLawPanel from './LandUseLawPanel'
 import LandUsePlanPanel from './LandUsePlanPanel'
@@ -50,31 +49,11 @@ import {QueryState} from './QueryState'
 interface LandInfoCollapseProps {
   address: Address
   queries: LandDetailQueries
-  /** 입력 카드의 용도·규모. 행위제한정보·법정 한도·공개공지·대지 안의 공지·주차대수·정북 일조 조회에 쓴다. */
+  /** 입력 카드의 용도·규모. 행위제한정보·법정 한도·공개공지·대지 안의 공지·주차대수 조회에 쓴다. */
   design: DesignValues
+  limits: UseQueryResult<RegulationLimits>
+  errors: AreaErrors
   onSearch: (keyword: string) => void
-}
-
-/** 대지 전체 한도가 없을 때 단일 지역 수치는 참고값으로만 제시한다. */
-const limitSummary = (metric: RegulationMetricLimit | undefined) => {
-  if (!metric) return {value: '—', note: '한도 확인 필요'}
-  const {limitPercent, maxAreaSqm, zones} = metric
-  if (limitPercent !== null) {
-    return {
-      value: `${limitPercent}%`,
-      note:
-        maxAreaSqm !== null
-          ? `${roundNumber(maxAreaSqm)}㎡ 이하`
-          : '면적 확인 필요',
-    }
-  }
-  if (zones.length === 1 && zones[0].limitPercent !== null) {
-    return {value: `${zones[0].limitPercent}%`, note: '지역 기준 · 참고'}
-  }
-  return {
-    value: '—',
-    note: zones.length > 1 ? '지역별 기준 확인' : '한도 확인 필요',
-  }
 }
 
 const WAITING_PLANS = '토지이용계획 조회가 끝나면 조회합니다'
@@ -84,21 +63,20 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
   address,
   queries,
   design,
+  limits,
+  errors,
   onSearch,
 }) => {
   const {pnu} = address
   const {landUseNm} = design
   const {characteristic, plans, laws, regulations} = queries
-  const limits = useRegulationLimitsQuery(toRegulationLimitsQuery(pnu, design))
   const height = useHeightRegulationsQuery(pnu)
+  const buildingUse = useBuildingUseReviewQuery(toBuildingUseQuery(pnu, design))
   const openSpace = useOpenSpaceReviewQuery(toOpenSpaceQuery(pnu, design))
   const setback = useSetbackReviewQuery(toSetbackQuery(pnu, design))
   const parkingQuery = toParkingQuery(pnu, design)
   const parking = useParkingRequirementQuery(parkingQuery)
   const parkingItem = parking.data && toParkingReviewItem(parking.data)
-  const sunlight = useNorthSunlightReviewQuery(
-    toNorthSunlightQuery(pnu, design),
-  )
 
   // 걸린 지역지구가 없으면 규제 조회를 하지 않는다.
   const noPlans = plans.data?.length === 0
@@ -129,7 +107,8 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
       key: 'characteristic',
       title: '토지특성',
       searchKeyword: characteristic.data?.prposArea1Nm || '용도지역',
-      headline: characteristic.data?.prposArea1Nm,
+      headline:
+        characteristic.data && characteristicZoneText(characteristic.data),
       status: queryStatus(characteristic),
       children: (
         <QueryState query={characteristic} title='토지특성'>
@@ -207,59 +186,74 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
     },
   ]
 
-  const metrics = (['건폐율', '용적률'] as const).map((name) => {
-    const metric = limits.data?.metrics.find((item) => item.metric === name)
-    const {value, note} = limitSummary(metric)
-    const status = queryStatus(
-      limits,
-      [],
-      metric ? limitStatus[metric.status] : '확인 필요',
-    )
-    return {name, value, note, status, metric}
-  })
+  const metrics = limitViews(
+    limits.isError ? undefined : limits.data,
+    errors,
+    limits.isError
+      ? '조회 실패'
+      : !pnu
+        ? '확인 필요'
+        : limits.isPending || limits.isPlaceholderData
+          ? '조회 중'
+          : '확인 필요',
+  )
   const useEntry: ReviewEntry = {
     key: 'use',
     title: '건물 용도',
     searchKeyword: landUseNm || '건축물의 용도',
-    headline: landUseNm,
-    status: plans.isError
-      ? '조회 실패'
-      : noPlans && !useMissing.length
-        ? '확인 필요'
-        : queryStatus(regulations, useMissing, '직접 판단'),
+    headline: buildingUse.data
+      ? [landUseNm, buildingUse.data.headline].filter(Boolean).join(' · ')
+      : landUseNm,
+    status: queryStatus(
+      buildingUse,
+      useMissing,
+      buildingUse.data && applicabilityStatus[buildingUse.data.applicability],
+    ),
     children: (
-      <div className='flex flex-col gap-3'>
-        {regulations.data && (
-          <ArchiAlert
-            type='info'
-            title='용도별 허용 여부'
-            description='지역지구별 조건과 예외를 대조해 판단하세요.'
-          />
+      <div className='flex flex-col gap-5'>
+        <QueryState
+          title='건물 용도'
+          query={buildingUse}
+          waiting={missingText(useMissing)}
+        >
+          {(data) => <ReviewItemPanel item={data} />}
+        </QueryState>
+        {!useMissing.length && (
+          <section className='flex flex-col gap-2'>
+            <div className='strong body-copy'>지역지구별 행위제한정보</div>
+            {useDetails}
+          </section>
         )}
-        {useDetails}
       </div>
     ),
   }
-  const limitEntries: ReviewEntry[] = metrics.map(
-    ({name, value, status, metric}) => ({
-      key: name,
-      title: name,
-      status,
-      headline:
-        value === '—'
-          ? metric?.zones.length
-            ? '지역별 확인'
-            : '—'
-          : metric?.limitPercent != null
-            ? `${value} 이하`
-            : `${value} (참고)`,
-      children: (
-        <QueryState query={limits} title={name}>
-          {(data) => <RegulationReviewTable data={data} metricName={name} />}
-        </QueryState>
-      ),
-    }),
-  )
+  const limitEntry: ReviewEntry = {
+    key: 'limits',
+    title: '건폐율·용적률',
+    searchKeyword: metrics.map(({title}) => title),
+    indicators: metrics,
+    children: errors.siteArea ? (
+      <ArchiAlert
+        type='warning'
+        title='대지면적 입력 필요'
+        description={errors.siteArea}
+      />
+    ) : (
+      <QueryState
+        query={limits}
+        title='건폐율·용적률'
+        waiting={pnu ? '조회 중' : '대지 식별번호를 확인하세요.'}
+      >
+        {(data) => (
+          <RegulationReviewTable
+            data={data}
+            views={metrics}
+            characteristic={characteristic.data?.lndpclAr}
+          />
+        )}
+      </QueryState>
+    ),
+  }
   const siteEntries: ReviewEntry[] = [
     {
       key: 'open-space',
@@ -327,39 +321,16 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
       </QueryState>
     ),
   }
-  const sunEntry: ReviewEntry = {
-    key: 'north-sunlight',
-    title: '정북 일조',
-    searchKeyword: '일조',
-    headline: sunlight.data
-      ? `높이 ${sunlight.data.buildingHeightM}m · 이격 ${sunlight.data.actualDistanceM}m`
-      : null,
-    status: queryStatus(
-      sunlight,
-      northSunlightMissing(design),
-      sunlight.data && verdictStatus[sunlight.data.verdict],
-    ),
-    children: (
-      <QueryState
-        title='정북 일조'
-        query={sunlight}
-        waiting={missingText(northSunlightMissing(design))}
-      >
-        {(data) => <NorthSunlightReviewResult data={data} />}
-      </QueryState>
-    ),
-  }
   const groups = [
-    {title: '용도와 규모', entries: [useEntry, ...limitEntries]},
+    {title: '용도와 규모', entries: [useEntry, limitEntry]},
     {title: '대지와 배치', entries: siteEntries},
     {title: '주차', entries: [parkingEntry]},
-    {title: '높이와 일조', entries: [sunEntry]},
   ]
 
   const spaces = parking.isError ? null : parking.data?.minSpaces
   const parkingValue = spaces != null ? spacesText(spaces) : '—'
   const gridClass = metricGridClass([
-    ...metrics.map(({value}) => value),
+    ...metrics.map(({rate}) => rate ?? ''),
     parkingValue,
   ])
   const parkingNote = () => {
@@ -374,21 +345,32 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
     <>
       <dl
         aria-live='polite'
-        className={`${gridClass} surface m-0 grid grid-cols-3 gap-2 p-3 min-[841px]:p-4 min-[1021px]:p-6`}
+        className={`${gridClass} limit-summary surface m-0 grid gap-3 p-3 min-[841px]:p-4 min-[1021px]:p-6`}
       >
-        {metrics.map(({name, value, note}) => {
+        {metrics.map((item) => {
+          const {title, headline, status, rate, maximum, planRate, margin} =
+            item
           return (
-            <div key={name} className='min-w-0'>
-              <dt className='secondary'>{name} 한도</dt>
-              <dd className='metric-value mx-0 my-1'>
-                {limits.isError ? '—' : value}
+            <div key={title} className='min-w-0'>
+              <dt className='secondary'>{title} 일반 상한</dt>
+              <dd
+                className={`${rate || headline === '—' ? 'metric-value' : 'strong'} mx-0 my-1`}
+              >
+                {headline}
               </dd>
-              <dd className='caption secondary m-0'>
-                {limits.isLoading
-                  ? '조회 중'
-                  : limits.isError
-                    ? '조회 실패'
-                    : note}
+              {maximum != null && (
+                <dd className='caption secondary m-0'>
+                  {measured(maximum, '㎡')} 이하
+                </dd>
+              )}
+              {planRate != null && (
+                <dd className='secondary mx-0 mt-1'>
+                  계획 {planRateText(item)}
+                </dd>
+              )}
+              {margin && <dd className='caption strong m-0'>{margin}</dd>}
+              <dd className='mx-0 mt-2'>
+                <ReviewStatusChip status={status} />
               </dd>
             </div>
           )

@@ -1,19 +1,18 @@
 import {FileExcelOutlined, SearchOutlined} from '@ant-design/icons'
-import type {Address, RegulationLimitsQuery} from '@archi/types'
+import type {Address, RegulationLimits} from '@archi/types'
 import {Button, Modal} from 'antd'
 import {useState} from 'react'
 import AddressSearch from '@/address/components/AddressSearch'
 import {addressText} from '@/address/address'
-import {formatNumber} from '@/land/landFormat'
 import {useLandCharacteristicQuery} from '@/land/land.queries'
-import {roundNumber} from '@/lib/roundNumber'
-import {useRegulationLimitsQuery} from '@/regulation-limits/regulationLimits.queries'
+import {siteAreaText} from '@/regulation-limits/limitPresentation'
 import {zoneNames} from '@/regulation-limits/regulationReview'
 
 interface LandSummaryProps {
   address: Address
   landUseNm: string
-  limitsQuery: RegulationLimitsQuery | null
+  limits?: RegulationLimits
+  siteError?: string
   onChangeAddress: (address: Address) => void
   onSearch: () => void
   onExport: () => void
@@ -22,33 +21,35 @@ interface LandSummaryProps {
 const LandSummary = ({
   address,
   landUseNm,
-  limitsQuery,
+  limits,
+  siteError,
   onChangeAddress,
   onSearch,
   onExport,
 }: LandSummaryProps) => {
   const [changing, setChanging] = useState(false)
   const {data: land} = useLandCharacteristicQuery(address.pnu)
-  const {data: limits} = useRegulationLimitsQuery(limitsQuery)
   const zone = (limits && zoneNames(limits).join(', ')) || land?.prposArea1Nm
-  const area = limits?.siteAreaSqm
-    ? `${roundNumber(limits.siteAreaSqm)}㎡ (${limits.siteAreaSource})`
-    : land && formatNumber(land.lndpclAr, '㎡')
+  const area = siteError
+    ? '대지면적 입력 확인'
+    : limits
+      ? `대지 ${siteAreaText(limits, land?.lndpclAr)}`
+      : null
 
   return (
     <div className='flex flex-wrap items-center justify-between gap-4'>
       <div className='min-w-0'>
         <h2 className='address-title strong m-0'>{addressText(address)}</h2>
-        <p className='secondary mt-2 mb-0 break-keep'>
-          {[zone, area && `대지 ${area}`, landUseNm || '용도 미입력']
+        {address.roadAddress && address.jibunAddress && (
+          <p className='address-text caption muted mt-1 mb-0'>
+            {address.jibunAddress}
+          </p>
+        )}
+        <p className='accent mt-2 mb-0 break-keep'>
+          {[zone, area, landUseNm || '용도 미입력']
             .filter(Boolean)
             .join('  ·  ')}
         </p>
-        {address.roadAddress && (
-          <div className='address-text caption secondary mt-1'>
-            {address.jibunAddress}
-          </div>
-        )}
         {!address.pnu && (
           <div className='danger'>대지 식별번호(PNU)를 확인할 수 없습니다.</div>
         )}
@@ -92,7 +93,10 @@ const LandSummary = ({
         footer={null}
         onCancel={() => setChanging(false)}
       >
-        <p>대지를 변경하면 대지면적과 정북 경계 거리를 다시 확인해야 합니다.</p>
+        <p>
+          대지를 변경하면 대지면적, 건축면적, 용적률 산정용 연면적을
+          초기화합니다.
+        </p>
         <AddressSearch
           landing={false}
           onSelect={(selected) => {

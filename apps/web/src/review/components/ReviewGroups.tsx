@@ -1,5 +1,6 @@
 import {SearchOutlined} from '@ant-design/icons'
 import {Button, Collapse, Segmented} from 'antd'
+import {castArray} from 'lodash'
 import {useLayoutEffect, useState} from 'react'
 import ArchiAlert from '@/components/ArchiAlert'
 import {needsAttention} from '@/review/reviewStatus'
@@ -25,7 +26,13 @@ const ReviewGroups = ({groups, sources, onSearch}: ReviewGroupsProps) => {
   const allOpen = keys.every((key) => expanded.includes(key))
   const attention = groups
     .flatMap((group) => group.entries)
-    .filter((item) => needsAttention(item.status))
+    .flatMap((entry) => {
+      const {key} = entry
+      const results = 'indicators' in entry ? entry.indicators : [entry]
+      return results
+        .filter(({status}) => needsAttention(status))
+        .map(({title, status}) => ({key, title, status}))
+    })
 
   // 한 묶음을 조작해도 다른 묶음과 다른 탭의 펼침 상태는 보존한다.
   const update = (range: string[], next: string[]) => {
@@ -58,9 +65,9 @@ const ReviewGroups = ({groups, sources, onSearch}: ReviewGroupsProps) => {
             <div className='flex flex-wrap gap-x-4 max-[481px]:flex-col'>
               {attention.map(({key, title, status}) => (
                 <Button
-                  key={key}
+                  key={`${key}-${title}`}
                   type='link'
-                  className='h-auto min-h-8 justify-start p-0 max-[481px]:min-h-11'
+                  className='review-jump h-auto min-h-8 justify-start p-0 max-[481px]:min-h-11'
                   onClick={() => jumpTo(key)}
                 >
                   {title} · {status} ↗
@@ -80,6 +87,7 @@ const ReviewGroups = ({groups, sources, onSearch}: ReviewGroupsProps) => {
         <div className='flex flex-wrap items-center justify-between gap-2'>
           <Segmented
             aria-label='자료 구분'
+            classNames={{item: 'review-view-option'}}
             options={['검토 결과', '원자료']}
             value={view}
             onChange={setView}
@@ -120,18 +128,25 @@ const ReviewGroups = ({groups, sources, onSearch}: ReviewGroupsProps) => {
                   children: (
                     <>
                       {entry.children}
-                      <Button
-                        type='link'
-                        className='mt-2 px-0 max-[481px]:min-h-11'
-                        icon={<SearchOutlined aria-hidden='true' />}
-                        aria-label={`${entry.title} 관련 법규 검색`}
-                        aria-haspopup='dialog'
-                        onClick={() =>
-                          onSearch(entry.searchKeyword ?? entry.title)
-                        }
-                      >
-                        관련 법규 검색
-                      </Button>
+                      <div className='mt-2 flex flex-wrap gap-x-4'>
+                        {castArray(entry.searchKeyword ?? entry.title).map(
+                          (keyword) => (
+                            <Button
+                              key={keyword}
+                              type='link'
+                              className='px-0 max-[481px]:min-h-11'
+                              icon={<SearchOutlined aria-hidden='true' />}
+                              aria-label={`${Array.isArray(entry.searchKeyword) ? keyword : entry.title} 관련 법규 검색`}
+                              aria-haspopup='dialog'
+                              onClick={() => onSearch(keyword)}
+                            >
+                              {Array.isArray(entry.searchKeyword)
+                                ? `${keyword} 법규 검색`
+                                : '관련 법규 검색'}
+                            </Button>
+                          ),
+                        )}
+                      </div>
                     </>
                   ),
                 }))}

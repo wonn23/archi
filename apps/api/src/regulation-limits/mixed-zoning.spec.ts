@@ -55,7 +55,6 @@ const mixed = (parts: Array<[string, string]>, lookup = limitOf) => {
     limitOf: lookup,
   })!
 }
-const methodOf = (parts: Array<[string, string]>) => mixed(parts).method
 
 describe('toMixedZoning 적용 방식(법 제84조, 영 제94조)', () => {
   it('용도지역이 하나면 null이다', () => {
@@ -65,207 +64,53 @@ describe('toMixedZoning 적용 방식(법 제84조, 영 제94조)', () => {
     ).toBeNull()
   })
 
-  it('가장 작은 부분이 330㎡ 정각이면 가중평균한다', () => {
-    const result = mixed([
-      ['제2종일반주거지역', '1000'],
-      ['준주거지역', '330'],
-    ])
-    expect(result.method).toBe('가중평균')
-    expect(result.smallestPart).toEqual({
-      zoningDistrictName: '준주거지역',
-      areaSqm: '330',
-    })
-    // 건폐율 (1000×60 + 330×70) ÷ 1330, 용적률 (1000×250 + 330×400) ÷ 1330
-    expect(result.weightedAverage).toEqual([
-      {
+  it.each(['330', '330.01', '660', '660.01'])(
+    '최소 부분 %s㎡에서도 적용 방식과 합계는 제공하지 않는다',
+    (area) => {
+      const result = mixed([
+        ['일반상업지역', new Decimal(2000).minus(area).toString()],
+        ['준주거지역', area],
+      ])
+      expect(result.smallestPart?.areaSqm).toBe(area)
+      expect(result.reasons.join()).toContain('띠 모양')
+      expect(result).not.toHaveProperty('method')
+      expect(result).not.toHaveProperty('weightedAverage')
+      expect(result.parts[0]!.limits[0]).toEqual({
         metric: '건폐율',
-        limitPercent: new Decimal(83100).div(1330).toString(),
-        maxAreaSqm: '831',
-        isReferenceOnly: false,
-      },
-      {
-        metric: '용적률',
-        limitPercent: new Decimal(382000).div(1330).toString(),
-        maxAreaSqm: '3820',
-        isReferenceOnly: false,
-      },
-    ])
-    expect(result.status).toBe('NEEDS_REVIEW')
-  })
-
-  it('330㎡를 조금이라도 넘으면 각각적용이고 대지 전체 한도는 없다', () => {
-    const result = mixed([
-      ['제2종일반주거지역', '1000'],
-      ['준주거지역', '330.01'],
-    ])
-    expect(result.method).toBe('각각적용')
-    expect(result.weightedAverage).toBeNull()
-    expect(result.parts[1]!.limits[0]).toEqual({
-      metric: '건폐율',
-      limitPercent: '70',
-      maxAreaSqm: '231.007',
-      isReferenceOnly: false,
-    })
-  })
-
-  it('상업지역이 있고 가장 작은 부분이 330㎡ 초과 660㎡ 이하이면 확인필요다(띠 모양 상업지역 확인)', () => {
-    const at660 = mixed([
-      ['일반상업지역', '2000'],
-      ['제2종일반주거지역', '660'],
-    ])
-    expect(at660.method).toBe('확인필요')
-    expect(at660.methodReason).toContain('띠 모양')
-    // 띠 모양일 때 적용할 가중평균을 함께 준다.
-    expect(at660.weightedAverage?.[0]!.maxAreaSqm).toBe('1996') // 2000×0.8 + 660×0.6
-    // 상업지역 자체가 가장 작은 부분이어도 같다.
-    expect(
-      methodOf([
-        ['제2종일반주거지역', '2000'],
-        ['일반상업지역', '500'],
-      ]),
-    ).toBe('확인필요')
-  })
-
-  it('상업지역이 있어도 660㎡를 넘으면 각각적용, 330㎡ 이하이면 가중평균이다', () => {
-    expect(
-      methodOf([
-        ['일반상업지역', '2000'],
-        ['제2종일반주거지역', '660.01'],
-      ]),
-    ).toBe('각각적용')
-    expect(
-      methodOf([
-        ['일반상업지역', '2000'],
-        ['제2종일반주거지역', '330'],
-      ]),
-    ).toBe('가중평균')
-  })
-
-  it('녹지지역이 섞이면 각각적용이다. 가장 작은 부분이 녹지가 아니면 330㎡ 이하여도 각각적용이다', () => {
-    const result = mixed([
-      ['자연녹지지역', '2000'],
-      ['제2종일반주거지역', '300'],
-    ])
-    expect(result.method).toBe('각각적용')
-    expect(result.methodReason).toContain('제84조제3항')
-  })
-
-  it('가장 작은 부분이 녹지지역이고 330㎡ 이하이면 가중평균이다(법 제84조제3항 괄호)', () => {
-    const result = mixed([
-      ['제2종일반주거지역', '2000'],
-      ['자연녹지지역', '330'],
-    ])
-    expect(result.method).toBe('가중평균')
-    expect(result.methodReason).toContain('제84조제3항')
-  })
-
-  // 녹지 규칙을 먼저 보고, 가장 작은 부분이 녹지일 때 상업 규칙이 규모(330·660㎡)를 정한다.
-  it.each([
-    [
-      [
-        ['자연녹지지역', '2000'],
-        ['일반상업지역', '500'],
-      ],
-      '각각적용',
-    ],
-    [
-      [
-        ['일반상업지역', '2000'],
-        ['자연녹지지역', '300'],
-      ],
-      '가중평균',
-    ],
-    [
-      [
-        ['일반상업지역', '2000'],
-        ['자연녹지지역', '500'],
-      ],
-      '확인필요',
-    ],
-    [
-      [
-        ['일반상업지역', '2000'],
-        ['자연녹지지역', '700'],
-      ],
-      '각각적용',
-    ],
-  ] as Array<[Array<[string, string]>, string]>)(
-    '녹지·상업 혼재 %j → %s',
-    (parts, method) => {
-      expect(methodOf(parts)).toBe(method)
+        limitPercent: '80',
+        isReferenceOnly: true,
+      })
     },
   )
-
-  it('용도지역이 셋이면 가장 작은 부분으로 정하고 세 부분을 모두 가중평균한다', () => {
+  it('표시 반올림 전에 추정 최소 부분을 고른다', () => {
     const result = mixed([
-      ['준주거지역', '1000'],
-      ['일반상업지역', '200'],
-      ['제2종일반주거지역', '3000'],
+      ['준주거지역', '1339.993'],
+      ['일반상업지역', '330.004'],
+      ['제2종일반주거지역', '330.003'],
     ])
-    expect(result.method).toBe('가중평균')
-    expect(result.smallestPart.zoningDistrictName).toBe('일반상업지역')
-    // 건폐율 3000×60 + 1000×70 + 200×80 = 266000, 용적률 750000 + 400000 + 200000 = 1350000
-    expect(result.weightedAverage).toMatchObject([
-      {
-        metric: '건폐율',
-        limitPercent: new Decimal(266000).div(4200).toString(),
-        maxAreaSqm: '2660',
-      },
-      {
-        metric: '용적률',
-        limitPercent: new Decimal(1350000).div(4200).toString(),
-        maxAreaSqm: '13500',
-      },
-    ])
-    expect(result.parts.map((part) => part.ratioPercent)).toEqual([
-      '23.81',
-      '4.76',
-      '71.43',
+    expect(result.smallestPart?.areaSqm).toBe('330.003')
+    expect(result.parts).toEqual(
+      expect.arrayContaining(
+        ['330.003', '330.004'].map((areaSqm) =>
+          expect.objectContaining({areaSqm, geometryAreaSqm: areaSqm}),
+        ),
+      ),
+    )
+    expect(result.smallestPart?.zoningDistrictName).toBe('제2종일반주거지역')
+    expect(result.parts.map((p) => p.ratioPercent)).toEqual([
+      '67',
+      '16.5',
+      '16.5',
     ])
   })
-
-  it('참고값 한도가 섞이면 가중평균도 참고값으로 표시한다', () => {
-    const reference: ZoneLimitLookup = (metric, name) => ({
-      ...limitOf(metric, name),
-      isReferenceOnly: name === '준주거지역',
-    })
-    const result = mixed(
-      [
-        ['제2종일반주거지역', '1000'],
-        ['준주거지역', '300'],
-      ],
-      reference,
-    )
+  it('상한 누락 사유를 남긴다', () => {
     expect(
-      result.weightedAverage?.every((limit) => limit.isReferenceOnly),
-    ).toBe(true)
-    expect(result.parts[0]!.limits[0]!.isReferenceOnly).toBe(false)
+      mixed([
+        ['미분류', '300'],
+        ['준주거지역', '700'],
+      ]).reasons.join(),
+    ).toContain('미분류의 건폐율')
   })
-
-  it('한도를 모르는 용도지역이 있으면 가중평균을 null로 두고 사유를 적는다', () => {
-    const result = mixed([
-      ['제2종일반주거지역', '1000'],
-      ['계획관리지역', '300'],
-    ])
-    expect(result.weightedAverage).toEqual([
-      {
-        metric: '건폐율',
-        limitPercent: null,
-        maxAreaSqm: null,
-        isReferenceOnly: false,
-      },
-      {
-        metric: '용적률',
-        limitPercent: null,
-        maxAreaSqm: null,
-        isReferenceOnly: false,
-      },
-    ])
-    expect(result.reasons.join('\n')).toContain(
-      '건폐율 가중평균을 구하지 못했습니다',
-    )
-  })
-
   it('부분 면적은 교차 면적 비율 × 토지대장 면적이고, 도형·대장 면적 차이(%)를 준다', () => {
     const result = toMixedZoning({
       geometry: geometry([
@@ -293,9 +138,6 @@ describe('toMixedZoning 적용 방식(법 제84조, 영 제94조)', () => {
     }
     const registered = toMixedZoning(input)!
     const entered = toMixedZoning({...input, enteredAreaSqm: '2000'})!
-    expect(registered.method).toBe('가중평균')
-    // 가장 작은 부분이 600㎡가 되어 330㎡ 기준을 넘는다
-    expect(entered.method).toBe('각각적용')
     expect(entered.parts.map((part) => part.areaSqm)).toEqual(['1400', '600'])
     expect(entered).toMatchObject({
       siteAreaSqm: '2000',
@@ -306,11 +148,7 @@ describe('toMixedZoning 적용 방식(법 제84조, 영 제94조)', () => {
     expect(registered.reasons.join()).not.toContain('입력한 대지면적')
 
     const smaller = toMixedZoning({...input, enteredAreaSqm: '500'})!
-    const maxAreas = (result: typeof smaller) =>
-      result.weightedAverage!.map(({maxAreaSqm}) => Number(maxAreaSqm))
-    expect(maxAreas(smaller)).toEqual(
-      maxAreas(registered).map((area) => area / 2),
-    )
+    expect(smaller.smallestPart?.areaSqm).toBe('150')
   })
 
   it('면적 차이가 5% 미만이면 차이를 사유로 적지 않는다', () => {
@@ -347,7 +185,7 @@ describe('toMixedZoning 적용 방식(법 제84조, 영 제94조)', () => {
     ['겹치면', '960', '4', '2'],
     ['비고 겹친 면적이 같아도', '930', '7', '5'],
   ])(
-    '용도지역이 1%% 넘게 %s 적용 방식을 확인필요로 두고 가중평균 값을 비운다',
+    '용도지역이 1%% 넘게 %s 최소 부분을 비운다',
     (_, coveredAreaSqm, unassignedPercent, overlapPercent) => {
       const result = toMixedZoning({
         geometry: {
@@ -363,21 +201,11 @@ describe('toMixedZoning 적용 방식(법 제84조, 영 제94조)', () => {
       })!
       expect(result.unassignedPercent).toBe(unassignedPercent)
       expect(result.overlapPercent).toBe(overlapPercent)
-      expect(result.method).toBe('확인필요')
-      expect(result.methodReason).toContain('적용 방식을 정하지 않습니다')
-      expect(
-        result.weightedAverage?.map(({limitPercent, maxAreaSqm}) => [
-          limitPercent,
-          maxAreaSqm,
-        ]),
-      ).toEqual([
-        [null, null],
-        [null, null],
-      ])
+      expect(result.smallestPart).toBeNull()
     },
   )
 
-  it('빈 면적이 1% 이하이면 오차로 보고 용도지역 면적의 합을 전체로 삼는다', () => {
+  it('빈 면적이 1% 이하이면 오차로 보고 최소 부분을 표시한다', () => {
     const result = toMixedZoning({
       geometry: {
         ...geometry([
@@ -393,15 +221,10 @@ describe('toMixedZoning 적용 방식(법 제84조, 영 제94조)', () => {
       }),
     })!
     expect(result.unassignedPercent).toBe('1')
-    expect(result.method).toBe('가중평균')
-    // 두 지역의 한도가 같으므로 빈 1%를 0%로 세지 않으면 그 한도가 그대로 나온다.
-    expect(result.weightedAverage).toMatchObject([
-      {limitPercent: '60', maxAreaSqm: '600'},
-      {limitPercent: '200', maxAreaSqm: '2000'},
-    ])
+    expect(result.smallestPart?.areaSqm).toBe('200')
   })
 
-  it('토지대장 면적이 없으면 도형 면적으로 판정하고 부분 면적·가중평균은 비운다', () => {
+  it('토지대장 면적이 없으면 도형 면적으로 판정하고 환산 면적은 비운다', () => {
     const result = toMixedZoning({
       geometry: geometry([
         ['제2종일반주거지역', '1000'],
@@ -410,12 +233,8 @@ describe('toMixedZoning 적용 방식(법 제84조, 영 제94조)', () => {
       registerAreaSqm: null,
       limitOf,
     })!
-    expect(result.method).toBe('가중평균')
-    expect(result.smallestPart.areaSqm).toBe('300')
+    expect(result.smallestPart?.areaSqm).toBe('300')
     expect(result.parts.every((part) => part.areaSqm === null)).toBe(true)
-    expect(
-      result.weightedAverage?.every((limit) => limit.limitPercent === null),
-    ).toBe(true)
     expect(result.areaDiffPercent).toBeNull()
   })
 
@@ -590,15 +409,11 @@ describe('이름 없는 도형과 겹친 도형', () => {
       limitOf,
     })!
     expect(result).toMatchObject({
-      method: '확인필요',
       unassignedPercent: '5',
       overlapPercent: '5',
     })
-    expect(result.methodReason).toContain('속하지 않습니다')
-    expect(result.methodReason).toContain('서로 겹쳐')
-    expect(
-      result.weightedAverage?.every(({limitPercent}) => limitPercent === null),
-    ).toBe(true)
+    expect(result.reasons.join()).toContain('속하지 않습니다')
+    expect(result.reasons.join()).toContain('서로 겹쳐')
   })
 })
 
@@ -625,7 +440,6 @@ describe('경계 오차 조각', () => {
       registerAreaSqm: '2000',
       limitOf,
     })
-    expect(mixedZoning?.method).toBe('각각적용')
     expect(mixedZoning?.unassignedPercent).toBe('0')
   })
 
@@ -652,9 +466,14 @@ const SEED_RULES: RegulationLimitRuleData[] = REGULATION_LIMIT_RULE_SEEDS.map(
   (rule, index) => ({
     ...rule,
     id: String(index + 1),
-    effectiveTo: null,
+    effectiveTo: rule.effectiveTo ?? null,
     verificationStatus: '원문대조',
-    revision: NOT_LINKED,
+    revision: {
+      ...NOT_LINKED,
+      result: '변경없음',
+      effectiveFrom: rule.effectiveFrom,
+      sourceUrl: rule.sourceUrl,
+    },
   }),
 )
 const site = (overrides: Partial<SiteContext> = {}): SiteContext => ({
@@ -686,16 +505,14 @@ const KIMCHEON_GEOMETRY: ParcelZoningParts = {
 }
 
 describe('computeRegulationLimits 복수용도지역', () => {
-  it('김천 평화동 298-3은 준주거 약 4,811㎡·제2종일반주거 약 1,048㎡로 각각적용이고, 기존 필드는 그대로다', () => {
+  it('김천 평화동 298-3은 준주거 약 4,811㎡·제2종일반주거 약 1,048㎡로 추정한다', () => {
     const result = computeRegulationLimits(
       site(),
       SEED_RULES,
       KIMCHEON_GEOMETRY,
     )
     const {mixedZoning} = result
-    expect(mixedZoning?.method).toBe('각각적용')
     expect(mixedZoning?.status).toBe('NEEDS_REVIEW')
-    expect(mixedZoning?.weightedAverage).toBeNull()
     expect(Number(mixedZoning?.parts[0]!.areaSqm)).toBeCloseTo(4811.3, 0)
     expect(Number(mixedZoning?.parts[1]!.areaSqm)).toBeCloseTo(1048.3, 0)
     expect(
@@ -711,7 +528,10 @@ describe('computeRegulationLimits 복수용도지역', () => {
       [null, null],
     ])
     // 도형과 토지특성의 용도지역 목록이 같으면 불일치 사유를 더하지 않는다.
-    expect(result.siteReasons).toHaveLength(0)
+    expect(result.metrics.map((m) => m.comparison?.status)).toEqual([
+      '직접판단',
+      '직접판단',
+    ])
   })
 
   it('도형 조회에 실패하면 기존 결과를 그대로 주고 실패를 사유로 적는다', () => {
@@ -727,9 +547,11 @@ describe('computeRegulationLimits 복수용도지역', () => {
     expect(failed.mixedZoning).toBeNull()
     expect(failed.metrics).toEqual(without.metrics)
     expect(failed.status).toBe('CONFIRMED')
-    expect(failed.siteReasons).toEqual([
-      '필지·용도지역 도형을 가져오지 못해 용도지역별 면적을 계산하지 못했습니다(VworldConnectionError).',
-    ])
+    expect(failed.siteNotes).toEqual(
+      expect.arrayContaining([
+        '필지·용도지역 도형을 가져오지 못해 용도지역별 면적을 계산하지 못했습니다(VworldConnectionError).',
+      ]),
+    )
   })
 
   it('도형의 용도지역이 토지특성과 다르면 대지 전체 검토 사유로 적는다', () => {
@@ -811,8 +633,8 @@ describe('computeRegulationLimits 복수용도지역', () => {
     expect(result.slivers).toEqual([
       {zoningDistrictName: '제1종일반주거지역', geometryAreaSqm: '0.02'},
     ])
-    expect(result.siteReasons).toHaveLength(1)
-    expect(result.siteReasons[0]).toContain(
+    expect(result.siteReasons).toHaveLength(0)
+    expect(result.siteNotes?.join()).toContain(
       '제외한 조각: 제1종일반주거지역 0.02㎡',
     )
 
@@ -825,4 +647,77 @@ describe('computeRegulationLimits 복수용도지역', () => {
     expect(listed.status).toBe('NEEDS_REVIEW')
     expect(listed.siteReasons.join()).toContain('다릅니다')
   })
+})
+
+describe('복수 지역 지표별 보류', () => {
+  it.each(['330', '330.01', '660', '660.01'])(
+    '최소 부분 %s㎡에서 두 지표 모두 직접 판단한다',
+    (value) => {
+      const parts = geometry([
+        ['준주거지역', new Decimal(2000).minus(value).toString()],
+        ['제2종일반주거지역', value],
+      ])
+      const result = computeRegulationLimits(
+        site({siteAreaSqm: '2000'}),
+        SEED_RULES,
+        parts,
+        null,
+        {buildingArea: '300'},
+      )
+      for (const m of result.metrics)
+        expect(m).toMatchObject({
+          limitPercent: null,
+          maxAreaSqm: null,
+          comparison: {status: '직접판단', marginSqm: null},
+        })
+    },
+  )
+  it('도형 실패 시 속성 지역과 근거를 보존한다', () => {
+    const result = computeRegulationLimits(site(), SEED_RULES, {
+      failureReason: '도형 조회 실패',
+    })
+    expect(result.mixedBasis).toEqual(MIXED_ZONING_BASIS)
+    expect(result.mixedZoning).toBeNull()
+    expect(result.siteReasons.join()).toContain('도형 조회 실패')
+    for (const m of result.metrics) {
+      expect(m.zones).toHaveLength(2)
+      expect(m.comparison?.status).toBe('확인필요')
+    }
+  })
+  it('용적률 조례 누락은 건폐율 직접 판단을 덮지 않는다', () => {
+    const result = computeRegulationLimits(
+      site(),
+      SEED_RULES.filter(
+        (r) => r.metric === '건폐율' || r.authorityLevel === '시행령',
+      ),
+      KIMCHEON_GEOMETRY,
+    )
+    expect(result.metrics.map((m) => m.comparison?.status)).toEqual([
+      '직접판단',
+      '확인필요',
+    ])
+    expect(result.siteReasons.join()).toContain('둘 이상의 용도지역')
+  })
+  it.each(['200', '800'])(
+    '녹지 %s㎡에서 제3항 본문과 괄호 예외를 안내한다',
+    (value) => {
+      const parts = geometry([
+        ['자연녹지지역', value],
+        ['제2종일반주거지역', new Decimal(1000).minus(value).toString()],
+      ])
+      const result = computeRegulationLimits(
+        site({
+          siteAreaSqm: '1000',
+          zoningDistricts: ['자연녹지지역', '제2종일반주거지역'],
+        }),
+        SEED_RULES,
+        parts,
+      )
+      expect(result.mixedZoning?.reasons.join()).toContain('제84조제3항')
+      expect(result.metrics.map((m) => m.comparison?.status)).toEqual([
+        '직접판단',
+        '직접판단',
+      ])
+    },
+  )
 })

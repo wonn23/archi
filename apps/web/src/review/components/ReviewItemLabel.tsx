@@ -2,18 +2,32 @@ import type {ReactNode} from 'react'
 import type {ReviewStatus} from '@/review/reviewStatus'
 import ReviewStatusChip from './ReviewStatusChip'
 
-export interface ReviewEntry {
-  key: string
+interface ReviewIndicator {
   title: string
-  /** 항목명이 법령 본문에서 쓰이는 표현과 다를 때 사용할 검색어 */
-  searchKeyword?: string
-  headline?: string | null
   status: ReviewStatus
-  children: ReactNode
 }
 
+export type ReviewEntry = {
+  children: ReactNode
+  key: string
+  title: string
+  /** 한 행에서 여러 기준을 대조할 때는 검색어별로 법규 검색을 제공한다. */
+  searchKeyword?: string | string[]
+} & (
+  | {indicators: ReviewIndicator[]}
+  | {headline?: string | null; status: ReviewStatus}
+)
+
 const ReviewItemLabel = ({entry}: {entry: ReviewEntry}) => {
-  const {key, title, headline, status} = entry
+  const {key, title} = entry
+  if ('indicators' in entry) {
+    return (
+      <span id={`review-${key}`} className='strong'>
+        {title}
+      </span>
+    )
+  }
+  const {headline, status} = entry
   return (
     <span
       id={`review-${key}`}

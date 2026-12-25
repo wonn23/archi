@@ -7,12 +7,17 @@ import LandSummary from '@/land/components/LandSummary'
 import LegalSearchDrawer from '@/legal-search/components/LegalSearchDrawer'
 import {
   type DesignValues,
+  type AreaErrors,
+  areaFormatError,
+  areaErrors,
   editedSiteArea,
   registerArea,
   toRegulationLimitsQuery,
 } from '@/land/designValues'
 import {useLandDetailQuery, useLandRegisterQuery} from '@/land/land.queries'
 import {useDebouncedValue} from '@/lib/useDebouncedValue'
+import {useRegulationLimitsQuery} from '@/regulation-limits/regulationLimits.queries'
+import {isEqual} from 'lodash'
 import type {Address} from '@archi/types'
 import {ConfigProvider, Form} from 'antd'
 import {
@@ -191,21 +196,40 @@ const LandReviewPage = () => {
   const registeredArea = registerArea(useLandRegisterQuery(pnu).data)
   const input = useMemo(() => ({pnu, values}), [pnu, values])
   const debounced = useDebouncedValue(input)
-  // 대지를 바꾼 직후에는 이전 대지의 면적·거리가 아직 남아 있다. 그 값으로 새 대지를 조회하지 않게 뺀다.
+  // 입력 지연 중에 이전 대지의 면적으로 새 대지를 조회하지 않는다.
   const isMoved = debounced.pnu !== null && debounced.pnu !== pnu
-  const settled = isMoved
-    ? {
-        ...debounced.values,
-        siteArea: undefined,
-        northBoundaryDistance: undefined,
-      }
-    : debounced.values
+  const settled = isMoved ? values : debounced.values
   const design = {
     ...settled,
     landUseNm,
     siteArea: editedSiteArea(settled.siteArea, registeredArea),
   }
-  const limitsQuery = toRegulationLimitsQuery(pnu, design)
+  // 현재 입력으로 키부터 바꾼다. 전송만 지연해 이전 판정이 잠시 남지 않게 한다.
+  const [formatErrors, setFormatErrors] = useState<AreaErrors>({})
+  const checkArea = (key: keyof AreaErrors, text: string) => {
+    const error = areaFormatError(text)
+    setFormatErrors((previous) => {
+      if (previous[key] === error) return previous
+      const next = {...previous}
+      if (error) next[key] = error
+      else delete next[key]
+      return next
+    })
+  }
+  const errors = areaErrors(values, formatErrors)
+  const limitsQuery = toRegulationLimitsQuery(
+    pnu,
+    {
+      ...values,
+      siteArea: editedSiteArea(values.siteArea, registeredArea),
+    },
+    formatErrors,
+  )
+  const ready = isEqual(
+    limitsQuery,
+    toRegulationLimitsQuery(pnu, design, formatErrors),
+  )
+  const limits = useRegulationLimitsQuery(limitsQuery, ready)
 
   // 토지대장 면적을 처음 값으로 넣는다. 사용자가 먼저 넣은 값은 덮어쓰지 않고, 나중에 지워도 다시 채우지 않는다.
   useEffect(() => {
@@ -217,10 +241,17 @@ const LandReviewPage = () => {
   const handleSelectAddress = (selected: Address) => {
     // 출력 화면을 새로고침한 경우 새로 선택한 대지는 검토 화면에서 시작한다.
     if (!address && params.has('output')) setParams({}, {replace: true})
-    // 다른 대지로 바꾸면 이전 대지의 거리와 면적으로 판정하지 않게 지운다. 면적은 새 대지의 토지대장 면적으로 다시 채운다.
+    // 새 대지의 토지대장 면적으로 다시 채울 수 있도록 기존 면적을 지운다.
     if (address && address.pnu !== selected.pnu) {
-      form.setFieldValue('northBoundaryDistance', undefined)
-      form.setFieldValue('siteArea', undefined)
+      setFormatErrors(({grossFloorArea, parkingFloorArea}) => ({
+        grossFloorArea,
+        parkingFloorArea,
+      }))
+      form.setFieldsValue({
+        siteArea: null,
+        buildingArea: null,
+        floorAreaForFar: null,
+      })
     }
     setAddress(selected)
   }
@@ -257,7 +288,8 @@ const LandReviewPage = () => {
             <LandSummary
               address={address}
               landUseNm={landUseNm}
-              limitsQuery={limitsQuery}
+              limits={limits.isError ? undefined : limits.data}
+              siteError={errors.siteArea}
               onChangeAddress={handleSelectAddress}
               onSearch={() => setSearchKeyword('건폐율')}
               onExport={() => {
@@ -277,6 +309,8 @@ const LandReviewPage = () => {
                   address={address}
                   queries={detailQueries}
                   design={design}
+                  limits={limits}
+                  errors={errors}
                   onSearch={setSearchKeyword}
                 />
               </section>
@@ -293,7 +327,12 @@ const LandReviewPage = () => {
                     layout='vertical'
                     initialValues={INITIAL_VALUES}
                   >
-                    <BuildingInfoFields registeredArea={registeredArea} />
+                    <BuildingInfoFields
+                      registeredArea={registeredArea}
+                      values={values}
+                      onAreaInput={checkArea}
+                      errors={errors}
+                    />
                   </Form>
                 </ConfigProvider>
               </PlanPanel>

@@ -3,59 +3,6 @@ import type {LandCharacteristic, LandRegister, LandUsePlan} from '@archi/types'
 import {uniq} from 'lodash'
 import {toZoningDistrict, type ZoningDistrict} from './zoning-districts'
 
-/** 대지에 걸린 계획 중 용도지역 한도를 바꾸거나 따로 정할 수 있는 것. 해당하면 검토필요로 둔다. */
-const LIMIT_AFFECTING_PLANS: Array<{pattern: RegExp; reason: string}> = [
-  {
-    pattern: /지구단위계획구역/,
-    reason:
-      '지구단위계획구역입니다. 지구단위계획에서 정한 건폐율·용적률을 확인해야 합니다(법 제52조).',
-  },
-  {
-    pattern: /취락지구/,
-    reason:
-      '취락지구입니다. 건폐율·용적률을 따로 정합니다(법 제77조제3항, 영 제84조제4항).',
-  },
-  {
-    pattern: /개발진흥지구/,
-    reason:
-      '개발진흥지구입니다. 건폐율·용적률을 따로 정할 수 있습니다(법 제77조제3항, 제78조제3항).',
-  },
-  {
-    pattern: /방화지구/,
-    reason:
-      '방화지구입니다. 내화구조 건축물은 건폐율을 완화할 수 있습니다(영 제84조제6항제1호).',
-  },
-  {
-    pattern: /방재지구/,
-    reason:
-      '방재지구입니다. 재해예방시설을 설치하면 한도를 완화할 수 있습니다(영 제84조제6항제2호, 제85조제5항).',
-  },
-  {
-    pattern: /수산자원보호구역/,
-    reason:
-      '수산자원보호구역입니다. 건폐율·용적률을 따로 정합니다(법 제77조제3항, 제78조제3항).',
-  },
-  {
-    pattern: /개발제한구역/,
-    reason:
-      '개발제한구역입니다. 「개발제한구역법」의 건축 제한을 확인해야 합니다.',
-  },
-  {
-    pattern: /시가화조정구역/,
-    reason: '시가화조정구역입니다. 법 제81조의 행위 제한을 확인해야 합니다.',
-  },
-  {
-    pattern: /자연공원|공원구역/,
-    reason:
-      '자연공원(공원구역)입니다. 건폐율·용적률을 따로 정합니다(법 제77조제3항).',
-  },
-  {
-    pattern: /산업단지|농공단지/,
-    reason:
-      '산업단지·농공단지입니다. 건폐율·용적률을 따로 정합니다(법 제77조제3항).',
-  },
-]
-
 /**
  * 도시·군계획시설 지역지구코드.
  * 실제 응답에서 공공청사(공공·문화체육시설)가 UQV200으로 왔다(김천 평화동 298-3).
@@ -86,6 +33,10 @@ const PARENT_ZONES = new Set([
 
 export interface SiteContext {
   pnu: string
+  plans?: LandUsePlan[]
+  siteNotes?: string[]
+  uncertainArea?: boolean
+  landscapeOverlap?: boolean
   /** 법정동명(예: '경상북도 김천시 평화동'). 적용할 조례를 정한다. 모르면 null */
   address: string | null
   /** 대지면적(㎡, 10진 문자열). 모르면 null */
@@ -96,7 +47,7 @@ export interface SiteContext {
   unknownZones: string[]
   /** 성장관리계획구역 여부. 조례 단서 조건에 쓴다. */
   inGrowthManagementPlanArea: boolean
-  /** 대지 전체의 검토필요 사유(용도지역 혼재, 지구단위계획 등) */
+  /** 두 지표 모두 자료 확인이 필요한 사유 */
   siteReasons: string[]
   /** 법규 기준일 YYYY-MM-DD */
   referenceDate: string
@@ -145,28 +96,85 @@ export const toSiteContext = (
       `해석하지 못한 용도지역 표기가 있습니다: ${unknownZones.join(', ')}`,
     )
   }
-  if (zoningDistricts.length > 1) {
-    siteReasons.push(
-      `대지가 둘 이상의 용도지역(${zoningDistricts.join(', ')})에 걸쳐 있습니다. 법 제84조와 영 제94조에 따라 각 부분 면적과 330㎡ 기준을 확인해야 합니다.`,
+  const siteNotes: string[] = []
+  const has = (pattern: RegExp) =>
+    onSite.some(({prposAreaDstrcCodeNm}) => pattern.test(prposAreaDstrcCodeNm))
+  if (
+    onSite.some(
+      ({cnflcAt, prposAreaDstrcCodeNm}) =>
+        cnflcAt === '2' && /지구|구역/.test(prposAreaDstrcCodeNm),
     )
-  }
-  for (const {pattern, reason} of LIMIT_AFFECTING_PLANS) {
-    if (names.some((name) => pattern.test(name))) siteReasons.push(reason)
-  }
+  )
+    siteNotes.push(
+      '일부 저촉된 지구·구역은 토지이용계획확인서와 지형도면에서 편입 범위를 확인하세요.',
+    )
+  if (has(/고도지구/))
+    siteNotes.push(
+      '고도지구 경계를 건축물이 넘는지 배치도에서 확인하세요. 걸치면 건축물과 대지 전부에 적용합니다(법 제84조제1항 단서).',
+    )
+  if (has(/방화지구/))
+    siteNotes.push(
+      '배치도에서 방화지구 경계를 넘는지, 방화벽 구획이 있는지 확인하세요(법 제84조제2항, 건축법 제50조제2항).',
+    )
+  if (has(/지구단위계획구역/))
+    siteReasons.push(
+      '지구단위계획구역입니다. 계획 수립 여부 및 최종 변경고시의 결정조서·시행지침에서 해당 획지의 기준을 확인하세요(법 제52조·제54조).',
+    )
+  if (has(/개발제한구역/))
+    siteReasons.push(
+      '개발제한구역법 제12조의 허용 행위와 허가 조건을 확인하세요.',
+    )
+  if (has(/시가화조정구역/))
+    siteReasons.push('시가화조정구역의 행위 제한을 확인하세요(법 제81조).')
+  if (has(/도시자연공원구역/))
+    siteReasons.push(
+      '도시자연공원구역의 지정 고시와 구역 내 허용 행위 및 별도 기준을 확인하세요.',
+    )
+  const landscapeOverlap =
+    zoningDistricts.some((zone) => zone.endsWith('녹지지역')) && has(/경관지구/)
+  if (landscapeOverlap)
+    siteReasons.push(
+      '녹지와 경관지구의 중첩 경계를 확인하세요. 법제처 해석 18-0606은 법 제84조제3항의 녹지 면적 산정에 한하며 대지면적에서 차감하지 않습니다.',
+    )
+  if (
+    zoningDistricts.length === 1 &&
+    onSite.some(
+      ({cnflcAt, prposAreaDstrcCodeNm}) =>
+        cnflcAt === '2' && toZoningDistrict(prposAreaDstrcCodeNm),
+    )
+  )
+    siteReasons.push(
+      '세분 용도지역이 일부 저촉됩니다. 나머지 부분의 용도지역을 결정도에서 확인하세요.',
+    )
   const facilities = uniq(
     onSite
-      .filter((plan) => URBAN_FACILITY_CODE.test(plan.prposAreaDstrcCode))
+      .filter(
+        ({prposAreaDstrcCode, prposAreaDstrcCodeNm}) =>
+          URBAN_FACILITY_CODE.test(prposAreaDstrcCode) ||
+          /도시[·ㆍ]?군?계획시설|^도로$|^(소|중|대|광)로[1-3]류/.test(
+            prposAreaDstrcCodeNm,
+          ),
+      )
       .map((plan) => plan.prposAreaDstrcCodeNm),
   )
   if (facilities.length > 0) {
     siteReasons.push(
-      `도시·군계획시설(${facilities.join(', ')}) 부지입니다. 시설 결정 내용과 법 제64조의 건축 제한을 확인해야 합니다.`,
+      `도시·군계획시설(${facilities.join(', ')}) 부지입니다. 시설 결정도와 면적산출표에서 편입·공제 면적 및 법 제47조제7항 예외와 제64조 제한을 확인하세요.`,
     )
   }
 
+  const buildingLine = has(/^건축선$|건축법.*제46조.*건축선|건축선.*도로.*공제/)
+  if (buildingLine)
+    siteReasons.push(
+      '건축선과 도로 사이 공제 범위를 배치도와 면적산출표에서 확인하세요.',
+    )
   const area = register?.lndpclAr?.trim() ?? ''
   return {
     pnu,
+    plans,
+    siteNotes,
+    landscapeOverlap,
+    uncertainArea: facilities.length > 0 || buildingLine,
     address:
       [plans[0]?.ldCodeNm, characteristic?.ldCodeNm, register?.ldCodeNm]
         .map((name) => name?.trim())

@@ -8,6 +8,7 @@ import {type INestApplicationContext, Logger} from '@nestjs/common'
 import {getRepositoryToken, TypeOrmModule} from '@nestjs/typeorm'
 import {chunk} from 'lodash'
 import {IsNull, type Repository} from 'typeorm'
+import {repairOrdinanceProvisions} from './repair-ordinance-provisions'
 import {runCommand} from '@/common/run-command'
 import {DatabaseModule} from '@/database/database.module'
 import {RegulationLimitRule} from '@/regulation-limits/entities/regulation-limit-rule.entity'
@@ -21,6 +22,7 @@ const seed = async (app: INestApplicationContext) => {
   const repository = app.get<Repository<RegulationLimitRule>>(
     getRepositoryToken(RegulationLimitRule),
   )
+  await repository.manager.transaction(repairOrdinanceProvisions)
   const before = await repository.count()
   for (const rules of chunk(REGULATION_LIMIT_RULE_SEEDS, INSERT_CHUNK_SIZE)) {
     await repository

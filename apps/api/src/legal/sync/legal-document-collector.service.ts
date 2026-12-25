@@ -101,19 +101,24 @@ export class LegalDocumentCollectorService {
       versionKey,
     )
     // 일부만 받은 목록으로는 시행일이 바뀌어 빠진 것인지 알 수 없다
-    const isResolved = isComplete ? await this.moveLawVersions(versions) : true
+    const isResolved = isComplete
+      ? await this.moveLawVersions(lawName, versions)
+      : true
     if (versions.length > 0) await this.documentService.saveVersions(versions)
     return {versions, isComplete, isResolved}
   }
 
   // 시행 전에 시행일이 바뀐 버전은 새 행을 넣지 않고 있던 행의 시행일을 고친다. 옛 행이 남으면 옛 시행일부터 시행 중으로 본다
+  // 이름이 바뀔 법령은 새 이름의 버전도 법령ID가 같다. 목록을 이름으로 받았으므로 같은 이름의 행만 견준다
   private async moveLawVersions(
+    lawName: string,
     versions: readonly LawVersion[],
   ): Promise<boolean> {
     if (versions.length === 0) return true
     const stored = await this.documents.find({
       where: {
         kind: '법령',
+        name: lawName,
         sourceId: In(uniq(versions.map(({sourceId}) => sourceId))),
       },
     })

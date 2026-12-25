@@ -3,9 +3,7 @@ import {renderToStaticMarkup} from 'react-dom/server'
 import {describe, expect, it} from 'vitest'
 import HeightRegulationPanel from './HeightRegulationPanel'
 
-const renderPanel = (
-  alerts: Pick<HeightRegulations, 'notes' | 'ordinanceReviewNote' | 'failures'>,
-) =>
+const renderPanel = (overrides: Partial<HeightRegulations>) =>
   renderToStaticMarkup(
     <HeightRegulationPanel
       data={{
@@ -16,12 +14,36 @@ const renderPanel = (
         laws: [],
         ordinanceArticles: [],
         collectedClauses: [],
-        ...alerts,
+        notes: [],
+        failures: [],
+        ...overrides,
       }}
     />,
   )
 
 describe('층수·높이 관련 조문의 안내', () => {
+  it('조례명과 시행일만 표시하고 원문 링크에는 공포번호를 유지한다', () => {
+    const title = '서울특별시 건축 조례'
+    const html = renderPanel({
+      ordinance: {title, effectiveFrom: '2026-11-12', promulgationNo: '10170'},
+      ordinanceArticles: [
+        {
+          source: 'ORDINANCE',
+          title,
+          article: '제33조',
+          articleTitle: '가로구역별 건축물 높이 제한',
+          topic: 'STREET_BLOCK',
+          text: '예시 조문',
+          matchedBy: ['가로구역'],
+          storedAt: null,
+        },
+      ],
+    })
+    expect(html).toContain('서울특별시 건축 조례 (2026-11-12 시행)')
+    expect(html.replace(/<[^>]+>/g, '')).not.toContain('10170')
+    expect(html).toContain('/(10170)/제33조')
+  })
+
   it('서버가 지정한 원문 확인 사유만 한 번 강조하고 나머지 안내의 순서를 유지한다', () => {
     const ordinanceReviewNote = '공포와 시행 순서가 서로 다른 조례입니다.'
     const html = renderPanel({

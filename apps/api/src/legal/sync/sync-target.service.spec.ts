@@ -1,3 +1,4 @@
+import {LAW_CONTENT_TARGETS} from '@/legal/sync/utils/law-content-targets'
 import type {LegalDocument} from '@/legal/document/entities/legal-document.entity'
 import type {RegulationLimitRule} from '@/regulation-limits/entities/regulation-limit-rule.entity'
 import type {Repository} from 'typeorm'
@@ -32,14 +33,9 @@ describe('SyncTargetService', () => {
   it('법령, 본문을 저장한 조례, 아직 저장하지 않은 조례를 한 번씩 준다', async () => {
     const targets = await setup().findTargets()
     expect(targets).toEqual([
-      expect.objectContaining({
-        kind: '법령',
-        key: '국토의 계획 및 이용에 관한 법률',
-      }),
-      expect.objectContaining({
-        kind: '법령',
-        key: '국토의 계획 및 이용에 관한 법률 시행령',
-      }),
+      ...LAW_CONTENT_TARGETS.map((key) =>
+        expect.objectContaining({kind: '법령', key}),
+      ),
       {
         kind: '저장된조례',
         key: '2102923',
