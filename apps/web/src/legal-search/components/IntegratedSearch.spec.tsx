@@ -1,18 +1,16 @@
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
 import {renderToStaticMarkup} from 'react-dom/server'
-import {expect, it, vi} from 'vitest'
+import {expect, it} from 'vitest'
 import ReviewExplorer from '@/legal-review/ReviewExplorer'
 import {readSearchState} from '@/legal-search/legalSearchParams'
 import LegalSearchPanel from './LegalSearchPanel'
-
-vi.mock('@/lib/legalDb', () => ({legalDbEnabled: true}))
 
 const render = (params: string) =>
   renderToStaticMarkup(
     <QueryClientProvider client={new QueryClient()}>
       <ReviewExplorer />
       <LegalSearchPanel
-        state={readSearchState(new URLSearchParams(params), true)}
+        state={readSearchState(new URLSearchParams(params))}
         onChange={() => {}}
       />
     </QueryClientProvider>,

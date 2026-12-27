@@ -7,7 +7,7 @@ import type {
 } from '@archi/types'
 import {useMutation} from '@tanstack/react-query'
 import axios from 'axios'
-import {checkedStatus, ruleStatusEnabled} from './ruleStatus'
+import {checkedStatus} from './ruleStatus'
 
 export class ReviewError extends Error {
   constructor(
@@ -90,7 +90,6 @@ const requestStatus = async (
 }
 
 const explore = async (input: LegalReviewRequest, signal: AbortSignal) => {
-  if (!ruleStatusEnabled) return {review: await requestReview(input, signal)}
   const [result, rule] = await Promise.allSettled([
     requestReview(input, signal),
     requestStatus(input, signal),

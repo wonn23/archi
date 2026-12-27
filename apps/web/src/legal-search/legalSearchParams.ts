@@ -26,10 +26,7 @@ export const defaultDatabase = () => ({
 })
 
 /** 주소의 쿼리 문자열에서 검색 상태를 읽는다. 모르는 값은 기본값으로 본다. */
-export const readSearchState = (
-  params: URLSearchParams,
-  preferDatabase = false,
-): LegalSearchState => {
+export const readSearchState = (params: URLSearchParams): LegalSearchState => {
   const page = Number(params.get('page'))
   const source = params.get('source')
   // DB 도입 전 공유한 검색 링크는 기존 탭·범위·페이지를 그대로 복원한다.
@@ -37,10 +34,9 @@ export const readSearchState = (
     params.has(key),
   )
   return {
-    ...((source === 'db' || (preferDatabase && source === null && !legacy)) && {
+    ...((source === 'db' || (source === null && !legacy)) && {
       database: {
-        asOf:
-          params.get('asOf') ?? (preferDatabase ? defaultDatabase().asOf : ''),
+        asOf: params.get('asOf') ?? defaultDatabase().asOf,
         jurisdiction: params.get('area') ?? '',
       },
     }),
@@ -53,10 +49,7 @@ export const readSearchState = (
 }
 
 /** 검색 상태를 쿼리 문자열로 바꾼다. 기본값은 적지 않는다. */
-export const writeSearchState = (
-  state: LegalSearchState,
-  preferDatabase = false,
-): URLSearchParams => {
+export const writeSearchState = (state: LegalSearchState): URLSearchParams => {
   const {keyword, searchScope, tab, page, includesUpcoming} = state
   const params = new URLSearchParams()
   const {database} = state
@@ -64,7 +57,7 @@ export const writeSearchState = (
     params.set('source', 'db')
     params.set('asOf', database.asOf)
     if (database.jurisdiction) params.set('area', database.jurisdiction)
-  } else if (preferDatabase) params.set('source', 'provider')
+  } else params.set('source', 'provider')
   if (keyword) params.set('q', keyword)
   if (searchScope === 'BODY') params.set('scope', 'body')
   if (tab !== 'laws') params.set('tab', tab)

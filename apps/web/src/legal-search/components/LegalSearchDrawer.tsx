@@ -1,4 +1,3 @@
-import {legalDbEnabled} from '@/lib/legalDb'
 import {defaultDatabase} from '@/legal-search/legalSearchParams'
 import {Button, Drawer} from 'antd'
 import {useState} from 'react'
@@ -21,7 +20,7 @@ const RelatedSearch = ({
   context?: LegalSearchState['database']
 }) => {
   const [state, setState] = useState<LegalSearchState>({
-    database: legalDbEnabled ? (context ?? defaultDatabase()) : undefined,
+    database: context ?? defaultDatabase(),
     keyword,
     searchScope: 'BODY',
     tab: 'laws',

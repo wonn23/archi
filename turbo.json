@@ -4,7 +4,6 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "env": ["LEGAL_DB"],
       "outputs": ["dist/**"]
     },
     "check-types": {
@@ -15,8 +14,7 @@
     },
     "dev": {
       "cache": false,
-      "persistent": true,
-      "passThroughEnv": ["LEGAL_DB"]
+      "persistent": true
     },
     "lint": {}
   }

@@ -30,7 +30,9 @@ const renderSearch = (
   return renderToStaticMarkup(
     <QueryClientProvider client={client}>
       <LegalSearchPanel
-        state={readSearchState(new URLSearchParams(search))}
+        state={readSearchState(
+          new URLSearchParams(`source=provider&${search}`),
+        )}
         onChange={() => {}}
       />
     </QueryClientProvider>,

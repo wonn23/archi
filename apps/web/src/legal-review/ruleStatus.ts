@@ -1,7 +1,4 @@
-import {legalDbEnabled} from '@/lib/legalDb'
 import type {LegalReviewRequest, LegalRuleStatus} from '@archi/types'
-
-export const ruleStatusEnabled = legalDbEnabled
 
 // 검수 대기 전용 화면이다. 승인·비교가 섞인 응답이나 다른 세대의 근거는 표시하지 않는다.
 export const checkedStatus = (
