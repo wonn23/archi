@@ -74,12 +74,10 @@ flowchart LR
 
 ```
 apps/
-  api/   NestJS. 외부 API마다 도메인 폴더(juso, vworld, data-go, eum)
+  api/   NestJS. 외부 API마다 도메인 폴더(juso, vworld, data-go, eum). deploy.sh가 빌드해 운영 서버에 배포
   web/   React. 기능마다 폴더(address, land)
 packages/
   types/ api와 web이 주고받는 타입(@archi/types)
-scripts/
-  deploy-api.sh  api를 빌드해 운영 서버에 배포
 ```
 
 ## 설계 원칙: 검토에서 빠진 것이 없어 보이게 하지 않는다
@@ -98,7 +96,7 @@ scripts/
 처음에는 api를 Render(미국 오리건)에 배포했는데, 브이월드 API가 해외 IP의 요청을 502로 막아 토지 조회가 운영 환경에서만 실패했습니다. 국내 IP가 필요해 api를 네이버 클라우드 서버로 옮겼습니다.
 
 - Nginx가 443(HTTPS, Let's Encrypt)으로 받아 서버 안의 api로 넘기고, Vercel의 rewrites가 web의 `/api/*` 요청을 그 주소로 보냅니다. web은 api를 같은 도메인의 상대 경로로 부르므로 CORS 설정이 필요 없습니다.
-- 서버 메모리가 1GB라 빌드는 로컬에서 하고, `pnpm deploy`로 api와 운영 의존성만 묶어 rsync로 보낸 뒤 DB 마이그레이션과 규칙·조례 시드를 실행하고 pm2로 다시 띄우는 [배포 스크립트](scripts/deploy-api.sh)를 만들었습니다. 마이그레이션이나 시드가 실패하면 api를 다시 띄우지 않아 실행 중인 api는 이전 코드로 남습니다.
+- 서버 메모리가 1GB라 빌드는 로컬에서 하고, `pnpm deploy`로 api와 운영 의존성만 묶어 rsync로 보낸 뒤 DB 마이그레이션과 규칙·조례 시드를 실행하고 pm2로 다시 띄우는 [배포 스크립트](apps/api/deploy.sh)를 만들었습니다. 마이그레이션이나 시드가 실패하면 api를 다시 띄우지 않아 실행 중인 api는 이전 코드로 남습니다.
 - 커밋하지 않은 변경이 있으면 배포를 멈춰, 운영에 올라간 코드를 언제나 커밋으로 추적할 수 있게 했습니다. 배포 뒤에는 api가 응답할 때까지 기다려 성공 여부를 확인합니다.
 
 ### 2. 외부 API의 제약을 api 안에서 흡수
@@ -165,5 +163,28 @@ api는 `apps/api/.env.development`에서 다음 값을 읽습니다. 각 키는 
 | `SLACK_WEBHOOK_URL` | 법령 개정을 알릴 슬랙 수신 웹훅 주소. 없으면 보내지 않습니다 |
 | `WEB_URL` | 슬랙 글에 넣을 web 주소. 없으면 링크를 뺍니다 |
 | `LEGAL_SYNC_ENABLED` | `true`인 서버만 매일 04:00(한국 시간)에 법령 개정을 확인합니다 |
+
+`apps/api/.env.<환경>.legal`이 있으면 api가 스키마를 나눈 법규 DB에 붙고 DB 검색과 신축 근거 탐색이 켜집니다. 이 파일의 값이 위 값보다 우선합니다.
+
+| 변수 | 용도 |
+| --- | --- |
+| `LEGAL_DB` | `true`면 법규 DB를 씁니다. 개발에서 `LEGAL_DB=false pnpm dev`로 실행하면 전환 전 DB를 읽기 전용으로 엽니다 |
+| `LEGAL_DB_WRITER_PASSWORD` | 검토 기록을 저장하는 계정의 비밀번호 |
+| `DB_*` | 기본값과 다른 DB를 쓸 때의 접속 정보. `DB_SYNC`는 `false`여야 합니다 |
+
+### 운영 DB를 개발과 같은 구성으로 바꾸기
+
+Docker와 통합 개발 DB(`archi-integrated-dev`), `apps/api/.env.production`이 있는 컴퓨터에서 실행합니다. 운영의 기존 행은 고치지 않고 표를 `api` 스키마로 옮긴 뒤 법규 스키마 5개를 더합니다. 규칙과 개정 이력 표 6개는 운영에서 고친 값과 매일 쌓이는 기록을 지키려고 개발과 달리 뷰가 아닌 표로 둡니다.
+
+```sh
+# 1. 바꾸지 않고 권한·구조·용량만 확인
+LEGAL_DB_CAPACITY_MB=<DB 저장 용량> pnpm --filter @archi/api legal-db:check
+# 2. 배포하면서 백업·복원·건수 대조·전환 (처음 한 번)
+SWITCH_LEGAL_DB=1 LEGAL_DB_CAPACITY_MB=<DB 저장 용량> DEPLOY_HOST=<서버> pnpm deploy:api
+# 3. 문제가 있으면 되돌리기
+REVERT_LEGAL_DB=1 DEPLOY_HOST=<서버> pnpm deploy:api
+```
+
+web에서 새 화면을 켜려면 Vercel 환경 변수에 `LEGAL_DB=true`를 넣고 다시 배포합니다.
 
 개발 중에는 Vite가 web의 `/api` 요청을 api(`127.0.0.1:8000`)로 넘기고, Swagger 문서는 api 서버의 `/document`에서 볼 수 있습니다.

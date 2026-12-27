@@ -11,9 +11,13 @@
 #   DRY_RUN=1     서버에서 바뀔 파일만 보여 주고, 보내거나 재시작하지 않는다
 #   SKIP_MIGRATION=1  DB 마이그레이션을 건너뛴다. 마이그레이션이 없는 배포나 DB를 따로 손볼 때만 쓴다
 #   SKIP_SEED=1   규칙·조례 시드를 건너뛴다. 시드를 바꾸지 않은 배포나 DB를 따로 손볼 때만 쓴다
+#   SWITCH_LEGAL_DB=1  운영 DB를 통합 개발 DB와 같은 스키마 구성으로 바꾼다. 처음 한 번만 붙인다.
+#                      LEGAL_DB_CAPACITY_MB(DB 요금제의 저장 용량)가 함께 필요하다
+#   REVERT_LEGAL_DB=1  위 전환을 되돌린다. 운영의 기존 행과 검토 기록은 지우지 않는다
 #
 # 서버에는 Node.js와 pm2만 있으면 된다. 환경 변수 파일(<DEPLOY_DIR>/.env.production)은
 # 서버에서 직접 만들어 두고, 이 스크립트는 그 파일을 보내지도 지우지도 않는다.
+# 법규 DB 설정(.env.production.legal)만 SWITCH_LEGAL_DB=1일 때 보내고 REVERT_LEGAL_DB=1일 때 지운다.
 # 파일을 보낸 뒤 pm2를 다시 띄우기 전에 서버에서 DB 마이그레이션과
 # 규칙·조례 시드를 차례로 실행한다(이미 실행한 마이그레이션과 이미 있는 규칙은 건너뛴다).
 set -euo pipefail
@@ -23,7 +27,7 @@ DEPLOY_DIR="${DEPLOY_DIR:-/opt/archi-api}"
 DEPLOY_PORT="${DEPLOY_PORT:-8000}"
 APP_NAME="archi-api"
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
 step() { printf '\n\033[1;36m▶ %s\033[0m\n' "$1"; }
@@ -35,6 +39,10 @@ if [[ -z "${ALLOW_DIRTY:-}" && -n "$(git status --porcelain)" ]]; then
   fail '커밋하지 않은 변경이 있습니다. 커밋한 뒤 배포하거나 ALLOW_DIRTY=1을 붙여 주세요.'
 fi
 COMMIT="$(git rev-parse --short HEAD)"
+[[ -z "${SWITCH_LEGAL_DB:-}" || -z "${REVERT_LEGAL_DB:-}" ]] || fail 'SWITCH_LEGAL_DB와 REVERT_LEGAL_DB는 함께 쓸 수 없습니다.'
+
+# 운영 DB 전환은 Docker와 통합 개발 DB가 있는 이 컴퓨터에서 실행한다. 접속 정보는 apps/api/.env.production에서 읽는다.
+legal_db() { (cd apps/api && NODE_ENV=production node dist/database/legal-db/cli.js "$1"); }
 
 # 묶은 결과는 실행마다 새 임시 폴더에 만들고, 끝나면(실패해도) 지운다.
 WORK="$(mktemp -d)"
@@ -83,6 +91,12 @@ ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "
 step '파일 보내기'
 "${RSYNC[@]}" "$OUT/" "$DEPLOY_HOST:$DEPLOY_DIR/"
 
+if [[ -n "${REVERT_LEGAL_DB:-}" ]]; then
+  step '운영 DB 전환 되돌리기'
+  legal_db revert || fail '되돌리지 못했습니다. 위 오류를 확인해 주세요.'
+  ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "rm -f '$DEPLOY_DIR/.env.production.legal'"
+fi
+
 step 'DB 마이그레이션'
 # 새 코드를 띄우기 전에 DB를 먼저 맞춘다. 실패하면 set -e로 여기서 멈춰 pm2를 다시 띄우지 않으므로,
 # 실행 중인 api는 이전 코드 그대로 남는다(서버 폴더의 파일만 새것이다. 원인을 고친 뒤 다시 배포한다).
@@ -115,6 +129,14 @@ else
     node dist/database/seeds/seed-open-space.js
     node dist/database/seeds/seed-setback.js
   " || fail '시드가 실패해 api를 다시 띄우지 않았습니다. 위 오류를 고친 뒤 다시 배포해 주세요. 이미 들어간 규칙은 다시 넣지 않습니다.'
+fi
+
+if [[ -n "${SWITCH_LEGAL_DB:-}" ]]; then
+  step '운영 DB 전환'
+  # 표를 옮긴 뒤 api가 다시 뜰 때까지 몇 초 동안은 조회가 실패한다. 그래서 pm2로 다시 띄우기 바로 앞에서 실행한다.
+  legal_db apply || fail '전환하지 못해 api를 다시 띄우지 않았습니다. 기존 표는 그대로이고 실행 중인 api는 이전 코드로 남아 있습니다.'
+  ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "umask 077; cat >'$DEPLOY_DIR/.env.production.legal'" <apps/api/.env.production.legal ||
+    fail 'DB는 전환했지만 설정을 서버에 보내지 못했습니다. SWITCH_LEGAL_DB=1로 다시 배포하거나 REVERT_LEGAL_DB=1로 되돌려 주세요.'
 fi
 
 step 'pm2로 다시 띄우기'

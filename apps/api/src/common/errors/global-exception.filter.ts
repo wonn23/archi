@@ -51,6 +51,30 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   constructor(private readonly adapterHost: HttpAdapterHost) {}
 
   catch(error: unknown, host: ArgumentsHost) {
+    // 개발용 법규 경로의 재시도 여부와 커서를 기존 계약 그대로 전달한다.
+    if (
+      error instanceof HttpException &&
+      host
+        .switchToHttp()
+        .getRequest<{url?: string}>()
+        .url?.startsWith('/api/legal/')
+    ) {
+      const response = error.getResponse()
+      if (
+        typeof response === 'object' &&
+        'error' in response &&
+        typeof response.error === 'object' &&
+        response.error &&
+        'retryable' in response.error
+      ) {
+        this.adapterHost.httpAdapter.reply(
+          host.switchToHttp().getResponse(),
+          response,
+          error.getStatus(),
+        )
+        return
+      }
+    }
     const info = toErrorInfo(error)
     if (info.statusCode >= 500) {
       this.logger.error(logMessage(error), (error as Error | undefined)?.stack)

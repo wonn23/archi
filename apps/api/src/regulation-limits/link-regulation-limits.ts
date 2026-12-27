@@ -4,10 +4,10 @@
  * 여러 번 실행해도 결과가 같다. sync:legal-provisions를 먼저 실행해야 한다.
  * 실행: pnpm --filter @archi/api link:regulation-limits
  */
-import {resolve} from 'node:path'
 import {Logger, Module} from '@nestjs/common'
 import {ConfigModule} from '@nestjs/config'
 import {NestFactory} from '@nestjs/core'
+import {envFilePaths} from '@/common/env-files'
 import {TypeOrmModule} from '@nestjs/typeorm'
 import {countBy} from 'lodash'
 import {DatabaseModule} from '@/database/database.module'
@@ -20,12 +20,7 @@ import {RegulationLimitLinkService} from './regulation-limit-link.service'
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: resolve(
-        __dirname,
-        '..',
-        '..',
-        `.env.${process.env.NODE_ENV || 'development'}`,
-      ),
+      envFilePath: envFilePaths(),
     }),
     DatabaseModule,
     TypeOrmModule.forFeature([

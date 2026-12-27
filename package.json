@@ -8,7 +8,7 @@
     "test": "turbo run test",
     "check-types": "turbo run check-types",
     "lint": "turbo run lint",
-    "deploy:api": "bash scripts/deploy-api.sh"
+    "deploy:api": "bash apps/api/deploy.sh"
   },
   "devDependencies": {
     "turbo": "^2.11.14"

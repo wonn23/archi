@@ -1,3 +1,10 @@
+import {
+  integrated,
+  localOnly,
+  localOrigin,
+  localRequest,
+} from '@/legal/integrated/settings'
+import {integratedValidation} from '@/legal/integrated/integrated.module'
 import {AppModule} from '@/app.module'
 import helmet from '@fastify/helmet'
 import multipart, {type MultipartFile} from '@fastify/multipart'
@@ -30,8 +37,19 @@ const bootstrap = async () => {
 
   const configService = app.get(ConfigService)
 
+  const local = localOnly()
+  if (integrated())
+    app
+      .getHttpAdapter()
+      .getInstance()
+      .addHook('onRequest', async (request, reply) => {
+        if (local && !localRequest(request.headers))
+          return reply.code(403).send({})
+        if (request.url.startsWith('/api/legal/'))
+          reply.header('Cache-Control', 'no-store')
+      })
   app.enableCors({
-    origin: '*',
+    origin: local ? localOrigin : '*',
   })
 
   // 필드와 파일을 @Body() DTO로 받을 수 있게하는 설정
@@ -67,7 +85,11 @@ const bootstrap = async () => {
   app.setGlobalPrefix('api', {
     exclude: [{path: '/', method: RequestMethod.GET}],
   })
-  app.useGlobalPipes(new ValidationPipe({transform: true, whitelist: true}))
+  app.useGlobalPipes(
+    integrated()
+      ? integratedValidation()
+      : new ValidationPipe({transform: true, whitelist: true}),
+  )
   app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)))
 
   const swaggerConfig = new DocumentBuilder()
@@ -101,7 +123,7 @@ const bootstrap = async () => {
   })
 
   const port = Number(configService.get('PORT')) || 8000
-  await app.listen(port, '0.0.0.0')
+  await app.listen(port, local ? '127.0.0.1' : '0.0.0.0')
   logger.log(`Swagger API 문서 주소: http://localhost:${port}/document`)
 }
 

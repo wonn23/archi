@@ -1,3 +1,5 @@
+import {legalDbEnabled} from '@/lib/legalDb'
+import {defaultDatabase} from '@/legal-search/legalSearchParams'
 import {SearchOutlined} from '@ant-design/icons'
 import type {
   InterpretationSummary,
@@ -5,6 +7,7 @@ import type {
   OrdinanceSummary,
 } from '@archi/types'
 import {Button, Checkbox, Empty, Form, Input, Segmented, Tabs} from 'antd'
+import DatabaseSearch from './DatabaseSearch'
 import {useEffect, useRef} from 'react'
 import {
   useInterpretationsQuery,
@@ -19,6 +22,7 @@ import type {
 import SearchResultList, {type SearchResultRow} from './SearchResultList'
 
 interface LegalSearchPanelProps {
+  context?: LegalSearchState['database']
   state: LegalSearchState
   onChange: (state: LegalSearchState) => void
 }
@@ -102,7 +106,7 @@ const tabLabel = (name: string, count?: number) => (
   </span>
 )
 
-const LegalSearchPanel = ({state, onChange}: LegalSearchPanelProps) => {
+const ProviderSearch = ({state, onChange}: LegalSearchPanelProps) => {
   const {keyword, searchScope, tab, page, includesUpcoming} = state
   const [form] = Form.useForm<{keyword: string}>()
   const panel = useRef<HTMLDivElement>(null)
@@ -265,6 +269,61 @@ const LegalSearchPanel = ({state, onChange}: LegalSearchPanelProps) => {
           },
         ]}
       />
+    </div>
+  )
+}
+
+const LegalSearchPanel = ({
+  state,
+  onChange,
+  context,
+}: LegalSearchPanelProps) => {
+  const {database, keyword} = state
+  if (!legalDbEnabled) {
+    return database ? (
+      <div role='status'>
+        DB 검색을 사용할 수 없습니다.{' '}
+        <Button
+          onClick={() => onChange({...state, database: undefined, page: 1})}
+        >
+          기존 검색으로 돌아가기
+        </Button>
+      </div>
+    ) : (
+      <ProviderSearch state={state} onChange={onChange} />
+    )
+  }
+  return (
+    <div className='grid min-w-0 gap-4'>
+      <Segmented
+        aria-label='검색 방식'
+        value={database ? 'db' : 'provider'}
+        options={[
+          {value: 'provider', label: '기존 검색'},
+          {value: 'db', label: 'DB 검색'},
+        ]}
+        onChange={(value) =>
+          onChange({
+            ...state,
+            page: 1,
+            database:
+              value === 'db' ? (context ?? defaultDatabase()) : undefined,
+          })
+        }
+      />
+      {database ? (
+        <DatabaseSearch
+          key={JSON.stringify([keyword, database])}
+          keyword={keyword}
+          conditions={database}
+          onSearch={(keyword, database) =>
+            onChange({...state, keyword, database, page: 1})
+          }
+          onReturn={() => onChange({...state, database: undefined, page: 1})}
+        />
+      ) : (
+        <ProviderSearch state={state} onChange={onChange} />
+      )}
     </div>
   )
 }

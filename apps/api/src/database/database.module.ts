@@ -1,3 +1,10 @@
+import {
+  apiOptions,
+  integrated,
+  recoverySource,
+} from '@/legal/integrated/settings'
+import {DataSource} from 'typeorm'
+import {verifyApiSchema} from './verify-api-schema'
 import {Module} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
 import {TypeOrmModule} from '@nestjs/typeorm'
@@ -21,6 +28,13 @@ import {TypeOrmModule} from '@nestjs/typeorm'
           entities: [__dirname + '/../**/*.entity.{js,ts}'],
           migrations: [__dirname + '/migrations/*.{js,ts}'],
           synchronize: configService.get<string>('DB_SYNC') === 'true',
+          ...(integrated() ? apiOptions() : {}),
+          ...(recoverySource()
+            ? {
+                synchronize: false,
+                extra: {options: '-c default_transaction_read_only=on'},
+              }
+            : {}),
           retryAttempts: 5,
           retryDelay: 2000,
           ssl: isProduction ? {rejectUnauthorized: false} : undefined,
@@ -29,6 +43,16 @@ import {TypeOrmModule} from '@nestjs/typeorm'
         }
       },
     }),
+  ],
+  providers: [
+    {
+      provide: 'API_SCHEMA_CHECK',
+      inject: [DataSource],
+      useFactory: async (db: DataSource) => {
+        if (integrated()) await verifyApiSchema(db)
+        return true
+      },
+    },
   ],
 })
 export class DatabaseModule {}

@@ -1,3 +1,5 @@
+import ReviewExplorer from '@/legal-review/ReviewExplorer'
+import type {ReviewDraft} from '@/legal-review/reviewRequest'
 import {
   BuildOutlined,
   FileExcelOutlined,
@@ -13,6 +15,7 @@ import {siteAreaText} from '@/regulation-limits/limitPresentation'
 import {zoneNames} from '@/regulation-limits/regulationReview'
 
 interface LandSummaryProps {
+  reviewDraft?: ReviewDraft
   address: Address
   landUseNm: string
   limits?: RegulationLimits
@@ -24,6 +27,7 @@ interface LandSummaryProps {
 }
 
 const LandSummary = ({
+  reviewDraft,
   address,
   landUseNm,
   limits,
@@ -77,6 +81,7 @@ const LandSummary = ({
         >
           법규 검색
         </Button>
+        <ReviewExplorer initial={reviewDraft} />
         <Button
           id='massing-button'
           className='max-[481px]:px-1.5'
