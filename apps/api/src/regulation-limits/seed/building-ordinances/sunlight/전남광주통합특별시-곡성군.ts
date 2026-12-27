@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전남광주통합특별시 곡성군",
     "ordinanceTitle": "곡성군 건축 조례",
-    "officialId": "2059501",
+    "serialNo": "2059501",
     "promulgationNo": "2684",
     "effectiveFrom": "2025-07-14",
     "article": "제29조제1항",

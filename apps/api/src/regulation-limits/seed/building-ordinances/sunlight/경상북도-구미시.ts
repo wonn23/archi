@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상북도 구미시",
     "ordinanceTitle": "구미시 건축 조례",
-    "officialId": "2034569",
+    "serialNo": "2034569",
     "promulgationNo": "1981",
     "effectiveFrom": "2025-05-07",
     "article": "제37조제1항",

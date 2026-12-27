@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제32조',
   sourceTitle: '함평군 건축 조례',
   sourceArticle: '제32조제1항부터 제4항까지',
-  officialId: '2087283',
+  serialNo: '2087283',
   promulgationNo: '2954',
   effectiveFrom: '2025-11-12',
   effectiveTo: null,

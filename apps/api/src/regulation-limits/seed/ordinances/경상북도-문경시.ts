@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상북도 문경시',
   title: '문경시 도시계획 조례',
-  officialId: '2190693',
+  serialNo: '2190693',
   promulgationNo: '1873',
   effectiveFrom: '2026-11-27',
   coverageArticle: '제55조제1항',

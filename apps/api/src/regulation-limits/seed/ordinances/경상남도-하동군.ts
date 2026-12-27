@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상남도 하동군',
   title: '하동군 계획 조례',
-  officialId: '2183931',
+  serialNo: '2183931',
   promulgationNo: '2776',
   effectiveFrom: '2026-11-10',
   coverageArticle: '제30조',

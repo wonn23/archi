@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상북도 청송군",
     "ordinanceTitle": "청송군 건축 조례",
-    "officialId": "1896103",
+    "serialNo": "1896103",
     "promulgationNo": "2318",
     "effectiveFrom": "2023-12-29",
     "article": "제30조제1항",

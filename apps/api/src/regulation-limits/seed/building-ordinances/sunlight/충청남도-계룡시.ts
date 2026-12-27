@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "충청남도 계룡시",
     "ordinanceTitle": "계룡시 건축 조례",
-    "officialId": "2179149",
+    "serialNo": "2179149",
     "promulgationNo": "1159",
     "effectiveFrom": "2026-10-15",
     "article": "제39조제1항",

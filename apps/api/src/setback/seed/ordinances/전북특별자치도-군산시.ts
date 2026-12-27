@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '전북특별자치도 군산시',
   sourceTitle: '군산시 건축 조례',
   sourceArticle: '제43조, 별표 5',
-  officialId: '1960951',
+  serialNo: '1960951',
   promulgationNo: '2220',
   effectiveFrom: '2024-08-01',
   effectiveTo: null,

@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 시흥시',
   title: '시흥시 도시계획 조례',
-  officialId: '2164147',
+  serialNo: '2164147',
   promulgationNo: '2633',
   effectiveFrom: '2026-08-20',
   coverageArticle: '제30조',

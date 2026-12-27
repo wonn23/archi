@@ -10,7 +10,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청남도 예산군',
   title: '예산군 주차장 설치 조례',
-  officialId: '2032883',
+  serialNo: '2032883',
   promulgationNo: '3054',
   effectiveFrom: '2026-08-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2032883',

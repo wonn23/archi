@@ -25,7 +25,7 @@ export const repairOrdinanceProvisions = async (manager: EntityManager) => {
         if (text)
           await repo.update(
             {id, text: ''},
-            {text, contentHash: toContentHash(text)},
+            {text, contentHash: toContentHash(text), isFileVerified: true},
           )
       }
       continue

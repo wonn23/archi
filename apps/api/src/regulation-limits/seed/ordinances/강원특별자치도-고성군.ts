@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '강원특별자치도 고성군',
   title: '고성군 군계획 조례',
-  officialId: '2195519',
+  serialNo: '2195519',
   promulgationNo: '2883',
   effectiveFrom: '2026-12-16',
   coverageArticle: '제51조제1항',

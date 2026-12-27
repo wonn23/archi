@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 시흥시",
     "ordinanceTitle": "시흥시 건축 조례",
-    "officialId": "2196147",
+    "serialNo": "2196147",
     "promulgationNo": "2661",
     "effectiveFrom": "2026-12-17",
     "article": "제31조제1항",

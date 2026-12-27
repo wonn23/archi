@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전남광주통합특별시 해남군',
   title: '해남군 군계획 조례',
-  officialId: '2092395',
+  serialNo: '2092395',
   promulgationNo: '3447',
   effectiveFrom: '2025-12-15',
   coverageArticle: '제55조',

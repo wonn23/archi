@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 삼척시",
     "ordinanceTitle": "삼척시 도시계획 조례",
-    "officialId": "2165579",
+    "serialNo": "2165579",
     "promulgationNo": "1784",
     "effectiveFrom": "2026-09-01",
     "clauses": [
@@ -329,7 +329,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 삼척시",
     "ordinanceTitle": "삼척시 건축 조례",
-    "officialId": "1964129",
+    "serialNo": "1964129",
     "promulgationNo": "1638",
     "effectiveFrom": "2024-08-23",
     "clauses": [

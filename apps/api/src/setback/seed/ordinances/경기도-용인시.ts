@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 용인시',
   sourceTitle: '용인시 건축 조례',
   sourceArticle: '제33조, 별표 2',
-  officialId: '2181955',
+  serialNo: '2181955',
   promulgationNo: '2803',
   effectiveFrom: '2026-11-03',
   effectiveTo: null,

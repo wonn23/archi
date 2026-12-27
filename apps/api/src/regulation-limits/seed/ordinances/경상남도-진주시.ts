@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상남도 진주시',
   title: '진주시 도시계획조례',
-  officialId: '2184889',
+  serialNo: '2184889',
   promulgationNo: '2245',
   effectiveFrom: '2026-11-12',
   coverageArticle: '제53조제1항',

@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 광명시",
     "ordinanceTitle": "광명시 도시계획 조례",
-    "officialId": "2187449",
+    "serialNo": "2187449",
     "promulgationNo": "3449",
     "effectiveFrom": "2026-11-16",
     "clauses": [
@@ -331,7 +331,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 광명시",
     "ordinanceTitle": "광명시 건축 조례",
-    "officialId": "2200043",
+    "serialNo": "2200043",
     "promulgationNo": "3473",
     "effectiveFrom": "2026-12-22",
     "clauses": [

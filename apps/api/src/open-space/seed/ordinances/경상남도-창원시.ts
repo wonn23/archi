@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제34조',
   sourceTitle: '창원시 건축 조례',
   sourceArticle: '제34조제1항부터 제4항까지',
-  officialId: '2129943',
+  serialNo: '2129943',
   promulgationNo: '2315',
   effectiveFrom: '2026-05-15',
   effectiveTo: null,

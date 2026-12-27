@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상남도 함양군",
     "ordinanceTitle": "함양군 건축 조례",
-    "officialId": "1921639",
+    "serialNo": "1921639",
     "promulgationNo": "2721",
     "effectiveFrom": "2024-04-17",
     "article": "제39조제1항",

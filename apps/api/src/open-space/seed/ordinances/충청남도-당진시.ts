@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제31조',
   sourceTitle: '당진시 건축 조례',
   sourceArticle: '제31조제1항부터 제4항까지',
-  officialId: '2193641',
+  serialNo: '2193641',
   promulgationNo: '1537',
   effectiveFrom: '2026-12-10',
   effectiveTo: null,

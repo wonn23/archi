@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청남도 당진시',
   title: '당진시 도시계획 조례',
-  officialId: '2092539',
+  serialNo: '2092539',
   promulgationNo: '1446',
   effectiveFrom: '2025-12-15',
   coverageArticle: '제29조',

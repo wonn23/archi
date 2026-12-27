@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시",
     "ordinanceTitle": "전남광주통합특별시 도시계획 조례",
-    "officialId": "2196675",
+    "serialNo": "2196675",
     "promulgationNo": "767",
     "effectiveFrom": "2026-12-17",
     "clauses": [
@@ -391,7 +391,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시",
     "ordinanceTitle": "광주광역시 건축 조례",
-    "officialId": "2084489",
+    "serialNo": "2084489",
     "promulgationNo": "6642",
     "effectiveFrom": "2025-11-11",
     "clauses": [

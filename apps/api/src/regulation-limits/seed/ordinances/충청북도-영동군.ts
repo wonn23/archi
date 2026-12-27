@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청북도 영동군',
   title: '영동군 군계획 조례',
-  officialId: '2171073',
+  serialNo: '2171073',
   promulgationNo: '3194',
   effectiveFrom: '2026-09-28',
   coverageArticle: '제38조',

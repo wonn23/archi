@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시 완도군',
   sourceTitle: '완도군 건축 조례',
   sourceArticle: '제31조, 별표 3',
-  officialId: '2190801',
+  serialNo: '2190801',
   promulgationNo: '3267',
   effectiveFrom: '2026-11-27',
   effectiveTo: null,

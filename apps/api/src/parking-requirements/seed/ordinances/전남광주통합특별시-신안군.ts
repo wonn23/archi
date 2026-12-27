@@ -11,7 +11,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전남광주통합특별시 신안군',
   title: '신안군 주차장 설치 및 관리 조례',
-  officialId: '2018729',
+  serialNo: '2018729',
   promulgationNo: '2814',
   effectiveFrom: '2026-08-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2018729',

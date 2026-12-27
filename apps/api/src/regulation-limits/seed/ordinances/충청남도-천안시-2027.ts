@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청남도 천안시',
   title: '천안시 도시계획 조례',
-  officialId: '2181629',
+  serialNo: '2181629',
   promulgationNo: '2990',
   effectiveFrom: '2027-02-01',
   coverageArticle: '제56조제1항',

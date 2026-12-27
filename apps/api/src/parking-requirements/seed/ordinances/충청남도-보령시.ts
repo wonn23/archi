@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청남도 보령시',
   title: '보령시 주차장 조례',
-  officialId: '2066813',
+  serialNo: '2066813',
   promulgationNo: '2208',
   effectiveFrom: '2025-09-10',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2066813',

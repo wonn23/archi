@@ -14,7 +14,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 여주시',
   sourceTitle: '여주시 건축 조례',
   sourceArticle: '제34조, 별표 4',
-  officialId: '2199755',
+  serialNo: '2199755',
   promulgationNo: '1572',
   effectiveFrom: '2026-12-21',
   effectiveTo: null,

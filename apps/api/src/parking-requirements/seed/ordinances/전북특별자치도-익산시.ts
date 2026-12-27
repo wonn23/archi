@@ -17,7 +17,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전북특별자치도 익산시',
   title: '익산시 주차장 설치 및 관리 조례',
-  officialId: '2184393',
+  serialNo: '2184393',
   promulgationNo: '2823',
   effectiveFrom: '2026-11-11',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2184393',

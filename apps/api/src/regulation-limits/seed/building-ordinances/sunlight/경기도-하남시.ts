@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 하남시",
     "ordinanceTitle": "하남시 건축 조례",
-    "officialId": "2076419",
+    "serialNo": "2076419",
     "promulgationNo": "2464",
     "effectiveFrom": "2025-10-02",
     "article": "제34조제1항",

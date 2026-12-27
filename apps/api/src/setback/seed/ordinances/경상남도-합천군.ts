@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '경상남도 합천군',
   sourceTitle: '합천군 건축 조례',
   sourceArticle: '제29조, 별표 3',
-  officialId: '2093949',
+  serialNo: '2093949',
   promulgationNo: '2909',
   effectiveFrom: '2025-12-18',
   effectiveTo: null,

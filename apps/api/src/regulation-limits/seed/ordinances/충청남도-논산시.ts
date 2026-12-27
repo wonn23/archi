@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청남도 논산시',
   title: '논산시 도시계획 조례',
-  officialId: '2181243',
+  serialNo: '2181243',
   promulgationNo: '2070',
   effectiveFrom: '2026-10-30',
   coverageArticle: '제49조',

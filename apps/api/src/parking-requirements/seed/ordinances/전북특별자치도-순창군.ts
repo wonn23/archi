@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전북특별자치도 순창군',
   title: '순창군 주차장 조례',
-  officialId: '2163575',
+  serialNo: '2163575',
   promulgationNo: '3061',
   effectiveFrom: '2026-08-18',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2163575',

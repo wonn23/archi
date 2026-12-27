@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제35조',
   sourceTitle: '음성군 건축 조례',
   sourceArticle: '제35조제1항부터 제3항까지',
-  officialId: '2080465',
+  serialNo: '2080465',
   promulgationNo: '3084',
   effectiveFrom: '2025-10-02',
   effectiveTo: null,

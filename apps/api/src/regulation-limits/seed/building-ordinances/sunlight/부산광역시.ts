@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "부산광역시",
     "ordinanceTitle": "부산광역시 건축 조례",
-    "officialId": "2112259",
+    "serialNo": "2112259",
     "promulgationNo": "7894",
     "effectiveFrom": "2026-02-25",
     "article": "제43조제1항",

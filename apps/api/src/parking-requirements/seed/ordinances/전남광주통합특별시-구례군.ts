@@ -10,7 +10,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전남광주통합특별시 구례군',
   title: '구례군 주차장 조례',
-  officialId: '2022261',
+  serialNo: '2022261',
   promulgationNo: '2637',
   effectiveFrom: '2026-08-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2022261',

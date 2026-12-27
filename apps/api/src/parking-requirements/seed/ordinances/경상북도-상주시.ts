@@ -10,7 +10,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상북도 상주시',
   title: '상주시 주차장 조례',
-  officialId: '2178211',
+  serialNo: '2178211',
   promulgationNo: '1785',
   effectiveFrom: '2026-10-12',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2178211',

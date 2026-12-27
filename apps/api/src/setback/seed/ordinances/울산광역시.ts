@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '울산광역시',
   sourceTitle: '울산광역시 건축 조례',
   sourceArticle: '제52조의2, 별표 2',
-  officialId: '2081597',
+  serialNo: '2081597',
   promulgationNo: '3181',
   effectiveFrom: '2025-09-25',
   effectiveTo: null,

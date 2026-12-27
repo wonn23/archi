@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상북도 고령군",
     "ordinanceTitle": "고령군 건축 조례",
-    "officialId": "1901319",
+    "serialNo": "1901319",
     "promulgationNo": "2483",
     "effectiveFrom": "2023-12-31",
     "article": "제26조제1항",

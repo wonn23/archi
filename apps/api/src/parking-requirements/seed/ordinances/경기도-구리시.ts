@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 구리시',
   title: '구리시 주차장 조례',
-  officialId: '2119297',
+  serialNo: '2119297',
   promulgationNo: '2396',
   effectiveFrom: '2026-04-06',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2119297',

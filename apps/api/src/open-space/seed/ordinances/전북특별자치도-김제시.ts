@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제33조',
   sourceTitle: '김제시 건축 조례',
   sourceArticle: '제33조제1항부터 제4항까지',
-  officialId: '2196261',
+  serialNo: '2196261',
   promulgationNo: '1881',
   effectiveFrom: '2026-12-16',
   effectiveTo: null,

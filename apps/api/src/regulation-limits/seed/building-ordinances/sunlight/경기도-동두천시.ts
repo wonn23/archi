@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 동두천시",
     "ordinanceTitle": "동두천시 건축 조례",
-    "officialId": "2127711",
+    "serialNo": "2127711",
     "promulgationNo": "2635",
     "effectiveFrom": "2026-05-06",
     "article": "제32조제1항",

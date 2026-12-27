@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상남도 거제시",
     "ordinanceTitle": "거제시 건축 조례",
-    "officialId": "2184981",
+    "serialNo": "2184981",
     "promulgationNo": "2432",
     "effectiveFrom": "2026-11-12",
     "article": "제24조제1항",

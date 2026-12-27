@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전북특별자치도 익산시',
   title: '익산시 도시계획 조례',
-  officialId: '2103039',
+  serialNo: '2103039',
   promulgationNo: '2732',
   effectiveFrom: '2025-12-31',
   coverageArticle: '제55조제1항',

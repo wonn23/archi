@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '대전광역시',
   title: '대전광역시 주차장 조례',
-  officialId: '2098193',
+  serialNo: '2098193',
   promulgationNo: '6553',
   effectiveFrom: '2025-12-26',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2098193',

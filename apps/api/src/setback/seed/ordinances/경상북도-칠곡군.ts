@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '경상북도 칠곡군',
   sourceTitle: '칠곡군 건축 조례',
   sourceArticle: '제32조, 별표 3',
-  officialId: '2110129',
+  serialNo: '2110129',
   promulgationNo: '2846',
   effectiveFrom: '2026-02-13',
   effectiveTo: null,

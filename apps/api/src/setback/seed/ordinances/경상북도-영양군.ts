@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '경상북도 영양군',
   sourceTitle: '영양군 건축 조례',
   sourceArticle: '제35조, 별표 3',
-  officialId: '1886975',
+  serialNo: '1886975',
   promulgationNo: '2398',
   effectiveFrom: '2023-12-22',
   effectiveTo: null,

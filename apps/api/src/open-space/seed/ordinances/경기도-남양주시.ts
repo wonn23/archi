@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제31조',
   sourceTitle: '남양주시 건축 조례',
   sourceArticle: '제31조제1항부터 제4항까지',
-  officialId: '2188431',
+  serialNo: '2188431',
   promulgationNo: '2561',
   effectiveFrom: '2026-11-19',
   effectiveTo: null,

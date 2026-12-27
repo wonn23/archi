@@ -10,7 +10,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청북도 옥천군',
   title: '옥천군 주차장 조례',
-  officialId: '2164169',
+  serialNo: '2164169',
   promulgationNo: '3445',
   effectiveFrom: '2026-08-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2164169',

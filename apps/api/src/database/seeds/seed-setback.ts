@@ -4,42 +4,25 @@
  * 실행: pnpm --filter @archi/api seed:setback
  */
 import {type INestApplicationContext, Logger} from '@nestjs/common'
-import {getRepositoryToken, TypeOrmModule} from '@nestjs/typeorm'
-import {chunk} from 'lodash'
-import {IsNull, type Repository} from 'typeorm'
+import {DataSource} from 'typeorm'
+import {closeRules, insertRules, type RuleSeed} from './insert-rules'
 import {runCommand} from '@/common/run-command'
 import {DatabaseModule} from '@/database/database.module'
 import {SetbackRule} from '@/setback/entities/setback-rule.entity'
 import {SETBACK_RULE_SEEDS} from '@/setback/seed/setback-rules'
 
-// PostgreSQL은 쿼리 하나에 파라미터를 65,535개까지만 받으므로 나눠 넣는다.
-const INSERT_CHUNK_SIZE = 1000
-
 const seed = async (app: INestApplicationContext) => {
-  const repository = app.get<Repository<SetbackRule>>(
-    getRepositoryToken(SetbackRule),
-  )
-  const before = await repository.count()
-  for (const rules of chunk(SETBACK_RULE_SEEDS, INSERT_CHUNK_SIZE)) {
-    await repository
-      .createQueryBuilder()
-      .insert()
-      .values(rules.map((rule) => ({...rule, extractedBy: 'AI'})))
-      .orIgnore()
-      .execute()
-  }
-  for (const rule of SETBACK_RULE_SEEDS) {
-    const {jurisdiction, effectiveFrom, itemKey, effectiveTo} = rule
-    if (effectiveTo === null) continue
-    await repository.update(
-      {jurisdiction, effectiveFrom, itemKey, effectiveTo: IsNull()},
-      {effectiveTo},
+  const rules = SETBACK_RULE_SEEDS.map((rule): RuleSeed => ({
+    ...rule,
+    extractedBy: 'AI',
+  }))
+  await app.get(DataSource).transaction(async (manager) => {
+    const added = await insertRules(manager, SetbackRule, '대지안의공지', rules)
+    await closeRules(manager, '대지안의공지', rules)
+    new Logger('Seed').log(
+      `대지 안의 공지 규칙 시드 ${rules.length}건 중 ${added}건을 새로 넣었습니다(전체 ${await manager.count(SetbackRule)}건)`,
     )
-  }
-  const after = await repository.count()
-  new Logger('Seed').log(
-    `대지 안의 공지 규칙 시드 ${SETBACK_RULE_SEEDS.length}건 중 ${after - before}건을 새로 넣었습니다(전체 ${after}건)`,
-  )
+  })
 }
 
-void runCommand([DatabaseModule, TypeOrmModule.forFeature([SetbackRule])], seed)
+void runCommand([DatabaseModule], seed)

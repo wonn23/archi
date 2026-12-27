@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제26조',
   sourceTitle: '완주군 건축 조례',
   sourceArticle: '제26조제1항부터 제3항까지',
-  officialId: '2085641',
+  serialNo: '2085641',
   promulgationNo: '3460',
   effectiveFrom: '2025-11-13',
   effectiveTo: null,

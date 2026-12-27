@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "충청북도 보은군",
     "ordinanceTitle": "보은군 건축 조례",
-    "officialId": "2046641",
+    "serialNo": "2046641",
     "promulgationNo": "3004",
     "effectiveFrom": "2025-06-27",
     "article": "제36조제1항",

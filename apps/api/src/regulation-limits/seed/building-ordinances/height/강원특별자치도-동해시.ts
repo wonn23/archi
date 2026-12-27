@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 동해시",
     "ordinanceTitle": "동해시 도시계획 조례",
-    "officialId": "2194559",
+    "serialNo": "2194559",
     "promulgationNo": "2551",
     "effectiveFrom": "2026-12-15",
     "clauses": [
@@ -294,7 +294,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 동해시",
     "ordinanceTitle": "동해시 건축 조례",
-    "officialId": "2129057",
+    "serialNo": "2129057",
     "promulgationNo": "2506",
     "effectiveFrom": "2026-05-12",
     "clauses": [

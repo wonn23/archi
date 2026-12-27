@@ -5,17 +5,19 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
   Unique,
   UpdateDateColumn,
 } from 'typeorm'
 import {LegalProvision} from './legal-provision.entity'
+import {LegalSource} from './legal-source.entity'
 
 export type LegalDocumentKind = '법령' | '자치법규'
 
 @Entity({
-  schema: 'ops',
   name: 'legal_document',
   comment:
     '법제처에서 받은 법령·자치법규를 시행 버전별로 저장하고 본문 수집 상태를 관리한다.',
@@ -49,6 +51,24 @@ export class LegalDocument {
       '법령ID 또는 자치법규ID. 같은 법령·자치법규의 모든 버전이 공유한다(예: 009294)',
   })
   sourceId: string
+
+  // 구분과 법령ID가 legal_source의 유니크 키라 따로 외래키 컬럼을 두지 않는다
+  @ManyToOne(() => LegalSource, ({documents}) => documents, {
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn([
+    {
+      name: 'kind',
+      referencedColumnName: 'kind',
+      foreignKeyConstraintName: 'legal_document_source_fk',
+    },
+    {
+      name: 'sourceId',
+      referencedColumnName: 'sourceId',
+      foreignKeyConstraintName: 'legal_document_source_fk',
+    },
+  ])
+  legalSource: LegalSource
 
   @Column({
     length: 16,

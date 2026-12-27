@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제38조',
   sourceTitle: '양주시 건축 조례',
   sourceArticle: '제38조제1항, 제39조제1항부터 제3항까지',
-  officialId: '2126151',
+  serialNo: '2126151',
   promulgationNo: '1520',
   effectiveFrom: '2026-04-27',
   effectiveTo: null,

@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 완주군",
     "ordinanceTitle": "완주군 계획 조례",
-    "officialId": "2093577",
+    "serialNo": "2093577",
     "promulgationNo": "3471",
     "effectiveFrom": "2025-12-18",
     "clauses": [
@@ -242,7 +242,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 완주군",
     "ordinanceTitle": "완주군 건축 조례",
-    "officialId": "2085641",
+    "serialNo": "2085641",
     "promulgationNo": "3460",
     "effectiveFrom": "2025-11-13",
     "clauses": [

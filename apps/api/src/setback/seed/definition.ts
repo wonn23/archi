@@ -9,7 +9,7 @@ import {COMMERCIAL_ZONES} from '@/setback/utils/zone-groups'
 /** DB의 setback_rule 한 행(id·추출 주체·기록 시각 제외). 자동으로 읽은 값은 초안, 원문과 대조한 값은 원문대조로 둔다. */
 export type SetbackRuleSeed = SetbackRuleData & {
   /** 법제처 일련번호(MST) */
-  officialId: string
+  serialNo: string
   promulgationNo: string
 }
 
@@ -20,7 +20,7 @@ type SourceField =
   | 'sourceArticle'
   | 'sourceUrl'
   | 'sourceText'
-  | 'officialId'
+  | 'serialNo'
   | 'promulgationNo'
   | 'effectiveFrom'
   | 'effectiveTo'

@@ -19,7 +19,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 하남시',
   title: '하남시 주차장 조례',
-  officialId: '1844801',
+  serialNo: '1844801',
   promulgationNo: '2192',
   effectiveFrom: '2023-08-04',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1844801',

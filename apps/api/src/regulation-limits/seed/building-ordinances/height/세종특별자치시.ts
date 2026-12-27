@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "세종특별자치시",
     "ordinanceTitle": "세종특별자치시 도시계획 조례",
-    "officialId": "2186619",
+    "serialNo": "2186619",
     "promulgationNo": "3053",
     "effectiveFrom": "2026-11-13",
     "clauses": [
@@ -202,7 +202,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "세종특별자치시",
     "ordinanceTitle": "세종특별자치시 건축 조례",
-    "officialId": "2163009",
+    "serialNo": "2163009",
     "promulgationNo": "3029",
     "effectiveFrom": "2026-08-18",
     "clauses": [

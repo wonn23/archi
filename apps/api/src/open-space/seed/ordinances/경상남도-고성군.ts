@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제32조',
   sourceTitle: '고성군 건축 조례',
   sourceArticle: '제32조제1항부터 제4항까지',
-  officialId: '1973561',
+  serialNo: '1973561',
   promulgationNo: '2914',
   effectiveFrom: '2024-09-30',
   effectiveTo: null,

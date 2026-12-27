@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상북도 경주시",
     "ordinanceTitle": "경주시 건축 조례",
-    "officialId": "2075527",
+    "serialNo": "2075527",
     "promulgationNo": "1918",
     "effectiveFrom": "2025-10-01",
     "article": "제31조제1항",

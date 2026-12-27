@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제29조',
   sourceTitle: '광명시 건축 조례',
   sourceArticle: '제29조제1항부터 제3항까지',
-  officialId: '2200043',
+  serialNo: '2200043',
   promulgationNo: '3473',
   effectiveFrom: '2026-12-22',
   effectiveTo: null,

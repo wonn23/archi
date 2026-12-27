@@ -18,7 +18,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 오산시',
   title: '오산시 주차장 조례',
-  officialId: '2127813',
+  serialNo: '2127813',
   promulgationNo: '2363',
   effectiveFrom: '2026-05-06',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2127813',

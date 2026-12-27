@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상북도 봉화군',
   title: '봉화군 군계획 조례',
-  officialId: '2188587',
+  serialNo: '2188587',
   promulgationNo: '3606',
   effectiveFrom: '2026-11-19',
   coverageArticle: '제30조',

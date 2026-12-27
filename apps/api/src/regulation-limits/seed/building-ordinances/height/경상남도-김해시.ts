@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 김해시",
     "ordinanceTitle": "김해시 도시계획 조례",
-    "officialId": "2187951",
+    "serialNo": "2187951",
     "promulgationNo": "2308",
     "effectiveFrom": "2026-11-18",
     "clauses": [
@@ -308,7 +308,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 김해시",
     "ordinanceTitle": "김해시 건축 조례",
-    "officialId": "2037311",
+    "serialNo": "2037311",
     "promulgationNo": "2160",
     "effectiveFrom": "2025-05-14",
     "clauses": [

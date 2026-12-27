@@ -44,7 +44,7 @@ export default defineManualClauses(
   {
     jurisdiction: '울산광역시',
     ordinanceTitle: '울산광역시 건축 조례',
-    officialId: '2081597',
+    serialNo: '2081597',
     promulgationNo: '3181',
     effectiveFrom: '2025-09-25',
     checkedAgainst: '사용자 제공 PDF(제3181호)와 같은 공포번호의 법제처 현행본',

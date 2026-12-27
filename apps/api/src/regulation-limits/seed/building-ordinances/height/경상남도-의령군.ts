@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 의령군",
     "ordinanceTitle": "의령군 계획 조례",
-    "officialId": "2116509",
+    "serialNo": "2116509",
     "promulgationNo": "2791",
     "effectiveFrom": "2026-03-25",
     "clauses": [
@@ -220,7 +220,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 의령군",
     "ordinanceTitle": "의령군 건축 조례",
-    "officialId": "1885041",
+    "serialNo": "1885041",
     "promulgationNo": "2639",
     "effectiveFrom": "2023-12-20",
     "clauses": [

@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제29조',
   sourceTitle: '철원군 건축조례',
   sourceArticle: '제29조제1항부터 제4항까지',
-  officialId: '2093533',
+  serialNo: '2093533',
   promulgationNo: '2836',
   effectiveFrom: '2025-11-12',
   effectiveTo: null,

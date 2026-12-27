@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청북도 괴산군",
     "ordinanceTitle": "괴산군 군계획 조례",
-    "officialId": "2109185",
+    "serialNo": "2109185",
     "promulgationNo": "3051",
     "effectiveFrom": "2026-02-06",
     "clauses": [
@@ -319,7 +319,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청북도 괴산군",
     "ordinanceTitle": "괴산군 건축 조례",
-    "officialId": "2097805",
+    "serialNo": "2097805",
     "promulgationNo": "3044",
     "effectiveFrom": "2025-12-26",
     "clauses": [

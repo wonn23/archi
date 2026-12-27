@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상북도 김천시",
     "ordinanceTitle": "김천시 건축 조례",
-    "officialId": "2098025",
+    "serialNo": "2098025",
     "promulgationNo": "1692",
     "effectiveFrom": "2025-12-26",
     "article": "제36조제1항",

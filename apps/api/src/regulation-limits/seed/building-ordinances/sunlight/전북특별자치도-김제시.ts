@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전북특별자치도 김제시",
     "ordinanceTitle": "김제시 건축 조례",
-    "officialId": "2196261",
+    "serialNo": "2196261",
     "promulgationNo": "1881",
     "effectiveFrom": "2026-12-16",
     "article": "제41조제1항",

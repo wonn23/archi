@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 창녕군",
     "ordinanceTitle": "창녕군계획 조례",
-    "officialId": "2093817",
+    "serialNo": "2093817",
     "promulgationNo": "2914",
     "effectiveFrom": "2025-12-18",
     "clauses": [
@@ -220,7 +220,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 창녕군",
     "ordinanceTitle": "창녕군 건축 조례",
-    "officialId": "2093825",
+    "serialNo": "2093825",
     "promulgationNo": "2914",
     "effectiveFrom": "2025-12-18",
     "clauses": [

@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 가평군",
     "ordinanceTitle": "가평군 군계획 조례",
-    "officialId": "2181205",
+    "serialNo": "2181205",
     "promulgationNo": "3379",
     "effectiveFrom": "2026-10-30",
     "clauses": [
@@ -365,7 +365,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 가평군",
     "ordinanceTitle": "가평군 건축 조례",
-    "officialId": "2124589",
+    "serialNo": "2124589",
     "promulgationNo": "3357",
     "effectiveFrom": "2026-04-20",
     "clauses": [

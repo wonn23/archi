@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제25조',
   sourceTitle: '과천시 건축 조례',
   sourceArticle: '제25조제1항부터 제4항까지',
-  officialId: '2188371',
+  serialNo: '2188371',
   promulgationNo: '2210',
   effectiveFrom: '2026-11-19',
   effectiveTo: null,

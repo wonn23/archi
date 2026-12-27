@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상북도 칠곡군',
   title: '칠곡군 도시계획 조례',
-  officialId: '2098119',
+  serialNo: '2098119',
   promulgationNo: '2839',
   effectiveFrom: '2025-12-26',
   coverageArticle: '제81조',

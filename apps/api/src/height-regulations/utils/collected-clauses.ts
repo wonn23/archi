@@ -4,7 +4,7 @@
  */
 import type {HeightRegulationClause} from '@archi/types'
 import {groupBy, maxBy} from 'lodash'
-import type {BuildingOrdinanceClause} from '@/regulation-limits/entities/building-ordinance-clause.entity'
+import type {FlatClause} from '@/regulation-limits/utils/flat-clause'
 import type {ClauseScope} from '@/regulation-limits/seed/building-ordinances/clause'
 import {governs} from '@/regulation-limits/utils/rules'
 
@@ -28,14 +28,14 @@ export interface ShownArticle {
 const withoutSpaces = (text: string) => text.replace(/\s+/g, '')
 
 /** 건축 조례와 도시·군계획 조례는 관할이 다르다(인천 강화군은 건축 조례만 군의 것이고 도시계획 조례는 인천광역시 것이다). */
-const ordinanceKind = ({ordinanceTitle}: BuildingOrdinanceClause) =>
+const ordinanceKind = ({ordinanceTitle}: FlatClause) =>
   /건축/.test(ordinanceTitle) ? '건축' : '계획'
 
 /** 조례 종류마다 대지를 관할하는 가장 좁은 지자체의 조문만 남긴다. */
 const governingClauses = (
-  clauses: readonly BuildingOrdinanceClause[],
+  clauses: readonly FlatClause[],
   address: string,
-): BuildingOrdinanceClause[] => {
+): FlatClause[] => {
   const governing = clauses.filter(({jurisdiction}) =>
     governs(jurisdiction, address),
   )
@@ -109,7 +109,7 @@ const articleOnly = (article: string): string | null =>
   /^제\d+조(?:의\d+)?/.exec(article)?.[0] ?? null
 
 export const selectCollectedClauses = (
-  clauses: readonly BuildingOrdinanceClause[],
+  clauses: readonly FlatClause[],
   site: ClauseSite,
   shownArticles: readonly ShownArticle[],
 ): HeightRegulationClause[] => {
@@ -135,7 +135,7 @@ export const selectCollectedClauses = (
     const matchedBy = matchScope(scope, site)
     if (!matchedBy) return []
     return {
-      id: String(id),
+      id,
       title: ordinanceTitle,
       promulgationNo,
       effectiveFrom,

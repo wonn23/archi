@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청북도 충주시',
   title: '충주시 도시계획 조례',
-  officialId: '2186079',
+  serialNo: '2186079',
   promulgationNo: '2554',
   effectiveFrom: '2026-11-13',
   coverageArticle: '제54조제1항',

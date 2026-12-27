@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제37조',
   sourceTitle: '예산군 건축 조례',
   sourceArticle: '제37조제1항부터 제3항까지',
-  officialId: '2121635',
+  serialNo: '2121635',
   promulgationNo: '3156',
   effectiveFrom: '2026-04-09',
   effectiveTo: null,

@@ -11,7 +11,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 광명시',
   title: '광명시 도시계획 조례',
-  officialId: '2187449',
+  serialNo: '2187449',
   promulgationNo: '3449',
   effectiveFrom: '2026-11-16',
   coverageArticle: '제41조제1항',

@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제31조',
   sourceTitle: '군포시 건축 조례',
   sourceArticle: '제31조제1항부터 제4항까지',
-  officialId: '2021999',
+  serialNo: '2021999',
   promulgationNo: '2266',
   effectiveFrom: '2025-03-17',
   effectiveTo: null,

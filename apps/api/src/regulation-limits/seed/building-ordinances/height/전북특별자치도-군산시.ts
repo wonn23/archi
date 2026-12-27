@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 군산시",
     "ordinanceTitle": "군산시 도시계획 조례",
-    "officialId": "2183465",
+    "serialNo": "2183465",
     "promulgationNo": "2489",
     "effectiveFrom": "2026-11-09",
     "clauses": [
@@ -288,7 +288,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 군산시",
     "ordinanceTitle": "군산시 건축 조례",
-    "officialId": "1960951",
+    "serialNo": "1960951",
     "promulgationNo": "2220",
     "effectiveFrom": "2024-08-01",
     "clauses": [

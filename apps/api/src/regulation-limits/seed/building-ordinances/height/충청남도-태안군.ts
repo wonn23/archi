@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 태안군",
     "ordinanceTitle": "태안군 도시계획 조례",
-    "officialId": "2117975",
+    "serialNo": "2117975",
     "promulgationNo": "1965",
     "effectiveFrom": "2026-03-31",
     "clauses": [
@@ -413,7 +413,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 태안군",
     "ordinanceTitle": "태안군 건축 조례",
-    "officialId": "2113309",
+    "serialNo": "2113309",
     "promulgationNo": "1962",
     "effectiveFrom": "2026-02-27",
     "clauses": [

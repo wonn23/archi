@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시 영광군',
   sourceTitle: '영광군 건축 조례',
   sourceArticle: '제36조, 별표 3',
-  officialId: '2160161',
+  serialNo: '2160161',
   promulgationNo: '3116',
   effectiveFrom: '2026-08-10',
   effectiveTo: null,

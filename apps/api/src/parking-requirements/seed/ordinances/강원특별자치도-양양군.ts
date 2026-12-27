@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '강원특별자치도 양양군',
   title: '양양군 주차장 설치 및 관리 조례',
-  officialId: '2069713',
+  serialNo: '2069713',
   promulgationNo: '3095',
   effectiveFrom: '2025-09-24',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2069713',

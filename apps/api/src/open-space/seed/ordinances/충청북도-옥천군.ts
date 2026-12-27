@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제32조',
   sourceTitle: '옥천군 건축 조례',
   sourceArticle: '제32조제1항부터 제4항까지',
-  officialId: '2088227',
+  serialNo: '2088227',
   promulgationNo: '3396',
   effectiveFrom: '2025-11-20',
   effectiveTo: null,

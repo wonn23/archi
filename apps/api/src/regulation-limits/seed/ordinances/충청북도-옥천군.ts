@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청북도 옥천군',
   title: '옥천군 군계획 조례',
-  officialId: '2181273',
+  serialNo: '2181273',
   promulgationNo: '3455',
   effectiveFrom: '2026-10-30',
   coverageArticle: '제35조',

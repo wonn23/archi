@@ -22,7 +22,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '강원특별자치도 정선군',
   title: '정선군 주차장 설치 및 관리 조례',
-  officialId: '2198189',
+  serialNo: '2198189',
   promulgationNo: '3181',
   effectiveFrom: '2026-12-18',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2198189',

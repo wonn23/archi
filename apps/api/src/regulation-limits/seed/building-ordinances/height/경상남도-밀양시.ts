@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 밀양시",
     "ordinanceTitle": "밀양시 도시계획 조례",
-    "officialId": "2035513",
+    "serialNo": "2035513",
     "promulgationNo": "1807",
     "effectiveFrom": "2025-05-08",
     "clauses": [
@@ -226,7 +226,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 밀양시",
     "ordinanceTitle": "밀양시 건축 조례",
-    "officialId": "1909271",
+    "serialNo": "1909271",
     "promulgationNo": "1702",
     "effectiveFrom": "2024-02-23",
     "clauses": [

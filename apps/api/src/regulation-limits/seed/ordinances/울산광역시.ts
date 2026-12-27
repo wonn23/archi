@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '울산광역시',
   title: '울산광역시 도시계획 조례',
-  officialId: '2120867',
+  serialNo: '2120867',
   promulgationNo: '3264',
   effectiveFrom: '2026-04-09',
   tableRows: true,

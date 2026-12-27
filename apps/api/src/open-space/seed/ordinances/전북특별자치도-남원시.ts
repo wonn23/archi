@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제36조',
   sourceTitle: '남원시 건축 조례',
   sourceArticle: '제36조제1항부터 제4항까지',
-  officialId: '2198267',
+  serialNo: '2198267',
   promulgationNo: '2333',
   effectiveFrom: '2026-12-18',
   effectiveTo: null,

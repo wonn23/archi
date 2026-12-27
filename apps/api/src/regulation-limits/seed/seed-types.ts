@@ -22,7 +22,7 @@ export interface RegulationLimitRuleSeed {
   sourceArticle: string
   sourceUrl: string
   sourceText: string
-  officialId: string | null
+  serialNo: string | null
   promulgationNo: string | null
   effectiveFrom: string
   /** 뒤에 시행될 개정본이 있을 때만 적는다. 없으면 생략한다. */

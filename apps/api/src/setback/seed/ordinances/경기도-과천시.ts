@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 과천시',
   sourceTitle: '과천시 건축 조례',
   sourceArticle: '제28조, 별표 2',
-  officialId: '2188371',
+  serialNo: '2188371',
   promulgationNo: '2210',
   effectiveFrom: '2026-11-19',
   effectiveTo: null,

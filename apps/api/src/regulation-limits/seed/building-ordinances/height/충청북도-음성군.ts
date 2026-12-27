@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청북도 음성군",
     "ordinanceTitle": "음성군 군계획 조례",
-    "officialId": "2194533",
+    "serialNo": "2194533",
     "promulgationNo": "3231",
     "effectiveFrom": "2026-12-15",
     "clauses": [
@@ -238,7 +238,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청북도 음성군",
     "ordinanceTitle": "음성군 건축 조례",
-    "officialId": "2080465",
+    "serialNo": "2080465",
     "promulgationNo": "3084",
     "effectiveFrom": "2025-10-02",
     "clauses": [

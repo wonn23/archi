@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 동두천시",
     "ordinanceTitle": "동두천시 도시계획 조례",
-    "officialId": "2127631",
+    "serialNo": "2127631",
     "promulgationNo": "2628",
     "effectiveFrom": "2026-05-06",
     "clauses": [
@@ -367,7 +367,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 동두천시",
     "ordinanceTitle": "동두천시 건축 조례",
-    "officialId": "2127711",
+    "serialNo": "2127711",
     "promulgationNo": "2635",
     "effectiveFrom": "2026-05-06",
     "clauses": [

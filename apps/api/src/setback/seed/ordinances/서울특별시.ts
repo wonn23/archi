@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '서울특별시',
   sourceTitle: '서울특별시 건축 조례',
   sourceArticle: '제30조, 별표 4',
-  officialId: '2171799',
+  serialNo: '2171799',
   promulgationNo: '10170',
   effectiveFrom: '2026-11-12',
   effectiveTo: null,

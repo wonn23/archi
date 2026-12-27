@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 경주시",
     "ordinanceTitle": "경주시 도시계획 조례",
-    "officialId": "2057435",
+    "serialNo": "2057435",
     "promulgationNo": "1912",
     "effectiveFrom": "2025-07-15",
     "clauses": [
@@ -214,7 +214,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 경주시",
     "ordinanceTitle": "경주시 건축 조례",
-    "officialId": "2075527",
+    "serialNo": "2075527",
     "promulgationNo": "1918",
     "effectiveFrom": "2025-10-01",
     "clauses": [

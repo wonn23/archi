@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전북특별자치도 남원시',
   title: '남원시 도시계획 조례',
-  officialId: '2168957',
+  serialNo: '2168957',
   promulgationNo: '2316',
   effectiveFrom: '2026-09-18',
   coverageArticle: '제57조제1항',

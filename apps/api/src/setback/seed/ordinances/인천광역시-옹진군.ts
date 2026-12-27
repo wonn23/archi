@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '인천광역시 옹진군',
   sourceTitle: '옹진군 건축 조례',
   sourceArticle: '제27조, 별표 2',
-  officialId: '1984767',
+  serialNo: '1984767',
   promulgationNo: '2639',
   effectiveFrom: '2024-11-13',
   effectiveTo: null,

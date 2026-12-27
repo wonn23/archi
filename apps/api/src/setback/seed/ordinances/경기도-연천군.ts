@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 연천군',
   sourceTitle: '연천군 건축조례',
   sourceArticle: '제32조의2, 별표 3',
-  officialId: '2179801',
+  serialNo: '2179801',
   promulgationNo: '4150',
   effectiveFrom: '2026-10-26',
   effectiveTo: null,

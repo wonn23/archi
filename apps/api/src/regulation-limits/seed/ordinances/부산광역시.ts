@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '부산광역시',
   title: '부산광역시 도시계획 조례',
-  officialId: '2120465',
+  serialNo: '2120465',
   promulgationNo: '7923',
   effectiveFrom: '2026-04-08',
   coverageArticle: '제49조제1항',

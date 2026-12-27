@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상북도 고령군',
   title: '고령군 주차장 조례',
-  officialId: '1883057',
+  serialNo: '1883057',
   promulgationNo: '2480',
   effectiveFrom: '2023-12-14',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1883057',

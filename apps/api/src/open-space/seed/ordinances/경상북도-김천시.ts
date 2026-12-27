@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제29조',
   sourceTitle: '김천시 건축 조례',
   sourceArticle: '제29조제1항부터 제4항까지',
-  officialId: '2098025',
+  serialNo: '2098025',
   promulgationNo: '1692',
   effectiveFrom: '2025-12-26',
   effectiveTo: null,

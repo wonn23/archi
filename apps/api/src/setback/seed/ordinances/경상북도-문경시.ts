@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경상북도 문경시',
   sourceTitle: '문경시 건축 조례',
   sourceArticle: '제20조, 별표 3',
-  officialId: '2024865',
+  serialNo: '2024865',
   promulgationNo: '1748',
   effectiveFrom: '2025-03-26',
   effectiveTo: null,

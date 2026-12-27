@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청북도 영동군",
     "ordinanceTitle": "영동군 군계획 조례",
-    "officialId": "2171073",
+    "serialNo": "2171073",
     "promulgationNo": "3194",
     "effectiveFrom": "2026-09-28",
     "clauses": [
@@ -219,7 +219,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청북도 영동군",
     "ordinanceTitle": "영동군 건축 조례",
-    "officialId": "2126733",
+    "serialNo": "2126733",
     "promulgationNo": "3186",
     "effectiveFrom": "2026-04-30",
     "clauses": [

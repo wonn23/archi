@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전남광주통합특별시 나주시',
   title: '나주시 도시계획 조례',
-  officialId: '2103137',
+  serialNo: '2103137',
   promulgationNo: '2414',
   effectiveFrom: '2025-12-31',
   coverageArticle: '제50조제1항',

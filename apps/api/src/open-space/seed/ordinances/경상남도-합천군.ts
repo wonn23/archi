@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제33조',
   sourceTitle: '합천군 건축 조례',
   sourceArticle: '제33조제1항부터 제4항까지',
-  officialId: '2093949',
+  serialNo: '2093949',
   promulgationNo: '2909',
   effectiveFrom: '2025-12-18',
   effectiveTo: null,

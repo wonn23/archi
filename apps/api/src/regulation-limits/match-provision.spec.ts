@@ -106,7 +106,7 @@ describe('검증된 별표 원문', () => {
         ]),
       ).toBe('')
       const rules = REGULATION_LIMIT_RULE_SEEDS.filter(
-        (r) => r.officialId === serial && r.sourceArticle.includes(path),
+        (r) => r.serialNo === serial && r.sourceArticle.includes(path),
       )
       expect(rules).toHaveLength(count)
       for (const rule of rules) {
@@ -142,7 +142,7 @@ describe('검증된 별표 원문', () => {
 describe('CW-BCR-001 창원시 별표 오연결 회귀', () => {
   const rule = REGULATION_LIMIT_RULE_SEEDS.find(
     (r) =>
-      r.officialId === '2110201' &&
+      r.serialNo === '2110201' &&
       r.metric === '건폐율' &&
       r.zoningDistrict === '제1종일반주거지역',
   )!

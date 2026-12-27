@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제57조',
   sourceTitle: '울산광역시 건축 조례',
   sourceArticle: '제57조제1항부터 제3항까지',
-  officialId: '2081597',
+  serialNo: '2081597',
   promulgationNo: '3181',
   effectiveFrom: '2025-09-25',
   effectiveTo: null,

@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상북도 예천군",
     "ordinanceTitle": "예천군 건축 조례",
-    "officialId": "2096263",
+    "serialNo": "2096263",
     "promulgationNo": "2725",
     "effectiveFrom": "2025-12-24",
     "article": "제25조제1항",

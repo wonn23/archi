@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '제주특별자치도',
   sourceTitle: '제주특별자치도 건축 조례',
   sourceArticle: '제27조, 별표 6',
-  officialId: '2201677',
+  serialNo: '2201677',
   promulgationNo: '4400',
   effectiveFrom: '2026-12-23',
   effectiveTo: null,

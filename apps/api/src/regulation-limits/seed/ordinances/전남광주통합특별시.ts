@@ -11,7 +11,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전남광주통합특별시',
   title: '전남광주통합특별시 도시계획 조례',
-  officialId: '2196675',
+  serialNo: '2196675',
   promulgationNo: '767',
   effectiveFrom: '2026-12-17',
   coverageArticle: '제59조제1항',

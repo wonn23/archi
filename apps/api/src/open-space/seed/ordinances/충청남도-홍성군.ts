@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제46조',
   sourceTitle: '홍성군 건축 조례',
   sourceArticle: '제46조제1항부터 제3항까지',
-  officialId: '2194921',
+  serialNo: '2194921',
   promulgationNo: '3271',
   effectiveFrom: '2026-12-15',
   effectiveTo: null,

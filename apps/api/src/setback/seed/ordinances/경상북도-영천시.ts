@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '경상북도 영천시',
   sourceTitle: '영천시 건축 조례',
   sourceArticle: '제36조, 별표 3',
-  officialId: '2184413',
+  serialNo: '2184413',
   promulgationNo: '1444',
   effectiveFrom: '2026-11-11',
   effectiveTo: null,

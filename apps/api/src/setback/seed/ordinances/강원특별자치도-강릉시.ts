@@ -10,7 +10,7 @@ export default defineSetbackRules({
   jurisdiction: '강원특별자치도 강릉시',
   sourceTitle: '강릉시 건축 조례',
   sourceArticle: '제36조, 별표 4',
-  officialId: '2071113',
+  serialNo: '2071113',
   promulgationNo: '1897',
   effectiveFrom: '2025-10-22',
   effectiveTo: null,

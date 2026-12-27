@@ -11,7 +11,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전남광주통합특별시 나주시',
   title: '나주시 주차장설치 및 관리 조례',
-  officialId: '2053221',
+  serialNo: '2053221',
   promulgationNo: '2341',
   effectiveFrom: '2026-08-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2053221',

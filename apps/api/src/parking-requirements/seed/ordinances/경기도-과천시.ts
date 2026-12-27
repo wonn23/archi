@@ -17,7 +17,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 과천시',
   title: '과천시 주차장 조례',
-  officialId: '2160457',
+  serialNo: '2160457',
   promulgationNo: '2188',
   effectiveFrom: '2026-08-13',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2160457',

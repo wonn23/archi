@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상남도 밀양시',
   title: '밀양시 주차장 조례',
-  officialId: '2064985',
+  serialNo: '2064985',
   promulgationNo: '1832',
   effectiveFrom: '2025-08-14',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2064985',

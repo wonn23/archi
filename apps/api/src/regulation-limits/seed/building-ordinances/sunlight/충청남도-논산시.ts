@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "충청남도 논산시",
     "ordinanceTitle": "논산시 건축 조례",
-    "officialId": "2199515",
+    "serialNo": "2199515",
     "promulgationNo": "2092",
     "effectiveFrom": "2026-12-21",
     "article": "제38조제1항",

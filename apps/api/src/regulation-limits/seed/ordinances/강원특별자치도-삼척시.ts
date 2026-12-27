@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '강원특별자치도 삼척시',
   title: '삼척시 도시계획 조례',
-  officialId: '2165579',
+  serialNo: '2165579',
   promulgationNo: '1784',
   effectiveFrom: '2026-09-01',
   coverageArticle: '제33조제1항',

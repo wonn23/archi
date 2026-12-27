@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 부천시',
   title: '부천시 도시계획 조례',
-  officialId: '2144525',
+  serialNo: '2144525',
   promulgationNo: '4327',
   effectiveFrom: '2026-07-06',
   coverageArticle: '제54조제1항',

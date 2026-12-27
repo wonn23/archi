@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "충청북도 진천군",
     "ordinanceTitle": "진천군 건축 조례",
-    "officialId": "2199255",
+    "serialNo": "2199255",
     "promulgationNo": "3372",
     "effectiveFrom": "2026-12-21",
     "article": "제27조제1항",

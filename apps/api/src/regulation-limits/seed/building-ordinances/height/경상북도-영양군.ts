@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 영양군",
     "ordinanceTitle": "영양군 군계획 조례",
-    "officialId": "2198317",
+    "serialNo": "2198317",
     "promulgationNo": "2518",
     "effectiveFrom": "2026-12-18",
     "clauses": [
@@ -367,7 +367,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 영양군",
     "ordinanceTitle": "영양군 건축 조례",
-    "officialId": "1886975",
+    "serialNo": "1886975",
     "promulgationNo": "2398",
     "effectiveFrom": "2023-12-22",
     "clauses": [

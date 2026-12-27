@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청북도 충주시",
     "ordinanceTitle": "충주시 도시계획 조례",
-    "officialId": "2186079",
+    "serialNo": "2186079",
     "promulgationNo": "2554",
     "effectiveFrom": "2026-11-13",
     "clauses": [
@@ -513,7 +513,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청북도 충주시",
     "ordinanceTitle": "충주시 건축 조례",
-    "officialId": "2126689",
+    "serialNo": "2126689",
     "promulgationNo": "2527",
     "effectiveFrom": "2026-04-30",
     "clauses": [

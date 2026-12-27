@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "강원특별자치도 횡성군",
     "ordinanceTitle": "횡성군 건축 조례",
-    "officialId": "2010591",
+    "serialNo": "2010591",
     "promulgationNo": "2807",
     "effectiveFrom": "2024-12-18",
     "article": "제32조제1항",

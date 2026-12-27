@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 남해군",
     "ordinanceTitle": "남해군 도시계획 조례",
-    "officialId": "2187553",
+    "serialNo": "2187553",
     "promulgationNo": "2922",
     "effectiveFrom": "2026-11-17",
     "clauses": [
@@ -239,7 +239,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 남해군",
     "ordinanceTitle": "남해군 건축 조례",
-    "officialId": "2119931",
+    "serialNo": "2119931",
     "promulgationNo": "2896",
     "effectiveFrom": "2026-04-07",
     "clauses": [

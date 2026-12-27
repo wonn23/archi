@@ -18,7 +18,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 연천군',
   title: '연천군 주차장 설치조례',
-  officialId: '2178663',
+  serialNo: '2178663',
   promulgationNo: '4147',
   effectiveFrom: '2026-10-13',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2178663',

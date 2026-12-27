@@ -34,13 +34,13 @@ describe('기준 4곳의 일조 조를 사람이 대조한 값대로 읽는다',
   it('김천시 건축 조례 제36조제1항', () => {
     const {
       article,
-      officialId,
+      serialNo,
       tiers,
       exemption,
       citesRepealedProvision,
       citedProvisions,
     } = resolved('경상북도 김천시')
-    expect(officialId).toBe('2098025')
+    expect(serialNo).toBe('2098025')
     expect(article).toBe('제36조제1항')
     expect(tiers).toEqual(STANDARD_TIERS)
     expect(exemption).toBeNull()
@@ -49,8 +49,8 @@ describe('기준 4곳의 일조 조를 사람이 대조한 값대로 읽는다',
   })
 
   it('가평군 건축 조례 제31조제1항(삭제된 제1호를 건너뜀)과 면제 제31조제4항', () => {
-    const {article, officialId, tiers, exemption} = resolved('경기도 가평군')
-    expect(officialId).toBe('2124589')
+    const {article, serialNo, tiers, exemption} = resolved('경기도 가평군')
+    expect(serialNo).toBe('2124589')
     expect(article).toBe('제31조제1항')
     expect(tiers).toEqual(STANDARD_TIERS)
     expect(exemption).toMatchObject({
@@ -62,9 +62,9 @@ describe('기준 4곳의 일조 조를 사람이 대조한 값대로 읽는다',
   })
 
   it('강릉시 건축 조례 제39조제1항과 면제 제39조제4항', () => {
-    const {article, officialId, tiers, exemption} =
+    const {article, serialNo, tiers, exemption} =
       resolved('강원특별자치도 강릉시')
-    expect(officialId).toBe('2071113')
+    expect(serialNo).toBe('2071113')
     expect(article).toBe('제39조제1항')
     expect(tiers).toEqual(STANDARD_TIERS)
     expect(exemption).toMatchObject({
@@ -76,9 +76,9 @@ describe('기준 4곳의 일조 조를 사람이 대조한 값대로 읽는다',
   })
 
   it('거창군 건축 조례 제41조제1항(정북방향 문구 없음, 거리 값에 이상이 없음)', () => {
-    const {article, officialId, tiers, exemption, note} =
+    const {article, serialNo, tiers, exemption, note} =
       resolved('경상남도 거창군')
-    expect(officialId).toBe('2069885')
+    expect(serialNo).toBe('2069885')
     expect(article).toBe('제41조제1항')
     expect(tiers).toEqual(STANDARD_TIERS)
     expect(exemption).toBeNull()

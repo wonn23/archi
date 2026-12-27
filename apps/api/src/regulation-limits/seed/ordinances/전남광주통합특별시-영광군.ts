@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전남광주통합특별시 영광군',
   title: '영광군 도시계획 조례',
-  officialId: '2160687',
+  serialNo: '2160687',
   promulgationNo: '3116',
   effectiveFrom: '2026-08-10',
   coverageArticle: '제52조',

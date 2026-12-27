@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제33조',
   sourceTitle: '가평군 건축 조례',
   sourceArticle: '제33조제1항부터 제3항까지',
-  officialId: '2124589',
+  serialNo: '2124589',
   promulgationNo: '3357',
   effectiveFrom: '2026-04-20',
   effectiveTo: null,

@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '충청남도 천안시',
   sourceTitle: '천안시 건축 조례',
   sourceArticle: '제34조, 별표 4',
-  officialId: '2084345',
+  serialNo: '2084345',
   promulgationNo: '2873',
   effectiveFrom: '2025-11-11',
   effectiveTo: null,

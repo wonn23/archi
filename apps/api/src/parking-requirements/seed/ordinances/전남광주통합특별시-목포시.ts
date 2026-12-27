@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전남광주통합특별시 목포시',
   title: '목포시 주차장 설치 및 관리 조례',
-  officialId: '1831167',
+  serialNo: '1831167',
   promulgationNo: '3708',
   effectiveFrom: '2023-07-03',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1831167',

@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제38조',
   sourceTitle: '사천시 건축조례',
   sourceArticle: '제38조제1항부터 제5항까지, 별표 4',
-  officialId: '2177359',
+  serialNo: '2177359',
   promulgationNo: '2349',
   effectiveFrom: '2026-10-08',
   effectiveTo: null,

@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청남도 논산시',
   title: '논산시 주차장 설치 및 사용료 징수 조례',
-  officialId: '2095523',
+  serialNo: '2095523',
   promulgationNo: '2003',
   effectiveFrom: '2025-12-22',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2095523',

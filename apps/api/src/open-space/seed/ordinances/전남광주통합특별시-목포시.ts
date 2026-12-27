@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제34조',
   sourceTitle: '목포시 건축 조례',
   sourceArticle: '제34조제1항부터 제4항까지',
-  officialId: '2100691',
+  serialNo: '2100691',
   promulgationNo: '4010',
   effectiveFrom: '2025-12-29',
   effectiveTo: null,

@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 장수군",
     "ordinanceTitle": "장수군 군계획 조례",
-    "officialId": "2173951",
+    "serialNo": "2173951",
     "promulgationNo": "2916",
     "effectiveFrom": "2026-10-01",
     "clauses": [
@@ -387,7 +387,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 장수군",
     "ordinanceTitle": "장수군 건축 조례",
-    "officialId": "1956407",
+    "serialNo": "1956407",
     "promulgationNo": "2769",
     "effectiveFrom": "2024-07-15",
     "clauses": [

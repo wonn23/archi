@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 수원시',
   sourceTitle: '수원시 건축 조례',
   sourceArticle: '제37조, 별표 3',
-  officialId: '2172399',
+  serialNo: '2172399',
   promulgationNo: '4920',
   effectiveFrom: '2026-10-01',
   effectiveTo: null,

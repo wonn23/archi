@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 당진시",
     "ordinanceTitle": "당진시 도시계획 조례",
-    "officialId": "2092539",
+    "serialNo": "2092539",
     "promulgationNo": "1446",
     "effectiveFrom": "2025-12-15",
     "clauses": [
@@ -200,7 +200,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 당진시",
     "ordinanceTitle": "당진시 건축 조례",
-    "officialId": "2193641",
+    "serialNo": "2193641",
     "promulgationNo": "1537",
     "effectiveFrom": "2026-12-10",
     "clauses": [

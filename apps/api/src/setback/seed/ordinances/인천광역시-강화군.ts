@@ -17,7 +17,7 @@ export default defineSetbackRules({
   jurisdiction: '인천광역시 강화군',
   sourceTitle: '강화군 건축 조례',
   sourceArticle: '제30조, 별표 2',
-  officialId: '2169411',
+  serialNo: '2169411',
   promulgationNo: '2987',
   effectiveFrom: '2026-09-21',
   effectiveTo: null,

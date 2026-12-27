@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 수원시',
   title: '수원시 도시계획 조례',
-  officialId: '2102141',
+  serialNo: '2102141',
   promulgationNo: '4816',
   effectiveFrom: '2025-12-31',
   coverageArticle: '제66조제1항',

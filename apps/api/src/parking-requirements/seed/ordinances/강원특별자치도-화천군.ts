@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '강원특별자치도 화천군',
   title: '화천군 주차장 설치 및 관리 조례',
-  officialId: '2169503',
+  serialNo: '2169503',
   promulgationNo: '2958',
   effectiveFrom: '2026-09-21',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2169503',

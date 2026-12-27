@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상남도 김해시",
     "ordinanceTitle": "김해시 건축 조례",
-    "officialId": "2037311",
+    "serialNo": "2037311",
     "promulgationNo": "2160",
     "effectiveFrom": "2025-05-14",
     "article": "제44조제1항",

@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제43조',
   sourceTitle: '건축법',
   sourceArticle: '제43조',
-  officialId: '288701',
+  serialNo: '288701',
   promulgationNo: '21880',
   effectiveFrom: '2026-11-12',
   effectiveTo: null,

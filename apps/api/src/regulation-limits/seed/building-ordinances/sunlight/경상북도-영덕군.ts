@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상북도 영덕군",
     "ordinanceTitle": "영덕군 건축 조례",
-    "officialId": "2027583",
+    "serialNo": "2027583",
     "promulgationNo": "2417",
     "effectiveFrom": "2025-04-07",
     "article": "제26조제1항",

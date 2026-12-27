@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 연천군",
     "ordinanceTitle": "연천군 군계획조례",
-    "officialId": "2179803",
+    "serialNo": "2179803",
     "promulgationNo": "4151",
     "effectiveFrom": "2026-10-26",
     "clauses": [
@@ -387,7 +387,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 연천군",
     "ordinanceTitle": "연천군 건축조례",
-    "officialId": "2179801",
+    "serialNo": "2179801",
     "promulgationNo": "4150",
     "effectiveFrom": "2026-10-26",
     "clauses": [

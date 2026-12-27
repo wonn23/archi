@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시 진도군',
   sourceTitle: '진도군 건축 조례',
   sourceArticle: '제33조, 별표 4',
-  officialId: '2201467',
+  serialNo: '2201467',
   promulgationNo: '2854',
   effectiveFrom: '2026-12-23',
   effectiveTo: null,

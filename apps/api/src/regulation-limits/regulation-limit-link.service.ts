@@ -5,7 +5,9 @@ import type {RegulationLimitMetric} from '@archi/types'
 import {Injectable} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
 import {groupBy} from 'lodash'
-import {Repository} from 'typeorm'
+import {In, Repository} from 'typeorm'
+import {RuleProvision} from '@/legal/rules/entities/rule-provision.entity'
+import {toFlatRule, type FlatRule} from '@/legal/rules/utils/flat-rule'
 import {RegulationLimitRule} from './entities/regulation-limit-rule.entity'
 import {matchProvision, type ProvisionSource} from './utils/match-provision'
 
@@ -36,14 +38,18 @@ export class RegulationLimitLinkService {
   ) {}
 
   async linkAll(): Promise<LinkResult> {
-    const rules = await this.rules.find({order: {id: 'ASC'}})
+    const rows = await this.rules.find({
+      relations: {rule: {provisions: true}},
+      order: {ruleId: 'ASC'},
+    })
+    const rules = rows.map((row) => toFlatRule(row))
     const unlinked: UnlinkedRule[] = []
     const changed: {id: string; provisionId: string | null}[] = []
     // 같은 버전을 근거로 쓰는 규칙끼리 모아 조문을 한 번만 읽는다
     const groups = groupBy(
       rules,
-      ({authorityLevel, sourceTitle, officialId, effectiveFrom}) =>
-        [authorityLevel, sourceTitle, officialId, effectiveFrom].join('|'),
+      ({authorityLevel, sourceTitle, serialNo, effectiveFrom}) =>
+        [authorityLevel, sourceTitle, serialNo, effectiveFrom].join('|'),
     )
     for (const group of Object.values(groups)) {
       const source = await this.findSource(group[0]!)
@@ -62,14 +68,14 @@ export class RegulationLimitLinkService {
 
   // 조례는 일련번호로, 시행령은 법령명과 시행일로 버전을 찾는다. 시행일이 맞는지는 matchProvision이 본다
   private async findSource(
-    rule: RegulationLimitRule,
+    rule: FlatRule<RegulationLimitRule>,
   ): Promise<ProvisionSource | null> {
-    const {authorityLevel, officialId, sourceTitle, effectiveFrom} = rule
+    const {authorityLevel, serialNo, sourceTitle, effectiveFrom} = rule
     if (authorityLevel === '조례') {
-      const version = officialId
+      const version = serialNo
         ? await this.documents.findOneBy({
             kind: '자치법규',
-            serialNo: officialId,
+            serialNo,
           })
         : null
       return version && this.toSource(version)
@@ -105,17 +111,28 @@ export class RegulationLimitLinkService {
     }
   }
 
-  // 규칙이 수천 건이라 한 건씩 고치지 않고 쿼리 하나로 고친다
+  // 규칙이 수천 건이라 한 건씩 고치지 않고 쿼리 하나로 고친다. 근거 법과 위치, 해시는 연결할 조문에서 읽는다
   private async saveLinks(
     links: {id: string; provisionId: string | null}[],
   ): Promise<void> {
     if (links.length === 0) return
-    await this.rules.query(
-      `UPDATE "regulation_limit_rule" AS rule
-       SET "provisionId" = link."provisionId"
-       FROM unnest($1::bigint[], $2::bigint[]) AS link("id", "provisionId")
-       WHERE rule."id" = link."id"`,
-      [links.map(({id}) => id), links.map(({provisionId}) => provisionId)],
-    )
+    const linked = links.filter(({provisionId}) => provisionId !== null)
+    await this.rules.manager.transaction(async (manager) => {
+      await manager.delete(RuleProvision, {
+        ruleId: In(links.map(({id}) => id)),
+        role: '직접',
+      })
+      await manager.query(
+        `INSERT INTO "rule_provision"
+           ("ruleId", "legalSourceId", "path", "role", "provisionId", "confirmedHash")
+         SELECT link."ruleId", source."id", provision."path", '직접', provision."id", provision."contentHash"
+         FROM unnest($1::bigint[], $2::bigint[]) AS link("ruleId", "provisionId")
+         JOIN "legal_provision" AS provision ON provision."id" = link."provisionId"
+         JOIN "legal_document" AS document ON document."id" = provision."documentId"
+         JOIN "legal_source" AS source
+           ON source."kind" = document."kind" AND source."sourceId" = document."sourceId"`,
+        [linked.map(({id}) => id), linked.map(({provisionId}) => provisionId)],
+      )
+    })
   }
 }

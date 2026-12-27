@@ -19,7 +19,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 의정부시',
   title: '의정부시 주차장 설치 및 관리 조례',
-  officialId: '2186939',
+  serialNo: '2186939',
   promulgationNo: '3744',
   effectiveFrom: '2026-11-16',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2186939',

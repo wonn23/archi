@@ -37,25 +37,24 @@ const connection = (env = process.env) => {
 
 const entities = [__dirname + '/../../**/*.entity.{js,ts}']
 
-/** 기본 연결. 법령 문서와 실행 기록은 ops, 규칙은 stage에 있다. 스키마를 적지 않은 SQL도 이 순서로 찾는다. */
+/** 기본 연결. 모든 테이블은 엔티티로 관리하고 public 스키마에 둔다. */
 export const apiOptions = (env = process.env) => ({
   ...connection(env),
   entities,
   uuidExtension: 'pgcrypto' as const,
-  schema: 'ops',
-  extra: {options: '-c search_path=ops,stage'},
+  schema: 'public',
   installExtensions: false,
   migrationsRun: false,
   synchronize: false,
 })
 
-/** 법규 검색과 검토 기록이 쓰는 연결. 계정은 같고, 오래 걸리는 검색이 다른 조회를 막지 않게 연결 수와 시간을 제한한다. */
+/**
+ * 법규 검색과 검토 기록이 쓰는 연결. 계정은 같고, 오래 걸리는 검색이 다른 조회를 막지 않게 연결 수와 시간을 제한한다.
+ * 이 기능의 SQL은 아직 옛 스키마(ledger, stage, search)를 읽는다. 엔티티는 쓰지 않는다.
+ */
 export const legalOptions = (env = process.env): DataSourceOptions => ({
   type: 'postgres',
   ...connection(env),
-  entities,
-  uuidExtension: 'pgcrypto' as const,
-  schema: 'ops',
   synchronize: false,
   migrationsRun: false,
   installExtensions: false,

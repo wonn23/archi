@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전남광주통합특별시 고흥군',
   title: '고흥군 군계획 조례',
-  officialId: '2157245',
+  serialNo: '2157245',
   promulgationNo: '3256',
   effectiveFrom: '2026-08-24',
   coverageArticle: '제49조',

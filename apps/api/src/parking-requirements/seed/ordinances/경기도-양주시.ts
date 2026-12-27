@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 양주시',
   title: '양주시 주차장 조례',
-  officialId: '2108757',
+  serialNo: '2108757',
   promulgationNo: '1498',
   effectiveFrom: '2026-02-02',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2108757',

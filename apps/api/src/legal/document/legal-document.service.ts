@@ -5,7 +5,12 @@ import {
   type LegalDocumentKind,
 } from '@/legal/document/entities/legal-document.entity'
 import {LegalProvision} from '@/legal/document/entities/legal-provision.entity'
+import {LegalSource} from '@/legal/document/entities/legal-source.entity'
 import {toContentHash} from '@/legal/document/utils/content-hash'
+import {
+  isDeletedProvision,
+  isUnclearDeletion,
+} from '@/legal/document/utils/deleted-provision'
 import {toEnforcementStatuses} from '@/legal/document/utils/enforcement-status'
 import {
   COMPARED_KINDS,
@@ -78,6 +83,15 @@ const INSERT_CHUNK_SIZE = 1000
 
 const REHASH_CHUNK_SIZE = 5000
 
+/** 조문 위치에서 조 번호와 가지번호를 읽는다. 조문이 아니면 둘 다 null */
+const toArticleNumbers = (path: string) => {
+  const [, article, branch] = /^제(\d+)조(?:의(\d+))?/.exec(path) ?? []
+  return {
+    articleNo: article ? Number(article) : null,
+    branchNo: branch ? Number(branch) : null,
+  }
+}
+
 const toRows = (provisions: readonly Provision[]): ProvisionRow[] =>
   provisions.map((provision, sortOrder) => ({...provision, sortOrder}))
 
@@ -115,6 +129,7 @@ export class LegalDocumentService {
       }
       for (const items of unique) {
         if (items.length === 0) continue
+        await this.addSources(manager, items)
         await documents.upsert(
           // 상태는 다른 버전까지 봐야 정해지므로, 넣은 뒤 같은 트랜잭션에서 계산한 값으로 고친다
           items.map((item) => ({
@@ -123,7 +138,7 @@ export class LegalDocumentService {
           })) as QueryDeepPartialEntity<LegalDocument>[],
           ['kind', 'serialNo', 'effectiveDate'],
         )
-        await this.updateStatuses(documents, {
+        await this.updateStatuses(manager, {
           kind: items[0]!.kind,
           sourceId: In(uniq(items.map(({sourceId}) => sourceId))),
         })
@@ -134,20 +149,46 @@ export class LegalDocumentService {
   /** 저장된 모든 버전의 시행 상태를 오늘(한국 날짜) 기준으로 다시 계산해 달라진 것만 고친다. 고친 수를 돌려준다. */
   async refreshStatuses(): Promise<number> {
     return this.documents.manager.transaction((manager) =>
-      this.updateStatuses(manager.getRepository(LegalDocument)),
+      this.updateStatuses(manager),
     )
   }
 
+  // 버전 행이 가리킬 법을 먼저 넣는다. 이미 있으면 그대로 둔다
+  private async addSources(
+    manager: EntityManager,
+    versions: readonly DocumentVersion[],
+  ): Promise<void> {
+    await manager
+      .createQueryBuilder()
+      .insert()
+      .into(LegalSource)
+      .values(
+        uniqBy(versions, 'sourceId').map(
+          ({kind, sourceId, name, localGovernment = null}) => ({
+            kind,
+            sourceId,
+            name,
+            localGovernment,
+          }),
+        ),
+      )
+      .orIgnore()
+      .execute()
+  }
+
   private async updateStatuses(
-    documents: Repository<LegalDocument>,
+    manager: EntityManager,
     where: FindOptionsWhere<LegalDocument> = {},
   ): Promise<number> {
+    const documents = manager.getRepository(LegalDocument)
     const today = seoulToday()
     const versions = await documents.find({
       select: {
         id: true,
         kind: true,
         sourceId: true,
+        name: true,
+        localGovernment: true,
         effectiveDate: true,
         promulgationDate: true,
         revisionType: true,
@@ -156,10 +197,16 @@ export class LegalDocumentService {
       where,
       order: {id: 'ASC'},
     })
+    const names: Pick<
+      LegalSource,
+      'kind' | 'sourceId' | 'name' | 'localGovernment'
+    >[] = []
     const changed = Object.values(
       groupBy(versions, ({kind, sourceId}) => `${kind}|${sourceId}`),
     ).flatMap((group) => {
       const statuses = toEnforcementStatuses(group, today)
+      const current = group.find((_, index) => statuses[index] === '시행중')
+      if (current) names.push(current)
       return group.flatMap(({id, lawStatus}, index) => {
         const next = statuses[index]!
         return lawStatus === next ? [] : [{id, lawStatus: next}]
@@ -169,7 +216,34 @@ export class LegalDocumentService {
       const {lawStatus} = items[0]!
       await documents.update({id: In(items.map(({id}) => id))}, {lawStatus})
     }
+    await this.updateSourceNames(manager, names)
     return changed.length
+  }
+
+  // 법의 이름과 지자체명을 시행 중인 버전에 맞춘다. 이름이 바뀐 법을 옛 이름으로 보여 주지 않기 위함이다
+  private async updateSourceNames(
+    manager: EntityManager,
+    names: readonly Pick<
+      LegalSource,
+      'kind' | 'sourceId' | 'name' | 'localGovernment'
+    >[],
+  ): Promise<void> {
+    if (names.length === 0) return
+    await manager.query(
+      `UPDATE "legal_source" AS source
+       SET "name" = item."name", "localGovernment" = item."localGovernment"
+       FROM unnest($1::text[], $2::text[], $3::text[], $4::text[])
+         AS item("kind", "sourceId", "name", "localGovernment")
+       WHERE source."kind" = item."kind" AND source."sourceId" = item."sourceId"
+         AND (source."name", source."localGovernment")
+           IS DISTINCT FROM (item."name", item."localGovernment")`,
+      [
+        names.map(({kind}) => kind),
+        names.map(({sourceId}) => sourceId),
+        names.map(({name}) => name),
+        names.map(({localGovernment}) => localGovernment),
+      ],
+    )
   }
 
   /** 버전 하나의 조문과 본문 정보를 한 트랜잭션으로 저장한다. 그사이 다른 실행이 저장했으면 null */
@@ -199,10 +273,18 @@ export class LegalDocumentService {
     )
     if (!isSaved) return null
 
+    const label = `${localGovernment ? `${localGovernment} ` : ''}${name}(${effectiveDate} 시행)`
     if (unsplitPaths.length > 0) {
-      const label = localGovernment ? `${localGovernment} ${name}` : name
       this.logger.warn(
-        `${label}(${effectiveDate} 시행): 경로가 겹쳐 한 행으로 저장 - ${unsplitPaths.join(', ')}`,
+        `${label}: 경로가 겹쳐 한 행으로 저장 - ${unsplitPaths.join(', ')}`,
+      )
+    }
+    const unclearPaths = provisions
+      .filter(isUnclearDeletion)
+      .map(({path}) => path)
+    if (unclearPaths.length > 0) {
+      this.logger.warn(
+        `${label}: 삭제된 조문인지 확인 필요 - ${unclearPaths.join(', ')}`,
       )
     }
     return {
@@ -274,7 +356,7 @@ export class LegalDocumentService {
   }
 
   /**
-   * 저장된 조문의 contentHash를 지금의 계산 방법으로 다시 계산해 다른 것만 고친다. 글은 바꾸지 않는다.
+   * 저장된 조문의 contentHash와 isDeleted를 지금의 계산 방법으로 다시 계산해 다른 것만 고친다. 글은 바꾸지 않는다.
    * 계산 방법을 고친 뒤 실행하지 않으면 옛 방법과 새 방법의 해시가 섞여 그대로인 조문이 바뀐 것으로 보인다.
    */
   async rehash(): Promise<{checkedCount: number; changedCount: number}> {
@@ -284,26 +366,42 @@ export class LegalDocumentService {
       let [checkedCount, changedCount, lastId] = [0, 0, '0']
       for (;;) {
         const rows = await provisions.find({
-          select: {id: true, text: true, contentHash: true},
+          select: {
+            id: true,
+            kind: true,
+            path: true,
+            title: true,
+            text: true,
+            contentHash: true,
+            isDeleted: true,
+          },
           where: {id: MoreThan(lastId)},
           order: {id: 'ASC'},
           take: REHASH_CHUNK_SIZE,
         })
         if (rows.length === 0) return {checkedCount, changedCount}
         const changed = rows
-          .map(({id, text, contentHash}) => ({
-            id,
-            contentHash,
-            next: toContentHash(text),
+          .map((row) => ({
+            row,
+            contentHash: toContentHash(row.text),
+            isDeleted: isDeletedProvision(row),
           }))
-          .filter(({contentHash, next}) => contentHash !== next)
+          .filter(
+            ({row, contentHash, isDeleted}) =>
+              row.contentHash !== contentHash || row.isDeleted !== isDeleted,
+          )
         if (changed.length > 0) {
           await transaction.query(
             `UPDATE "legal_provision" AS provision
-             SET "contentHash" = item."contentHash"
-             FROM unnest($1::bigint[], $2::text[]) AS item("id", "contentHash")
+             SET "contentHash" = item."contentHash", "isDeleted" = item."isDeleted"
+             FROM unnest($1::bigint[], $2::text[], $3::boolean[])
+               AS item("id", "contentHash", "isDeleted")
              WHERE provision."id" = item."id"`,
-            [changed.map(({id}) => id), changed.map(({next}) => next)],
+            [
+              changed.map(({row}) => row.id),
+              changed.map(({contentHash}) => contentHash),
+              changed.map(({isDeleted}) => isDeleted),
+            ],
           )
         }
         checkedCount += rows.length
@@ -332,6 +430,7 @@ export class LegalDocumentService {
         const {identifiers} = await repository.insert(
           part.map(({parentPath, ...row}) => ({
             ...row,
+            ...toArticleNumbers(row.path),
             documentId,
             parentId: parentPath === null ? null : idByPath.get(parentPath)!,
           })),

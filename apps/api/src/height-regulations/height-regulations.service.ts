@@ -22,6 +22,7 @@ import {
   type OrdinanceVersion,
   toOrdinanceVersion,
 } from '@/legal/law-open-api/utils/ordinance'
+import {toFlatClause} from '@/regulation-limits/utils/flat-clause'
 import {BuildingOrdinanceClause} from '@/regulation-limits/entities/building-ordinance-clause.entity'
 import {
   localName,
@@ -456,13 +457,20 @@ export class HeightRegulationsService {
     ordinanceArticles: HeightRegulationArticle[],
   ): Promise<HeightRegulationClause[]> {
     const clauses = await this.clauses.find({
+      relations: {rule: true},
       where: {
-        jurisdiction: In(jurisdictionCandidates(site.address)),
-        verificationStatus: Not('폐기'),
+        rule: {
+          jurisdiction: In(jurisdictionCandidates(site.address)),
+          verificationStatus: Not('폐기'),
+        },
       },
-      order: {id: 'ASC'},
+      order: {ruleId: 'ASC'},
     })
-    return selectCollectedClauses(clauses, site, ordinanceArticles)
+    return selectCollectedClauses(
+      clauses.map(toFlatClause),
+      site,
+      ordinanceArticles,
+    )
   }
 
   /**

@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청남도 홍성군',
   title: '홍성군 주차장 조례',
-  officialId: '2092217',
+  serialNo: '2092217',
   promulgationNo: '3195',
   effectiveFrom: '2025-12-15',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2092217',

@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "충청남도 보령시",
     "ordinanceTitle": "보령시 건축 조례",
-    "officialId": "2066811",
+    "serialNo": "2066811",
     "promulgationNo": "2207",
     "effectiveFrom": "2025-09-10",
     "article": "제36조제1항",

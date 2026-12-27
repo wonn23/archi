@@ -19,7 +19,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 평택시',
   title: '평택시 주차장 설치 및 관리 조례',
-  officialId: '2187021',
+  serialNo: '2187021',
   promulgationNo: '2691',
   effectiveFrom: '2026-11-16',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2187021',

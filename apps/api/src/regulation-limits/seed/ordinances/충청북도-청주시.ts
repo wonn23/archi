@@ -9,7 +9,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청북도 청주시',
   title: '청주시 도시계획 조례',
-  officialId: '2170309',
+  serialNo: '2170309',
   promulgationNo: '1834',
   effectiveFrom: '2026-09-23',
   coverageArticle: '제61조제1항',

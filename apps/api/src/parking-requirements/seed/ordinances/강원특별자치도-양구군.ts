@@ -10,7 +10,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '강원특별자치도 양구군',
   title: '양구군 주차장 설치 및 관리조례',
-  officialId: '2124015',
+  serialNo: '2124015',
   promulgationNo: '2887',
   effectiveFrom: '2026-08-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2124015',

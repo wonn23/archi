@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상북도 구미시',
   title: '구미시 도시계획 조례',
-  officialId: '2175525',
+  serialNo: '2175525',
   promulgationNo: '2122',
   effectiveFrom: '2026-10-01',
   coverageArticle: '제59조',

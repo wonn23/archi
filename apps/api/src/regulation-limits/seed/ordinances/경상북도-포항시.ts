@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상북도 포항시',
   title: '포항시 도시계획 조례',
-  officialId: '2106311',
+  serialNo: '2106311',
   promulgationNo: '2332',
   effectiveFrom: '2026-01-07',
   coverageArticle: '제25조제1항',

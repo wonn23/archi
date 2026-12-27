@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 성주군",
     "ordinanceTitle": "성주군 도시계획조례",
-    "officialId": "2168563",
+    "serialNo": "2168563",
     "promulgationNo": "2644",
     "effectiveFrom": "2026-09-17",
     "clauses": [
@@ -435,7 +435,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 성주군",
     "ordinanceTitle": "성주군 건축조례",
-    "officialId": "2077865",
+    "serialNo": "2077865",
     "promulgationNo": "2599",
     "effectiveFrom": "2025-10-02",
     "clauses": [

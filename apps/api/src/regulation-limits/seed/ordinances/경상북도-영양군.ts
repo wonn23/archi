@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상북도 영양군',
   title: '영양군 군계획 조례',
-  officialId: '2094775',
+  serialNo: '2094775',
   promulgationNo: '2482',
   effectiveFrom: '2025-12-19',
   coverageArticle: '제56조제1항',

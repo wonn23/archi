@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "대구광역시 군위군",
     "ordinanceTitle": "대구광역시 군위군 건축 조례",
-    "officialId": "2117707",
+    "serialNo": "2117707",
     "promulgationNo": "2349",
     "effectiveFrom": "2026-03-30",
     "article": "제32조제1항",

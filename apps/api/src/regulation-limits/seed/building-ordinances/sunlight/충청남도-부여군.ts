@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "충청남도 부여군",
     "ordinanceTitle": "부여군 건축 조례",
-    "officialId": "2182449",
+    "serialNo": "2182449",
     "promulgationNo": "3164",
     "effectiveFrom": "2026-11-04",
     "article": "제34조제1항",

@@ -19,7 +19,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청남도 아산시',
   title: '아산시 주차장 조례',
-  officialId: '2079413',
+  serialNo: '2079413',
   promulgationNo: '2665',
   effectiveFrom: '2025-10-15',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2079413',

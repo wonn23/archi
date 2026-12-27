@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상남도 사천시',
   title: '사천시 도시계획조례',
-  officialId: '2188613',
+  serialNo: '2188613',
   promulgationNo: '2363',
   effectiveFrom: '2026-11-19',
   coverageArticle: '제45조',

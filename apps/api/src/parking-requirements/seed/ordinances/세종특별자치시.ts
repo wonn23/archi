@@ -22,7 +22,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '세종특별자치시',
   title: '세종특별자치시 주차장 설치 및 관리 조례',
-  officialId: '2056965',
+  serialNo: '2056965',
   promulgationNo: '2804',
   effectiveFrom: '2025-07-14',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2056965',

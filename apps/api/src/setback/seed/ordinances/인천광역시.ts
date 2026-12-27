@@ -17,7 +17,7 @@ export default defineSetbackRules({
   jurisdiction: '인천광역시',
   sourceTitle: '인천광역시 건축 조례',
   sourceArticle: '제27조, 별표 2',
-  officialId: '2150259',
+  serialNo: '2150259',
   promulgationNo: '7764',
   effectiveFrom: '2026-07-13',
   effectiveTo: null,

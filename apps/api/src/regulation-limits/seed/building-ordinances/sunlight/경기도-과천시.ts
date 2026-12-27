@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 과천시",
     "ordinanceTitle": "과천시 건축 조례",
-    "officialId": "2188371",
+    "serialNo": "2188371",
     "promulgationNo": "2210",
     "effectiveFrom": "2026-11-19",
     "article": "제31조제1항",

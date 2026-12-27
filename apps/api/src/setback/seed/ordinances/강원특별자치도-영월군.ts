@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '강원특별자치도 영월군',
   sourceTitle: '영월군 건축 조례',
   sourceArticle: '제35조, 별표 4',
-  officialId: '2177315',
+  serialNo: '2177315',
   promulgationNo: '3092',
   effectiveFrom: '2026-10-08',
   effectiveTo: null,

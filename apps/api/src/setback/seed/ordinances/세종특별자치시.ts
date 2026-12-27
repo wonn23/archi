@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '세종특별자치시',
   sourceTitle: '세종특별자치시 건축 조례',
   sourceArticle: '제37조, 별표 6',
-  officialId: '2163009',
+  serialNo: '2163009',
   promulgationNo: '3029',
   effectiveFrom: '2026-08-18',
   effectiveTo: null,

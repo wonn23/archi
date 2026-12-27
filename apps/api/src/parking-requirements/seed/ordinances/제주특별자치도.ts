@@ -5,7 +5,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '제주특별자치도',
   title: '제주특별자치도 주차장 설치 및 관리 조례',
-  officialId: '2142187',
+  serialNo: '2142187',
   promulgationNo: '4309',
   effectiveFrom: '2026-06-30',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2142187',

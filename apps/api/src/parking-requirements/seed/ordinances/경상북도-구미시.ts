@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상북도 구미시',
   title: '구미시 주차장 설치 및 관리 조례',
-  officialId: '2180327',
+  serialNo: '2180327',
   promulgationNo: '2143',
   effectiveFrom: '2026-10-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2180327',

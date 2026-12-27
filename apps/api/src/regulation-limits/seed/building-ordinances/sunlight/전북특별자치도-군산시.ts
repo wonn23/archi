@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전북특별자치도 군산시",
     "ordinanceTitle": "군산시 건축 조례",
-    "officialId": "1960951",
+    "serialNo": "1960951",
     "promulgationNo": "2220",
     "effectiveFrom": "2024-08-01",
     "article": "제45조제1항",

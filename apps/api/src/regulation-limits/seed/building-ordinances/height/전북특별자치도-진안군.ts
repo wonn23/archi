@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 진안군",
     "ordinanceTitle": "진안군 계획 조례",
-    "officialId": "2117603",
+    "serialNo": "2117603",
     "promulgationNo": "2879",
     "effectiveFrom": "2026-03-30",
     "clauses": [
@@ -305,7 +305,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 진안군",
     "ordinanceTitle": "진안군 건축 조례",
-    "officialId": "1927813",
+    "serialNo": "1927813",
     "promulgationNo": "2740",
     "effectiveFrom": "2024-05-14",
     "clauses": [

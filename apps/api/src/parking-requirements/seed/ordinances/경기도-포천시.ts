@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 포천시',
   title: '포천시 주차장 설치 및 관리 조례',
-  officialId: '2095709',
+  serialNo: '2095709',
   promulgationNo: '1827',
   effectiveFrom: '2025-12-22',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2095709',

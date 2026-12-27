@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '강원특별자치도 인제군',
   title: '인제군 주차장설치 및 관리 조례',
-  officialId: '1966271',
+  serialNo: '1966271',
   promulgationNo: '2742',
   effectiveFrom: '2024-09-12',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1966271',

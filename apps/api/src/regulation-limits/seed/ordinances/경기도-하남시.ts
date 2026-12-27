@@ -9,7 +9,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 하남시',
   title: '하남시 도시계획 조례',
-  officialId: '2173845',
+  serialNo: '2173845',
   promulgationNo: '2544',
   effectiveFrom: '2026-10-01',
   coverageArticle: '제50조제1항',

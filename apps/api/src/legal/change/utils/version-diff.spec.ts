@@ -57,6 +57,28 @@ describe('diffVersions', () => {
     ])
   })
 
+  it('글이 비어 해시가 같은 별표도 삭제하거나 되살린 것을 알린다', () => {
+    const annex = (id: string, isDeleted: boolean): DiffableProvision => ({
+      id,
+      path: '별표 7',
+      contentHash: toContentHash(''),
+      isDeleted,
+      sortOrder: 0,
+    })
+    const change = {
+      path: '별표 7',
+      previousProvisionId: 'p',
+      provisionId: 'n',
+    }
+    expect(diffVersions([annex('p', false)], [annex('n', true)])).toEqual([
+      {...change, kind: '삭제'},
+    ])
+    expect(diffVersions([annex('p', true)], [annex('n', false)])).toEqual([
+      {...change, kind: '수정'},
+    ])
+    expect(diffVersions([annex('p', true)], [annex('n', true)])).toEqual([])
+  })
+
   it('개정 표시만 달라졌으면 바뀐 조문이 없다', () => {
     expect(
       diffVersions(

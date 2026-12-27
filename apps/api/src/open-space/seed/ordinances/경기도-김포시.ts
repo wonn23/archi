@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제27조',
   sourceTitle: '김포시 건축조례',
   sourceArticle: '제27조제1항부터 제3항까지',
-  officialId: '2189267',
+  serialNo: '2189267',
   promulgationNo: '2336',
   effectiveFrom: '2026-11-24',
   effectiveTo: null,

@@ -12,7 +12,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청북도 제천시',
   title: '제천시 주차장 설치 및 관리 조례',
-  officialId: '2115437',
+  serialNo: '2115437',
   promulgationNo: '2180',
   effectiveFrom: '2026-08-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2115437',

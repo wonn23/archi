@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시 무안군',
   sourceTitle: '무안군 건축 조례',
   sourceArticle: '제34조, 별표 4',
-  officialId: '1897705',
+  serialNo: '1897705',
   promulgationNo: '2988',
   effectiveFrom: '2025-04-07',
   effectiveTo: null,

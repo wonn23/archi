@@ -10,7 +10,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전남광주통합특별시 광양시',
   title: '광양시 주차장 조례',
-  officialId: '1988175',
+  serialNo: '1988175',
   promulgationNo: '2182',
   effectiveFrom: '2026-08-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1988175',

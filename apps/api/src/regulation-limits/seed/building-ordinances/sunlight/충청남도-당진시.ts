@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "충청남도 당진시",
     "ordinanceTitle": "당진시 건축 조례",
-    "officialId": "2193641",
+    "serialNo": "2193641",
     "promulgationNo": "1537",
     "effectiveFrom": "2026-12-10",
     "article": "제39조제1항",

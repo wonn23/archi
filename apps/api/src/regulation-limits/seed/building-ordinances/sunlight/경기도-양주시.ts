@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 양주시",
     "ordinanceTitle": "양주시 건축 조례",
-    "officialId": "2126151",
+    "serialNo": "2126151",
     "promulgationNo": "1520",
     "effectiveFrom": "2026-04-27",
     "article": "제37조제1항",

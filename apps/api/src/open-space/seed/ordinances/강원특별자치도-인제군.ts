@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제28조',
   sourceTitle: '인제군 건축 조례',
   sourceArticle: '제28조제1항부터 제4항까지',
-  officialId: '1966277',
+  serialNo: '1966277',
   promulgationNo: '2743',
   effectiveFrom: '2024-09-12',
   effectiveTo: null,

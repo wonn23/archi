@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전남광주통합특별시 순천시",
     "ordinanceTitle": "순천시 건축 조례",
-    "officialId": "2139759",
+    "serialNo": "2139759",
     "promulgationNo": "2903",
     "effectiveFrom": "2026-07-01",
     "article": "제32조제1항",

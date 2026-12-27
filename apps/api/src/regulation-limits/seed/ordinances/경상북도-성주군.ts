@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상북도 성주군',
   title: '성주군 도시계획조례',
-  officialId: '2168563',
+  serialNo: '2168563',
   promulgationNo: '2644',
   effectiveFrom: '2026-09-17',
   coverageArticle: '제49조',

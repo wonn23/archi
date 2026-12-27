@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전북특별자치도 전주시",
     "ordinanceTitle": "전주시 건축 조례",
-    "officialId": "2098561",
+    "serialNo": "2098561",
     "promulgationNo": "4354",
     "effectiveFrom": "2025-12-26",
     "article": "제42조제1항",

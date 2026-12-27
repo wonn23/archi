@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전남광주통합특별시 완도군",
     "ordinanceTitle": "완도군 건축 조례",
-    "officialId": "2190801",
+    "serialNo": "2190801",
     "promulgationNo": "3267",
     "effectiveFrom": "2026-11-27",
     "article": "제34조제1항",

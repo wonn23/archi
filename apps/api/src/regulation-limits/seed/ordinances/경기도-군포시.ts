@@ -9,7 +9,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 군포시',
   title: '군포시 도시계획 조례',
-  officialId: '2077621',
+  serialNo: '2077621',
   promulgationNo: '2335',
   effectiveFrom: '2025-10-10',
   coverageArticle: '제49조제1항',

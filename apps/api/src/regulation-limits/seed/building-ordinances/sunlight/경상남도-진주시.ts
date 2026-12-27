@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상남도 진주시",
     "ordinanceTitle": "진주시 건축조례",
-    "officialId": "2164223",
+    "serialNo": "2164223",
     "promulgationNo": "2214",
     "effectiveFrom": "2026-08-20",
     "article": "제41조제1항",

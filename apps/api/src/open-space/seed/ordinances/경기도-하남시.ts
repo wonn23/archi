@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제27조',
   sourceTitle: '하남시 건축 조례',
   sourceArticle: '제27조제1항부터 제5항까지',
-  officialId: '2076419',
+  serialNo: '2076419',
   promulgationNo: '2464',
   effectiveFrom: '2025-10-02',
   effectiveTo: null,

@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "충청남도 서산시",
     "ordinanceTitle": "서산시 건축 조례",
-    "officialId": "1884433",
+    "serialNo": "1884433",
     "promulgationNo": "1867",
     "effectiveFrom": "2023-12-20",
     "article": "제36조제1항",

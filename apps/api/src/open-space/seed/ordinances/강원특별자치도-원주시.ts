@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제31조',
   sourceTitle: '원주시 건축 조례',
   sourceArticle: '제31조제1항부터 제4항까지',
-  officialId: '2106793',
+  serialNo: '2106793',
   promulgationNo: '2592',
   effectiveFrom: '2025-12-31',
   effectiveTo: null,

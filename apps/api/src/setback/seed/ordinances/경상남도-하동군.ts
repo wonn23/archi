@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경상남도 하동군',
   sourceTitle: '하동군 건축 조례',
   sourceArticle: '제25조, 별표 3',
-  officialId: '2183929',
+  serialNo: '2183929',
   promulgationNo: '2775',
   effectiveFrom: '2026-11-10',
   effectiveTo: null,

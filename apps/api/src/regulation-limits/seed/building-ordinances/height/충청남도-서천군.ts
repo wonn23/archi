@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 서천군",
     "ordinanceTitle": "서천군 도시계획 조례",
-    "officialId": "2198199",
+    "serialNo": "2198199",
     "promulgationNo": "3110",
     "effectiveFrom": "2026-12-18",
     "clauses": [
@@ -218,7 +218,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 서천군",
     "ordinanceTitle": "서천군 건축 조례",
-    "officialId": "2159513",
+    "serialNo": "2159513",
     "promulgationNo": "3079",
     "effectiveFrom": "2026-08-11",
     "clauses": [

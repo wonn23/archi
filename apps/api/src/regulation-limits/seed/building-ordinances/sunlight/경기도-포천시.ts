@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 포천시",
     "ordinanceTitle": "포천시 건축 조례",
-    "officialId": "2095735",
+    "serialNo": "2095735",
     "promulgationNo": "1840",
     "effectiveFrom": "2025-12-22",
     "article": "제29조제1항",

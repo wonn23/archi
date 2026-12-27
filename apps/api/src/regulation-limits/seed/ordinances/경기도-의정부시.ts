@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 의정부시',
   title: '의정부시 도시계획 조례',
-  officialId: '2072835',
+  serialNo: '2072835',
   promulgationNo: '3604',
   effectiveFrom: '2025-09-25',
   coverageArticle: '제42조',

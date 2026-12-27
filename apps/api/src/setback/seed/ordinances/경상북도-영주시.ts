@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경상북도 영주시',
   sourceTitle: '영주시 건축 조례',
   sourceArticle: '제38조, 별표 3',
-  officialId: '2159003',
+  serialNo: '2159003',
   promulgationNo: '1732',
   effectiveFrom: '2026-08-10',
   effectiveTo: null,

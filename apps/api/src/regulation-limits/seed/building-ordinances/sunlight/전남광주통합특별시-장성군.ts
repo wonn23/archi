@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전남광주통합특별시 장성군",
     "ordinanceTitle": "장성군 건축 조례",
-    "officialId": "2179557",
+    "serialNo": "2179557",
     "promulgationNo": "2851",
     "effectiveFrom": "2026-10-23",
     "article": "제48조제1항",

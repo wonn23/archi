@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제46조',
   sourceTitle: '군산시 건축 조례',
   sourceArticle: '제46조제1항부터 제4항까지',
-  officialId: '1960951',
+  serialNo: '1960951',
   promulgationNo: '2220',
   effectiveFrom: '2024-08-01',
   effectiveTo: null,

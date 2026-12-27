@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 고양시",
     "ordinanceTitle": "고양시 건축 조례",
-    "officialId": "2011341",
+    "serialNo": "2011341",
     "promulgationNo": "2885",
     "effectiveFrom": "2025-01-10",
     "article": "제41조제1항",

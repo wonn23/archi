@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 김포시",
     "ordinanceTitle": "김포시 건축조례",
-    "officialId": "2189267",
+    "serialNo": "2189267",
     "promulgationNo": "2336",
     "effectiveFrom": "2026-11-24",
     "article": "제34조제1항",

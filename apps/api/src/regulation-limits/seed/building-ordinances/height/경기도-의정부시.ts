@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 의정부시",
     "ordinanceTitle": "의정부시 도시계획 조례",
-    "officialId": "2072835",
+    "serialNo": "2072835",
     "promulgationNo": "3604",
     "effectiveFrom": "2025-09-25",
     "clauses": [
@@ -248,7 +248,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 의정부시",
     "ordinanceTitle": "의정부시 건축 조례",
-    "officialId": "2163451",
+    "serialNo": "2163451",
     "promulgationNo": "3727",
     "effectiveFrom": "2026-08-19",
     "clauses": [

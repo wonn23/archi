@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 포천시',
   title: '포천시 도시계획 조례',
-  officialId: '2161793',
+  serialNo: '2161793',
   promulgationNo: '1890',
   effectiveFrom: '2026-08-14',
   coverageArticle: '제51조',

@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제39조',
   sourceTitle: '창녕군 건축 조례',
   sourceArticle: '제39조제1항부터 제3항까지',
-  officialId: '2093825',
+  serialNo: '2093825',
   promulgationNo: '2914',
   effectiveFrom: '2025-12-18',
   effectiveTo: null,

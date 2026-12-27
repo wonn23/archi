@@ -18,7 +18,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청북도 음성군',
   title: '음성군 주차장 조례',
-  officialId: '1773701',
+  serialNo: '1773701',
   promulgationNo: '2879',
   effectiveFrom: '2022-12-30',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1773701',

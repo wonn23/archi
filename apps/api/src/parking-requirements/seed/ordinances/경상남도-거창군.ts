@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상남도 거창군',
   title: '거창군 주차장 설치 및 관리 조례',
-  officialId: '2103757',
+  serialNo: '2103757',
   promulgationNo: '3012',
   effectiveFrom: '2025-12-31',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2103757',

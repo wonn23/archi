@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "충청북도 증평군",
     "ordinanceTitle": "증평군 건축 조례",
-    "officialId": "2152453",
+    "serialNo": "2152453",
     "promulgationNo": "1267",
     "effectiveFrom": "2026-05-08",
     "article": "제35조제1항",

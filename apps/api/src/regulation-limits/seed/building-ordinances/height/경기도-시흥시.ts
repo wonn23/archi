@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 시흥시",
     "ordinanceTitle": "시흥시 도시계획 조례",
-    "officialId": "2164147",
+    "serialNo": "2164147",
     "promulgationNo": "2633",
     "effectiveFrom": "2026-08-20",
     "clauses": [
@@ -74,7 +74,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 시흥시",
     "ordinanceTitle": "시흥시 건축 조례",
-    "officialId": "2196147",
+    "serialNo": "2196147",
     "promulgationNo": "2661",
     "effectiveFrom": "2026-12-17",
     "clauses": [

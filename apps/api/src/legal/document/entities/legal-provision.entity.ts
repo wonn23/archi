@@ -1,6 +1,7 @@
 import type {LegalAnnexFile} from '@archi/types'
 import type {ProvisionKind} from '@/legal/document/utils/provision'
 import {
+  Check,
   Column,
   CreateDateColumn,
   Entity,
@@ -13,12 +14,16 @@ import {
 import {LegalDocument} from './legal-document.entity'
 
 @Entity({
-  schema: 'ops',
   name: 'legal_provision',
   comment:
     '법령·자치법규의 한 버전을 조·항·호·별표 등으로 나눠 원문 순서와 상하 관계를 보존한다.',
 })
 @Unique('legal_provision_path_uq', ['documentId', 'path'])
+@Index('legal_provision_article_idx', ['articleNo', 'branchNo'])
+@Check(
+  'legal_provision_file_verified_ck',
+  `((kind)::text = ANY (ARRAY['별표'::text, '표구성'::text, '표행'::text, '주석'::text])) = ("isFileVerified" IS NOT NULL)`,
+)
 export class LegalProvision {
   @PrimaryGeneratedColumn({
     type: 'bigint',
@@ -60,7 +65,8 @@ export class LegalProvision {
 
   @Column({
     length: 8,
-    comment: '종류(장, 절, 조, 항, 호, 목, 별표, 서식, 부칙)',
+    comment:
+      '종류(장, 절, 조, 항, 호, 목, 별표, 서식, 부칙, 별표 안의 표구성·표행·주석)',
   })
   kind: ProvisionKind
 
@@ -95,7 +101,10 @@ export class LegalProvision {
   })
   contentHash: string
 
-  @Column({comment: '삭제된 조문인지("제8조 삭제 <2009.8.5>" 등)'})
+  @Column({
+    comment:
+      '삭제된 조문·별표인지("제8조 삭제 <2009.8.5>", "제8조 <삭제 2009.8.5>", 별표 제목의 "[별표 7] 삭제" 등). 판정을 바꾸면 rehash:legal-provisions로 다시 계산한다',
+  })
   isDeleted: boolean
 
   @Column({
@@ -105,6 +114,36 @@ export class LegalProvision {
       '별표·서식 파일의 형식과 주소([{format, url}]). 별표·서식이 아니면 null',
   })
   files: LegalAnnexFile[] | null
+
+  @Column({
+    type: 'boolean',
+    nullable: true,
+    comment:
+      '글을 별표 원본 파일과 대조했는지. true는 대조를 마침, false는 별표와 그 아래 행(표구성·표행·주석) 가운데 아직 대조하지 않음, null은 대조 대상이 아님(조문·서식·부칙 등)',
+  })
+  isFileVerified: boolean | null
+
+  @Column({
+    type: 'int',
+    nullable: true,
+    comment: '조 번호. 조문이 아니면 null(예: 제80조의2는 80)',
+  })
+  articleNo: number | null
+
+  @Column({
+    type: 'int',
+    nullable: true,
+    comment: '조의 가지번호(예: 제80조의2는 2). 없으면 null',
+  })
+  branchNo: number | null
+
+  @Column({
+    type: 'text',
+    nullable: true,
+    select: false,
+    comment: '검색용으로 공백과 가운뎃점을 뺀 제목과 글. 채우기 전이면 null',
+  })
+  searchText: string | null
 
   @CreateDateColumn({
     type: 'timestamptz',

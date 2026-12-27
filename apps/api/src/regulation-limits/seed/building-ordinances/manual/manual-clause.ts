@@ -4,7 +4,7 @@ import type {BuildingOrdinanceClauseSeed} from '@/regulation-limits/seed/buildin
 export interface ManualOrdinance {
   jurisdiction: string
   ordinanceTitle: string
-  officialId: string
+  serialNo: string
   promulgationNo: string
   effectiveFrom: string
   /** 대조한 원문(예: '사용자 제공 PDF(제2592호)와 법제처 현행본') */
@@ -36,7 +36,7 @@ export const defineManualClauses = (
     citesRepealedProvision:
       citesRepealedProvision ??
       clause.delegatedBy.includes('건축법 시행령 제86조제1항'),
-    sourceUrl: `https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=${common.officialId}`,
+    sourceUrl: `https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=${common.serialNo}`,
     verificationStatus: '원문대조',
     extractedBy: '수동',
     note: [`${checkedAgainst}와 대조함`, note].filter(Boolean).join(' / '),

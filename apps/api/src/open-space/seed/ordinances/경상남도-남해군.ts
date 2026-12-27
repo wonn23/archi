@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제35조',
   sourceTitle: '남해군 건축 조례',
   sourceArticle: '제35조제1항부터 제4항까지',
-  officialId: '2119931',
+  serialNo: '2119931',
   promulgationNo: '2896',
   effectiveFrom: '2026-04-07',
   effectiveTo: null,

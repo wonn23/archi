@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전북특별자치도 순창군",
     "ordinanceTitle": "순창군 건축 조례",
-    "officialId": "2162765",
+    "serialNo": "2162765",
     "promulgationNo": "3061",
     "effectiveFrom": "2026-08-18",
     "article": "제39조제1항",

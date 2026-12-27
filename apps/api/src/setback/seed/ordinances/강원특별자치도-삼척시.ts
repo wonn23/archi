@@ -14,7 +14,7 @@ export default defineSetbackRules({
   jurisdiction: '강원특별자치도 삼척시',
   sourceTitle: '삼척시 건축 조례',
   sourceArticle: '제37조, 별표 4',
-  officialId: '1964129',
+  serialNo: '1964129',
   promulgationNo: '1638',
   effectiveFrom: '2024-08-23',
   effectiveTo: null,

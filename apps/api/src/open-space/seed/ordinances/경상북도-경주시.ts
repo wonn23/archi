@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제29조',
   sourceTitle: '경주시 건축 조례',
   sourceArticle: '제29조제1항부터 제4항까지',
-  officialId: '2075527',
+  serialNo: '2075527',
   promulgationNo: '1918',
   effectiveFrom: '2025-10-01',
   effectiveTo: null,

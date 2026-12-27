@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전북특별자치도 고창군',
   title: '고창군 계획 조례',
-  officialId: '2105969',
+  serialNo: '2105969',
   promulgationNo: '2965',
   effectiveFrom: '2025-12-31',
   coverageArticle: '제57조제1항',

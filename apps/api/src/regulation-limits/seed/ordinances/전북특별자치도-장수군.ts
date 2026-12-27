@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전북특별자치도 장수군',
   title: '장수군 군계획 조례',
-  officialId: '2173951',
+  serialNo: '2173951',
   promulgationNo: '2916',
   effectiveFrom: '2026-10-01',
   coverageArticle: '제57조',

@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제31조',
   sourceTitle: '세종특별자치시 건축 조례',
   sourceArticle: '제31조제1항부터 제4항까지',
-  officialId: '2163009',
+  serialNo: '2163009',
   promulgationNo: '3029',
   effectiveFrom: '2026-08-18',
   effectiveTo: null,

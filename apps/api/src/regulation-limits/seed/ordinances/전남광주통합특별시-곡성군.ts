@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전남광주통합특별시 곡성군',
   title: '곡성군 군계획 조례',
-  officialId: '2159961',
+  serialNo: '2159961',
   promulgationNo: '2733',
   effectiveFrom: '2026-08-12',
   coverageArticle: '제36조제1항',

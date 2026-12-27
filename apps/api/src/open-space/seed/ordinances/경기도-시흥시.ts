@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제36조',
   sourceTitle: '시흥시 건축 조례',
   sourceArticle: '제36조제1항부터 제3항까지',
-  officialId: '2196147',
+  serialNo: '2196147',
   promulgationNo: '2661',
   effectiveFrom: '2026-12-17',
   effectiveTo: null,

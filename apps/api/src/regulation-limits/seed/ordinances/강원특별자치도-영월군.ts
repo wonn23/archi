@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '강원특별자치도 영월군',
   title: '영월군 군계획 조례',
-  officialId: '2109147',
+  serialNo: '2109147',
   promulgationNo: '3047',
   effectiveFrom: '2026-02-06',
   coverageArticle: '제46조제1항',

@@ -9,7 +9,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '서울특별시',
   title: '서울특별시 주차장 설치 및 관리 조례',
-  officialId: '2171833',
+  serialNo: '2171833',
   promulgationNo: '10187',
   effectiveFrom: '2026-10-01',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2171833',

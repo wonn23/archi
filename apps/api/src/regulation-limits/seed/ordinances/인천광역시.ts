@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '인천광역시',
   title: '인천광역시 도시계획 조례',
-  officialId: '2150257',
+  serialNo: '2150257',
   promulgationNo: '7763',
   effectiveFrom: '2026-07-13',
   coverageArticle: '제64조제1항',

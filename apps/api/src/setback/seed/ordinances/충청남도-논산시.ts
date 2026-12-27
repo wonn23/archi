@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '충청남도 논산시',
   sourceTitle: '논산시 건축 조례',
   sourceArticle: '제34조, 별표 4',
-  officialId: '2199515',
+  serialNo: '2199515',
   promulgationNo: '2092',
   effectiveFrom: '2026-12-21',
   effectiveTo: null,

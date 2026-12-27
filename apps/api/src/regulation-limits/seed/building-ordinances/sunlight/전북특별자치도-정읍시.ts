@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전북특별자치도 정읍시",
     "ordinanceTitle": "정읍시 건축 조례",
-    "officialId": "2148201",
+    "serialNo": "2148201",
     "promulgationNo": "2352",
     "effectiveFrom": "2026-07-10",
     "article": "제33조제1항",

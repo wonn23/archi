@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전남광주통합특별시 구례군',
   title: '구례군계획 조례',
-  officialId: '2175349',
+  serialNo: '2175349',
   promulgationNo: '2732',
   effectiveFrom: '2026-10-02',
   coverageArticle: '제56조',

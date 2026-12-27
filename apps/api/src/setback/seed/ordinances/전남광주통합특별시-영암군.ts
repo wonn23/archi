@@ -14,7 +14,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시 영암군',
   sourceTitle: '영암군 건축 조례',
   sourceArticle: '제32조, 별표 3',
-  officialId: '2193759',
+  serialNo: '2193759',
   promulgationNo: '3067',
   effectiveFrom: '2027-01-01',
   effectiveTo: null,

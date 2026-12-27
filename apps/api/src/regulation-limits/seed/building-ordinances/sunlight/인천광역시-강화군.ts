@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "인천광역시 강화군",
     "ordinanceTitle": "강화군 건축 조례",
-    "officialId": "2169411",
+    "serialNo": "2169411",
     "promulgationNo": "2987",
     "effectiveFrom": "2026-09-21",
     "article": "제34조제1항",

@@ -37,7 +37,7 @@ export interface SunlightRule {
   /** 조례명 */
   ordinanceTitle: string
   /** 자치법규일련번호 */
-  officialId: string
+  serialNo: string
   promulgationNo: string
   /** 읽은 현행본의 시행일(YYYY-MM-DD) */
   effectiveFrom: string
@@ -64,7 +64,7 @@ export interface UnresolvedSunlightRule {
   reason: string
   /** 찾은 조례가 있으면 남긴다 */
   ordinanceTitle: string | null
-  officialId: string | null
+  serialNo: string | null
   /** 찾은 일조 조(예: '제41조') */
   article: string | null
 }

@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '강원특별자치도 평창군',
   sourceTitle: '평창군 건축 조례',
   sourceArticle: '제20조, 별표 3',
-  officialId: '1983083',
+  serialNo: '1983083',
   promulgationNo: '2992',
   effectiveFrom: '2024-11-08',
   effectiveTo: null,

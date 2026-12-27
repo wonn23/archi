@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 목포시",
     "ordinanceTitle": "목포시 도시계획 조례",
-    "officialId": "2099295",
+    "serialNo": "2099295",
     "promulgationNo": "3999",
     "effectiveFrom": "2025-12-29",
     "clauses": [
@@ -265,7 +265,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 목포시",
     "ordinanceTitle": "목포시 건축 조례",
-    "officialId": "2100691",
+    "serialNo": "2100691",
     "promulgationNo": "4010",
     "effectiveFrom": "2025-12-29",
     "clauses": [

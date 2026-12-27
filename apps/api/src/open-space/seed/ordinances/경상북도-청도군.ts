@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제30조',
   sourceTitle: '청도군 건축조례',
   sourceArticle: '제30조제1항부터 제4항까지',
-  officialId: '2028939',
+  serialNo: '2028939',
   promulgationNo: '2635',
   effectiveFrom: '2025-04-11',
   effectiveTo: null,

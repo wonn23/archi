@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시 강진군',
   sourceTitle: '강진군 건축 조례',
   sourceArticle: '제32조, 별표 3',
-  officialId: '2169051',
+  serialNo: '2169051',
   promulgationNo: '2895',
   effectiveFrom: '2026-08-10',
   effectiveTo: null,

@@ -19,7 +19,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전남광주통합특별시 함평군',
   title: '함평군 주차장 조례',
-  officialId: '2155811',
+  serialNo: '2155811',
   promulgationNo: '2995',
   effectiveFrom: '2026-07-31',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2155811',

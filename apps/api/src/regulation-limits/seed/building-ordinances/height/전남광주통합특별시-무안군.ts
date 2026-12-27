@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 무안군",
     "ordinanceTitle": "무안군 관리계획 조례",
-    "officialId": "2164393",
+    "serialNo": "2164393",
     "promulgationNo": "3083",
     "effectiveFrom": "2026-08-18",
     "clauses": [
@@ -258,7 +258,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 무안군",
     "ordinanceTitle": "무안군 건축 조례",
-    "officialId": "1897705",
+    "serialNo": "1897705",
     "promulgationNo": "2988",
     "effectiveFrom": "2025-04-07",
     "clauses": [

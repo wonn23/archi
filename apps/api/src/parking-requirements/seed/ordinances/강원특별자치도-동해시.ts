@@ -19,7 +19,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '강원특별자치도 동해시',
   title: '동해시 주차장 설치 및 관리 조례',
-  officialId: '2068013',
+  serialNo: '2068013',
   promulgationNo: '2471',
   effectiveFrom: '2025-09-19',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2068013',

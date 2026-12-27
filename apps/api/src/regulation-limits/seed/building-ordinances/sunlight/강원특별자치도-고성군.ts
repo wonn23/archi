@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "강원특별자치도 고성군",
     "ordinanceTitle": "고성군 건축 조례",
-    "officialId": "1920959",
+    "serialNo": "1920959",
     "promulgationNo": "2723",
     "effectiveFrom": "2024-04-12",
     "article": "제37조제1항",

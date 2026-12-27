@@ -11,7 +11,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 오산시',
   title: '오산시 도시계획 조례',
-  officialId: '2127873',
+  serialNo: '2127873',
   promulgationNo: '2372',
   effectiveFrom: '2026-05-06',
   coverageArticle: '제45조제1항',

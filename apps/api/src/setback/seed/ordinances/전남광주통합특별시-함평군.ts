@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시 함평군',
   sourceTitle: '함평군 건축 조례',
   sourceArticle: '제37조, 별표 4',
-  officialId: '2087283',
+  serialNo: '2087283',
   promulgationNo: '2954',
   effectiveFrom: '2025-11-12',
   effectiveTo: null,

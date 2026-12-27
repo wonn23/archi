@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제31조',
   sourceTitle: '장수군 건축 조례',
   sourceArticle: '제31조제1항부터 제4항까지',
-  officialId: '1956407',
+  serialNo: '1956407',
   promulgationNo: '2769',
   effectiveFrom: '2024-07-15',
   effectiveTo: null,

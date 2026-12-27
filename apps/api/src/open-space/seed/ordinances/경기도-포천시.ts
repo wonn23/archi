@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제30조',
   sourceTitle: '포천시 건축 조례',
   sourceArticle: '제30조제1항부터 제4항까지',
-  officialId: '2095735',
+  serialNo: '2095735',
   promulgationNo: '1840',
   effectiveFrom: '2025-12-22',
   effectiveTo: null,

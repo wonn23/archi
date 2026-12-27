@@ -10,7 +10,7 @@ export default defineSetbackRules({
   jurisdiction: '경상북도 의성군',
   sourceTitle: '의성군 건축 조례',
   sourceArticle: '제28조, 별표 2',
-  officialId: '2042787',
+  serialNo: '2042787',
   promulgationNo: '2973',
   effectiveFrom: '2025-06-05',
   effectiveTo: null,

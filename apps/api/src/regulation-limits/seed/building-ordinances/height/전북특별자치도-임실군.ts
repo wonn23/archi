@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 임실군",
     "ordinanceTitle": "임실군 계획 조례",
-    "officialId": "2188497",
+    "serialNo": "2188497",
     "promulgationNo": "2972",
     "effectiveFrom": "2026-11-19",
     "clauses": [
@@ -284,7 +284,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 임실군",
     "ordinanceTitle": "임실군 건축 조례",
-    "officialId": "2006069",
+    "serialNo": "2006069",
     "promulgationNo": "2814",
     "effectiveFrom": "2024-12-31",
     "clauses": [

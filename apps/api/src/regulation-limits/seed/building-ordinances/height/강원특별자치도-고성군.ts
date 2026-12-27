@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 고성군",
     "ordinanceTitle": "고성군 군계획 조례",
-    "officialId": "2195519",
+    "serialNo": "2195519",
     "promulgationNo": "2883",
     "effectiveFrom": "2026-12-16",
     "clauses": [
@@ -393,7 +393,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 고성군",
     "ordinanceTitle": "고성군 건축 조례",
-    "officialId": "1920959",
+    "serialNo": "1920959",
     "promulgationNo": "2723",
     "effectiveFrom": "2024-04-12",
     "clauses": [

@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전북특별자치도 장수군',
   title: '장수군 주차장 조례',
-  officialId: '1727811',
+  serialNo: '1727811',
   promulgationNo: '2614',
   effectiveFrom: '2023-01-01',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1727811',

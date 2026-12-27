@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상북도 울릉군',
   title: '울릉군 군계획 조례',
-  officialId: '2125271',
+  serialNo: '2125271',
   promulgationNo: '2248',
   effectiveFrom: '2026-04-20',
   coverageArticle: '제31조제1항',

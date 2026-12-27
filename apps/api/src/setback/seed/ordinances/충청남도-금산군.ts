@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '충청남도 금산군',
   sourceTitle: '금산군 건축 조례',
   sourceArticle: '제32조, 별표 3',
-  officialId: '1885273',
+  serialNo: '1885273',
   promulgationNo: '2493',
   effectiveFrom: '2023-12-20',
   effectiveTo: null,

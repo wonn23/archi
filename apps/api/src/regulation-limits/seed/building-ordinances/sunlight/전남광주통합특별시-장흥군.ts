@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전남광주통합특별시 장흥군",
     "ordinanceTitle": "장흥군 건축 조례",
-    "officialId": "2159333",
+    "serialNo": "2159333",
     "promulgationNo": "2853",
     "effectiveFrom": "2026-08-10",
     "article": "제43조제1항",

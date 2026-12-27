@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '충청남도 당진시',
   sourceTitle: '당진시 건축 조례',
   sourceArticle: '제36조, 별표 3',
-  officialId: '2193641',
+  serialNo: '2193641',
   promulgationNo: '1537',
   effectiveFrom: '2026-12-10',
   effectiveTo: null,

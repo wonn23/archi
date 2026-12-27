@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제18조',
   sourceTitle: '예천군 건축 조례',
   sourceArticle: '제18조제1항부터 제3항까지',
-  officialId: '2096263',
+  serialNo: '2096263',
   promulgationNo: '2725',
   effectiveFrom: '2025-12-24',
   effectiveTo: null,

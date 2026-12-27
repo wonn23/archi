@@ -18,7 +18,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청남도 서산시',
   title: '서산시 주차장 조례',
-  officialId: '2063887',
+  serialNo: '2063887',
   promulgationNo: '2030',
   effectiveFrom: '2025-08-11',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2063887',

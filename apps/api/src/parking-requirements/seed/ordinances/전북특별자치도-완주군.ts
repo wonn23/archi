@@ -18,7 +18,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전북특별자치도 완주군',
   title: '완주군 주차장 조례',
-  officialId: '2114659',
+  serialNo: '2114659',
   promulgationNo: '3493',
   effectiveFrom: '2026-03-05',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2114659',

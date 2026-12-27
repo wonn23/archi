@@ -19,7 +19,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전남광주통합특별시 영광군',
   title: '영광군 주차장 설치 및 관리운영 조례',
-  officialId: '2160207',
+  serialNo: '2160207',
   promulgationNo: '3116',
   effectiveFrom: '2026-08-10',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2160207',

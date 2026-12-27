@@ -10,7 +10,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '강원특별자치도 영월군',
   title: '영월군 주차장 설치 및 관리 조례',
-  officialId: '1869037',
+  serialNo: '1869037',
   promulgationNo: '2855',
   effectiveFrom: '2026-08-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1869037',

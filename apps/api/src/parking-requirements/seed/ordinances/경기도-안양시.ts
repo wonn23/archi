@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 안양시',
   title: '안양시 주차장 설치 및 관리 조례',
-  officialId: '2102223',
+  serialNo: '2102223',
   promulgationNo: '3832',
   effectiveFrom: '2025-12-31',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2102223',

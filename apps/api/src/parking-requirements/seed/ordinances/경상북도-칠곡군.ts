@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상북도 칠곡군',
   title: '칠곡군 주차장 조례',
-  officialId: '1261093',
+  serialNo: '1261093',
   promulgationNo: '2377',
   effectiveFrom: '2016-10-31',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1261093',

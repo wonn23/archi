@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상북도 안동시",
     "ordinanceTitle": "안동시 건축 조례",
-    "officialId": "2121729",
+    "serialNo": "2121729",
     "promulgationNo": "2314",
     "effectiveFrom": "2026-04-10",
     "article": "제39조제1항",

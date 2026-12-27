@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상북도 영천시',
   title: '영천시 주차장 조례',
-  officialId: '2087811',
+  serialNo: '2087811',
   promulgationNo: '1388',
   effectiveFrom: '2025-11-19',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2087811',

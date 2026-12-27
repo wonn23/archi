@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전남광주통합특별시 강진군',
   title: '강진군 군계획 조례',
-  officialId: '2169083',
+  serialNo: '2169083',
   promulgationNo: '2895',
   effectiveFrom: '2026-08-10',
   coverageArticle: '제37조',

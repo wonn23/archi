@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 의왕시",
     "ordinanceTitle": "의왕시 도시계획 조례",
-    "officialId": "2002325",
+    "serialNo": "2002325",
     "promulgationNo": "2209",
     "effectiveFrom": "2024-12-30",
     "clauses": [
@@ -204,7 +204,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 의왕시",
     "ordinanceTitle": "의왕시 건축 조례",
-    "officialId": "1884219",
+    "serialNo": "1884219",
     "promulgationNo": "2087",
     "effectiveFrom": "2023-12-20",
     "clauses": [

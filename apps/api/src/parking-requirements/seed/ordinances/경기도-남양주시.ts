@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 남양주시',
   title: '남양주시 주차장 조례',
-  officialId: '2179447',
+  serialNo: '2179447',
   promulgationNo: '2550',
   effectiveFrom: '2026-10-22',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2179447',

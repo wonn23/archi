@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전남광주통합특별시 완도군',
   title: '완도군 주차장 조례',
-  officialId: '2179933',
+  serialNo: '2179933',
   promulgationNo: '3255',
   effectiveFrom: '2026-10-26',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2179933',

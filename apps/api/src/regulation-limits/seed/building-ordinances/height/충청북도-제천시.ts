@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청북도 제천시",
     "ordinanceTitle": "제천시 도시계획 조례",
-    "officialId": "2128449",
+    "serialNo": "2128449",
     "promulgationNo": "2194",
     "effectiveFrom": "2026-05-08",
     "clauses": [
@@ -305,7 +305,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청북도 제천시",
     "ordinanceTitle": "제천시 건축 조례",
-    "officialId": "2190453",
+    "serialNo": "2190453",
     "promulgationNo": "2237",
     "effectiveFrom": "2026-11-27",
     "clauses": [

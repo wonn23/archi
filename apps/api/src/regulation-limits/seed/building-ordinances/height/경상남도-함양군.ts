@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 함양군",
     "ordinanceTitle": "함양군 군계획 조례",
-    "officialId": "2162351",
+    "serialNo": "2162351",
     "promulgationNo": "2835",
     "effectiveFrom": "2026-08-06",
     "clauses": [
@@ -174,7 +174,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 함양군",
     "ordinanceTitle": "함양군 건축 조례",
-    "officialId": "1921639",
+    "serialNo": "1921639",
     "promulgationNo": "2721",
     "effectiveFrom": "2024-04-17",
     "clauses": [

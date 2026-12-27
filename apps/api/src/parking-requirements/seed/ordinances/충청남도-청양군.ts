@@ -11,7 +11,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청남도 청양군',
   title: '청양군 주차장 설치 조례',
-  officialId: '2194697',
+  serialNo: '2194697',
   promulgationNo: '3019',
   effectiveFrom: '2026-12-15',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2194697',

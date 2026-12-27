@@ -5,7 +5,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '부산광역시',
   title: '부산광역시 주차장 설치 및 관리 조례',
-  officialId: '2120413',
+  serialNo: '2120413',
   promulgationNo: '7913',
   effectiveFrom: '2026-04-08',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2120413',

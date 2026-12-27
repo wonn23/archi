@@ -18,7 +18,7 @@ export default defineSetbackRules({
   jurisdiction: '충청북도 보은군',
   sourceTitle: '보은군 건축 조례',
   sourceArticle: '제34조, 별표 3',
-  officialId: '2046641',
+  serialNo: '2046641',
   promulgationNo: '3004',
   effectiveFrom: '2025-06-27',
   effectiveTo: null,

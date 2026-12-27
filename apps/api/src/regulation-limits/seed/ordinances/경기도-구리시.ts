@@ -9,7 +9,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 구리시',
   title: '구리시 도시계획 조례',
-  officialId: '2089953',
+  serialNo: '2089953',
   promulgationNo: '2375',
   effectiveFrom: '2025-12-02',
   coverageArticle: '제54조',

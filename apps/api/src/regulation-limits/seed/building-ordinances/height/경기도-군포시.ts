@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 군포시",
     "ordinanceTitle": "군포시 도시계획 조례",
-    "officialId": "2077621",
+    "serialNo": "2077621",
     "promulgationNo": "2335",
     "effectiveFrom": "2025-10-10",
     "clauses": [
@@ -281,7 +281,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 군포시",
     "ordinanceTitle": "군포시 건축 조례",
-    "officialId": "2021999",
+    "serialNo": "2021999",
     "promulgationNo": "2266",
     "effectiveFrom": "2025-03-17",
     "clauses": [

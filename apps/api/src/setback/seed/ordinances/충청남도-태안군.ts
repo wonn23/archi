@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '충청남도 태안군',
   sourceTitle: '태안군 건축 조례',
   sourceArticle: '제38조, 별표 3',
-  officialId: '2113309',
+  serialNo: '2113309',
   promulgationNo: '1962',
   effectiveFrom: '2026-02-27',
   effectiveTo: null,

@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전남광주통합특별시 함평군',
   title: '함평군 군계획 조례',
-  officialId: '2181403',
+  serialNo: '2181403',
   promulgationNo: '2998',
   effectiveFrom: '2026-10-30',
   coverageArticle: '제38조',

@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제37조',
   sourceTitle: '용인시 건축 조례',
   sourceArticle: '제37조제1항부터 제5항까지',
-  officialId: '2181955',
+  serialNo: '2181955',
   promulgationNo: '2803',
   effectiveFrom: '2026-11-03',
   effectiveTo: null,

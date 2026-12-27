@@ -14,7 +14,7 @@ export default defineSetbackRules({
   jurisdiction: '전북특별자치도 익산시',
   sourceTitle: '익산시 건축조례',
   sourceArticle: '제32조, 별표 3',
-  officialId: '2037215',
+  serialNo: '2037215',
   promulgationNo: '2646',
   effectiveFrom: '2025-05-14',
   effectiveTo: null,

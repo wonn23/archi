@@ -14,7 +14,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시 광양시',
   sourceTitle: '광양시 건축 조례',
   sourceArticle: '제33조, 별표 4',
-  officialId: '2105721',
+  serialNo: '2105721',
   promulgationNo: '2298',
   effectiveFrom: '2025-12-31',
   effectiveTo: null,

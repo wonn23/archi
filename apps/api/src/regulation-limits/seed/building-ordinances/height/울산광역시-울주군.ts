@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "울산광역시 울주군",
     "ordinanceTitle": "울산광역시 울주군 건축 조례",
-    "officialId": "2079721",
+    "serialNo": "2079721",
     "promulgationNo": "1686",
     "effectiveFrom": "2025-10-30",
     "clauses": [

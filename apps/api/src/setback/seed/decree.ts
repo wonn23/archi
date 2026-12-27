@@ -18,7 +18,7 @@ export default defineSetbackRules({
   jurisdiction: '전국',
   sourceTitle: '건축법 시행령',
   sourceArticle: '제80조의2, 별표 2',
-  officialId: '291715',
+  serialNo: '291715',
   promulgationNo: '36817',
   effectiveFrom: '2026-11-12',
   effectiveTo: null,

@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제34조',
   sourceTitle: '성주군 건축조례',
   sourceArticle: '제34조제1항부터 제4항까지',
-  officialId: '2077865',
+  serialNo: '2077865',
   promulgationNo: '2599',
   effectiveFrom: '2025-10-02',
   effectiveTo: null,

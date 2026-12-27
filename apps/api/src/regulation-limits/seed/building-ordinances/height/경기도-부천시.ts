@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 부천시",
     "ordinanceTitle": "부천시 도시계획 조례",
-    "officialId": "2144525",
+    "serialNo": "2144525",
     "promulgationNo": "4327",
     "effectiveFrom": "2026-07-06",
     "clauses": [
@@ -196,7 +196,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 부천시",
     "ordinanceTitle": "부천시 건축 조례",
-    "officialId": "2199173",
+    "serialNo": "2199173",
     "promulgationNo": "4384",
     "effectiveFrom": "2026-12-21",
     "clauses": [

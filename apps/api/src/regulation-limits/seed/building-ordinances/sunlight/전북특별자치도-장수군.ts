@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전북특별자치도 장수군",
     "ordinanceTitle": "장수군 건축 조례",
-    "officialId": "1956407",
+    "serialNo": "1956407",
     "promulgationNo": "2769",
     "effectiveFrom": "2024-07-15",
     "article": "제39조제1항",

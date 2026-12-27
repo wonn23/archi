@@ -17,7 +17,7 @@ export default defineSetbackRules({
   jurisdiction: '경상남도 거제시',
   sourceTitle: '거제시 건축 조례',
   sourceArticle: '제21조, 별표 3',
-  officialId: '2184981',
+  serialNo: '2184981',
   promulgationNo: '2432',
   effectiveFrom: '2026-11-12',
   effectiveTo: null,

@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 화성시',
   title: '화성시 도시계획 조례',
-  officialId: '2115001',
+  serialNo: '2115001',
   promulgationNo: '2561',
   effectiveFrom: '2026-03-10',
   coverageArticle: '제52조제1항',

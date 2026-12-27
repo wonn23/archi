@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '강원특별자치도 횡성군',
   title: '횡성군 주차장 설치 및 관리 조례',
-  officialId: '2093039',
+  serialNo: '2093039',
   promulgationNo: '2893',
   effectiveFrom: '2025-12-17',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2093039',

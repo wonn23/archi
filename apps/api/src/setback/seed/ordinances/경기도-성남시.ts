@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 성남시',
   sourceTitle: '성남시 건축 조례',
   sourceArticle: '제24조, 별표 3',
-  officialId: '2019919',
+  serialNo: '2019919',
   promulgationNo: '4204',
   effectiveFrom: '2025-03-10',
   effectiveTo: null,

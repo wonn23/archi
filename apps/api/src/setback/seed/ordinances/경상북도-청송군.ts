@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '경상북도 청송군',
   sourceTitle: '청송군 건축 조례',
   sourceArticle: '제27조, 별표 2',
-  officialId: '1896103',
+  serialNo: '1896103',
   promulgationNo: '2318',
   effectiveFrom: '2023-12-29',
   effectiveTo: null,

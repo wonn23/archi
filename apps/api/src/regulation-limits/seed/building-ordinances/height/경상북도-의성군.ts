@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 의성군",
     "ordinanceTitle": "의성군 도시계획 조례",
-    "officialId": "2124091",
+    "serialNo": "2124091",
     "promulgationNo": "3015",
     "effectiveFrom": "2026-04-17",
     "clauses": [
@@ -379,7 +379,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 의성군",
     "ordinanceTitle": "의성군 건축 조례",
-    "officialId": "2103555",
+    "serialNo": "2103555",
     "promulgationNo": "2995",
     "effectiveFrom": "2026-01-01",
     "clauses": [

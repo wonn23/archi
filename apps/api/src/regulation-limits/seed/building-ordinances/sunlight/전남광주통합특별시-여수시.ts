@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전남광주통합특별시 여수시",
     "ordinanceTitle": "여수시 건축 조례",
-    "officialId": "2161951",
+    "serialNo": "2161951",
     "promulgationNo": "2301",
     "effectiveFrom": "2026-08-14",
     "article": "제34조제1항",

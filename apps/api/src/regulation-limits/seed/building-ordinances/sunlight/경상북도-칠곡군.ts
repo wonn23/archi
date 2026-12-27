@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상북도 칠곡군",
     "ordinanceTitle": "칠곡군 건축 조례",
-    "officialId": "2110129",
+    "serialNo": "2110129",
     "promulgationNo": "2846",
     "effectiveFrom": "2026-02-13",
     "article": "제35조제1항",

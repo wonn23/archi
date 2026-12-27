@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 파주시',
   title: '파주시 주차장 설치 및 관리 조례',
-  officialId: '2084279',
+  serialNo: '2084279',
   promulgationNo: '2331',
   effectiveFrom: '2025-11-11',
   effectiveTo: '2026-12-31',

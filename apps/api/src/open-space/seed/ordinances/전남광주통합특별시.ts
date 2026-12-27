@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제36조',
   sourceTitle: '광주광역시 건축 조례',
   sourceArticle: '제36조제1항부터 제3항까지',
-  officialId: '2084489',
+  serialNo: '2084489',
   promulgationNo: '6642',
   effectiveFrom: '2025-11-11',
   effectiveTo: null,

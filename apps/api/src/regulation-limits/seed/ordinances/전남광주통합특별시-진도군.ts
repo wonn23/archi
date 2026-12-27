@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전남광주통합특별시 진도군',
   title: '진도군계획 조례',
-  officialId: '2133547',
+  serialNo: '2133547',
   promulgationNo: '2817',
   effectiveFrom: '2026-07-01',
   coverageArticle: '제50조',

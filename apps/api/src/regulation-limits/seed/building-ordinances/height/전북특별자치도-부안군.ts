@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 부안군",
     "ordinanceTitle": "부안군 군계획 조례",
-    "officialId": "2193475",
+    "serialNo": "2193475",
     "promulgationNo": "3060",
     "effectiveFrom": "2026-12-10",
     "clauses": [
@@ -214,7 +214,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 부안군",
     "ordinanceTitle": "부안군 건축 조례",
-    "officialId": "2014971",
+    "serialNo": "2014971",
     "promulgationNo": "2928",
     "effectiveFrom": "2025-02-10",
     "clauses": [

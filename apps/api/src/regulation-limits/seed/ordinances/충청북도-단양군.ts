@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청북도 단양군',
   title: '단양군 군계획 조례',
-  officialId: '2176129',
+  serialNo: '2176129',
   promulgationNo: '2996',
   effectiveFrom: '2026-10-02',
   coverageArticle: '제53조',

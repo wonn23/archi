@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제28조',
   sourceTitle: '영동군 건축 조례',
   sourceArticle: '제28조제1항부터 제5항까지',
-  officialId: '2126733',
+  serialNo: '2126733',
   promulgationNo: '3186',
   effectiveFrom: '2026-04-30',
   effectiveTo: null,

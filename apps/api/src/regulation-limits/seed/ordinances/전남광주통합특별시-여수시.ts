@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전남광주통합특별시 여수시',
   title: '여수시 도시계획 조례',
-  officialId: '2191891',
+  serialNo: '2191891',
   promulgationNo: '2330',
   effectiveFrom: '2026-12-07',
   coverageArticle: '제33조제1항',

@@ -5,7 +5,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '강원특별자치도 춘천시',
   title: '춘천시 주차장 설치 및 관리 조례',
-  officialId: '2188447',
+  serialNo: '2188447',
   promulgationNo: '2092',
   effectiveFrom: '2026-11-19',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2188447',

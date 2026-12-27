@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "인천광역시",
     "ordinanceTitle": "인천광역시 건축 조례",
-    "officialId": "2150259",
+    "serialNo": "2150259",
     "promulgationNo": "7764",
     "effectiveFrom": "2026-07-13",
     "article": "제32조제1항",

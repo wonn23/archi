@@ -19,7 +19,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '울산광역시',
   title: '울산광역시 주차장 설치 및 관리 조례',
-  officialId: '2026989',
+  serialNo: '2026989',
   promulgationNo: '3088',
   effectiveFrom: '2025-04-03',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2026989',

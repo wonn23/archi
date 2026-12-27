@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 화성시",
     "ordinanceTitle": "화성시 도시계획 조례",
-    "officialId": "2115001",
+    "serialNo": "2115001",
     "promulgationNo": "2561",
     "effectiveFrom": "2026-03-10",
     "clauses": [
@@ -200,7 +200,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 화성시",
     "ordinanceTitle": "화성시 건축 조례",
-    "officialId": "2186289",
+    "serialNo": "2186289",
     "promulgationNo": "2661",
     "effectiveFrom": "2026-11-13",
     "clauses": [

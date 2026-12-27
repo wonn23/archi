@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '충청북도 영동군',
   sourceTitle: '영동군 건축 조례',
   sourceArticle: '제31조, 별표 3',
-  officialId: '2126733',
+  serialNo: '2126733',
   promulgationNo: '3186',
   effectiveFrom: '2026-04-30',
   effectiveTo: null,

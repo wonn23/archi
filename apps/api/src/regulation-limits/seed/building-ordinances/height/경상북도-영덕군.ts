@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 영덕군",
     "ordinanceTitle": "영덕군 군계획 조례",
-    "officialId": "2095663",
+    "serialNo": "2095663",
     "promulgationNo": "2446",
     "effectiveFrom": "2025-12-22",
     "clauses": [
@@ -265,7 +265,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 영덕군",
     "ordinanceTitle": "영덕군 건축 조례",
-    "officialId": "2027583",
+    "serialNo": "2027583",
     "promulgationNo": "2417",
     "effectiveFrom": "2025-04-07",
     "clauses": [

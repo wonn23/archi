@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제31조',
   sourceTitle: '화성시 건축 조례',
   sourceArticle: '제31조제1항부터 제4항까지',
-  officialId: '2186289',
+  serialNo: '2186289',
   promulgationNo: '2661',
   effectiveFrom: '2026-11-13',
   effectiveTo: null,

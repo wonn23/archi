@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제31조',
   sourceTitle: '산청군 건축 조례',
   sourceArticle: '제31조제1항부터 제3항까지',
-  officialId: '2033539',
+  serialNo: '2033539',
   promulgationNo: '2802',
   effectiveFrom: '2025-05-01',
   effectiveTo: null,

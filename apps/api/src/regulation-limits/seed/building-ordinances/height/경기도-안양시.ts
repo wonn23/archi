@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 안양시",
     "ordinanceTitle": "안양시 도시계획 조례",
-    "officialId": "2117933",
+    "serialNo": "2117933",
     "promulgationNo": "3846",
     "effectiveFrom": "2026-03-31",
     "clauses": [
@@ -231,7 +231,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 안양시",
     "ordinanceTitle": "안양시 건축 조례",
-    "officialId": "2005099",
+    "serialNo": "2005099",
     "promulgationNo": "3717",
     "effectiveFrom": "2024-12-31",
     "clauses": [

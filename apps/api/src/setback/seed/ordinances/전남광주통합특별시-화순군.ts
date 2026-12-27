@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시 화순군',
   sourceTitle: '화순군 건축 조례',
   sourceArticle: '제28조, 별표 3',
-  officialId: '2110423',
+  serialNo: '2110423',
   promulgationNo: '3244',
   effectiveFrom: '2026-02-19',
   effectiveTo: null,

@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제27조',
   sourceTitle: '양산시 건축조례',
   sourceArticle: '제27조제1항부터 제4항까지',
-  officialId: '2196353',
+  serialNo: '2196353',
   promulgationNo: '2404',
   effectiveFrom: '2026-12-17',
   effectiveTo: null,

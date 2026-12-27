@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상북도 경산시',
   title: '경산시 도시계획 조례',
-  officialId: '2184463',
+  serialNo: '2184463',
   promulgationNo: '1687',
   effectiveFrom: '2026-11-11',
   coverageArticle: '제79조',

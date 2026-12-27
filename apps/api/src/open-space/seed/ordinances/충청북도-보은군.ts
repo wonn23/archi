@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제28조',
   sourceTitle: '보은군 건축 조례',
   sourceArticle: '제28조제1항부터 제4항까지',
-  officialId: '2046641',
+  serialNo: '2046641',
   promulgationNo: '3004',
   effectiveFrom: '2025-06-27',
   effectiveTo: null,

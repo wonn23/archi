@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "대구광역시",
     "ordinanceTitle": "대구광역시 도시계획 조례",
-    "officialId": "2128915",
+    "serialNo": "2128915",
     "promulgationNo": "6487",
     "effectiveFrom": "2026-05-11",
     "clauses": [
@@ -76,7 +76,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "대구광역시",
     "ordinanceTitle": "대구광역시 건축 조례",
-    "officialId": "2181437",
+    "serialNo": "2181437",
     "promulgationNo": "6551",
     "effectiveFrom": "2026-11-12",
     "clauses": [

@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 의왕시',
   sourceTitle: '의왕시 건축 조례',
   sourceArticle: '제34조, 별표 3',
-  officialId: '1884219',
+  serialNo: '1884219',
   promulgationNo: '2087',
   effectiveFrom: '2023-12-20',
   effectiveTo: null,

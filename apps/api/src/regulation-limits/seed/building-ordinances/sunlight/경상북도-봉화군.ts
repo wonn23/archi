@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상북도 봉화군",
     "ordinanceTitle": "봉화군 건축 조례",
-    "officialId": "2166803",
+    "serialNo": "2166803",
     "promulgationNo": "3584",
     "effectiveFrom": "2026-09-03",
     "article": "제37조제1항",

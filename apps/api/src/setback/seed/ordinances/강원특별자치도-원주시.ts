@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '강원특별자치도 원주시',
   sourceTitle: '원주시 건축 조례',
   sourceArticle: '제35조, 별표 2',
-  officialId: '2106793',
+  serialNo: '2106793',
   promulgationNo: '2592',
   effectiveFrom: '2025-12-31',
   effectiveTo: null,

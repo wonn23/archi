@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "충청북도 괴산군",
     "ordinanceTitle": "괴산군 건축 조례",
-    "officialId": "2097805",
+    "serialNo": "2097805",
     "promulgationNo": "3044",
     "effectiveFrom": "2025-12-26",
     "article": "제32조제1항",

@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제33조',
   sourceTitle: '괴산군 건축 조례',
   sourceArticle: '제33조제1항부터 제3항까지',
-  officialId: '2097805',
+  serialNo: '2097805',
   promulgationNo: '3044',
   effectiveFrom: '2025-12-26',
   effectiveTo: null,

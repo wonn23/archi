@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상남도 밀양시",
     "ordinanceTitle": "밀양시 건축 조례",
-    "officialId": "1909271",
+    "serialNo": "1909271",
     "promulgationNo": "1702",
     "effectiveFrom": "2024-02-23",
     "article": "제31조제1항",

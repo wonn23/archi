@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 여주시',
   title: '여주시 주차장 조례',
-  officialId: '2199731',
+  serialNo: '2199731',
   promulgationNo: '1554',
   effectiveFrom: '2026-12-21',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2199731',

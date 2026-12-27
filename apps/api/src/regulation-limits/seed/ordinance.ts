@@ -12,7 +12,7 @@ export interface OrdinanceDefinition {
   /** 조례명 */
   title: string
   /** 자치법규일련번호. 원문 주소를 만든다. */
-  officialId: string
+  serialNo: string
   /** 공포번호 */
   promulgationNo: string
   /** 대조한 시행본의 시행일(YYYY-MM-DD) */
@@ -81,8 +81,8 @@ export const ordinanceRules = (
     jurisdiction: ordinance.jurisdiction,
     minPercent: null,
     sourceTitle: ordinance.title,
-    sourceUrl: `https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=${ordinance.officialId}`,
-    officialId: ordinance.officialId,
+    sourceUrl: `https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=${ordinance.serialNo}`,
+    serialNo: ordinance.serialNo,
     promulgationNo: ordinance.promulgationNo,
     effectiveFrom: ordinance.effectiveFrom,
     effectiveTo: ordinance.effectiveTo ?? null,

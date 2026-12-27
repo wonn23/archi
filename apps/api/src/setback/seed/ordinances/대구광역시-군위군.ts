@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '대구광역시 군위군',
   sourceTitle: '대구광역시 군위군 건축 조례',
   sourceArticle: '제29조, 별표 2',
-  officialId: '2117707',
+  serialNo: '2117707',
   promulgationNo: '2349',
   effectiveFrom: '2026-03-30',
   effectiveTo: null,

@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제27조',
   sourceTitle: '완도군 건축 조례',
   sourceArticle: '제27조제1항부터 제4항까지',
-  officialId: '2190801',
+  serialNo: '2190801',
   promulgationNo: '3267',
   effectiveFrom: '2026-11-27',
   effectiveTo: null,

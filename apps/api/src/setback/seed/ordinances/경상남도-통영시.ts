@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경상남도 통영시',
   sourceTitle: '통영시 건축 조례',
   sourceArticle: '제15조의2, 별표 3',
-  officialId: '2180015',
+  serialNo: '2180015',
   promulgationNo: '2060',
   effectiveFrom: '2026-10-27',
   effectiveTo: null,

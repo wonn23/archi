@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 하남시",
     "ordinanceTitle": "하남시 도시계획 조례",
-    "officialId": "2173845",
+    "serialNo": "2173845",
     "promulgationNo": "2544",
     "effectiveFrom": "2026-10-01",
     "clauses": [
@@ -194,7 +194,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 하남시",
     "ordinanceTitle": "하남시 건축 조례",
-    "officialId": "2076419",
+    "serialNo": "2076419",
     "promulgationNo": "2464",
     "effectiveFrom": "2025-10-02",
     "clauses": [

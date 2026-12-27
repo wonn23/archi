@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "강원특별자치도 화천군",
     "ordinanceTitle": "화천군 건축 조례",
-    "officialId": "2178147",
+    "serialNo": "2178147",
     "promulgationNo": "2964",
     "effectiveFrom": "2026-10-12",
     "article": "제36조제1항",

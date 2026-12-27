@@ -18,7 +18,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전남광주통합특별시 화순군',
   title: '화순군 주차장 조례',
-  officialId: '2095555',
+  serialNo: '2095555',
   promulgationNo: '3220',
   effectiveFrom: '2025-12-22',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2095555',

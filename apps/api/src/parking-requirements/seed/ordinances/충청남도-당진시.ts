@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청남도 당진시',
   title: '당진시 주차장 조례',
-  officialId: '2123395',
+  serialNo: '2123395',
   promulgationNo: '1489',
   effectiveFrom: '2026-04-15',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2123395',

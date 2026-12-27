@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 청도군",
     "ordinanceTitle": "청도군 군계획 조례 [제명개정 2020. 10. 5.]",
-    "officialId": "2168389",
+    "serialNo": "2168389",
     "promulgationNo": "2720",
     "effectiveFrom": "2026-09-16",
     "clauses": [
@@ -220,7 +220,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 청도군",
     "ordinanceTitle": "청도군 건축조례",
-    "officialId": "2028939",
+    "serialNo": "2028939",
     "promulgationNo": "2635",
     "effectiveFrom": "2025-04-11",
     "clauses": [

@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 강릉시",
     "ordinanceTitle": "강릉시 도시계획 조례",
-    "officialId": "2102673",
+    "serialNo": "2102673",
     "promulgationNo": "1914",
     "effectiveFrom": "2025-12-31",
     "clauses": [
@@ -309,7 +309,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 강릉시",
     "ordinanceTitle": "강릉시 건축 조례",
-    "officialId": "2071113",
+    "serialNo": "2071113",
     "promulgationNo": "1897",
     "effectiveFrom": "2025-10-22",
     "clauses": [

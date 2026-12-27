@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "대구광역시 달성군",
     "ordinanceTitle": "대구광역시 달성군 건축 조례",
-    "officialId": "2183817",
+    "serialNo": "2183817",
     "promulgationNo": "3277",
     "effectiveFrom": "2026-11-10",
     "clauses": [

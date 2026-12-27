@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전북특별자치도 부안군',
   title: '부안군 군계획 조례',
-  officialId: '2193475',
+  serialNo: '2193475',
   promulgationNo: '3060',
   effectiveFrom: '2026-12-10',
   coverageArticle: '제57조제1항',

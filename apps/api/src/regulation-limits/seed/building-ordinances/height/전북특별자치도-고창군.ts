@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 고창군",
     "ordinanceTitle": "고창군 계획 조례",
-    "officialId": "2105969",
+    "serialNo": "2105969",
     "promulgationNo": "2965",
     "effectiveFrom": "2025-12-31",
     "clauses": [
@@ -367,7 +367,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 고창군",
     "ordinanceTitle": "고창군 건축 조례",
-    "officialId": "1995287",
+    "serialNo": "1995287",
     "promulgationNo": "2867",
     "effectiveFrom": "2024-12-16",
     "clauses": [

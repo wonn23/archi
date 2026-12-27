@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상남도 창원시',
   title: '창원시 주차장 설치 및 관리 조례',
-  officialId: '2179193',
+  serialNo: '2179193',
   promulgationNo: '2355',
   effectiveFrom: '2026-10-15',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2179193',

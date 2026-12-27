@@ -8,7 +8,7 @@ export default defineManualClauses(
   {
     jurisdiction: '강원특별자치도 원주시',
     ordinanceTitle: '원주시 건축 조례',
-    officialId: '2106793',
+    serialNo: '2106793',
     promulgationNo: '2592',
     effectiveFrom: '2025-12-31',
     checkedAgainst: '사용자 제공 PDF(제2592호)와 같은 공포번호의 법제처 현행본',

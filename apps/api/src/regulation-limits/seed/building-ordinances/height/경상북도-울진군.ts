@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 울진군",
     "ordinanceTitle": "울진군 군계획조례",
-    "officialId": "2198341",
+    "serialNo": "2198341",
     "promulgationNo": "2813",
     "effectiveFrom": "2026-12-18",
     "clauses": [
@@ -259,7 +259,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 울진군",
     "ordinanceTitle": "울진군 건축조례",
-    "officialId": "2188599",
+    "serialNo": "2188599",
     "promulgationNo": "2808",
     "effectiveFrom": "2026-11-19",
     "clauses": [

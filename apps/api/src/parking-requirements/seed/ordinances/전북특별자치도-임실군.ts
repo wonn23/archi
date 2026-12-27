@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전북특별자치도 임실군',
   title: '임실군 주차장 조례',
-  officialId: '2188491',
+  serialNo: '2188491',
   promulgationNo: '2969',
   effectiveFrom: '2026-11-19',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2188491',

@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상북도 문경시",
     "ordinanceTitle": "문경시 건축 조례",
-    "officialId": "2024865",
+    "serialNo": "2024865",
     "promulgationNo": "1748",
     "effectiveFrom": "2025-03-26",
     "article": "제24조제1항",

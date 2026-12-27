@@ -29,7 +29,7 @@ export interface OrderedVersion {
 
 /**
  * path가 같은 조문을 contentHash로 비교한다. 새 버전의 원문 순서로 두고, 없어진 조문은 뒤에 둔다.
- * "제8조 삭제"처럼 글만 남기고 삭제된 조문도 삭제로 본다.
+ * "제8조 삭제"처럼 글만 남기고 삭제된 조문도 삭제로 본다. 조례 별표는 글이 비어 해시가 늘 같으므로 삭제했는지를 따로 견준다.
  */
 export const diffVersions = (
   previous: readonly DiffableProvision[],
@@ -41,7 +41,9 @@ export const diffVersions = (
     ...sortBy(next, 'sortOrder').flatMap((item): VersionChange[] => {
       const {id, path, contentHash, isDeleted} = item
       const old = previousByPath.get(path)
-      if (old?.contentHash === contentHash) return []
+      if (old?.contentHash === contentHash && old.isDeleted === isDeleted) {
+        return []
+      }
       const kind = !old ? '추가' : isDeleted && !old.isDeleted ? '삭제' : '수정'
       return [
         {path, kind, previousProvisionId: old?.id ?? null, provisionId: id},

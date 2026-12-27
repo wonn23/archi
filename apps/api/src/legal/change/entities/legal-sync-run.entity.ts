@@ -5,7 +5,6 @@ import {Column, Entity, PrimaryGeneratedColumn} from 'typeorm'
 export type SlackResult = '전송함' | '전송실패' | '보낼내용없음' | '설정없음'
 
 @Entity({
-  schema: 'ops',
   name: 'legal_sync_run',
   comment:
     '법령·조례의 개정 확인 작업마다 수집 건수와 실패 내역, 알림 결과를 기록한다.',

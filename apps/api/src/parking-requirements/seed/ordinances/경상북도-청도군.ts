@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상북도 청도군',
   title: '청도군 주차장 조례',
-  officialId: '1411018',
+  serialNo: '1411018',
   promulgationNo: '2278',
   effectiveFrom: '2019-09-26',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1411018',

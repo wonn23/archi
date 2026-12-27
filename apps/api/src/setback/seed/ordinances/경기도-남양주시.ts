@@ -17,7 +17,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 남양주시',
   sourceTitle: '남양주시 건축 조례',
   sourceArticle: '제27조, 별표 3',
-  officialId: '2188431',
+  serialNo: '2188431',
   promulgationNo: '2561',
   effectiveFrom: '2026-11-19',
   effectiveTo: null,

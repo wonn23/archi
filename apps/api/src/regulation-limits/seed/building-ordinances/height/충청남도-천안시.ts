@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 천안시",
     "ordinanceTitle": "천안시 도시계획 조례",
-    "officialId": "1932763",
+    "serialNo": "1932763",
     "promulgationNo": "2613",
     "effectiveFrom": "2024-05-17",
     "clauses": [
@@ -551,7 +551,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 천안시",
     "ordinanceTitle": "천안시 건축 조례",
-    "officialId": "2084345",
+    "serialNo": "2084345",
     "promulgationNo": "2873",
     "effectiveFrom": "2025-11-11",
     "clauses": [

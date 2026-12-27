@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 금산군",
     "ordinanceTitle": "금산군 도시계획 조례",
-    "officialId": "2083975",
+    "serialNo": "2083975",
     "promulgationNo": "2616",
     "effectiveFrom": "2025-11-10",
     "clauses": [
@@ -367,7 +367,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 금산군",
     "ordinanceTitle": "금산군 건축 조례",
-    "officialId": "1885273",
+    "serialNo": "1885273",
     "promulgationNo": "2493",
     "effectiveFrom": "2023-12-20",
     "clauses": [

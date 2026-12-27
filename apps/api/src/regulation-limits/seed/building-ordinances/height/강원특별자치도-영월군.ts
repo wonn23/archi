@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 영월군",
     "ordinanceTitle": "영월군 군계획 조례",
-    "officialId": "2109147",
+    "serialNo": "2109147",
     "promulgationNo": "3047",
     "effectiveFrom": "2026-02-06",
     "clauses": [
@@ -405,7 +405,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 영월군",
     "ordinanceTitle": "영월군 건축 조례",
-    "officialId": "2177315",
+    "serialNo": "2177315",
     "promulgationNo": "3092",
     "effectiveFrom": "2026-10-08",
     "clauses": [

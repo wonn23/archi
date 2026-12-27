@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제31조',
   sourceTitle: '구미시 건축 조례',
   sourceArticle: '제31조제1항부터 제4항까지',
-  officialId: '2034569',
+  serialNo: '2034569',
   promulgationNo: '1981',
   effectiveFrom: '2025-05-07',
   effectiveTo: null,

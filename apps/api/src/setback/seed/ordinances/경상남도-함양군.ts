@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '경상남도 함양군',
   sourceTitle: '함양군 건축 조례',
   sourceArticle: '제36조, 별표 2',
-  officialId: '1921639',
+  serialNo: '1921639',
   promulgationNo: '2721',
   effectiveFrom: '2024-04-17',
   effectiveTo: null,

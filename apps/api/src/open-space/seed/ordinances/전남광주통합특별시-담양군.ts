@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제30조',
   sourceTitle: '담양군 건축 조례',
   sourceArticle: '제30조제1항부터 제3항까지',
-  officialId: '2159643',
+  serialNo: '2159643',
   promulgationNo: '3094',
   effectiveFrom: '2026-08-10',
   effectiveTo: null,

@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "인천광역시",
     "ordinanceTitle": "인천광역시 도시계획 조례",
-    "officialId": "2150257",
+    "serialNo": "2150257",
     "promulgationNo": "7763",
     "effectiveFrom": "2026-07-13",
     "clauses": [
@@ -224,7 +224,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "인천광역시",
     "ordinanceTitle": "인천광역시 건축 조례",
-    "officialId": "2150259",
+    "serialNo": "2150259",
     "promulgationNo": "7764",
     "effectiveFrom": "2026-07-13",
     "clauses": [

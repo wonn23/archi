@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 남양주시",
     "ordinanceTitle": "남양주시 도시계획 조례",
-    "officialId": "2099095",
+    "serialNo": "2099095",
     "promulgationNo": "2485",
     "effectiveFrom": "2025-12-29",
     "clauses": [
@@ -345,7 +345,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 남양주시",
     "ordinanceTitle": "남양주시 건축 조례",
-    "officialId": "2188431",
+    "serialNo": "2188431",
     "promulgationNo": "2561",
     "effectiveFrom": "2026-11-19",
     "clauses": [

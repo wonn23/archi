@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상북도 의성군',
   title: '의성군 주차장 조례',
-  officialId: '2124115',
+  serialNo: '2124115',
   promulgationNo: '3012',
   effectiveFrom: '2026-04-17',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2124115',

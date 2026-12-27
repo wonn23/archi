@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청북도 청주시",
     "ordinanceTitle": "청주시 도시계획 조례",
-    "officialId": "2170309",
+    "serialNo": "2170309",
     "promulgationNo": "1834",
     "effectiveFrom": "2026-09-23",
     "clauses": [
@@ -347,7 +347,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청북도 청주시",
     "ordinanceTitle": "청주시 건축 조례",
-    "officialId": "2122075",
+    "serialNo": "2122075",
     "promulgationNo": "1775",
     "effectiveFrom": "2026-04-10",
     "clauses": [

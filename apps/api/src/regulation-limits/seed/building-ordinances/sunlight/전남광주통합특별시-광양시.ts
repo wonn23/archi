@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전남광주통합특별시 광양시",
     "ordinanceTitle": "광양시 건축 조례",
-    "officialId": "2105721",
+    "serialNo": "2105721",
     "promulgationNo": "2298",
     "effectiveFrom": "2025-12-31",
     "article": "제36조제1항",

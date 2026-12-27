@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '강원특별자치도 화천군',
   title: '화천군 군계획 조례',
-  officialId: '2192247',
+  serialNo: '2192247',
   promulgationNo: '2982',
   effectiveFrom: '2026-12-08',
   coverageArticle: '제51조',

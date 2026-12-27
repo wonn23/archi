@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 여수시",
     "ordinanceTitle": "여수시 도시계획 조례",
-    "officialId": "2191891",
+    "serialNo": "2191891",
     "promulgationNo": "2330",
     "effectiveFrom": "2026-12-07",
     "clauses": [
@@ -281,7 +281,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 여수시",
     "ordinanceTitle": "여수시 건축 조례",
-    "officialId": "2161951",
+    "serialNo": "2161951",
     "promulgationNo": "2301",
     "effectiveFrom": "2026-08-14",
     "clauses": [

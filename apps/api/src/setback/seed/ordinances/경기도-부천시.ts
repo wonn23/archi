@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 부천시',
   sourceTitle: '부천시 건축 조례',
   sourceArticle: '제27조의2, 별표 4',
-  officialId: '2199173',
+  serialNo: '2199173',
   promulgationNo: '4384',
   effectiveFrom: '2026-12-21',
   effectiveTo: null,

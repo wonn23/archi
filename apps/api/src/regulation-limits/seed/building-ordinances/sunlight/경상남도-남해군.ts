@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상남도 남해군",
     "ordinanceTitle": "남해군 건축 조례",
-    "officialId": "2119931",
+    "serialNo": "2119931",
     "promulgationNo": "2896",
     "effectiveFrom": "2026-04-07",
     "article": "제44조제1항",

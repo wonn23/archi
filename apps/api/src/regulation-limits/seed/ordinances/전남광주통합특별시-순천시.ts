@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전남광주통합특별시 순천시',
   title: '순천시 도시계획 조례',
-  officialId: '2139799',
+  serialNo: '2139799',
   promulgationNo: '2903',
   effectiveFrom: '2026-07-01',
   coverageArticle: '제53조제1항',

@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전북특별자치도 완주군',
   title: '완주군 계획 조례',
-  officialId: '2093577',
+  serialNo: '2093577',
   promulgationNo: '3471',
   effectiveFrom: '2025-12-18',
   coverageArticle: '제47조제1항',

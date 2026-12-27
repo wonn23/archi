@@ -17,7 +17,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청남도 천안시',
   title: '천안시 주차장 조례',
-  officialId: '2178131',
+  serialNo: '2178131',
   promulgationNo: '2977',
   effectiveFrom: '2026-10-12',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2178131',

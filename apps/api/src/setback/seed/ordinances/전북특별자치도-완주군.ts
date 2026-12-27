@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '전북특별자치도 완주군',
   sourceTitle: '완주군 건축 조례',
   sourceArticle: '제28조, 별표 4',
-  officialId: '2085641',
+  serialNo: '2085641',
   promulgationNo: '3460',
   effectiveFrom: '2025-11-13',
   effectiveTo: null,

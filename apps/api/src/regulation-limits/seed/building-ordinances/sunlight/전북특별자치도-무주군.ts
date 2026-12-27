@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전북특별자치도 무주군",
     "ordinanceTitle": "무주군 건축 조례",
-    "officialId": "2193435",
+    "serialNo": "2193435",
     "promulgationNo": "2875",
     "effectiveFrom": "2026-12-09",
     "article": "제35조제1항",

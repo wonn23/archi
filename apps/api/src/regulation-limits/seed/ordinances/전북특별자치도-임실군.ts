@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전북특별자치도 임실군',
   title: '임실군 계획 조례',
-  officialId: '2188497',
+  serialNo: '2188497',
   promulgationNo: '2972',
   effectiveFrom: '2026-11-19',
   coverageArticle: '제44조제1항',

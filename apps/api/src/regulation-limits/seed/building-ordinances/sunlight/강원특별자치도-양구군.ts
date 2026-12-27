@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "강원특별자치도 양구군",
     "ordinanceTitle": "양구군 건축조례",
-    "officialId": "2094589",
+    "serialNo": "2094589",
     "promulgationNo": "2852",
     "effectiveFrom": "2025-12-19",
     "article": "제38조제1항",

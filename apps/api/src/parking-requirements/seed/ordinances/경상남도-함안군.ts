@@ -23,7 +23,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상남도 함안군',
   title: '함안군 주차장 조례',
-  officialId: '1977587',
+  serialNo: '1977587',
   promulgationNo: '2902',
   effectiveFrom: '2024-10-16',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1977587',

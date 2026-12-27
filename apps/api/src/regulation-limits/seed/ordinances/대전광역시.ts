@@ -9,7 +9,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '대전광역시',
   title: '대전광역시 도시계획 조례',
-  officialId: '2110261',
+  serialNo: '2110261',
   promulgationNo: '6595',
   effectiveFrom: '2026-02-13',
   coverageArticle: '제45조제1항',

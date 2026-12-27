@@ -8,6 +8,7 @@ import {
 } from '@/common/review/land-use-plans'
 import {ReviewSiteService} from '@/common/review/review-site.service'
 import {seoulToday} from '@/common/utils/seoul-today'
+import {toFlatRule} from '@/legal/rules/utils/flat-rule'
 import {
   jurisdictionCandidates,
   NATIONAL_JURISDICTION,
@@ -31,14 +32,17 @@ export class SetbackService {
     const {address, zones, unknownZones, plans} =
       await this.reviewSiteService.getReviewSite(pnu, referenceDate)
     const rules = await this.rules.find({
+      relations: {rule: true},
       where: {
-        jurisdiction: In([
-          NATIONAL_JURISDICTION,
-          ...(address ? jurisdictionCandidates(address) : []),
-        ]),
-        verificationStatus: In(USABLE_STATUSES),
+        rule: {
+          jurisdiction: In([
+            NATIONAL_JURISDICTION,
+            ...(address ? jurisdictionCandidates(address) : []),
+          ]),
+          verificationStatus: In(USABLE_STATUSES),
+        },
       },
-      order: {id: 'ASC'},
+      order: {ruleId: 'ASC'},
     })
     return reviewSetback(
       {
@@ -52,7 +56,7 @@ export class SetbackService {
         groundFloors: groundFloors ? Number(groundFloors) : null,
         referenceDate,
       },
-      rules,
+      rules.map((rule) => toFlatRule(rule)),
     )
   }
 }

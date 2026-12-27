@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 김포시',
   title: '김포시 주차장 조례',
-  officialId: '2171011',
+  serialNo: '2171011',
   promulgationNo: '2322',
   effectiveFrom: '2026-09-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2171011',

@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 안산시",
     "ordinanceTitle": "안산시 도시계획 조례",
-    "officialId": "2067975",
+    "serialNo": "2067975",
     "promulgationNo": "3019",
     "effectiveFrom": "2025-09-19",
     "clauses": [
@@ -368,7 +368,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 안산시",
     "ordinanceTitle": "안산시 건축 조례",
-    "officialId": "2187687",
+    "serialNo": "2187687",
     "promulgationNo": "3112",
     "effectiveFrom": "2026-11-18",
     "clauses": [

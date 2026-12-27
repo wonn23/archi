@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 원주시",
     "ordinanceTitle": "원주시 도시계획 조례",
-    "officialId": "2106795",
+    "serialNo": "2106795",
     "promulgationNo": "2592",
     "effectiveFrom": "2025-12-31",
     "clauses": [
@@ -411,7 +411,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 원주시",
     "ordinanceTitle": "원주시 건축 조례",
-    "officialId": "2106793",
+    "serialNo": "2106793",
     "promulgationNo": "2592",
     "effectiveFrom": "2025-12-31",
     "clauses": [

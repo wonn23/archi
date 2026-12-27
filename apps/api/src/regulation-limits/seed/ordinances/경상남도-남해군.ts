@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상남도 남해군',
   title: '남해군 도시계획 조례',
-  officialId: '2187553',
+  serialNo: '2187553',
   promulgationNo: '2922',
   effectiveFrom: '2026-11-17',
   coverageArticle: '제40조',

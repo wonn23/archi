@@ -10,7 +10,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 과천시',
   title: '과천시 도시계획 조례',
-  officialId: '2188369',
+  serialNo: '2188369',
   promulgationNo: '2209',
   effectiveFrom: '2026-11-19',
   coverageArticle: '제54조',

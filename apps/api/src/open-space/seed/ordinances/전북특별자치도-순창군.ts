@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제31조',
   sourceTitle: '순창군 건축 조례',
   sourceArticle: '제31조제1항부터 제4항까지',
-  officialId: '2162765',
+  serialNo: '2162765',
   promulgationNo: '3061',
   effectiveFrom: '2026-08-18',
   effectiveTo: null,

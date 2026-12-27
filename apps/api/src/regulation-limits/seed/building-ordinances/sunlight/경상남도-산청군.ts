@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상남도 산청군",
     "ordinanceTitle": "산청군 건축 조례",
-    "officialId": "2033539",
+    "serialNo": "2033539",
     "promulgationNo": "2802",
     "effectiveFrom": "2025-05-01",
     "article": "제30조제1항",

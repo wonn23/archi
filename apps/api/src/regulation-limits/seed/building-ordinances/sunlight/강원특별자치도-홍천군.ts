@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "강원특별자치도 홍천군",
     "ordinanceTitle": "홍천군 건축 조례",
-    "officialId": "1911125",
+    "serialNo": "1911125",
     "promulgationNo": "2976",
     "effectiveFrom": "2024-03-08",
     "article": "제25조제1항",

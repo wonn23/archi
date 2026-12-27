@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전북특별자치도 부안군",
     "ordinanceTitle": "부안군 건축 조례",
-    "officialId": "2014971",
+    "serialNo": "2014971",
     "promulgationNo": "2928",
     "effectiveFrom": "2025-02-10",
     "article": "제37조제1항",

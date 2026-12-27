@@ -19,7 +19,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전북특별자치도 군산시',
   title: '군산시 주차장 조례',
-  officialId: '2193903',
+  serialNo: '2193903',
   promulgationNo: '2508',
   effectiveFrom: '2026-12-11',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2193903',

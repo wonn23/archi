@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제34조',
   sourceTitle: '영주시 건축 조례',
   sourceArticle: '제34조제1항부터 제4항까지',
-  officialId: '2159003',
+  serialNo: '2159003',
   promulgationNo: '1732',
   effectiveFrom: '2026-08-10',
   effectiveTo: null,

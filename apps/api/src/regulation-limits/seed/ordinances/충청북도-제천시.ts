@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청북도 제천시',
   title: '제천시 도시계획 조례',
-  officialId: '2128449',
+  serialNo: '2128449',
   promulgationNo: '2194',
   effectiveFrom: '2026-05-08',
   coverageArticle: '제50조',

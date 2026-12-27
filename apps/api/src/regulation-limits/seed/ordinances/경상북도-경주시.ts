@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상북도 경주시',
   title: '경주시 도시계획 조례',
-  officialId: '2057435',
+  serialNo: '2057435',
   promulgationNo: '1912',
   effectiveFrom: '2025-07-15',
   coverageArticle: '제81조제1항',

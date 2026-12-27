@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 평택시",
     "ordinanceTitle": "평택시 도시계획 조례",
-    "officialId": "2188345",
+    "serialNo": "2188345",
     "promulgationNo": "2679",
     "effectiveFrom": "2026-11-16",
     "clauses": [
@@ -493,7 +493,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 평택시",
     "ordinanceTitle": "평택시 건축 조례",
-    "officialId": "2186997",
+    "serialNo": "2186997",
     "promulgationNo": "2689",
     "effectiveFrom": "2026-11-16",
     "clauses": [

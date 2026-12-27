@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '강원특별자치도 강릉시',
   title: '강릉시 주차장 설치 및 관리 조례',
-  officialId: '1969911',
+  serialNo: '1969911',
   promulgationNo: '1794',
   effectiveFrom: '2024-09-25',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1969911',

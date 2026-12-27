@@ -4,6 +4,7 @@ import {
   HttpCode,
   HttpException,
   Post,
+  UseGuards,
   ValidationPipe,
 } from '@nestjs/common'
 import {DataSource} from 'typeorm'
@@ -13,6 +14,7 @@ import type {
   ReviewFreshness,
   LegalRuleStatus,
 } from '@archi/types'
+import {LegalSchemaGuard} from '@/legal/integrated/legal-schema.guard'
 import {ReviewController, ReviewDto} from '@/legal/review/review.controller'
 import {
   SearchController,
@@ -27,6 +29,7 @@ export class ScopeDto {
     string | null
 }
 @Controller('legal')
+@UseGuards(LegalSchemaGuard)
 export class CurrentController {
   constructor(
     private readonly db: DataSource,
@@ -56,6 +59,7 @@ export class CurrentController {
   }
 }
 @Controller('legal')
+@UseGuards(LegalSchemaGuard)
 export class RuleStatusController {
   constructor(
     private readonly service: RuleStatusService,

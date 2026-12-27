@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 김천시",
     "ordinanceTitle": "김천시 도시계획 조례",
-    "officialId": "2112719",
+    "serialNo": "2112719",
     "promulgationNo": "1696",
     "effectiveFrom": "2026-02-26",
     "clauses": [
@@ -303,7 +303,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 김천시",
     "ordinanceTitle": "김천시 건축 조례",
-    "officialId": "2098025",
+    "serialNo": "2098025",
     "promulgationNo": "1692",
     "effectiveFrom": "2025-12-26",
     "clauses": [

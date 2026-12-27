@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 계룡시",
     "ordinanceTitle": "계룡시 도시계획 조례",
-    "officialId": "2088919",
+    "serialNo": "2088919",
     "promulgationNo": "1111",
     "effectiveFrom": "2025-11-20",
     "clauses": [
@@ -391,7 +391,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 계룡시",
     "ordinanceTitle": "계룡시 건축 조례",
-    "officialId": "2179149",
+    "serialNo": "2179149",
     "promulgationNo": "1159",
     "effectiveFrom": "2026-10-15",
     "clauses": [

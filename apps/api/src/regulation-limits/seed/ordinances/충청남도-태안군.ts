@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청남도 태안군',
   title: '태안군 도시계획 조례',
-  officialId: '2187775',
+  serialNo: '2187775',
   promulgationNo: '1980',
   effectiveFrom: '2027-01-01',
   coverageArticle: '제49조제1항',

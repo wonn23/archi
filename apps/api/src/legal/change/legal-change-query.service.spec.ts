@@ -1,6 +1,7 @@
 import type {LegalProvision} from '@/legal/document/entities/legal-provision.entity'
 import type {ProvisionRevisionService} from '@/legal/document/provision-revision.service'
 import type {LegalDocument} from '@/legal/document/entities/legal-document.entity'
+import {toRuleDetail} from '@/legal/rules/utils/rule-detail.fixture'
 import type {RegulationLimitRule} from '@/regulation-limits/entities/regulation-limit-rule.entity'
 import type {ProvisionRevision} from '@archi/types'
 import type {FindOperator, Repository} from 'typeorm'
@@ -39,7 +40,7 @@ const RULE = {
   zoningDistrict: '생산녹지지역',
   maxPercent: '20.000',
   sourceArticle: ARTICLE,
-  officialId: '1',
+  serialNo: '1',
   provisionId: '100',
   effectiveFrom: '2023-05-01',
   effectiveTo: null,
@@ -100,7 +101,9 @@ const setup = (options: SetupOptions = {}) => {
         version('2', '2026-12-18'),
       ],
     } as unknown as Repository<LegalDocument>,
-    {find: async () => rules} as unknown as Repository<RegulationLimitRule>,
+    {
+      find: async () => rules.map(toRuleDetail),
+    } as unknown as Repository<RegulationLimitRule>,
   )
   return {service, getRevisions}
 }
@@ -139,7 +142,7 @@ describe('LegalChangeQueryService.getLegalChanges', () => {
     const {service} = setup({
       rules: [
         {...RULE, effectiveTo: '2026-12-17'},
-        {...RULE, id: '8', officialId: '2', effectiveFrom: '2026-12-18'},
+        {...RULE, id: '8', serialNo: '2', effectiveFrom: '2026-12-18'},
       ],
     })
     expect((await service.getLegalChanges()).reviewRuleCount).toBe(0)

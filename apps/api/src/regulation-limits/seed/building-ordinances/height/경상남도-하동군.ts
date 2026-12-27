@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 하동군",
     "ordinanceTitle": "하동군 계획 조례",
-    "officialId": "2183931",
+    "serialNo": "2183931",
     "promulgationNo": "2776",
     "effectiveFrom": "2026-11-10",
     "clauses": [
@@ -200,7 +200,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 하동군",
     "ordinanceTitle": "하동군 건축 조례",
-    "officialId": "2183929",
+    "serialNo": "2183929",
     "promulgationNo": "2775",
     "effectiveFrom": "2026-11-10",
     "clauses": [

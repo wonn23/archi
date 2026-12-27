@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 광주시',
   title: '광주시 주차장 설치 및 관리 조례',
-  officialId: '2199703',
+  serialNo: '2199703',
   promulgationNo: '1818',
   effectiveFrom: '2026-12-21',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2199703',

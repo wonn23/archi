@@ -18,7 +18,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청남도 계룡시',
   title: '계룡시 주차장 설치 조례',
-  officialId: '2091087',
+  serialNo: '2091087',
   promulgationNo: '1117',
   effectiveFrom: '2025-12-10',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2091087',

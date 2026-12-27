@@ -22,7 +22,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청북도 충주시',
   title: '충주시 주차장 조례',
-  officialId: '2126709',
+  serialNo: '2126709',
   promulgationNo: '2529',
   effectiveFrom: '2026-06-02',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2126709',

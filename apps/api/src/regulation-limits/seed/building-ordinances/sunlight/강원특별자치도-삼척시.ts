@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "강원특별자치도 삼척시",
     "ordinanceTitle": "삼척시 건축 조례",
-    "officialId": "1964129",
+    "serialNo": "1964129",
     "promulgationNo": "1638",
     "effectiveFrom": "2024-08-23",
     "article": "제40조제1항",

@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 청송군",
     "ordinanceTitle": "청송군 도시계획 조례",
-    "officialId": "2181323",
+    "serialNo": "2181323",
     "promulgationNo": "2473",
     "effectiveFrom": "2026-10-30",
     "clauses": [
@@ -569,7 +569,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 청송군",
     "ordinanceTitle": "청송군 건축 조례",
-    "officialId": "1896103",
+    "serialNo": "1896103",
     "promulgationNo": "2318",
     "effectiveFrom": "2023-12-29",
     "clauses": [

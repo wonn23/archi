@@ -18,7 +18,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 오산시',
   sourceTitle: '오산시 건축 조례',
   sourceArticle: '제32조, 별표 3',
-  officialId: '2189109',
+  serialNo: '2189109',
   promulgationNo: '2398',
   effectiveFrom: '2026-11-19',
   effectiveTo: null,

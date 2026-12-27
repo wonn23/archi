@@ -10,7 +10,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청남도 서천군',
   title: '서천군 주차장 조례',
-  officialId: '1884647',
+  serialNo: '1884647',
   promulgationNo: '2907',
   effectiveFrom: '2026-08-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1884647',

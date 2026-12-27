@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청남도 금산군',
   title: '금산군 도시계획 조례',
-  officialId: '2083975',
+  serialNo: '2083975',
   promulgationNo: '2616',
   effectiveFrom: '2025-11-10',
   coverageArticle: '제29조',

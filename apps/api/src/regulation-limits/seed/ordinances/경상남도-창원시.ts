@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상남도 창원시',
   title: '창원시 도시계획 조례',
-  officialId: '2110201',
+  serialNo: '2110201',
   promulgationNo: '2296',
   effectiveFrom: '2026-02-13',
   coverageArticle: '제58조 별표 27',

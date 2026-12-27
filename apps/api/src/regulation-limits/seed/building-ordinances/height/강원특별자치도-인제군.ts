@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 인제군",
     "ordinanceTitle": "인제군 군계획 조례",
-    "officialId": "2099217",
+    "serialNo": "2099217",
     "promulgationNo": "2815",
     "effectiveFrom": "2025-12-29",
     "clauses": [
@@ -367,7 +367,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 인제군",
     "ordinanceTitle": "인제군 건축 조례",
-    "officialId": "1966277",
+    "serialNo": "1966277",
     "promulgationNo": "2743",
     "effectiveFrom": "2024-09-12",
     "clauses": [

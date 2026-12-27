@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "대전광역시",
     "ordinanceTitle": "대전광역시 건축 조례",
-    "officialId": "2177567",
+    "serialNo": "2177567",
     "promulgationNo": "6659",
     "effectiveFrom": "2026-10-08",
     "article": "제43조제1항",

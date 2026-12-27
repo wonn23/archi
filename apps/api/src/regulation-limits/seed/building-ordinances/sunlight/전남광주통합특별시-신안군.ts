@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전남광주통합특별시 신안군",
     "ordinanceTitle": "신안군 건축 조례",
-    "officialId": "2106005",
+    "serialNo": "2106005",
     "promulgationNo": "2855",
     "effectiveFrom": "2025-12-30",
     "article": "제29조제1항",

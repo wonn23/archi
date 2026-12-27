@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '강원특별자치도 양양군',
   title: '양양군 군계획 조례',
-  officialId: '2102945',
+  serialNo: '2102945',
   promulgationNo: '3122',
   effectiveFrom: '2025-12-31',
   coverageArticle: '제52조',

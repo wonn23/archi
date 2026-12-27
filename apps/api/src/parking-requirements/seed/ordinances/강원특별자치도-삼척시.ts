@@ -18,7 +18,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '강원특별자치도 삼척시',
   title: '삼척시 주차장 설치 및 관리 조례',
-  officialId: '2117179',
+  serialNo: '2117179',
   promulgationNo: '1780',
   effectiveFrom: '2026-03-27',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2117179',

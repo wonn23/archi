@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제16조',
   sourceTitle: '문경시 건축 조례',
   sourceArticle: '제16조제1항부터 제3항까지',
-  officialId: '2024865',
+  serialNo: '2024865',
   promulgationNo: '1748',
   effectiveFrom: '2025-03-26',
   effectiveTo: null,

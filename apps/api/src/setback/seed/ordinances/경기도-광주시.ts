@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 광주시',
   sourceTitle: '광주시 건축 조례',
   sourceArticle: '제37조, 별표 3',
-  officialId: '2029603',
+  serialNo: '2029603',
   promulgationNo: '1658',
   effectiveFrom: '2025-04-15',
   effectiveTo: null,

@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청북도 증평군",
     "ordinanceTitle": "증평군 군계획 조례",
-    "officialId": "2152413",
+    "serialNo": "2152413",
     "promulgationNo": "1267",
     "effectiveFrom": "2026-05-08",
     "clauses": [
@@ -154,7 +154,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청북도 증평군",
     "ordinanceTitle": "증평군 건축 조례",
-    "officialId": "2152453",
+    "serialNo": "2152453",
     "promulgationNo": "1267",
     "effectiveFrom": "2026-05-08",
     "clauses": [

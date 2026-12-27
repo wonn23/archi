@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제32조',
   sourceTitle: '태백시 건축 조례',
   sourceArticle: '제32조제1항부터 제3항까지',
-  officialId: '2056769',
+  serialNo: '2056769',
   promulgationNo: '2256',
   effectiveFrom: '2025-07-14',
   effectiveTo: null,

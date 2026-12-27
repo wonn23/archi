@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 담양군",
     "ordinanceTitle": "담양군 계획 조례",
-    "officialId": "2159603",
+    "serialNo": "2159603",
     "promulgationNo": "3094",
     "effectiveFrom": "2026-08-10",
     "clauses": [
@@ -365,7 +365,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 담양군",
     "ordinanceTitle": "담양군 건축 조례",
-    "officialId": "2159643",
+    "serialNo": "2159643",
     "promulgationNo": "3094",
     "effectiveFrom": "2026-08-10",
     "clauses": [

@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청남도 보령시',
   title: '보령시 도시계획 조례',
-  officialId: '2180299',
+  serialNo: '2180299',
   promulgationNo: '2312',
   effectiveFrom: '2026-10-28',
   coverageArticle: '제54조',

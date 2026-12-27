@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제27조',
   sourceTitle: '여수시 건축 조례',
   sourceArticle: '제27조제1항부터 제4항까지',
-  officialId: '2161951',
+  serialNo: '2161951',
   promulgationNo: '2301',
   effectiveFrom: '2026-08-14',
   effectiveTo: null,

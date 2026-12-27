@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제27조',
   sourceTitle: '고령군 건축 조례',
   sourceArticle: '제27조제1항부터 제4항까지',
-  officialId: '1901319',
+  serialNo: '1901319',
   promulgationNo: '2483',
   effectiveFrom: '2023-12-31',
   effectiveTo: null,

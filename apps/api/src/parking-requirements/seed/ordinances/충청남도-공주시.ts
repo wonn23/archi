@@ -19,7 +19,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청남도 공주시',
   title: '공주시 주차장 조례',
-  officialId: '2194639',
+  serialNo: '2194639',
   promulgationNo: '2011',
   effectiveFrom: '2026-12-15',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2194639',

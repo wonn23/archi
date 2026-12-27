@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청남도 아산시',
   title: '아산시 도시계획 조례',
-  officialId: '2187173',
+  serialNo: '2187173',
   promulgationNo: '2770',
   effectiveFrom: '2026-11-16',
   coverageArticle: '제51조제1항',

@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전남광주통합특별시 구례군",
     "ordinanceTitle": "구례군 건축 조례",
-    "officialId": "1901619",
+    "serialNo": "1901619",
     "promulgationNo": "2572",
     "effectiveFrom": "2023-12-28",
     "article": "제31조제1항",

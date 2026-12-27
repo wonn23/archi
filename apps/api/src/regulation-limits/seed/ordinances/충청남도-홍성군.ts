@@ -9,7 +9,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청남도 홍성군',
   title: '홍성군 군계획 조례',
-  officialId: '2194817',
+  serialNo: '2194817',
   promulgationNo: '3272',
   effectiveFrom: '2026-12-15',
   coverageArticle: '제48조제1항',

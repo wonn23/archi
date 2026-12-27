@@ -5,7 +5,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 수원시',
   title: '수원시 주차장 조례',
-  officialId: '2172423',
+  serialNo: '2172423',
   promulgationNo: '4924',
   effectiveFrom: '2026-09-30',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2172423',

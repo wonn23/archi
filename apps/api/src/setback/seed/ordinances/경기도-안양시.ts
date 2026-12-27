@@ -21,7 +21,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 안양시',
   sourceTitle: '안양시 건축 조례',
   sourceArticle: '제32조, 별표 3',
-  officialId: '2005099',
+  serialNo: '2005099',
   promulgationNo: '3717',
   effectiveFrom: '2024-12-31',
   effectiveTo: null,

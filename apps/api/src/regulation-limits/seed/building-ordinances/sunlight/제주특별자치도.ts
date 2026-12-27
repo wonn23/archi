@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "제주특별자치도",
     "ordinanceTitle": "제주특별자치도 건축 조례",
-    "officialId": "2158703",
+    "serialNo": "2158703",
     "promulgationNo": "4355",
     "effectiveFrom": "2026-08-07",
     "article": "제30조제1항",

@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 화성시",
     "ordinanceTitle": "화성시 건축 조례",
-    "officialId": "2186289",
+    "serialNo": "2186289",
     "promulgationNo": "2661",
     "effectiveFrom": "2026-11-13",
     "article": "제38조제1항",

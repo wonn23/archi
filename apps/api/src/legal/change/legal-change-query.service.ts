@@ -7,6 +7,7 @@ import {LegalDocument} from '@/legal/document/entities/legal-document.entity'
 import {LegalProvision} from '@/legal/document/entities/legal-provision.entity'
 import {ProvisionRevisionService} from '@/legal/document/provision-revision.service'
 import {documentSourceUrl} from '@/legal/document/utils/document-source-url'
+import {toFlatRule, type FlatRule} from '@/legal/rules/utils/flat-rule'
 import {RegulationLimitRule} from '@/regulation-limits/entities/regulation-limit-rule.entity'
 import {trimDecimal, USABLE_STATUSES} from '@/regulation-limits/utils/rules'
 import type {
@@ -26,8 +27,10 @@ import {In, IsNull, Not, Raw, Repository} from 'typeorm'
 /** 같은 법령·자치법규의 모든 버전이 공유하는 값 */
 const documentKeyOf = ({kind, sourceId}: LegalDocument) => `${kind}|${sourceId}`
 
+type LimitRule = FlatRule<RegulationLimitRule>
+
 const toChangeRule = (
-  rule: RegulationLimitRule,
+  rule: LimitRule,
   result: LegalChangeRule['result'],
   changedArticles: string[],
 ): LegalChangeRule => {
@@ -188,9 +191,9 @@ export class LegalChangeQueryService {
 
   // 새 버전이 시행되는 날에도 쓰이고, 그 전 버전으로 수치를 확인한 규칙
   private activeRules(
-    rules: readonly RegulationLimitRule[] = [],
+    rules: readonly LimitRule[] = [],
     effectiveDate: string,
-  ): RegulationLimitRule[] {
+  ): LimitRule[] {
     return rules.filter(
       ({effectiveFrom, effectiveTo}) =>
         effectiveFrom < effectiveDate &&
@@ -200,7 +203,7 @@ export class LegalChangeQueryService {
 
   /** 규칙의 근거 조문(상위·하위 조문 포함)이 이 개정에서 바뀌었으면 재확인할 규칙이다. */
   private toAffectedRule(
-    rule: RegulationLimitRule,
+    rule: LimitRule,
     change: LegalChange,
     revision: ProvisionRevision | undefined,
   ): LegalChangeRule[] {
@@ -218,7 +221,7 @@ export class LegalChangeQueryService {
   // 개정된 법령·조례를 근거로 쓰는 규칙을 문서별로 모은다. 조문과 연결되지 않은 규칙도 넣는다
   private async findRules(
     changes: readonly LegalChange[],
-  ): Promise<Map<string, RegulationLimitRule[]>> {
+  ): Promise<Map<string, LimitRule[]>> {
     const [laws, ordinances] = partition(
       changes.map(({document}) => document),
       ({kind}) => kind === '법령',
@@ -235,26 +238,31 @@ export class LegalChangeQueryService {
     )
     const verificationStatus = In(USABLE_STATUSES)
     const rules = await this.rules.find({
+      relations: {rule: {provisions: true}},
       where: [
         {
-          authorityLevel: '시행령',
-          sourceTitle: In([...keyByLawName.keys()]),
-          verificationStatus,
+          rule: {
+            authorityLevel: '시행령',
+            sourceTitle: In([...keyByLawName.keys()]),
+            verificationStatus,
+          },
         },
         {
-          authorityLevel: '조례',
-          officialId: In([...keyBySerialNo.keys()]),
-          verificationStatus,
+          rule: {
+            authorityLevel: '조례',
+            serialNo: In([...keyBySerialNo.keys()]),
+            verificationStatus,
+          },
         },
       ],
-      order: {id: 'ASC'},
+      order: {ruleId: 'ASC'},
     })
-    const byDocument = new Map<string, RegulationLimitRule[]>()
-    for (const rule of rules) {
-      const {authorityLevel, sourceTitle, officialId} = rule
+    const byDocument = new Map<string, LimitRule[]>()
+    for (const rule of rules.map((row) => toFlatRule(row))) {
+      const {authorityLevel, sourceTitle, serialNo} = rule
       const key =
         authorityLevel === '조례'
-          ? keyBySerialNo.get(officialId ?? '')!
+          ? keyBySerialNo.get(serialNo ?? '')!
           : keyByLawName.get(sourceTitle)!
       byDocument.set(key, [...(byDocument.get(key) ?? []), rule])
     }
@@ -264,7 +272,7 @@ export class LegalChangeQueryService {
   // 개정마다 그 시행일을 기준으로 근거 조문이 바뀌었는지 본다. 시행일이 같은 개정은 한 번에 조회한다
   private async findRevisions(
     changes: readonly LegalChange[],
-    rulesByDocument: ReadonlyMap<string, RegulationLimitRule[]>,
+    rulesByDocument: ReadonlyMap<string, LimitRule[]>,
   ): Promise<Map<string, Map<string, ProvisionRevision>>> {
     const idsByDate = new Map<string, string[]>()
     for (const {document, effectiveDate} of changes) {

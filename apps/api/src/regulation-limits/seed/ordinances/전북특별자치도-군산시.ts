@@ -9,7 +9,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전북특별자치도 군산시',
   title: '군산시 도시계획 조례',
-  officialId: '2183465',
+  serialNo: '2183465',
   promulgationNo: '2489',
   effectiveFrom: '2026-11-09',
   coverageArticle: '제55조제1항',

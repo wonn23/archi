@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제23조의2',
   sourceTitle: '양평군 건축 조례',
   sourceArticle: '제23조의2제1항부터 제3항까지',
-  officialId: '2087063',
+  serialNo: '2087063',
   promulgationNo: '3208',
   effectiveFrom: '2025-11-17',
   effectiveTo: null,

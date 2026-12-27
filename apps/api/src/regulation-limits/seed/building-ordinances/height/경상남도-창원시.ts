@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 창원시",
     "ordinanceTitle": "창원시 도시계획 조례",
-    "officialId": "2110201",
+    "serialNo": "2110201",
     "promulgationNo": "2296",
     "effectiveFrom": "2026-02-13",
     "clauses": [
@@ -405,7 +405,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 창원시",
     "ordinanceTitle": "창원시 건축 조례",
-    "officialId": "2129943",
+    "serialNo": "2129943",
     "promulgationNo": "2315",
     "effectiveFrom": "2026-05-15",
     "clauses": [

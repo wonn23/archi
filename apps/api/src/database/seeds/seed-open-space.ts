@@ -4,44 +4,25 @@
  * 실행: pnpm --filter @archi/api seed:open-space
  */
 import {type INestApplicationContext, Logger} from '@nestjs/common'
-import {getRepositoryToken, TypeOrmModule} from '@nestjs/typeorm'
-import {IsNull, type Repository} from 'typeorm'
+import {DataSource} from 'typeorm'
+import {closeRules, insertRules, type RuleSeed} from './insert-rules'
 import {runCommand} from '@/common/run-command'
 import {DatabaseModule} from '@/database/database.module'
 import {OpenSpaceRule} from '@/open-space/entities/open-space-rule.entity'
 import {OPEN_SPACE_RULE_SEEDS} from '@/open-space/seed/open-space-rules'
 
 const seed = async (app: INestApplicationContext) => {
-  const repository = app.get<Repository<OpenSpaceRule>>(
-    getRepositoryToken(OpenSpaceRule),
-  )
-  const before = await repository.count()
-  await repository
-    .createQueryBuilder()
-    .insert()
-    .values(
-      OPEN_SPACE_RULE_SEEDS.map((rule) => ({
-        ...rule,
-        extractedBy: 'AI',
-      })),
+  const rules = OPEN_SPACE_RULE_SEEDS.map((rule): RuleSeed => ({
+    ...rule,
+    extractedBy: 'AI',
+  }))
+  await app.get(DataSource).transaction(async (manager) => {
+    const added = await insertRules(manager, OpenSpaceRule, '공개공지', rules)
+    await closeRules(manager, '공개공지', rules)
+    new Logger('Seed').log(
+      `공개공지 규칙 시드 ${rules.length}건 중 ${added}건을 새로 넣었습니다(전체 ${await manager.count(OpenSpaceRule)}건)`,
     )
-    .orIgnore()
-    .execute()
-  for (const rule of OPEN_SPACE_RULE_SEEDS) {
-    const {jurisdiction, effectiveFrom, itemKey, effectiveTo} = rule
-    if (effectiveTo === null) continue
-    await repository.update(
-      {jurisdiction, effectiveFrom, itemKey, effectiveTo: IsNull()},
-      {effectiveTo},
-    )
-  }
-  const after = await repository.count()
-  new Logger('Seed').log(
-    `공개공지 규칙 시드 ${OPEN_SPACE_RULE_SEEDS.length}건 중 ${after - before}건을 새로 넣었습니다(전체 ${after}건)`,
-  )
+  })
 }
 
-void runCommand(
-  [DatabaseModule, TypeOrmModule.forFeature([OpenSpaceRule])],
-  seed,
-)
+void runCommand([DatabaseModule], seed)

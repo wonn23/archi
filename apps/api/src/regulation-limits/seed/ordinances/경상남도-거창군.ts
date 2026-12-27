@@ -84,7 +84,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상남도 거창군',
   title: '거창군 계획조례',
-  officialId: '2189713',
+  serialNo: '2189713',
   promulgationNo: '3056',
   effectiveFrom: '2026-11-25',
   coverageArticle: '제53조제1항',

@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '충청남도 계룡시',
   sourceTitle: '계룡시 건축 조례',
   sourceArticle: '제37조, 별표 3',
-  officialId: '2179149',
+  serialNo: '2179149',
   promulgationNo: '1159',
   effectiveFrom: '2026-10-15',
   effectiveTo: null,

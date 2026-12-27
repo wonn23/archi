@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 과천시",
     "ordinanceTitle": "과천시 도시계획 조례",
-    "officialId": "2188369",
+    "serialNo": "2188369",
     "promulgationNo": "2209",
     "effectiveFrom": "2026-11-19",
     "clauses": [
@@ -333,7 +333,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 과천시",
     "ordinanceTitle": "과천시 건축 조례",
-    "officialId": "2188371",
+    "serialNo": "2188371",
     "promulgationNo": "2210",
     "effectiveFrom": "2026-11-19",
     "clauses": [

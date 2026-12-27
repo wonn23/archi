@@ -12,7 +12,7 @@ export default defineSetbackRules({
   jurisdiction: '강원특별자치도 속초시',
   sourceTitle: '속초시 건축 조례',
   sourceArticle: '제40조, 별표 4',
-  officialId: '2079369',
+  serialNo: '2079369',
   promulgationNo: '3199',
   effectiveFrom: '2025-10-15',
   effectiveTo: null,

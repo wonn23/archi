@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 안양시',
   title: '안양시 도시계획 조례',
-  officialId: '2117933',
+  serialNo: '2117933',
   promulgationNo: '3846',
   effectiveFrom: '2026-03-31',
   coverageArticle: '제49조제1항',

@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전북특별자치도 무주군',
   title: '무주군 군계획 조례',
-  officialId: '2193455',
+  serialNo: '2193455',
   promulgationNo: '2889',
   effectiveFrom: '2026-12-09',
   coverageArticle: '제42조',

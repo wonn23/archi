@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '강원특별자치도 태백시',
   title: '태백시 도시계획 조례',
-  officialId: '2110049',
+  serialNo: '2110049',
   promulgationNo: '2319',
   effectiveFrom: '2026-02-13',
   coverageArticle: '제51조',

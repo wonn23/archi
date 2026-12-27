@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '강원특별자치도 홍천군',
   title: '홍천군 군계획 조례',
-  officialId: '2121139',
+  serialNo: '2121139',
   promulgationNo: '3136',
   effectiveFrom: '2026-04-10',
   coverageArticle: '제51조',

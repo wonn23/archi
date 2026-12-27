@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상남도 창녕군",
     "ordinanceTitle": "창녕군 건축 조례",
-    "officialId": "2093825",
+    "serialNo": "2093825",
     "promulgationNo": "2914",
     "effectiveFrom": "2025-12-18",
     "article": "제38조제1항",

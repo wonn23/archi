@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '충청북도 괴산군',
   sourceTitle: '괴산군 건축 조례',
   sourceArticle: '제29조, 별표 3',
-  officialId: '2097805',
+  serialNo: '2097805',
   promulgationNo: '3044',
   effectiveFrom: '2025-12-26',
   effectiveTo: null,

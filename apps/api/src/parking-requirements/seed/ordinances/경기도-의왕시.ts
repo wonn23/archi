@@ -19,7 +19,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 의왕시',
   title: '의왕시 주차장설치 및 관리 조례',
-  officialId: '2153459',
+  serialNo: '2153459',
   promulgationNo: '2336',
   effectiveFrom: '2026-05-07',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2153459',

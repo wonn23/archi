@@ -4,7 +4,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상북도 김천시',
   title: '김천시 도시계획 조례',
-  officialId: '2112719',
+  serialNo: '2112719',
   promulgationNo: '1696',
   effectiveFrom: '2026-02-26',
   coverageArticle: '제59조',

@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전남광주통합특별시 해남군",
     "ordinanceTitle": "해남군 건축 조례",
-    "officialId": "2049521",
+    "serialNo": "2049521",
     "promulgationNo": "3401",
     "effectiveFrom": "2025-07-01",
     "article": "제26조제1항",

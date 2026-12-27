@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청남도 청양군',
   title: '청양군 군계획 조례',
-  officialId: '2194899',
+  serialNo: '2194899',
   promulgationNo: '3031',
   effectiveFrom: '2026-12-15',
   coverageArticle: '제50조',

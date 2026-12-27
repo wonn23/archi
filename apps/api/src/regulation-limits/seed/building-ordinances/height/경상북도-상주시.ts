@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 상주시",
     "ordinanceTitle": "상주시 도시계획 조례",
-    "officialId": "2116275",
+    "serialNo": "2116275",
     "promulgationNo": "1771",
     "effectiveFrom": "2026-03-24",
     "clauses": [
@@ -279,7 +279,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 상주시",
     "ordinanceTitle": "상주시 건축조례",
-    "officialId": "2103425",
+    "serialNo": "2103425",
     "promulgationNo": "1762",
     "effectiveFrom": "2025-12-31",
     "clauses": [

@@ -17,7 +17,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시 여수시',
   sourceTitle: '여수시 건축 조례',
   sourceArticle: '제32조, 별표 3',
-  officialId: '2161951',
+  serialNo: '2161951',
   promulgationNo: '2301',
   effectiveFrom: '2026-08-14',
   effectiveTo: null,

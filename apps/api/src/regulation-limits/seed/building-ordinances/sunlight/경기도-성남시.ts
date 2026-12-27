@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 성남시",
     "ordinanceTitle": "성남시 건축 조례",
-    "officialId": "2019919",
+    "serialNo": "2019919",
     "promulgationNo": "4204",
     "effectiveFrom": "2025-03-10",
     "article": "제27조제1항",

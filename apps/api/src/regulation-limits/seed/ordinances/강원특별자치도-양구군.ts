@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '강원특별자치도 양구군',
   title: '양구군 도시계획조례',
-  officialId: '2094605',
+  serialNo: '2094605',
   promulgationNo: '2861',
   effectiveFrom: '2025-12-19',
   coverageArticle: '제51조',

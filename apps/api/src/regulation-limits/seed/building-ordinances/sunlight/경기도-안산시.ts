@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 안산시",
     "ordinanceTitle": "안산시 건축 조례",
-    "officialId": "2187687",
+    "serialNo": "2187687",
     "promulgationNo": "3112",
     "effectiveFrom": "2026-11-18",
     "article": "제32조제1항",

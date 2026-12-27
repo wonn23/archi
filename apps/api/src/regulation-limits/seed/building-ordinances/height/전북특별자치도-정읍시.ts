@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 정읍시",
     "ordinanceTitle": "정읍시 도시계획 조례",
-    "officialId": "2182987",
+    "serialNo": "2182987",
     "promulgationNo": "2383",
     "effectiveFrom": "2026-11-06",
     "clauses": [
@@ -367,7 +367,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 정읍시",
     "ordinanceTitle": "정읍시 건축 조례",
-    "officialId": "2148201",
+    "serialNo": "2148201",
     "promulgationNo": "2352",
     "effectiveFrom": "2026-07-10",
     "clauses": [

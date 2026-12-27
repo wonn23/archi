@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제35조',
   sourceTitle: '울릉군 건축 조례',
   sourceArticle: '제35조제1항부터 제4항까지',
-  officialId: '1770513',
+  serialNo: '1770513',
   promulgationNo: '2087',
   effectiveFrom: '2022-12-30',
   effectiveTo: null,

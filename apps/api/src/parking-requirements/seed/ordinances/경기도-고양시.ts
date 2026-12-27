@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 고양시',
   title: '고양시 주차장 설치 및 관리 조례',
-  officialId: '2148065',
+  serialNo: '2148065',
   promulgationNo: '3013',
   effectiveFrom: '2026-07-10',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2148065',

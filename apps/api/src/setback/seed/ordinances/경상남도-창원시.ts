@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경상남도 창원시',
   sourceTitle: '창원시 건축 조례',
   sourceArticle: '제30조, 별표 3',
-  officialId: '2129943',
+  serialNo: '2129943',
   promulgationNo: '2315',
   effectiveFrom: '2026-05-15',
   effectiveTo: null,

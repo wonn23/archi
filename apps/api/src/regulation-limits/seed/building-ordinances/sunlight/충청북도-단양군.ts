@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "충청북도 단양군",
     "ordinanceTitle": "단양군 건축 조례",
-    "officialId": "2005845",
+    "serialNo": "2005845",
     "promulgationNo": "2895",
     "effectiveFrom": "2025-07-11",
     "article": "제37조제1항",

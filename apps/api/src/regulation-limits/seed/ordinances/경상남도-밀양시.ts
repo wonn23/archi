@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상남도 밀양시',
   title: '밀양시 도시계획 조례',
-  officialId: '2035513',
+  serialNo: '2035513',
   promulgationNo: '1807',
   effectiveFrom: '2025-05-08',
   coverageArticle: '제53조',

@@ -9,7 +9,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전북특별자치도 김제시',
   title: '김제시 도시계획 조례',
-  officialId: '2092743',
+  serialNo: '2092743',
   promulgationNo: '1827',
   effectiveFrom: '2025-12-16',
   coverageArticle: '제57조제1항',

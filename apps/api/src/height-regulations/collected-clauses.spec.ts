@@ -1,14 +1,12 @@
 import {describe, expect, it} from 'vitest'
-import type {BuildingOrdinanceClause} from '@/regulation-limits/entities/building-ordinance-clause.entity'
+import type {FlatClause} from '@/regulation-limits/utils/flat-clause'
 import {selectCollectedClauses} from './utils/collected-clauses'
 
-const clause = (
-  over: Partial<BuildingOrdinanceClause>,
-): BuildingOrdinanceClause => ({
+const clause = (over: Partial<FlatClause>): FlatClause => ({
   id: '1',
   jurisdiction: '경상북도 김천시',
   ordinanceTitle: '김천시 도시계획 조례',
-  officialId: '1',
+  serialNo: '1',
   promulgationNo: '1',
   effectiveFrom: '2026-01-01',
   effectiveTo: null,
@@ -37,7 +35,7 @@ const SITE = {
   referenceDate: '2026-12-23',
 }
 
-const select = (over: Partial<BuildingOrdinanceClause>, site = SITE) =>
+const select = (over: Partial<FlatClause>, site = SITE) =>
   selectCollectedClauses([clause(over)], site, [])
 
 describe('selectCollectedClauses', () => {
@@ -134,9 +132,7 @@ describe('selectCollectedClauses', () => {
     ])
     expect(
       select({kind: '조건부한도', effect: {maxHeightM: '12'}}),
-    ).toMatchObject([
-      {kind: '조건부한도', maxFloors: null, maxHeightM: '12'},
-    ])
+    ).toMatchObject([{kind: '조건부한도', maxFloors: null, maxHeightM: '12'}])
     expect(select({effect: null})).toMatchObject([
       {maxFloors: null, maxHeightM: null},
     ])

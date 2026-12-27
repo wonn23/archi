@@ -1,11 +1,11 @@
 import {
   type ArgumentMetadata,
+  Logger,
   Module,
   type OnModuleDestroy,
   ValidationPipe,
 } from '@nestjs/common'
 import {DataSource} from 'typeorm'
-import {DatabaseConfigError} from '@/common/errors/database.error'
 import {
   CurrentController,
   RuleStatusController,
@@ -17,6 +17,7 @@ import {ReviewDto} from '@/legal/review/review.controller'
 import {RuleStatusService} from '@/legal/rules/status.service'
 import {DirectSearchDto} from '@/legal/search/search.controller'
 import {SearchService} from '@/legal/search/search.service'
+import {LegalSchemaGuard} from './legal-schema.guard'
 import {legalOptions} from './settings'
 
 class LegalDataSource extends DataSource implements OnModuleDestroy {
@@ -40,8 +41,12 @@ const openLegal = async () => {
     )
     .then(([guard]) => guard.ok)
     .catch(() => false)
-  if (!isReady) await db.onModuleDestroy()
-  DatabaseConfigError.assert(isReady, '법규 DB 접속과 권한을 확인하세요')
+  if (!isReady) {
+    await db.onModuleDestroy()
+    new Logger('IntegratedModule').warn(
+      '옛 법규 스키마를 읽지 못해 법규 검색·검토·기록·규칙 상태를 503으로 응답합니다',
+    )
+  }
   return db
 }
 
@@ -50,6 +55,7 @@ const openLegal = async () => {
   controllers: [CurrentController, RuleStatusController, HistoryController],
   providers: [
     {provide: DataSource, useFactory: openLegal},
+    LegalSchemaGuard,
     SearchService,
     RuleStatusService,
   ],
