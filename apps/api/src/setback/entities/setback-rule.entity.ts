@@ -16,7 +16,7 @@ import type {
   SetbackMeasuredFrom,
 } from '@/setback/utils/rules'
 
-@Entity({name: 'setback_rule'})
+@Entity({name: 'setback_rule', schema: 'stage'})
 @Index(
   'setback_rule_version_uq',
   ['jurisdiction', 'effectiveFrom', 'itemKey'],

@@ -3,7 +3,7 @@
  *
  *   db:seed:dump   개발 DB(archi-integrated-dev)를 시드 파일로 저장한다
  *   db:seed:check  운영 DB를 바꾸지 않고 버전·권한·용량을 확인한다
- *   db:seed:load   운영 DB를 백업하고 모든 데이터를 지운 뒤 시드로 채운다
+ *   load           운영 DB를 백업하고 모든 데이터를 지운 뒤 시드로 채운다. 새 코드와 함께 올려야 해서 deploy.sh만 실행한다
  *
  * 채우는 동안 운영 api의 조회가 실패하므로 운영에서는 deploy.sh의 REPLACE_DB=1로 실행한다.
  * DB_CAPACITY_MB: DB 요금제의 저장 용량. 넘치면 운영 DB가 멈출 수 있어 직접 확인해 넣게 한다.
@@ -25,11 +25,12 @@ import {join} from 'node:path'
 import {isEqual} from 'lodash'
 import {DatabaseConfigError} from '@/common/errors/database.error'
 import dataSource from '@/database/typeorm-cli.config'
-import {verifyApiSchema} from '@/database/verify-api-schema'
+import {verifySchema} from '@/database/verify-schema'
 import {
   checkTarget,
   CLEAR_SQL,
   countSql,
+  isCurrentSeed,
   keepToc,
   REVIEW_RECORDS,
   SCHEMAS,
@@ -161,7 +162,12 @@ const readManifest = (): SeedManifest => {
 }
 
 const check = async () => {
-  const {createdAt, sizeBytes} = readManifest()
+  const {createdAt, sizeBytes, counts} = readManifest()
+  // 비운 뒤에 새 코드가 돌지 않는 것을 막으려고 지우기 전에 확인한다
+  DatabaseConfigError.assert(
+    isCurrentSeed(counts),
+    '시드가 예전 스키마 구조입니다. db:seed:dump로 다시 저장하세요',
+  )
   const size = await checkTarget(dataSource)
   // 비우기와 채우기가 한 트랜잭션이라 끝날 때까지 이전 데이터의 자리도 필요하다
   const needed = Math.ceil((size + sizeBytes) / MB)
@@ -217,7 +223,7 @@ const load = async () => {
 }
 
 /** 새 코드를 띄울 수 있는 DB인지 서버에서 확인한다 */
-const ready = () => verifyApiSchema(dataSource)
+const ready = () => verifySchema(dataSource)
 
 const actions: Record<string, () => Promise<unknown>> = {check, load, ready}
 

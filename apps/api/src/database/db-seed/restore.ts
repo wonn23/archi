@@ -1,7 +1,7 @@
 import type {DataSource} from 'typeorm'
 import {DatabaseConfigError} from '@/common/errors/database.error'
 
-export const SCHEMAS = ['api', 'ledger', 'stage', 'search', 'bulk', 'ops']
+export const SCHEMAS = ['ledger', 'stage', 'search', 'bulk', 'ops']
 
 /** 개발에서 시험으로 남긴 검토 기록. 표만 만들고 행은 옮기지 않는다. */
 export const REVIEW_RECORDS = [
@@ -18,6 +18,10 @@ export interface SeedManifest {
   sizeBytes: number
   counts: Record<string, number>
 }
+
+/** 시드의 표가 모두 지금 쓰는 스키마에 있는지 */
+export const isCurrentSeed = (counts: SeedManifest['counts']) =>
+  Object.keys(counts).every((name) => SCHEMAS.includes(name.split('.')[0]))
 
 /** pg_restore -l로 뽑은 목록에서 넣을 항목만 남긴다. 확장의 설명은 DB 관리자만 바꿀 수 있어 뺀다. */
 export const keepToc = (toc: string) =>

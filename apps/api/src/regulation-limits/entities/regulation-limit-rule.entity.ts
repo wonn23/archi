@@ -18,6 +18,7 @@ import type {RuleConditionFlag} from '../utils/rules'
 
 @Entity({
   name: 'regulation_limit_rule',
+  schema: 'stage',
 })
 @Index(
   'regulation_limit_rule_version_uq',

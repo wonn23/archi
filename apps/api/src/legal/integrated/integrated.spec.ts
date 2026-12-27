@@ -3,7 +3,7 @@ import {DataSource} from 'typeorm'
 import {describe, expect, it, vi} from 'vitest'
 import {apiOptions, legalOptions, localOnly, localRequest} from './settings'
 import {DatabaseConfigError} from '@/common/errors/database.error'
-import {verifyApiSchema} from '@/database/verify-api-schema'
+import {verifySchema} from '@/database/verify-schema'
 import {integratedValidation} from './integrated.module'
 import {DirectSearchDto} from '@/legal/search/search.controller'
 
@@ -59,7 +59,7 @@ describe('법규 개발 통합', () => {
     expect(apiOptions(production)).toMatchObject({
       host: 'db.example.org',
       port: 12345,
-      schema: 'api',
+      schema: 'ops',
       ssl: {rejectUnauthorized: false},
     })
     expect(legalOptions(production)).toMatchObject({
@@ -94,11 +94,11 @@ describe('법규 개발 통합', () => {
   })
 })
 
-describe('개발 DB 스키마 전환', () => {
-  it('기본 풀의 검색 경로를 api 하나로 제한한다', () => {
+describe('기본 연결의 스키마', () => {
+  it('기본 풀은 ops와 stage에서만 표를 찾는다', () => {
     expect(apiOptions(env)).toMatchObject({
-      schema: 'api',
-      extra: {options: '-c search_path=api'},
+      schema: 'ops',
+      extra: {options: '-c search_path=ops,stage'},
       synchronize: false,
       migrationsRun: false,
     })
@@ -106,16 +106,16 @@ describe('개발 DB 스키마 전환', () => {
   it('기본 연결에서 엔티티 조회 권한이 빠지면 기동을 거부한다', async () => {
     const db = new DataSource(legalOptions(env))
     const query = vi.spyOn(db, 'query').mockResolvedValue([{ok: true}])
-    await expect(verifyApiSchema(db)).rejects.toThrow('스키마')
+    await expect(verifySchema(db)).rejects.toThrow('스키마')
     Object.defineProperty(db, 'entityMetadatas', {
-      value: [{tableName: 'legal_document'}],
+      value: [{schema: 'ops', tableName: 'legal_document'}],
     })
-    await verifyApiSchema(db)
+    await verifySchema(db)
     expect(query).toHaveBeenLastCalledWith(
-      expect.stringContaining("current_schemas(false)=ARRAY['api']"),
-      [['legal_document']],
+      expect.stringContaining("current_schemas(false)=ARRAY['ops','stage']"),
+      [['ops.legal_document']],
     )
     query.mockResolvedValue([{ok: false}])
-    await expect(verifyApiSchema(db)).rejects.toThrow('스키마')
+    await expect(verifySchema(db)).rejects.toThrow('스키마')
   })
 })
