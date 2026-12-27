@@ -199,12 +199,19 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
           ? '조회 중'
           : '확인 필요',
   )
+  // 같은 판정이 지역마다 반복될 때는 상태 칩 한 곳에만 표시한다.
+  const useHeadline = buildingUse.data?.headline
+  const useSummary =
+    useHeadline?.split(' · ').every((part) => part.endsWith(' 직접 판단')) &&
+    buildingUse.data?.applicability === '직접판단'
+      ? useHeadline.replaceAll(' 직접 판단', '')
+      : useHeadline
   const useEntry: ReviewEntry = {
     key: 'use',
     title: '건물 용도',
     searchKeyword: landUseNm || '건축물의 용도',
     headline: buildingUse.data
-      ? [landUseNm, buildingUse.data.headline].filter(Boolean).join(' · ')
+      ? [landUseNm, useSummary].filter(Boolean).join(' · ')
       : landUseNm,
     status: queryStatus(
       buildingUse,

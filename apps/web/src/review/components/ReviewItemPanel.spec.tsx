@@ -62,18 +62,53 @@ describe('ReviewItemPanel', () => {
     expect(html).not.toContain('<input')
   })
 
+  it('건물 용도는 지역마다 판정 이유와 긴 대상 목록을 함께 표시한다', () => {
+    const label =
+      '공연장, 종교집회장, 휴게음식점·제과점(300㎡ 이상), 일반음식점'
+    const item: ReviewItem = {
+      ...ITEM,
+      key: 'building-use',
+      judgments: [
+        {
+          question: '준주거지역에서 어느 경우에 해당하는지',
+          cases: [
+            {label, applicability: '적합', result: '허용되는 용도입니다.'},
+            {
+              label: '단란주점',
+              applicability: '부적합',
+              result: '제한되는 용도입니다.',
+            },
+          ],
+          reference: '시행령 별표 7',
+        },
+      ],
+    }
+    const html = renderToStaticMarkup(<ReviewItemPanel item={item} />)
+    expect(html).toContain('용도지역별 검토 결과')
+    expect(html).toContain('>준주거지역<')
+    expect(html).toContain(label)
+    expect(html).toContain('단란주점')
+    expect(html).toContain('시행령 별표 7')
+    expect(html).toContain('제한되는 용도입니다.')
+    expect(html.indexOf('허용되는 용도입니다.')).toBeLessThan(
+      html.indexOf(label),
+    )
+  })
+
   it('조문 본문은 근거 패널로 분리하고 요약과 공식 링크를 보여 준다', () => {
     const html = renderToStaticMarkup(<ReviewItemPanel item={ITEM} />)
     expect(html).not.toContain('원문 전체')
     expect(html).toContain('근거 보기')
     expect(html).toContain('aria-haspopup="dialog"')
     expect(html).toContain('대지면적의 5% 이상')
-    expect(html).toContain('ordinSeq=1')
+    expect(html).toContain('ordinSeq=1&amp;joNo=0029')
+    expect(html).toContain('예시 조례 제29조 제2항 (법제처, 새 탭)')
+    expect(html.match(/source-link/g)).toHaveLength(1)
     expect(html).toContain('시행 2026-01-01')
   })
 
   it.each(['별표 4', '제34조, 별표 4'])(
-    '%s 근거는 별표 링크만 두고 근거 보기 버튼을 두지 않는다',
+    '%s 근거는 별표 링크와 근거 보기 버튼을 함께 둔다',
     (sourceArticle) => {
       const legalBasis = ITEM.legalBasis.map((source) => ({
         ...source,
@@ -83,8 +118,15 @@ describe('ReviewItemPanel', () => {
         <ReviewItemPanel item={{...ITEM, legalBasis}} />,
       )
       expect(html).toContain('/api/ordinance-annexes/page?')
+      expect(html).toContain('예시 조례 별표 4 (법제처, 새 탭)')
+      const combined = sourceArticle.includes('제34조')
+      expect(html.match(/source-link/g)).toHaveLength(combined ? 2 : 1)
+      if (combined) {
+        expect(html).toContain('예시 조례 제34조 (법제처, 새 탭)')
+        expect(html).toContain('joNo=0034')
+      }
       expect(html).toContain('대지면적의 5% 이상')
-      expect(html).not.toContain('근거 보기')
+      expect(html).toContain('근거 보기')
     },
   )
 
