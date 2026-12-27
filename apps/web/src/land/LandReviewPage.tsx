@@ -1,3 +1,4 @@
+import {zoneNames as reviewZoneNames} from '@/regulation-limits/regulationReview'
 import PageLayout from '@/components/PageLayout'
 import AddressSearch from '@/address/components/AddressSearch'
 import BuildingInfoFields from '@/land/components/BuildingInfoFields'
@@ -317,6 +318,25 @@ const LandReviewPage = () => {
           {/* 검토 화면을 유지해 출력 후에도 입력값과 펼친 항목을 보존한다. */}
           <div className={output ? 'hidden' : 'contents'}>
             <LandSummary
+              reviewDraft={{
+                uses: landUseNm,
+                asOf:
+                  ready && limits.isSuccess && !limits.isPlaceholderData
+                    ? limits.data.referenceDate
+                    : null,
+                zones:
+                  ready && limits.isSuccess && !limits.isPlaceholderData
+                    ? reviewZoneNames(limits.data).join(', ')
+                    : '',
+                siteM2: errors.siteArea
+                  ? null
+                  : (values.siteArea ?? registeredArea),
+                buildingM2: errors.buildingArea ? null : values.buildingArea,
+                grossM2: errors.grossFloorArea ? null : values.grossFloorArea,
+                farAreaM2: errors.floorAreaForFar
+                  ? null
+                  : values.floorAreaForFar,
+              }}
               address={address}
               landUseNm={landUseNm}
               limits={limits.isError ? undefined : limits.data}
@@ -374,6 +394,21 @@ const LandReviewPage = () => {
             </div>
             <LegalSearchDrawer
               keyword={searchKeyword}
+              context={
+                limits.isSuccess && !limits.isPlaceholderData
+                  ? {
+                      asOf: limits.data.referenceDate,
+                      jurisdiction:
+                        limits.data.address
+                          ?.split(' ')
+                          .find(
+                            (part) =>
+                              /[시군구]$/.test(part) &&
+                              !/(광역시|특별시)$/.test(part),
+                          ) ?? '',
+                    }
+                  : undefined
+              }
               onClose={() => setSearchKeyword(null)}
             />
           </div>
