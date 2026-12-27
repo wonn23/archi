@@ -42,6 +42,7 @@ import {
 import {groupLandUseLaws} from '@/land/landUseLawGroups'
 import LandCharacteristicPanel from './LandCharacteristicPanel'
 import LandUseLawPanel from './LandUseLawPanel'
+import {groupLandUsePlans} from '@/land/landUsePlanGroups'
 import LandUsePlanPanel from './LandUsePlanPanel'
 import LandUseRegulationPanel from './LandUseRegulationPanel'
 import {QueryState} from './QueryState'
@@ -119,7 +120,8 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
     {
       key: 'plans',
       title: '토지이용계획',
-      headline: count(plans.data?.length),
+      // 표에 보이는 줄 수와 같게 이름으로 묶은 수를 적는다.
+      headline: count(plans.data && groupLandUsePlans(plans.data).length),
       status: queryStatus(plans),
       children: (
         <QueryState

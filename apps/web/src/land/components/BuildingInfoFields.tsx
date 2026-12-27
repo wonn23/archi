@@ -19,14 +19,14 @@ const areaFields = [
     '기본값은 토지대장 면적입니다. 건축선과 도로 사이 등 법정 제외 면적을 확인하고 산정 대지면적을 입력하세요.',
   ],
   [
-    'buildingArea',
-    '건축면적',
-    '외벽 중심선 등을 기준으로 법정 예외를 반영한 건축면적입니다. 같은 대지의 존치 건물까지 합산하세요.',
-  ],
-  [
     'grossFloorArea',
     '연면적',
     '같은 대지의 모든 건축물에 대해 각 층의 바닥면적을 합산하세요.',
+  ],
+  [
+    'buildingArea',
+    '건축면적',
+    '외벽 중심선 등을 기준으로 법정 예외를 반영한 건축면적입니다. 같은 대지의 존치 건물까지 합산하세요.',
   ],
   [
     'floorAreaForFar',
@@ -39,6 +39,9 @@ const areaFields = [
     '연면적에 포함된 주차시설 바닥면적만 입력하세요. 옥외 주차장 등 연면적에 포함되지 않은 면적은 제외하세요.',
   ],
 ] as const
+
+// 좌우 칸이 라벨 줄과 입력 줄의 높이를 함께 써서, 라벨이 두 줄이 되어도 입력란이 나란하다.
+const FIELD = 'row-span-2 grid min-w-0 grid-rows-subgrid gap-y-1'
 
 const FieldLabel = ({children}: {children: string}) => (
   <span className='strong body-copy'>{children}</span>
@@ -64,7 +67,7 @@ const BuildingInfoFields = ({
         ? undefined
         : `토지대장 ${roundNumber(String(registeredArea), 4)}`,
     buildingArea: '선택 입력',
-    grossFloorArea: '예: 1,000',
+    grossFloorArea: '선택 입력',
     floorAreaForFar: '선택 입력',
     parkingFloorArea: undefined,
   }
@@ -81,16 +84,9 @@ const BuildingInfoFields = ({
         const error = errors[name]
         const note = name === 'buildingArea' ? warning : undefined
         return (
-          <div
-            key={name}
-            className={
-              name === 'buildingArea' || name === 'grossFloorArea'
-                ? 'min-w-0'
-                : 'col-span-2'
-            }
-          >
-            <div className='mb-1 flex items-center gap-1'>
-              <label htmlFor={name}>
+          <div key={name} className={FIELD}>
+            <div className='flex items-center gap-1 self-end'>
+              <label htmlFor={name} className='break-keep'>
                 <FieldLabel>{label}</FieldLabel>
               </label>
               <Tooltip title={help} trigger={['focus', 'hover', 'click']}>
@@ -130,15 +126,14 @@ const BuildingInfoFields = ({
           </div>
         )
       })}
-      <Form.Item name='groundFloors' label={<FieldLabel>지상 층수</FieldLabel>}>
-        <NumberInput suffix='층' precision={0} />
-      </Form.Item>
-      <Form.Item
-        name='basementFloors'
-        label={<FieldLabel>지하 층수</FieldLabel>}
-      >
-        <NumberInput suffix='층' precision={0} />
-      </Form.Item>
+      <div className={FIELD}>
+        <label htmlFor='groundFloors' className='self-center'>
+          <FieldLabel>지상 층수</FieldLabel>
+        </label>
+        <Form.Item name='groundFloors'>
+          <NumberInput suffix='층' precision={0} />
+        </Form.Item>
+      </div>
     </div>
   )
 }

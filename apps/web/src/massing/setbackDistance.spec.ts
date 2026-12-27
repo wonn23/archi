@@ -60,16 +60,15 @@ describe('건축계획과 주고받기', () => {
       buildingArea: 500,
       floorAreaForFar: 1700,
       groundFloors: 4,
-      basementFloors: 1,
       parkingFloorArea: 300,
     }
     const dials = initialDials(plan, site)
     expect(dials).toMatchObject({
       wantedCoverage: 50,
       floors: 4,
-      upperRatio: 80,
-      undergroundParking: 300,
-      groundParking: null,
+      upperRatio: 100,
+      undergroundParking: 0,
+      groundParking: 300,
     })
     expect(
       toDesignValues(computeMassing(dials, site), dials, {
@@ -87,7 +86,7 @@ describe('건축계획과 주고받기', () => {
     })
   })
 
-  it('지하층이 없으면 주차장 면적을 지상 주차로 보고, 상한을 넘는 계획은 상한 안으로 줄인다', () => {
+  it('주차장 면적을 지상 주차로 보고, 상한을 넘는 계획은 상한 안으로 줄인다', () => {
     const dials = initialDials(
       {landUseNm: '', buildingArea: 900, parkingFloorArea: 200},
       site,

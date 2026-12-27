@@ -455,11 +455,8 @@
     --metric-size: 20cqi;
   }
 
-  /* 좁은 입력칸은 증감 버튼이 값을 가리지 않게 하고 키보드 증감은 유지한다. */
+  /* 좁은 입력칸은 단위 옆 여백을 없애 값이 보일 자리를 넓힌다. */
   @container (max-width: 130px) {
-    .number-actions {
-      display: none;
-    }
     .number-unit {
       margin-inline-end: 0;
     }
