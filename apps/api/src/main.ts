@@ -1,18 +1,9 @@
-import {
-  integrated,
-  localOnly,
-  localOrigin,
-  localRequest,
-} from '@/legal/integrated/settings'
+import {localOnly, localOrigin, localRequest} from '@/legal/integrated/settings'
 import {integratedValidation} from '@/legal/integrated/integrated.module'
 import {AppModule} from '@/app.module'
 import helmet from '@fastify/helmet'
 import multipart, {type MultipartFile} from '@fastify/multipart'
-import {
-  ClassSerializerInterceptor,
-  RequestMethod,
-  ValidationPipe,
-} from '@nestjs/common'
+import {ClassSerializerInterceptor, RequestMethod} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
 import {NestFactory, Reflector} from '@nestjs/core'
 import {
@@ -38,16 +29,15 @@ const bootstrap = async () => {
   const configService = app.get(ConfigService)
 
   const local = localOnly()
-  if (integrated())
-    app
-      .getHttpAdapter()
-      .getInstance()
-      .addHook('onRequest', async (request, reply) => {
-        if (local && !localRequest(request.headers))
-          return reply.code(403).send({})
-        if (request.url.startsWith('/api/legal/'))
-          reply.header('Cache-Control', 'no-store')
-      })
+  app
+    .getHttpAdapter()
+    .getInstance()
+    .addHook('onRequest', async (request, reply) => {
+      if (local && !localRequest(request.headers))
+        return reply.code(403).send({})
+      if (request.url.startsWith('/api/legal/'))
+        reply.header('Cache-Control', 'no-store')
+    })
   app.enableCors({
     origin: local ? localOrigin : '*',
   })
@@ -85,11 +75,7 @@ const bootstrap = async () => {
   app.setGlobalPrefix('api', {
     exclude: [{path: '/', method: RequestMethod.GET}],
   })
-  app.useGlobalPipes(
-    integrated()
-      ? integratedValidation()
-      : new ValidationPipe({transform: true, whitelist: true}),
-  )
+  app.useGlobalPipes(integratedValidation())
   app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)))
 
   const swaggerConfig = new DocumentBuilder()

@@ -7,7 +7,7 @@
 import {Logger, Module} from '@nestjs/common'
 import {ConfigModule} from '@nestjs/config'
 import {NestFactory} from '@nestjs/core'
-import {envFilePaths} from '@/common/env-files'
+import {envFilePath} from '@/common/env-files'
 import {TypeOrmModule} from '@nestjs/typeorm'
 import {countBy} from 'lodash'
 import {DatabaseModule} from '@/database/database.module'
@@ -20,7 +20,7 @@ import {RegulationLimitLinkService} from './regulation-limit-link.service'
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: envFilePaths(),
+      envFilePath: envFilePath(),
     }),
     DatabaseModule,
     TypeOrmModule.forFeature([

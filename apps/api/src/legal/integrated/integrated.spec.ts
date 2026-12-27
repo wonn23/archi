@@ -1,14 +1,7 @@
 import 'reflect-metadata'
 import {DataSource} from 'typeorm'
 import {describe, expect, it, vi} from 'vitest'
-import {
-  apiOptions,
-  integrated,
-  localOnly,
-  localRequest,
-  recoverySource,
-  writerOptions,
-} from './settings'
+import {apiOptions, localOnly, localRequest, writerOptions} from './settings'
 import {replay} from './transition.controller'
 import {DatabaseConfigError} from '@/common/errors/database.error'
 import {verifyApiSchema} from '@/database/verify-api-schema'
@@ -17,24 +10,16 @@ import {DirectSearchDto} from '@/legal/search/search.controller'
 
 const env = {
   NODE_ENV: 'development',
-  LEGAL_DB: 'true',
   DB_HOSTNAME: '127.0.0.1',
   DB_PORT: '5434',
   DB_DATABASE: 'archi_dev',
   DB_USERNAME: 'archi_dev_app',
-  DB_SYNC: 'false',
   LEGAL_DB_WRITER_PASSWORD: '시험',
 }
 describe('법규 개발 통합', () => {
-  it('LEGAL_DB로 켜고 개발 서버에만 로컬 제한을 둔다', () => {
-    expect(integrated(env)).toBe(true)
-    expect(integrated({...env, LEGAL_DB: undefined})).toBe(false)
+  it('개발 서버에만 로컬 제한을 둔다', () => {
     expect(localOnly(env)).toBe(true)
     expect(localOnly({...env, NODE_ENV: 'production'})).toBe(false)
-    expect(recoverySource({...env, LEGAL_DB: 'false'})).toBe(true)
-    expect(recoverySource({NODE_ENV: 'production', LEGAL_DB: 'false'})).toBe(
-      false,
-    )
     expect(writerOptions(env)).toMatchObject({
       host: env.DB_HOSTNAME,
       port: 5434,
@@ -52,8 +37,6 @@ describe('법규 개발 통합', () => {
     {DB_PORT: '5432'},
     {DB_DATABASE: 'archi'},
     {DB_USERNAME: 'postgres'},
-    {DB_SYNC: 'true'},
-    {DB_SYNC: undefined},
     {LEGAL_DB_WRITER_PASSWORD: ''},
   ])('잘못된 연결 차단 %o', (override) => {
     expect(() => writerOptions({...env, ...override})).toThrow(
@@ -78,9 +61,6 @@ describe('법규 개발 통합', () => {
       username: 'cw1_writer',
       ssl: {rejectUnauthorized: false},
     })
-    expect(() => writerOptions({...production, DB_SYNC: 'true'})).toThrow(
-      DatabaseConfigError,
-    )
   })
   it('로컬 요청과 지정된 웹 출처만 허용한다', () => {
     const host = 'localhost:5173'
