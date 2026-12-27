@@ -24,7 +24,6 @@ import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'
 import {LegalScheduleModule} from '@/legal/sync/legal-schedule.module'
 import {localOnly} from '@/legal/integrated/settings'
 import {IntegratedModule} from '@/legal/integrated/integrated.module'
-import {TransitionModule} from '@/legal/integrated/transition.module'
 import {SyncModule} from '@/legal/sync/sync.module'
 
 @Module({
@@ -65,7 +64,6 @@ import {SyncModule} from '@/legal/sync/sync.module'
     // 개발 DB에는 예약 작업이 쓰지 않는다
     localOnly() ? SyncModule : LegalScheduleModule,
     IntegratedModule,
-    ...(localOnly() ? [TransitionModule] : []),
   ],
   controllers: [AppController],
   providers: [{provide: APP_FILTER, useClass: GlobalExceptionFilter}],
