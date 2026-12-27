@@ -4,12 +4,21 @@ import {Column, Entity, PrimaryGeneratedColumn} from 'typeorm'
 /** 슬랙 전송 결과. 보낼내용없음은 변경사항이 없는 날에 보내지 않던 때의 기록에만 있다 */
 export type SlackResult = '전송함' | '전송실패' | '보낼내용없음' | '설정없음'
 
-@Entity({name: 'legal_sync_run', comment: '법령 개정 확인 작업의 실행 일지'})
+@Entity({
+  schema: 'ops',
+  name: 'legal_sync_run',
+  comment:
+    '법령·조례의 개정 확인 작업마다 수집 건수와 실패 내역, 알림 결과를 기록한다.',
+})
 export class LegalSyncRun {
-  @PrimaryGeneratedColumn({type: 'bigint'})
+  @PrimaryGeneratedColumn({
+    type: 'bigint',
+    primaryKeyConstraintName: 'PK_88882dad3864540909005751d7c',
+    comment: '개정 확인 작업을 한 번 실행할 때 발급되는 ID',
+  })
   id: string
 
-  @Column({type: 'timestamptz', comment: '시작 일시'})
+  @Column({type: 'timestamptz', comment: '법령·조례의 개정 확인을 시작한 시각'})
   startedAt: Date
 
   @Column({

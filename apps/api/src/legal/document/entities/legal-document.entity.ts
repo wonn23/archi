@@ -14,21 +14,30 @@ import {LegalProvision} from './legal-provision.entity'
 
 export type LegalDocumentKind = '법령' | '자치법규'
 
-@Entity({name: 'legal_document'})
+@Entity({
+  schema: 'ops',
+  name: 'legal_document',
+  comment:
+    '법제처에서 받은 법령·자치법규를 시행 버전별로 저장하고 본문 수집 상태를 관리한다.',
+})
 @Unique('legal_document_version_uq', ['kind', 'serialNo', 'effectiveDate'])
 @Index('legal_document_source_idx', ['kind', 'sourceId', 'effectiveDate'])
 @Index('legal_document_effective_date_idx', ['kind', 'effectiveDate'])
 @Index('legal_document_ordinance_serial_no_uq', ['serialNo'], {
   unique: true,
-  where: `"kind" = '자치법규'`,
+  where: `((kind)::text = '자치법규'::text)`,
 })
 @Check(
   'legal_document_kind_ck',
-  `("kind" = '법령' AND "ministry" IS NOT NULL AND "localGovernment" IS NULL)
-  OR ("kind" = '자치법규' AND "localGovernment" IS NOT NULL AND "ministry" IS NULL)`,
+  `((((kind)::text = '법령'::text) AND (ministry IS NOT NULL) AND ("localGovernment" IS NULL)) OR (((kind)::text = '자치법규'::text) AND ("localGovernment" IS NOT NULL) AND (ministry IS NULL)))`,
 )
 export class LegalDocument {
-  @PrimaryGeneratedColumn({type: 'bigint'})
+  @PrimaryGeneratedColumn({
+    type: 'bigint',
+    primaryKeyConstraintName: 'PK_950166ad59d051a80cad8337c76',
+    comment:
+      '법규의 특정 시행 버전을 가리키는 내부 문서 ID. 법제처 일련번호와 구분한다',
+  })
   id: string
 
   @Column({length: 8, comment: '구분(법령, 자치법규)'})
@@ -141,9 +150,15 @@ export class LegalDocument {
   })
   contentFetchedAt: Date | null
 
-  @CreateDateColumn({type: 'timestamptz', comment: '저장 일시'})
+  @CreateDateColumn({
+    type: 'timestamptz',
+    comment: '이 문서 버전을 DB에 처음 저장한 시각',
+  })
   createdAt: Date
 
-  @UpdateDateColumn({type: 'timestamptz', comment: '수정 일시'})
+  @UpdateDateColumn({
+    type: 'timestamptz',
+    comment: '문서 정보를 마지막으로 수정한 시각',
+  })
   updatedAt: Date
 }

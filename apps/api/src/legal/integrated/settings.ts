@@ -35,9 +35,13 @@ const connection = (env = process.env) => {
   }
 }
 
+const entities = [__dirname + '/../../**/*.entity.{js,ts}']
+
 /** 기본 연결. 법령 문서와 실행 기록은 ops, 규칙은 stage에 있다. 스키마를 적지 않은 SQL도 이 순서로 찾는다. */
 export const apiOptions = (env = process.env) => ({
   ...connection(env),
+  entities,
+  uuidExtension: 'pgcrypto' as const,
   schema: 'ops',
   extra: {options: '-c search_path=ops,stage'},
   installExtensions: false,
@@ -49,6 +53,8 @@ export const apiOptions = (env = process.env) => ({
 export const legalOptions = (env = process.env): DataSourceOptions => ({
   type: 'postgres',
   ...connection(env),
+  entities,
+  uuidExtension: 'pgcrypto' as const,
   schema: 'ops',
   synchronize: false,
   migrationsRun: false,

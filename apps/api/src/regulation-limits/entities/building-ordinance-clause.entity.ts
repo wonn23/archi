@@ -1,5 +1,9 @@
+import {LedgerFragment} from '@/legal/ledger/entities/ledger-fragment.entity'
+import {LedgerRule} from '@/legal/ledger/entities/ledger-rule.entity'
+import {LedgerTopic} from '@/legal/review/entities/ledger-topic.entity'
 import type {RegulationRuleVerificationStatus} from '@archi/types'
 import {
+  ForeignKey,
   Column,
   CreateDateColumn,
   Entity,
@@ -14,14 +18,41 @@ import type {
   ClauseScope,
 } from '@/regulation-limits/seed/building-ordinances/clause'
 
-@Entity({name: 'building_ordinance_clause', schema: 'stage'})
+@Entity({
+  name: 'building_ordinance_clause',
+  schema: 'stage',
+  synchronize: false,
+  comment:
+    '지자체 건축 조례의 일조·높이·이격 관련 조항을 적용 조건과 예외별로 저장한다.',
+})
 @Index(
   'building_ordinance_clause_version_uq',
   ['jurisdiction', 'officialId', 'effectiveFrom', 'article', 'metric', 'kind'],
   {unique: true},
 )
+@ForeignKey(() => LedgerRule, ['ruleId'], ['id'], {
+  name: 'building_ordinance_clause_rule_id_fkey',
+})
+@ForeignKey(
+  () => LedgerRule,
+  ['ruleId', 'sourceTable', 'id'],
+  ['id', 'sourceTable', 'sourceId'],
+  {name: 'building_ordinance_clause_rule_id_source_table_id_fkey'},
+)
+@ForeignKey(() => LedgerTopic, ['topicId'], ['id'], {
+  name: 'building_ordinance_clause_topic_id_fkey',
+})
+@ForeignKey(() => LedgerFragment, ['fragmentId'], ['id'], {
+  name: 'building_ordinance_clause_fragment_id_fkey',
+})
+@Index('building_ordinance_clause_rule_id_idx', ['ruleId'])
 export class BuildingOrdinanceClause {
-  @PrimaryGeneratedColumn({type: 'bigint'})
+  @PrimaryGeneratedColumn('identity', {
+    generatedIdentity: 'BY DEFAULT',
+    type: 'bigint',
+    primaryKeyConstraintName: 'building_ordinance_clause_pkey',
+    comment: '조례에서 추출한 개별 제한 또는 예외 항목의 ID',
+  })
   id: string
 
   @Column({
@@ -137,6 +168,49 @@ export class BuildingOrdinanceClause {
   @Column({type: 'text', nullable: true, comment: '비고(읽을 때 남긴 말)'})
   note: string | null
 
-  @CreateDateColumn({type: 'timestamptz', comment: '저장 일시'})
+  @CreateDateColumn({
+    type: 'timestamptz',
+    comment: '해당 기록을 DB에 처음 저장한 시각',
+  })
   createdAt: Date
+
+  @Column({
+    name: 'rule_id',
+    type: 'bigint',
+    nullable: true,
+    select: false,
+    comment: '연결된 ledger.rule 버전 ID. 대응하지 못한 경우 비어 있다',
+  })
+  ruleId?: string | null
+
+  @Column({
+    name: 'source_table',
+    type: 'text',
+    nullable: true,
+    asExpression: "'building_ordinance_clause'::text",
+    generatedType: 'STORED',
+    insert: false,
+    update: false,
+    select: false,
+    comment: '원천 테이블을 나타내는 자동 생성값 building_ordinance_clause',
+  })
+  sourceTable?: string | null
+
+  @Column({
+    name: 'topic_id',
+    type: 'bigint',
+    nullable: true,
+    select: false,
+    comment: '연결된 ledger.topic 검토 항목 ID',
+  })
+  topicId?: string | null
+
+  @Column({
+    name: 'fragment_id',
+    type: 'bigint',
+    nullable: true,
+    select: false,
+    comment: '조례의 근거로 연결한 ledger.fragment 조문 조각 ID',
+  })
+  fragmentId?: string | null
 }

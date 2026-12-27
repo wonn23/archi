@@ -21,6 +21,5 @@ console.log(
 export default new DataSource({
   type: 'postgres',
   ...options,
-  entities: [__dirname + '/../**/*.entity.{js,ts}'],
   migrations: [__dirname + '/migrations/*.{js,ts}'],
 })

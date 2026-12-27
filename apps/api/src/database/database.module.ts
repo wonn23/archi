@@ -10,7 +10,6 @@ import {TypeOrmModule} from '@nestjs/typeorm'
       // 환경 파일을 읽은 뒤에 접속 정보를 만든다
       useFactory: () => ({
         type: 'postgres',
-        entities: [__dirname + '/../**/*.entity.{js,ts}'],
         migrations: [__dirname + '/migrations/*.{js,ts}'],
         ...apiOptions(),
         retryAttempts: 5,

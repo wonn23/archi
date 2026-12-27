@@ -1,3 +1,4 @@
+import {LedgerRule} from '@/legal/ledger/entities/ledger-rule.entity'
 import type {
   RegulationAuthorityLevel,
   RegulationLimitMetric,
@@ -5,6 +6,7 @@ import type {
   RegulationRuleVerificationStatus,
 } from '@archi/types'
 import {
+  ForeignKey,
   Column,
   CreateDateColumn,
   Entity,
@@ -19,6 +21,9 @@ import type {RuleConditionFlag} from '../utils/rules'
 @Entity({
   name: 'regulation_limit_rule',
   schema: 'stage',
+  synchronize: false,
+  comment:
+    '용도지역별 건폐율·용적률 일반 상한과 위임 범위, 적용 조건 및 근거를 저장한다.',
 })
 @Index(
   'regulation_limit_rule_version_uq',
@@ -31,8 +36,23 @@ import type {RuleConditionFlag} from '../utils/rules'
   ],
   {unique: true},
 )
+@ForeignKey(() => LedgerRule, ['ruleId'], ['id'], {
+  name: 'regulation_limit_rule_rule_id_fkey',
+})
+@ForeignKey(
+  () => LedgerRule,
+  ['ruleId', 'sourceTable', 'id'],
+  ['id', 'sourceTable', 'sourceId'],
+  {name: 'regulation_limit_rule_rule_id_source_table_id_fkey'},
+)
+@Index('regulation_limit_rule_rule_id_idx', ['ruleId'])
 export class RegulationLimitRule {
-  @PrimaryGeneratedColumn({type: 'bigint'})
+  @PrimaryGeneratedColumn('identity', {
+    generatedIdentity: 'BY DEFAULT',
+    type: 'bigint',
+    primaryKeyConstraintName: 'regulation_limit_rule_pkey',
+    comment: '관할·지표·용도지역·시행일로 구분한 규칙 행 ID',
+  })
   id: string
 
   @Column({
@@ -68,7 +88,7 @@ export class RegulationLimitRule {
     type: 'decimal',
     precision: 7,
     scale: 3,
-    comment: '한도 상한(%)',
+    comment: '해당 용도지역의 일반 상한 비율(%). 예를 들어 60은 60%를 뜻한다',
   })
   maxPercent: string
 
@@ -77,7 +97,8 @@ export class RegulationLimitRule {
     precision: 7,
     scale: 3,
     nullable: true,
-    comment: '위임 범위 하한(영 제85조의 "이상")',
+    comment:
+      '조례에 위임한 범위의 하한(%). 영 제85조의 “이상”에 해당하며 값이 없으면 하한 미기록',
   })
   minPercent: string | null
 
@@ -129,10 +150,10 @@ export class RegulationLimitRule {
   })
   provisionId: string | null
 
-  @ManyToOne(() => LegalProvision, {onDelete: 'RESTRICT'})
+  @ManyToOne(() => LegalProvision, {onDelete: 'NO ACTION'})
   @JoinColumn({
     name: 'provisionId',
-    foreignKeyConstraintName: 'regulation_limit_rule_provision_fk',
+    foreignKeyConstraintName: 'regulation_source_fk',
   })
   provision: LegalProvision | null
 
@@ -183,6 +204,31 @@ export class RegulationLimitRule {
   @Column({type: 'timestamptz', nullable: true, comment: '검증 일시'})
   verifiedAt: Date | null
 
-  @CreateDateColumn({type: 'timestamptz', comment: '저장 일시'})
+  @CreateDateColumn({
+    type: 'timestamptz',
+    comment: '해당 기록을 DB에 처음 저장한 시각',
+  })
   createdAt: Date
+
+  @Column({
+    name: 'rule_id',
+    type: 'bigint',
+    nullable: true,
+    select: false,
+    comment: '연결된 ledger.rule 버전 ID. 미연결이면 비어 있다',
+  })
+  ruleId?: string | null
+
+  @Column({
+    name: 'source_table',
+    type: 'text',
+    nullable: true,
+    asExpression: "'regulation_limit_rule'::text",
+    generatedType: 'STORED',
+    insert: false,
+    update: false,
+    select: false,
+    comment: '원천 테이블을 나타내는 자동 생성값 regulation_limit_rule',
+  })
+  sourceTable?: string | null
 }

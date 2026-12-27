@@ -16,6 +16,6 @@ export const verifySchema = async (db: DataSource) => {
   )
   DatabaseConfigError.assert(
     names.length && guard?.ok,
-    'ops·stage 스키마와 조회 권한을 확인하세요',
+    '기본 검색 경로(ops·stage)와 각 스키마의 엔티티 조회 권한을 확인하세요',
   )
 }
