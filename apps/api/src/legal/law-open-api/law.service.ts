@@ -23,8 +23,20 @@ import {
   toLawBody,
   toLawDocument,
 } from '@/legal/law-open-api/utils/law-document'
+import {
+  type DelegatedLawParams,
+  type LinkedLawParams,
+  type OrdinanceLinkParams,
+  delegatedLawUrl,
+  linkedLawUrl,
+  ordinanceLinkUrl,
+  toRawResponse,
+} from '@/legal/law-open-api/utils/law-linkage'
 import {Injectable} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
+
+// 위임법령은 법령 전체가 한 번에 와서(건축법 약 2.4MB) 5초 안팎이 걸린다
+const RAW_FETCH_OPTIONS = {timeoutMs: 20_000, retries: 1}
 
 @Injectable()
 export class LawService {
@@ -69,6 +81,28 @@ export class LawService {
       await this.getDetail({lawSerialNo: serialNo, effectiveDate}),
     )
     return toDocumentContent(body, body, this.authKey())
+  }
+
+  // 법 조문이 하위 법령·행정규칙·자치법규에 맡긴 내용의 법제처 원본 응답
+  getDelegatedRaw(params: DelegatedLawParams): Promise<unknown> {
+    return this.fetchRaw(delegatedLawUrl(params, this.authKey()))
+  }
+
+  // 자치법규와 연계된 법령 목록의 법제처 원본 응답
+  getLinkedLawsRaw(params: LinkedLawParams): Promise<unknown> {
+    return this.fetchRaw(linkedLawUrl(params, this.authKey()))
+  }
+
+  // 법 조문에 연결된 조례 조문 목록의 법제처 원본 응답
+  getOrdinanceLinksRaw(params: OrdinanceLinkParams): Promise<unknown> {
+    return this.fetchRaw(ordinanceLinkUrl(params, this.authKey()))
+  }
+
+  private async fetchRaw(url: string): Promise<unknown> {
+    return toRawResponse(
+      await fetchJson(url, LawConnectionError, RAW_FETCH_OPTIONS),
+      this.authKey(),
+    )
   }
 
   private authKey(): string {
