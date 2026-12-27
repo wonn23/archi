@@ -65,7 +65,7 @@ const ArticleCard: FunctionComponent<{
   )
 }
 
-/** 모아 둔 조례 조문 하나. 별표는 조문 링크를 만들 수 없어 조례 원문으로 간다. */
+/** 모아 둔 조례 조문 하나. */
 const ClauseCard: FunctionComponent<{clause: HeightRegulationClause}> = ({
   clause,
 }) => {
@@ -82,7 +82,7 @@ const ClauseCard: FunctionComponent<{clause: HeightRegulationClause}> = ({
           article={article}
           isOrdinance
           promulgationNo={promulgationNo}
-          fallbackUrl={sourceUrl}
+          sourceUrl={sourceUrl}
         />
         <span className='secondary'>{effectiveFrom} 시행</span>
         {verificationStatus === '초안' && (

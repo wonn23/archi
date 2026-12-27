@@ -1,5 +1,6 @@
 import type {LegalRuleStatus} from '@archi/types'
 import ArchiAlert from '@/components/ArchiAlert'
+import {formatArticle} from '@/regulation-limits/lawLink'
 
 const RuleStatusPanel = ({
   status,
@@ -67,7 +68,7 @@ const RuleStatusPanel = ({
                   <div className='separated grid gap-1 py-3' key={i}>
                     <span className='strong accent'>{role}</span>
                     <div>
-                      {title} {path}
+                      {title} {formatArticle(path)}
                     </div>
                     <div className='secondary'>
                       판본 {serial} · 시행 {effective ?? '미확인'}

@@ -6,6 +6,7 @@ import type {
 import {Button} from 'antd'
 import {useQuery} from '@tanstack/react-query'
 import axios from 'axios'
+import {formatArticle} from '@/regulation-limits/lawLink'
 import {grounds, scheduleText, validFreshness} from './supplement'
 
 const summary = 'strong cursor-pointer py-3'
@@ -93,9 +94,9 @@ const Current = ({
 }
 const Location = ({ground: g}: {ground: ReviewEvidence}) => (
   <div className='secondary'>
-    {g.ref} · {g.title ?? '자료 미확인'} {g.path} · {g.role} · {g.state} · 판본{' '}
-    {g.serial ?? '미확인'} · {g.jurisdiction ?? '관할 미확인'} · 시행{' '}
-    {g.effective ?? '미확인'}
+    {g.ref} · {g.title ?? '자료 미확인'} {formatArticle(g.path)} · {g.role} ·{' '}
+    {g.state} · 판본 {g.serial ?? '미확인'} · {g.jurisdiction ?? '관할 미확인'}{' '}
+    · 시행 {g.effective ?? '미확인'}
     <br />
     원문 지문 {g.contentHash ?? '미확인'}
   </div>

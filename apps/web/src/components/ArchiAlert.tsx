@@ -7,6 +7,7 @@ import {
 import {Alert, type AlertProps} from 'antd'
 import clsx from 'clsx'
 import type {ReactElement} from 'react'
+import {spaceProvisions} from '@/regulation-limits/lawLink'
 
 interface ArchiAlertProps {
   type: NonNullable<AlertProps['type']>
@@ -25,7 +26,7 @@ const variants = {
 
 // 좁은 카드에서도 시행일, 공포번호, 함께 인용한 조문 번호가 중간에서 갈라지지 않게 한다.
 const alertText = (text: string) =>
-  text
+  spaceProvisions(text)
     .split(/(\d{4}-\d{2}-\d{2}|공포 \d+|제\d+조(?:·제\d+조)?)/)
     .map((part, index) =>
       index % 2 ? (

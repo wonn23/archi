@@ -72,6 +72,22 @@ describe('ReviewItemPanel', () => {
     expect(html).toContain('시행 2026-01-01')
   })
 
+  it.each(['별표 4', '제34조, 별표 4'])(
+    '%s 근거는 별표 링크만 두고 근거 보기 버튼을 두지 않는다',
+    (sourceArticle) => {
+      const legalBasis = ITEM.legalBasis.map((source) => ({
+        ...source,
+        sourceArticle,
+      }))
+      const html = renderToStaticMarkup(
+        <ReviewItemPanel item={{...ITEM, legalBasis}} />,
+      )
+      expect(html).toContain('/api/ordinance-annexes/page?')
+      expect(html).toContain('대지면적의 5% 이상')
+      expect(html).not.toContain('근거 보기')
+    },
+  )
+
   it('비어 있는 칸은 제목도 보여 주지 않는다', () => {
     const html = renderToStaticMarkup(
       <ReviewItemPanel

@@ -5,8 +5,9 @@ import type {ReactNode} from 'react'
 import {legalDrawerClassNames} from '@/components/legalDrawer'
 import LawText from '@/land/components/LawText'
 import {isTextTable} from '@/land/lawText'
-import {formatArticle, lawArticleUrl} from '@/regulation-limits/lawLink'
+import {lawArticleUrl} from '@/regulation-limits/lawLink'
 import ArticleText from './ArticleText'
+import LawArticleLink from './LawArticleLink'
 
 export const VerificationChip = ({
   status,
@@ -47,12 +48,12 @@ export const OrdinanceSource = ({
   promulgationNo,
   isOrdinance,
 }: OrdinanceSourceProps) => {
-  const officialUrl =
-    sourceUrl || lawArticleUrl(title, article, isOrdinance, promulgationNo)
+  const reference = {title, article, isOrdinance, promulgationNo, sourceUrl}
+  const officialUrl = lawArticleUrl(reference) ?? sourceUrl
   return (
     <section>
       <h3 className='section-title strong m-0 mb-1'>
-        {title} {formatArticle(article)}
+        <LawArticleLink {...reference} />
       </h3>
       <div className='secondary mb-3 flex flex-wrap items-center gap-x-3 gap-y-1'>
         {promulgationNo && <span>공포번호 {promulgationNo}</span>}

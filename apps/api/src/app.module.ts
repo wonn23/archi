@@ -16,6 +16,7 @@ import {SetbackModule} from '@/setback/setback.module'
 import {ParkingRequirementsModule} from '@/parking-requirements/parking-requirements.module'
 import {VworldModule} from '@/vworld/vworld.module'
 import {AppController} from './app.controller'
+import {AnnexModule} from '@/legal/annex/annex.module'
 import {LawOpenApiModule} from '@/legal/law-open-api/law-open-api.module'
 import {NorthSunlightReviewModule} from '@/north-sunlight-review/north-sunlight-review.module'
 import {EumModule} from '@/eum/eum.module'
@@ -58,6 +59,7 @@ import {SyncModule} from '@/legal/sync/sync.module'
     OpenSpaceModule,
     SetbackModule,
     LawOpenApiModule,
+    AnnexModule,
     EumModule,
     LandUseLawsModule,
     // 개발 DB에는 예약 작업이 쓰지 않는다

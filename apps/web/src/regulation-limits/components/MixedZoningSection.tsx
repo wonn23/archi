@@ -124,7 +124,7 @@ const MixedZoningSection = memo(
           <div>
             <div>
               추정 최소 부분이 330㎡ 이하라 두 비율을 면적으로 가중평균합니다(법
-              제84조제1항).
+              제84조 제1항).
             </div>
             <div className='strong mt-1 flex flex-wrap gap-x-4 gap-y-1'>
               {averageLimits.map(({metric, limitPercent}) => (

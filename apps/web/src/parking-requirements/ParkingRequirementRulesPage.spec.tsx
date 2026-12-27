@@ -98,12 +98,13 @@ describe('주차장 조례 목록', () => {
     ])
       expect(html).toContain(text)
   })
-  it('조례는 공포번호로 구별하고 시행령은 법령으로 연결한다', () => {
+  it('조례는 그 시행본의 조와 별표로, 시행령은 법령으로 연결한다', () => {
     const html = page({rules, uncollected: []})
     for (const text of [
-      '/(3021)/제17조',
+      'ordinSeq=123&amp;joNo=0017&amp;docType=JO',
+      '/api/ordinance-annexes/page?',
       '/법령/',
-      '제17조 제1항, 별표 6 제2호',
+      '제17조 제1항 별표 6 제2호',
       '제외 용도 1개',
       '원문 대조',
       '2025-12-31 종료',

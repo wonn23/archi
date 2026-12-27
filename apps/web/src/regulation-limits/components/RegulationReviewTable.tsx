@@ -6,7 +6,11 @@ import type {LimitResult} from '@/regulation-limits/regulationLimits.queries'
 import ArchiAlert from '@/components/ArchiAlert'
 import LawText from '@/land/components/LawText'
 import {roundNumber} from '@/lib/roundNumber'
-import {lawArticleUrl} from '@/regulation-limits/lawLink'
+import {
+  formatArticle,
+  lawArticleUrl,
+  spaceProvisions,
+} from '@/regulation-limits/lawLink'
 import {provisoText} from '@/regulation-limits/provisoText'
 import {
   METRIC,
@@ -52,7 +56,13 @@ const Basis = ({
   const {result, effectiveFrom: comparedDate} = revision
   const prior = result !== '변경없음'
   const isOrdinance = authorityLevel === '조례'
-  const articleUrl = lawArticleUrl(sourceTitle, sourceArticle, isOrdinance)
+  const reference = {
+    title: sourceTitle,
+    article: sourceArticle,
+    isOrdinance,
+    sourceUrl,
+  }
+  const articleUrl = lawArticleUrl(reference)
   return (
     <div className='flex min-w-0 flex-col gap-1'>
       <div className='flex flex-wrap items-baseline justify-between gap-x-2'>
@@ -68,12 +78,7 @@ const Basis = ({
           </strong>
         )}
       </div>
-      <LawArticleLink
-        title={sourceTitle}
-        article={sourceArticle}
-        isOrdinance={isOrdinance}
-        fallbackUrl={sourceUrl}
-      />
+      <LawArticleLink {...reference} />
       {sourceText.trim() ? (
         <LawText text={sourceText} variant='body' />
       ) : (
@@ -84,7 +89,8 @@ const Basis = ({
         <span>
           {prior ? '종전 시행일' : '시행일'} {effectiveFrom}
         </span>
-        {sourceUrl && articleUrl && sourceUrl !== articleUrl && (
+        {/* 조 링크가 이미 그 시행본을 가리키면 원문 링크를 되풀이하지 않는다. */}
+        {sourceUrl && articleUrl && !articleUrl.startsWith(sourceUrl) && (
           <Typography.Link
             className='caption'
             href={sourceUrl}
@@ -180,7 +186,7 @@ const Calculation = memo(
         {margin && <div className='strong'>{margin}</div>}
         {reasons.map((reason) => (
           <p key={reason} className='secondary m-0'>
-            {reason}
+            {spaceProvisions(reason)}
           </p>
         ))}
       </div>
@@ -264,7 +270,7 @@ const LimitColumn = ({
                 .filter(({sourceArticle}) => sourceArticle === article)
                 .map(({condition}) => condition)
                 .join(' · ')}{' '}
-              근거 {article}
+              근거 {formatArticle(article)}
             </div>
           ),
         )}

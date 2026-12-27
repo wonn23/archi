@@ -42,7 +42,7 @@ const articleLink = (row: Row) => {
         isOrdinance
         promulgationNo={promulgationNo}
         hideTitle
-        fallbackUrl={sourceUrl}
+        sourceUrl={sourceUrl}
       />
     )
   }
@@ -54,7 +54,7 @@ const articleLink = (row: Row) => {
       isOrdinance={authorityLevel === '조례'}
       promulgationNo={'promulgationNo' in row ? row.promulgationNo : undefined}
       hideTitle
-      fallbackUrl={sourceUrl}
+      sourceUrl={sourceUrl}
     />
   )
 }

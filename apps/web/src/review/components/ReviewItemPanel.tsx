@@ -3,7 +3,8 @@ import {Card, Tag, Typography} from 'antd'
 import type {FunctionComponent, ReactNode} from 'react'
 import ArchiAlert from '@/components/ArchiAlert'
 import EvidenceDrawer from './EvidenceDrawer'
-import {formatArticle} from '@/regulation-limits/lawLink'
+import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
+import {hasAnnex, spaceProvisions} from '@/regulation-limits/lawLink'
 import ReviewApplicabilityTag from './ReviewApplicabilityTag'
 
 const Section: FunctionComponent<{title: string; children: ReactNode}> = ({
@@ -20,7 +21,7 @@ const TextList: FunctionComponent<{items: string[]}> = ({items}) => (
   <ul className='m-0 list-disc pl-5'>
     {items.map((item) => (
       <li key={item} className='whitespace-pre-wrap'>
-        {item}
+        {spaceProvisions(item)}
       </li>
     ))}
   </ul>
@@ -34,22 +35,26 @@ const JudgmentCard: FunctionComponent<{judgment: ReviewJudgment}> = ({
   return (
     <Card
       size='small'
-      title={<div className='whitespace-normal'>{question}</div>}
+      title={
+        <div className='whitespace-normal'>{spaceProvisions(question)}</div>
+      }
     >
       <div className='flex flex-col gap-2'>
         <div className='grid grid-cols-[repeat(auto-fit,minmax(min(100%,210px),1fr))] gap-2'>
           {cases.map(({label, applicability, result}) => (
             <div key={label} className='flex flex-col gap-1 surface p-3'>
               <div className='flex items-start justify-between gap-2'>
-                <span className='strong'>{label}</span>
+                <span className='strong'>{spaceProvisions(label)}</span>
                 <ReviewApplicabilityTag applicability={applicability} />
               </div>
-              <span>{result}</span>
+              <span>{spaceProvisions(result)}</span>
             </div>
           ))}
         </div>
         {reference && (
-          <Typography.Text type='secondary'>참고: {reference}</Typography.Text>
+          <Typography.Text type='secondary'>
+            참고: {spaceProvisions(reference)}
+          </Typography.Text>
         )}
       </div>
     </Card>
@@ -76,10 +81,12 @@ const SourceCard: FunctionComponent<{source: ReviewSource}> = ({source}) => {
         <div className='flex flex-wrap items-center gap-2 whitespace-normal'>
           <Tag className='m-0'>{authorityLevel}</Tag>
           {verificationStatus !== '승인' && <Tag>실무자 승인 전</Tag>}
-          {/* 이름이 같은 조례가 있어 이름으로 주소를 만들지 않고 저장된 원문 주소를 쓴다. */}
-          <Typography.Link href={sourceUrl} target='_blank' rel='noreferrer'>
-            {sourceTitle} {formatArticle(sourceArticle)}
-          </Typography.Link>
+          <LawArticleLink
+            title={sourceTitle}
+            article={sourceArticle}
+            isOrdinance={authorityLevel === '조례'}
+            sourceUrl={sourceUrl}
+          />
           <Typography.Text type='secondary'>
             시행 {effectiveFrom}
           </Typography.Text>
@@ -88,16 +95,20 @@ const SourceCard: FunctionComponent<{source: ReviewSource}> = ({source}) => {
     >
       <div className='flex flex-col gap-2'>
         {summary.length > 0 && <TextList items={summary} />}
-        <div>
-          <EvidenceDrawer
-            jurisdiction={jurisdiction}
-            title={sourceTitle}
-            article={sourceArticle}
-            effectiveFrom={effectiveFrom}
-            url={sourceUrl}
-            text={sourceText}
-          />
-        </div>
+        {/* 별표는 제목의 링크가 법제처 본문을 열므로 같은 내용을 패널로 되풀이하지 않는다. */}
+        {!hasAnnex(sourceArticle) && (
+          <div>
+            <EvidenceDrawer
+              jurisdiction={jurisdiction}
+              title={sourceTitle}
+              article={sourceArticle}
+              effectiveFrom={effectiveFrom}
+              url={sourceUrl}
+              text={sourceText}
+              isOrdinance={authorityLevel === '조례'}
+            />
+          </div>
+        )}
       </div>
     </Card>
   )
@@ -123,7 +134,9 @@ const ReviewItemPanel: FunctionComponent<{item: ReviewItem}> = ({item}) => {
       )}
       {calculation && (
         <Section title='계산식'>
-          <Typography.Text strong>{calculation}</Typography.Text>
+          <Typography.Text strong>
+            {spaceProvisions(calculation)}
+          </Typography.Text>
         </Section>
       )}
       {judgments.length > 0 && (
