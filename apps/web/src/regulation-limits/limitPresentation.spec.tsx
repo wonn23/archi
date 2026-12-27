@@ -408,6 +408,37 @@ describe('복수 용도지역 참고 정보', () => {
       expect(html).toContain('제94조')
     },
   )
+  it('서버가 가중평균한 상한은 참고로 보여 주고 충족 여부는 판정하지 않는다', () => {
+    const data = mixed('330')
+    data.mixedZoning!.averageLimits = [
+      {metric: '건폐율', limitPercent: '61.65', isReferenceOnly: true},
+      {metric: '용적률', limitPercent: null, isReferenceOnly: true},
+    ]
+    const html = detail(data)
+    expect(html).toContain('61.65% · 가중평균 참고')
+    expect(html).toMatch(/대지 전체 용적률\D*한도 확인 필요/)
+    expect(limitViews(data).map(({status}) => status)).toEqual([
+      '직접 판단',
+      '직접 판단',
+    ])
+  })
+  it('각각 적용할 때의 부분별 상한 면적과 합계를 참고로 보여 준다', () => {
+    const data = mixed('660')
+    data.mixedZoning!.areaLimits = [
+      {
+        metric: '건폐율',
+        totalSqm: '1266',
+        parts: [
+          {zoningDistrictName: district, maxAreaSqm: '804'},
+          {zoningDistrictName: '준주거지역', maxAreaSqm: '462'},
+        ],
+      },
+    ]
+    const html = detail(data)
+    for (const text of ['804㎡', '462㎡', '1,266㎡', '부분마다 상한을 따로'])
+      expect(html).toContain(text)
+    expect(limitViews(data)[0].status).toBe('직접 판단')
+  })
   it('근접한 면적은 서버가 지정한 최소 부분을 유지한다', () => {
     const data = mixed('330.003')
     const parts = data.mixedZoning!.parts

@@ -349,6 +349,8 @@ const RegulationReviewTable = ({
         <MixedZoningSection
           hasParts={!!mixedZoning?.parts.length}
           missingArea={!pending?.siteArea && mixedZoning?.siteAreaSqm == null}
+          averageLimits={pending?.siteArea ? null : mixedZoning?.averageLimits}
+          areaLimits={pending?.siteArea ? null : mixedZoning?.areaLimits}
           basis={mixedBasis?.length ? mixedBasis : mixedZoning?.basis}
         />
       )}
