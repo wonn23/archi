@@ -2,6 +2,7 @@ import {Navigate, Route, Routes, useLocation} from 'react-router'
 import AdminHomePage from '@/admin/AdminHomePage'
 import AdminLayout from '@/admin/AdminLayout'
 import {ADMIN_HOME, ADMIN_TOOLS} from '@/admin/adminRoutes'
+import HomePage from '@/home/HomePage'
 import LandReviewPage from '@/land/LandReviewPage'
 import BuildingOrdinanceClausesPage from '@/regulation-limits/BuildingOrdinanceClausesPage'
 import RegulationLimitRulesPage from '@/regulation-limits/RegulationLimitRulesPage'
@@ -17,7 +18,8 @@ const LegacyAdminRedirect = ({to}: {to: string}) => {
 
 const App = () => (
   <Routes>
-    <Route path='/' element={<LandReviewPage />} />
+    <Route path='/' element={<HomePage />} />
+    <Route path='/land-review' element={<LandReviewPage />} />
     <Route path='/legal-search' element={<LegalSearchPage />} />
     <Route path={ADMIN_HOME} element={<AdminLayout />}>
       <Route index element={<AdminHomePage />} />

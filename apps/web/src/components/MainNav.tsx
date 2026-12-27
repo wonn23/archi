@@ -1,14 +1,16 @@
 import {FolderOpenOutlined} from '@ant-design/icons'
 import {Button} from 'antd'
 import {NavLink} from 'react-router'
+import {useReviewSession} from '@/land/reviewSession'
 import NavDrawer from './NavDrawer'
 
 const USER_LINKS = [
-  {to: '/', label: '대지 검토'},
+  {to: '/land-review', label: '대지 검토'},
   {to: '/legal-search', label: '법규 검색'},
 ]
 
 const MainNav = ({mobile}: {mobile: boolean}) => {
+  const hasSite = useReviewSession(({address}) => !!address)
   const menu = (close?: () => void) => (
     <>
       <nav
@@ -18,7 +20,7 @@ const MainNav = ({mobile}: {mobile: boolean}) => {
         {USER_LINKS.map(({to, label}) => (
           <NavLink
             key={to}
-            to={to}
+            to={to === '/land-review' && !hasSite ? '/' : to}
             end
             className='nav-link flex min-h-11 items-center gap-2 px-1'
             onClick={close}
