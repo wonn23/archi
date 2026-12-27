@@ -33,6 +33,7 @@ const openLegal = async () => {
     .then(() =>
       db.query<{ok: boolean}[]>(
         `SELECT to_regprocedure('stage.save_links_v4()') IS NOT NULL
+          AND has_function_privilege('stage.store_history(uuid,integer,jsonb)','EXECUTE')
           AND has_table_privilege('search.search_doc','SELECT')
           AND has_table_privilege('ledger.review','SELECT,INSERT') ok`,
       ),
