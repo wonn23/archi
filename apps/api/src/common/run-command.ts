@@ -1,7 +1,7 @@
 import type {INestApplicationContext, ModuleMetadata} from '@nestjs/common'
 import {ConfigModule} from '@nestjs/config'
 import {NestFactory} from '@nestjs/core'
-import {envFilePaths} from '@/common/env-files'
+import {envFilePath} from '@/common/env-files'
 
 class CommandModule {}
 
@@ -18,7 +18,7 @@ export const runCommand = async (
     imports: [
       ConfigModule.forRoot({
         isGlobal: true,
-        envFilePath: envFilePaths(),
+        envFilePath: envFilePath(),
       }),
       ...imports,
     ],

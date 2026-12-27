@@ -1,8 +1,4 @@
-import {
-  apiOptions,
-  integrated,
-  recoverySource,
-} from '@/legal/integrated/settings'
+import {apiOptions} from '@/legal/integrated/settings'
 import {DataSource} from 'typeorm'
 import {verifyApiSchema} from './verify-api-schema'
 import {Module} from '@nestjs/common'
@@ -20,21 +16,11 @@ import {TypeOrmModule} from '@nestjs/typeorm'
 
         return {
           type: 'postgres',
-          host: configService.get<string>('DB_HOSTNAME'),
-          port: Number(configService.get<string>('DB_PORT')),
           username: configService.get<string>('DB_USERNAME'),
           password: configService.get<string>('DB_PASSWORD'),
-          database: configService.get<string>('DB_DATABASE'),
           entities: [__dirname + '/../**/*.entity.{js,ts}'],
           migrations: [__dirname + '/migrations/*.{js,ts}'],
-          synchronize: configService.get<string>('DB_SYNC') === 'true',
-          ...(integrated() ? apiOptions() : {}),
-          ...(recoverySource()
-            ? {
-                synchronize: false,
-                extra: {options: '-c default_transaction_read_only=on'},
-              }
-            : {}),
+          ...apiOptions(),
           retryAttempts: 5,
           retryDelay: 2000,
           ssl: isProduction ? {rejectUnauthorized: false} : undefined,
@@ -49,7 +35,7 @@ import {TypeOrmModule} from '@nestjs/typeorm'
       provide: 'API_SCHEMA_CHECK',
       inject: [DataSource],
       useFactory: async (db: DataSource) => {
-        if (integrated()) await verifyApiSchema(db)
+        await verifyApiSchema(db)
         return true
       },
     },

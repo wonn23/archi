@@ -1,4 +1,3 @@
-import {legalDbEnabled} from '@/lib/legalDb'
 import {FileSearchOutlined} from '@ant-design/icons'
 import type {LegalReviewResponse} from '@archi/types'
 import {Button, Drawer, Form} from 'antd'
@@ -14,7 +13,6 @@ import TransitionDrawer from './TransitionDrawer'
 import {toReviewRequest, type ReviewDraft} from './reviewRequest'
 import ReviewResults from './ReviewResults'
 import RuleStatusPanel from './RuleStatusPanel'
-import {ruleStatusEnabled} from './ruleStatus'
 
 const ExplorerBody = ({initial}: {initial: ReviewDraft}) => {
   const [form] = Form.useForm<ReviewDraft>()
@@ -90,7 +88,7 @@ const ExplorerBody = ({initial}: {initial: ReviewDraft}) => {
         신축 14분야의 근거와 확인할 조건을 찾습니다. 패널을 닫으면 입력과 결과가
         사라집니다.
       </div>
-      {editing && ruleStatusEnabled && (
+      {editing && (
         <div className='grid gap-2'>
           <div role='status' className='strong'>
             {isPending
@@ -106,7 +104,6 @@ const ExplorerBody = ({initial}: {initial: ReviewDraft}) => {
           initialValues={initial}
           layout='vertical'
           onFinish={run}
-          disabled={isPending && !ruleStatusEnabled}
           onValuesChange={() => {
             if (error || isPending) discard()
           }}
@@ -149,16 +146,14 @@ const ExplorerBody = ({initial}: {initial: ReviewDraft}) => {
           <div className='flex flex-wrap gap-2'>
             <Button onClick={edit}>조건 수정</Button>
             <Button onClick={openSearch}>법규 직접 검색</Button>
-            {ruleStatusEnabled && (
-              <Button
-                onClick={() => {
-                  setEditing(true)
-                  run(form.getFieldsValue())
-                }}
-              >
-                다시 조회
-              </Button>
-            )}
+            <Button
+              onClick={() => {
+                setEditing(true)
+                run(form.getFieldsValue())
+              }}
+            >
+              다시 조회
+            </Button>
           </div>
           {status && (
             <RuleStatusPanel
@@ -168,14 +163,6 @@ const ExplorerBody = ({initial}: {initial: ReviewDraft}) => {
           )}
           {data && <ReviewResults data={data} />}
         </div>
-      )}
-      {prior && !ruleStatusEnabled && (
-        <details className='surface p-3'>
-          <summary className='strong cursor-pointer'>
-            이전 요청 · {prior.asOf ?? '기준일 미정'}
-          </summary>
-          <ReviewResults data={prior} />
-        </details>
       )}
       <Drawer
         title='법규 직접 검색'
@@ -192,7 +179,6 @@ const ExplorerBody = ({initial}: {initial: ReviewDraft}) => {
 
 const ReviewExplorer = ({initial = {}}: {initial?: ReviewDraft}) => {
   const [open, setOpen] = useState(false)
-  if (!legalDbEnabled) return null
   return (
     <>
       <Button

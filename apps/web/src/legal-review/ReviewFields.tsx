@@ -1,4 +1,3 @@
-import {legalDbEnabled} from '@/lib/legalDb'
 import ConditionFields from './ConditionFields'
 import {Form, Input, InputNumber} from 'antd'
 import {parts} from './reviewRequest'
@@ -88,7 +87,7 @@ const Fields = ({previous}: {previous: boolean}) => (
         />
       </Form.Item>
     </div>
-    {legalDbEnabled && <ConditionFields />}
+    <ConditionFields />
     {previous && (
       <Form.Item name='changeReason' label='변경 사유'>
         <Input maxLength={200} placeholder='입력 조건 재검토' />

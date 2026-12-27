@@ -1,4 +1,3 @@
-import {legalDbEnabled} from '@/lib/legalDb'
 import {defaultDatabase} from '@/legal-search/legalSearchParams'
 import {SearchOutlined} from '@ant-design/icons'
 import type {
@@ -279,20 +278,6 @@ const LegalSearchPanel = ({
   context,
 }: LegalSearchPanelProps) => {
   const {database, keyword} = state
-  if (!legalDbEnabled) {
-    return database ? (
-      <div role='status'>
-        DB 검색을 사용할 수 없습니다.{' '}
-        <Button
-          onClick={() => onChange({...state, database: undefined, page: 1})}
-        >
-          기존 검색으로 돌아가기
-        </Button>
-      </div>
-    ) : (
-      <ProviderSearch state={state} onChange={onChange} />
-    )
-  }
   return (
     <div className='grid min-w-0 gap-4'>
       <Segmented

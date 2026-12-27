@@ -6,7 +6,7 @@
 import {existsSync, mkdirSync, writeFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {config} from 'dotenv'
-import {envFilePaths} from '@/common/env-files'
+import {envFilePath} from '@/common/env-files'
 import {LawConfigError, LawConnectionError} from '@/common/errors/law.error'
 import {fetchJson} from '@/common/http/fetch-json'
 import {parseOpenLawXml} from '@/common/utils/open-law-xml'
@@ -163,7 +163,7 @@ export const toSource = (entry: SunlightRuleEntry) =>
   ].join('\n')
 
 const main = async () => {
-  config({path: envFilePaths()})
+  config({path: envFilePath()})
   const key = process.env.OPEN_LAW_GO_KR_KEY
   LawConfigError.assert(key, undefined, {env: 'OPEN_LAW_GO_KR_KEY'})
   mkdirSync(OUTPUT_DIR, {recursive: true})

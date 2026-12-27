@@ -158,33 +158,26 @@ api는 `apps/api/.env.development`에서 다음 값을 읽습니다. 각 키는 
 | `VWORLD_KR_KEY`, `VWORLD_KR_DOMAIN` | 브이월드 인증키와 키에 등록한 도메인 |
 | `DATA_GO_KR_KEY` | 공공데이터포털 인증키 |
 | `EUM_GO_KR_ID`, `EUM_GO_KR_KEY` | 토지이음 연계 ID와 key |
-| `DB_HOSTNAME`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` | PostgreSQL 18 접속 정보 |
+| `DB_HOSTNAME`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` | PostgreSQL 18 접속 정보. 개발은 이 컴퓨터의 `archi-integrated-dev`(127.0.0.1:5434)만 허용합니다 |
 | `PORT` | api 포트 |
 | `SLACK_WEBHOOK_URL` | 법령 개정을 알릴 슬랙 수신 웹훅 주소. 없으면 보내지 않습니다 |
 | `WEB_URL` | 슬랙 글에 넣을 web 주소. 없으면 링크를 뺍니다 |
 | `LEGAL_SYNC_ENABLED` | `true`인 서버만 매일 04:00(한국 시간)에 법령 개정을 확인합니다 |
-
-`apps/api/.env.<환경>.legal`이 있으면 api가 스키마를 나눈 법규 DB에 붙고 DB 검색과 신축 근거 탐색이 켜집니다. 이 파일의 값이 위 값보다 우선합니다.
-
-| 변수 | 용도 |
-| --- | --- |
-| `LEGAL_DB` | `true`면 법규 DB를 씁니다. 개발에서 `LEGAL_DB=false pnpm dev`로 실행하면 전환 전 DB를 읽기 전용으로 엽니다 |
 | `LEGAL_DB_WRITER_PASSWORD` | 검토 기록을 저장하는 계정의 비밀번호 |
-| `DB_*` | 기본값과 다른 DB를 쓸 때의 접속 정보. `DB_SYNC`는 `false`여야 합니다 |
 
-### 운영 DB를 개발과 같은 구성으로 바꾸기
+### 운영 DB를 개발 DB로 채우기
 
-Docker와 통합 개발 DB(`archi-integrated-dev`), `apps/api/.env.production`이 있는 컴퓨터에서 실행합니다. 운영의 기존 행은 고치지 않고 표를 `api` 스키마로 옮긴 뒤 법규 스키마 5개를 더합니다. 규칙과 개정 이력 표 6개는 운영에서 고친 값과 매일 쌓이는 기록을 지키려고 개발과 달리 뷰가 아닌 표로 둡니다.
+개발 DB를 시드 파일로 저장한 뒤 운영 DB를 비우고 채웁니다. **운영 DB의 데이터는 모두 지워집니다.** 지우기 전에 이 컴퓨터에 백업하고, 비우기와 채우기는 한 트랜잭션이라 실패하면 이전 데이터가 남습니다. Docker와 `apps/api/.env.production`이 있는 컴퓨터에서 실행합니다.
 
 ```sh
-# 1. 바꾸지 않고 권한·구조·용량만 확인
-LEGAL_DB_CAPACITY_MB=<DB 저장 용량> pnpm --filter @archi/api legal-db:check
-# 2. 배포하면서 백업·복원·건수 대조·전환 (처음 한 번)
-SWITCH_LEGAL_DB=1 LEGAL_DB_CAPACITY_MB=<DB 저장 용량> DEPLOY_HOST=<서버> pnpm deploy:api
-# 3. 문제가 있으면 되돌리기
-REVERT_LEGAL_DB=1 DEPLOY_HOST=<서버> pnpm deploy:api
+# 1. 개발 DB를 시드 파일로 저장 (저장소 밖 ~/Library/Application Support/ARCHI/seed)
+pnpm --filter @archi/api db:seed:dump
+# 2. 운영 DB를 바꾸지 않고 권한과 용량만 확인
+DB_CAPACITY_MB=<DB 저장 용량> pnpm --filter @archi/api db:seed:check
+# 3. 배포하면서 운영 DB를 비우고 채우기
+REPLACE_DB=1 DB_CAPACITY_MB=<DB 저장 용량> DEPLOY_HOST=<서버> pnpm deploy:api
 ```
 
-web에서 새 화면을 켜려면 Vercel 환경 변수에 `LEGAL_DB=true`를 넣고 다시 배포합니다.
+api를 먼저 배포하고 web을 배포합니다. web은 새 api가 있어야 DB 검색과 신축 근거 탐색을 보여 줄 수 있습니다.
 
 개발 중에는 Vite가 web의 `/api` 요청을 api(`127.0.0.1:8000`)로 넘기고, Swagger 문서는 api 서버의 `/document`에서 볼 수 있습니다.

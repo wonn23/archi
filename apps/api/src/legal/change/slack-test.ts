@@ -5,7 +5,7 @@
 import {Logger, Module} from '@nestjs/common'
 import {ConfigModule} from '@nestjs/config'
 import {NestFactory} from '@nestjs/core'
-import {envFilePaths} from '@/common/env-files'
+import {envFilePath} from '@/common/env-files'
 import {toErrorReason} from '@/common/utils/error-reason'
 import {SlackService} from './slack.service'
 
@@ -13,7 +13,7 @@ import {SlackService} from './slack.service'
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: envFilePaths(),
+      envFilePath: envFilePath(),
     }),
   ],
   providers: [SlackService],
