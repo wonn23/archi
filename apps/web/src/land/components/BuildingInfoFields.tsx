@@ -40,11 +40,25 @@ const areaFields = [
   ],
 ] as const
 
+const FLOORS_HELP =
+  '건물 용도, 공개공지, 대지 안의 공지 검토에서 층수로 갈리는 기준을 판단할 때 쓰입니다. 규모 시뮬레이션의 시작 층수로도 씁니다. 건폐율, 용적률, 부설주차장 계산에는 쓰이지 않습니다. 지하층은 빼고 입력하세요.'
+
 // 좌우 칸이 라벨 줄과 입력 줄의 높이를 함께 써서, 라벨이 두 줄이 되어도 입력란이 나란하다.
 const FIELD = 'row-span-2 grid min-w-0 grid-rows-subgrid gap-y-1'
 
 const FieldLabel = ({children}: {children: string}) => (
   <span className='strong body-copy'>{children}</span>
+)
+
+const FieldHelp = ({label, help}: {label: string; help: string}) => (
+  <Tooltip title={help} trigger={['focus', 'hover', 'click']}>
+    <Button
+      size='small'
+      type='text'
+      aria-label={`${label} 도움말`}
+      icon={<QuestionCircleOutlined aria-hidden='true' />}
+    />
+  </Tooltip>
 )
 
 const BuildingInfoFields = ({
@@ -89,14 +103,7 @@ const BuildingInfoFields = ({
               <label htmlFor={name} className='break-keep'>
                 <FieldLabel>{label}</FieldLabel>
               </label>
-              <Tooltip title={help} trigger={['focus', 'hover', 'click']}>
-                <Button
-                  size='small'
-                  type='text'
-                  aria-label={`${label} 도움말`}
-                  icon={<QuestionCircleOutlined aria-hidden='true' />}
-                />
-              </Tooltip>
+              <FieldHelp label={label} help={help} />
             </div>
             <Form.Item
               name={name}
@@ -127,11 +134,18 @@ const BuildingInfoFields = ({
         )
       })}
       <div className={FIELD}>
-        <label htmlFor='groundFloors' className='self-center'>
-          <FieldLabel>지상 층수</FieldLabel>
-        </label>
+        <div className='flex items-center gap-1 self-end'>
+          <label htmlFor='groundFloors' className='break-keep'>
+            <FieldLabel>지상 층수</FieldLabel>
+          </label>
+          <FieldHelp label='지상 층수' help={FLOORS_HELP} />
+        </div>
         <Form.Item name='groundFloors'>
-          <NumberInput suffix='층' precision={0} />
+          <NumberInput
+            suffix='층'
+            precision={0}
+            aria-description={FLOORS_HELP}
+          />
         </Form.Item>
       </div>
     </div>
