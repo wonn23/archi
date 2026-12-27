@@ -115,10 +115,7 @@ const LandSummary = ({
         footer={null}
         onCancel={() => setChanging(false)}
       >
-        <p>
-          대지를 변경하면 대지면적, 건축면적, 용적률 산정용 연면적을
-          초기화합니다.
-        </p>
+        <p>다른 필지를 선택하면 건축계획 입력값이 바로 초기화됩니다.</p>
         <AddressSearch
           landing={false}
           onSelect={(selected) => {
