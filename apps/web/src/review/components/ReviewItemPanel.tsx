@@ -3,8 +3,8 @@ import {Card, Tag, Typography} from 'antd'
 import type {FunctionComponent, ReactNode} from 'react'
 import ArchiAlert from '@/components/ArchiAlert'
 import EvidenceDrawer from './EvidenceDrawer'
-import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
-import {hasAnnex, spaceProvisions} from '@/regulation-limits/lawLink'
+import SourceLinks from './SourceLinks'
+import {spaceProvisions} from '@/regulation-limits/lawLink'
 import ReviewApplicabilityTag from './ReviewApplicabilityTag'
 
 const Section: FunctionComponent<{title: string; children: ReactNode}> = ({
@@ -26,6 +26,39 @@ const TextList: FunctionComponent<{items: string[]}> = ({items}) => (
     ))}
   </ul>
 )
+
+const BuildingUseCases = ({judgment}: {judgment: ReviewJudgment}) => {
+  const {question, cases, reference} = judgment
+  const title = question.replace(/에서 어느 경우에 해당하는지$/, '')
+  return (
+    <section className='surface review-evidence min-w-0 px-3 min-[841px]:px-4'>
+      <header className='flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-3'>
+        <h4 className='evidence-title strong m-0'>{title}</h4>
+        {reference && (
+          <span className='caption secondary'>
+            {spaceProvisions(reference)}
+          </span>
+        )}
+      </header>
+      <ul className='m-0 list-none p-0'>
+        {cases.map(({label, applicability, result}) => (
+          <li
+            key={label}
+            className='use-case grid items-start gap-x-3 gap-y-1.5 py-3'
+          >
+            <ReviewApplicabilityTag applicability={applicability} />
+            <div className='min-w-0'>
+              <p className='strong m-0'>{spaceProvisions(result)}</p>
+              {label && (
+                <p className='secondary mt-1 mb-0'>{spaceProvisions(label)}</p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
 
 /** 질문 하나와 경우별 결과. 어느 쪽도 추천하지 않도록 모두 같은 모양으로 나란히 둔다. */
 const JudgmentCard: FunctionComponent<{judgment: ReviewJudgment}> = ({
@@ -75,42 +108,42 @@ const SourceCard: FunctionComponent<{source: ReviewSource}> = ({source}) => {
     verificationStatus,
   } = source
   return (
-    <Card
-      size='small'
-      title={
-        <div className='flex flex-wrap items-center gap-2 whitespace-normal'>
-          <Tag className='m-0'>{authorityLevel}</Tag>
-          {verificationStatus !== '승인' && <Tag>실무자 승인 전</Tag>}
-          <LawArticleLink
-            title={sourceTitle}
-            article={sourceArticle}
-            isOrdinance={authorityLevel === '조례'}
-            sourceUrl={sourceUrl}
-          />
-          <Typography.Text type='secondary'>
-            시행 {effectiveFrom}
-          </Typography.Text>
-        </div>
-      }
-    >
-      <div className='flex flex-col gap-2'>
-        {summary.length > 0 && <TextList items={summary} />}
-        {/* 별표는 제목의 링크가 법제처 본문을 열므로 같은 내용을 패널로 되풀이하지 않는다. */}
-        {!hasAnnex(sourceArticle) && (
-          <div>
-            <EvidenceDrawer
-              jurisdiction={jurisdiction}
+    <article className='surface review-evidence min-w-0 p-3 min-[841px]:p-4'>
+      <div className='source-layout grid items-start gap-x-4 gap-y-2'>
+        <div className='min-w-0'>
+          <div className='caption secondary mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1'>
+            <Tag className='m-0'>{authorityLevel}</Tag>
+            {verificationStatus !== '승인' && (
+              <Tag className='m-0'>실무자 승인 전</Tag>
+            )}
+            <span>시행 {effectiveFrom}</span>
+          </div>
+          <div className='flex flex-wrap items-baseline gap-x-3'>
+            <h4 className='evidence-title strong m-0'>{sourceTitle}</h4>
+            <SourceLinks
               title={sourceTitle}
               article={sourceArticle}
-              effectiveFrom={effectiveFrom}
-              url={sourceUrl}
-              text={sourceText}
               isOrdinance={authorityLevel === '조례'}
+              sourceUrl={sourceUrl}
             />
           </div>
+        </div>
+        {summary.length > 0 && (
+          <div className='secondary min-w-0'>
+            <TextList items={summary} />
+          </div>
         )}
+        <EvidenceDrawer
+          jurisdiction={jurisdiction}
+          title={sourceTitle}
+          article={sourceArticle}
+          effectiveFrom={effectiveFrom}
+          url={sourceUrl}
+          text={sourceText}
+          isOrdinance={authorityLevel === '조례'}
+        />
       </div>
-    </Card>
+    </article>
   )
 }
 
@@ -125,6 +158,8 @@ const ReviewItemPanel: FunctionComponent<{item: ReviewItem}> = ({item}) => {
     districtPlan,
     notices,
   } = item
+  const buildingUse = item.key === 'building-use'
+  const Cases = buildingUse ? BuildingUseCases : JudgmentCard
   return (
     <div className='flex flex-col gap-5'>
       {conclusions.length > 0 && (
@@ -140,9 +175,11 @@ const ReviewItemPanel: FunctionComponent<{item: ReviewItem}> = ({item}) => {
         </Section>
       )}
       {judgments.length > 0 && (
-        <Section title='직접 판단할 것'>
+        <Section
+          title={buildingUse ? '용도지역별 검토 결과' : '직접 판단할 것'}
+        >
           {judgments.map((judgment) => (
-            <JudgmentCard key={judgment.question} judgment={judgment} />
+            <Cases key={judgment.question} judgment={judgment} />
           ))}
         </Section>
       )}

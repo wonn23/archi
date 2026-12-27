@@ -1,9 +1,10 @@
-import {Button, Drawer, Typography} from 'antd'
+import {ReadOutlined} from '@ant-design/icons'
+import {Button, Drawer} from 'antd'
 import {useState} from 'react'
 import {legalDrawerClassNames} from '@/components/legalDrawer'
-import {formatArticle, lawArticleUrl} from '@/regulation-limits/lawLink'
+import {formatArticle} from '@/regulation-limits/lawLink'
 import ArticleText from '@/regulation-limits/components/ArticleText'
-import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
+import SourceLinks from './SourceLinks'
 import LawText from '@/land/components/LawText'
 import {isTextTable} from '@/land/lawText'
 
@@ -30,11 +31,14 @@ const EvidenceDrawer = ({
   const [open, setOpen] = useState(false)
   const name = `${title} ${formatArticle(article)}`
   const reference = {title, article, isOrdinance, sourceUrl: url}
-  const officialUrl = lawArticleUrl(reference) ?? url
   return (
     <>
       <Button
-        size='small'
+        className='source-open'
+        icon={<ReadOutlined aria-hidden='true' />}
+        color='primary'
+        variant='outlined'
+        aria-expanded={open}
         aria-label={`${name} 근거 보기`}
         aria-haspopup='dialog'
         onClick={() => setOpen(true)}
@@ -50,21 +54,13 @@ const EvidenceDrawer = ({
         destroyOnHidden
         extra={<Button onClick={() => setOpen(false)}>검토로 복귀</Button>}
       >
-        <h3 className='section-title strong m-0'>
-          <LawArticleLink {...reference} />
-        </h3>
+        <div className='flex flex-wrap items-baseline gap-x-3'>
+          <h3 className='section-title strong m-0'>{title}</h3>
+          <SourceLinks {...reference} />
+        </div>
         <div className='secondary mt-2 mb-5 flex flex-wrap gap-3'>
           <span>관할 {jurisdiction || '확인 필요'}</span>
           <span>시행 {effectiveFrom}</span>
-          {officialUrl && (
-            <Typography.Link
-              href={officialUrl}
-              target='_blank'
-              rel='noreferrer'
-            >
-              공식 원문 ↗
-            </Typography.Link>
-          )}
         </div>
         <div className='law-body'>
           {isTextTable(text) ? (

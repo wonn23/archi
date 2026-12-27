@@ -37,10 +37,6 @@ export const splitArticle = (article: string): string[] =>
 
 const isAnnex = (part: string): boolean => /^(?:영\s*)?별표/.test(part)
 
-/** 근거 표기에 별표가 들어 있는지 */
-export const hasAnnex = (article: string): boolean =>
-  splitArticle(article).some(isAnnex)
-
 /** 나눈 표기를 잇는 글자. 조에 딸린 별표는 '제24조 제1항 별표 7'처럼 쉼표 없이 띄어 쓴다. */
 export const partSeparator = (previous: string, next: string): string =>
   !isAnnex(previous) && isAnnex(next) ? ' ' : ', '
