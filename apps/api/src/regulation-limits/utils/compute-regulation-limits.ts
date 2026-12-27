@@ -10,6 +10,7 @@ import type {
   RegulationZoneLimit,
   ZoningSliver,
 } from '@archi/types'
+import {compareMixedPlans} from './compare-mixed-plans'
 import Decimal from 'decimal.js'
 import {uniq} from 'lodash'
 import {
@@ -33,7 +34,7 @@ import {
   type ParcelZoningParts,
 } from './zoning-parts'
 
-export const ENGINE_VERSION = 'regulation-limits/2.1.0'
+export const ENGINE_VERSION = 'regulation-limits/2.3.0'
 
 /** 필지·용도지역 도형의 교차 면적, 또는 도형을 가져오지 못한 사유. */
 export type ZoningGeometry = ParcelZoningParts | {failureReason: string}
@@ -350,7 +351,10 @@ const geometryNotes = (geometry: ZoningGeometry | null): string[] => {
   ]
 }
 
-type PlanAreas = Pick<RegulationLimitsQuery, 'buildingArea' | 'floorAreaForFar'>
+type PlanAreas = Pick<
+  RegulationLimitsQuery,
+  'buildingArea' | 'floorAreaForFar' | 'zonePlans'
+>
 
 const compare = (input: {
   area: string | null
@@ -462,6 +466,7 @@ export const computeRegulationLimits = (
     ...zoningDistricts,
     ...(shape?.parts.map((p) => p.zoningDistrictName) ?? []),
   ])
+  const held = new Set<RegulationLimitMetric>()
   const metrics = METRICS.map((metric): RegulationMetricLimit => {
     const evaluated = zoneNames.map((name) =>
       zoneLimit(metric, name, site, rules, area),
@@ -478,10 +483,11 @@ export const computeRegulationLimits = (
       commonCheck ||
       restrictions.check.length > 0 ||
       evaluated.some(({needsCheck}) => needsCheck)
-    const manual =
-      multiple ||
+    const needsManual =
       restrictions.manual.length > 0 ||
       zones.some((z) => z.status !== 'CONFIRMED')
+    if (check || needsManual) held.add(metric)
+    const manual = multiple || needsManual
     const status = worstStatus([
       !zoningDistricts.length
         ? 'UNDETERMINABLE'
@@ -536,11 +542,30 @@ export const computeRegulationLimits = (
             .zones.find((z) => z.zoningDistrictName === name)!,
       })
     : null
-  if (
-    mixedZoning &&
-    (landscapeOverlap || mismatches.length > 0 || site.uncertainArea)
-  )
+  // 공제 범위가 미확정이어도 입력·대장 면적 기준의 참고 계산은 가능하다.
+  // 도형과 속성이 다르거나 면적 오차가 크면 지역별 배분 자체를 보류한다.
+  const unreliableParts =
+    areaMismatch ||
+    landscapeOverlap ||
+    mismatches.length > 0 ||
+    site.unknownZones.length > 0
+  if (mixedZoning && (unreliableParts || site.uncertainArea))
     mixedZoning.smallestPart = null
+  if (mixedZoning && siteAreaSqm && !unreliableParts && site.uncertainArea)
+    siteNotes.push(
+      '지역별 상한 면적은 공제 범위가 확정되기 전의 참고값입니다. 실제 편입·공제 면적을 확인하세요.',
+    )
+  const calculated =
+    mixedZoning && siteAreaSqm && !unreliableParts
+      ? judgeSmallPart(mixedZoning, (metric, name) =>
+          metrics
+            .find((m) => m.metric === metric)!
+            .zones.some(
+              (z) => z.zoningDistrictName === name && z.status === 'CONFIRMED',
+            ),
+        )
+      : mixedZoning
+  if (calculated?.areaLimits) compareMixedPlans(calculated, planAreas, held)
   return {
     pnu,
     address,
@@ -552,14 +577,7 @@ export const computeRegulationLimits = (
     siteReasons: uniq(siteReasons),
     siteNotes: uniq(siteNotes),
     mixedBasis: multiple ? MIXED_ZONING_BASIS : [],
-    mixedZoning:
-      mixedZoning && area && !commonCheck
-        ? judgeSmallPart(mixedZoning, (metric) =>
-            metrics
-              .find((m) => m.metric === metric)!
-              .zones.every((z) => z.status === 'CONFIRMED'),
-          )
-        : mixedZoning,
+    mixedZoning: calculated,
     slivers: sliversOf(geometry),
     engineVersion: ENGINE_VERSION,
   }

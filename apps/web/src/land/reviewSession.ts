@@ -1,9 +1,11 @@
+import type {ZoneInputs} from './zonePlans'
 import type {Address} from '@archi/types'
 import {create} from 'zustand'
 import type {DesignValues} from './designValues'
 
 interface ReviewSession {
   address: Address | null
+  zoneInputs: ZoneInputs
   plan: DesignValues
   view: '검토 결과' | '원자료'
   expanded: string[]
@@ -13,6 +15,7 @@ interface ReviewSession {
 const key = 'archi.land-review.v1'
 const empty = (address: Address | null): ReviewSession => ({
   address,
+  zoneInputs: {},
   plan: {landUseNm: ''},
   view: '검토 결과',
   expanded: [],
@@ -21,15 +24,29 @@ const empty = (address: Address | null): ReviewSession => ({
 
 const restore = (): ReviewSession => {
   try {
-    const {address, plan, view, expanded, scroll} = JSON.parse(
-      sessionStorage.getItem(key) ?? 'null',
-    )
+    const {
+      address,
+      plan,
+      view,
+      expanded,
+      scroll,
+      zoneInputs = {},
+    } = JSON.parse(sessionStorage.getItem(key) ?? 'null')
     if (
       typeof address?.id === 'string' &&
       address.id &&
       (address.pnu === null || typeof address.pnu === 'string') &&
       typeof address.roadAddress === 'string' &&
       typeof address.jibunAddress === 'string' &&
+      zoneInputs &&
+      typeof zoneInputs === 'object' &&
+      !Array.isArray(zoneInputs) &&
+      Object.values(zoneInputs).every(
+        (row) =>
+          row &&
+          typeof row === 'object' &&
+          Object.values(row).every((value) => typeof value === 'string'),
+      ) &&
       typeof plan?.landUseNm === 'string' &&
       Object.entries(plan).every(
         ([field, value]) =>
@@ -41,7 +58,7 @@ const restore = (): ReviewSession => {
       Number.isFinite(scroll) &&
       scroll >= 0
     )
-      return {address, plan, view, expanded, scroll}
+      return {address, plan, view, expanded, scroll, zoneInputs}
   } catch {
     // 저장소가 차단됐거나 이전 자료를 읽을 수 없으면 빈 검토로 시작한다.
   }

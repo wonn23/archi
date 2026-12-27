@@ -2,9 +2,11 @@ import type {Address, RegulationLimits} from '@archi/types'
 import type {UseQueryResult} from '@tanstack/react-query'
 import {
   limitViews,
+  mixedDifference,
   measured,
   planRateText,
 } from '@/regulation-limits/limitPresentation'
+import {METRIC} from '@/regulation-limits/regulationReview'
 import ReviewStatusChip from '@/review/components/ReviewStatusChip'
 import ArchiAlert from '@/components/ArchiAlert'
 import {metricGridClass} from '@/components/metricGrid'
@@ -17,6 +19,7 @@ import {sumBy} from 'lodash'
 import type {FunctionComponent} from 'react'
 import type {LandDetailQueries} from '@/land/land.queries'
 import {characteristicZoneText} from '@/land/landFormat'
+import AreaDifference from '@/regulation-limits/components/AreaDifference'
 import RegulationReviewTable from '@/regulation-limits/components/RegulationReviewTable'
 import HeightRegulationPanel from '@/height-regulations/components/HeightRegulationPanel'
 import {useHeightRegulationsQuery} from '@/height-regulations/heightRegulations.queries'
@@ -339,7 +342,9 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
   const spaces = parking.isError ? null : parking.data?.minSpaces
   const parkingValue = spaces != null ? spacesText(spaces) : '—'
   const gridClass = metricGridClass([
-    ...metrics.map(({rate}) => rate ?? ''),
+    ...metrics.map(({rate, referenceTotal}) =>
+      referenceTotal != null ? measured(referenceTotal, '㎡') : (rate ?? ''),
+    ),
     parkingValue,
   ])
   const parkingNote = () => {
@@ -357,16 +362,40 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
         className={`${gridClass} limit-summary surface m-0 grid gap-3 p-3 min-[841px]:p-4 min-[1021px]:p-6`}
       >
         {metrics.map((item) => {
-          const {title, headline, status, rate, maximum, planRate, margin} =
-            item
+          const {
+            title,
+            headline,
+            status,
+            rate,
+            maximum,
+            referenceTotal,
+            weightedRate,
+            planRate,
+            margin,
+          } = item
           return (
             <div key={title} className='min-w-0'>
-              <dt className='secondary'>{title} 일반 상한</dt>
+              <dt className='secondary'>
+                {referenceTotal != null
+                  ? METRIC[title].area
+                  : `${title} 일반 상한`}
+              </dt>
               <dd
-                className={`${rate || headline === '—' ? 'metric-value' : 'strong'} mx-0 my-1`}
+                className={`${referenceTotal != null || rate || headline === '—' ? 'metric-value' : 'strong'} mx-0 my-1`}
               >
-                {headline}
+                {referenceTotal != null
+                  ? measured(referenceTotal, '㎡')
+                  : headline}
               </dd>
+              {referenceTotal != null && (
+                <dd className='caption secondary m-0'>
+                  {weightedRate === undefined
+                    ? '지역별 합계 · 참고'
+                    : weightedRate == null
+                      ? '가중평균 확인 필요'
+                      : `가중평균 ${measured(weightedRate, '%')} · 참고`}
+                </dd>
+              )}
               {maximum != null && (
                 <dd className='caption secondary m-0'>
                   {measured(maximum, '㎡')} 이하
@@ -377,7 +406,33 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
                   계획 {planRateText(item)}
                 </dd>
               )}
-              {margin && <dd className='caption strong m-0'>{margin}</dd>}
+              {margin && (
+                <dd className='mx-0 my-1'>
+                  <AreaDifference text={margin} status={status} />
+                </dd>
+              )}
+              {item.review?.rows.length && item.planArea != null ? (
+                <dd className='secondary m-0'>
+                  계획 합계 {measured(item.planArea, '㎡', 4)}
+                </dd>
+              ) : null}
+              {item.review?.rows.map(({name, marginSqm}) =>
+                marginSqm == null ? null : (
+                  <dd className='mx-0 mt-2 mb-0' key={name}>
+                    <AreaDifference
+                      name={name}
+                      text={mixedDifference(marginSqm)!}
+                      status={
+                        status === '적합' || status === '부적합'
+                          ? marginSqm.startsWith('-')
+                            ? '부적합'
+                            : '적합'
+                          : status
+                      }
+                    />
+                  </dd>
+                ),
+              )}
               <dd className='mx-0 mt-2'>
                 <ReviewStatusChip status={status} />
               </dd>

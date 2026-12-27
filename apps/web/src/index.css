@@ -319,6 +319,7 @@
   }
 
   .area-warning,
+  .area-difference[data-tone='warning'],
   .archi-alert-warning {
     --alert-accent: color-mix(
       in srgb,
@@ -328,6 +329,7 @@
   }
 
   .area-error,
+  .area-difference[data-tone='error'],
   .archi-alert-error {
     --alert-accent: color-mix(
       in srgb,
@@ -343,6 +345,7 @@
     overflow-wrap: anywhere;
   }
 
+  .area-difference[data-tone='success'],
   .archi-alert-success {
     --alert-accent: color-mix(
       in srgb,
@@ -592,6 +595,37 @@
     word-break: keep-all;
     overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
+  }
+  .limit-number,
+  .area-difference-value {
+    font-size: var(--ant-font-size-heading-4);
+    font-weight: var(--ant-font-weight-strong);
+    line-height: var(--ant-line-height-heading-4);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .limit-number {
+    color: var(--ant-color-primary);
+  }
+  .area-difference {
+    padding: var(--ant-padding-xs) var(--ant-padding-sm);
+    background: var(--ant-color-fill-quaternary);
+    border-radius: var(--ant-border-radius);
+  }
+  .area-difference[data-tone='error'] {
+    background: var(--ant-color-error-bg);
+  }
+  .area-difference[data-tone='success'] {
+    background: var(--ant-color-success-bg);
+  }
+  .area-difference[data-tone='warning'] {
+    background: var(--ant-color-warning-bg);
+  }
+  .area-difference-value {
+    color: var(--alert-accent, var(--ant-color-text));
+  }
+  .limit-summary .area-difference-value {
+    font-size: var(--ant-font-size-lg);
   }
   .limit-column {
     border-top: var(--ant-line-width) solid var(--ant-color-border-secondary);

@@ -1,3 +1,5 @@
+import type {MixedZoning} from '@archi/types'
+import ZonePlanFields from './ZonePlanFields'
 import {QuestionCircleOutlined} from '@ant-design/icons'
 import {Button, Form, Tooltip} from 'antd'
 import NumberInput from '@/components/NumberInput'
@@ -6,6 +8,8 @@ import type {AreaErrors, DesignValues} from '@/land/designValues'
 import {roundNumber} from '@/lib/roundNumber'
 
 interface BuildingInfoFieldsProps {
+  regional?: MixedZoning
+  exceeds?: boolean
   registeredArea: number | null
   values?: DesignValues
   errors?: AreaErrors
@@ -62,6 +66,8 @@ const FieldHelp = ({label, help}: {label: string; help: string}) => (
 )
 
 const BuildingInfoFields = ({
+  regional,
+  exceeds = false,
   registeredArea,
   values,
   errors = {},
@@ -95,6 +101,11 @@ const BuildingInfoFields = ({
         <LandUseActivitySelect />
       </Form.Item>
       {areaFields.map(([name, label, help]) => {
+        if (regional && name === 'buildingArea')
+          return (
+            <ZonePlanFields key='zones' mixed={regional} exceeds={exceeds} />
+          )
+        if (regional && name === 'floorAreaForFar') return null
         const error = errors[name]
         const note = name === 'buildingArea' ? warning : undefined
         return (

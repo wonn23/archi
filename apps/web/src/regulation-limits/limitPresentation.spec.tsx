@@ -95,6 +95,14 @@ const attention = (data: RegulationLimits) =>
 describe('일반 상한 비교', () => {
   it('두 결과의 수치와 판정은 독립적이고 추가 확인은 초과한 지표만 가리킨다', () => {
     const html = detail(sample)
+    expect(html.match(/건폐율·용적률 법적 근거/g)).toHaveLength(1)
+    expect(html).toContain('aria-expanded="false"')
+    expect(html.indexOf('150㎡ · 15%p 초과')).toBeLessThan(
+      html.indexOf('건폐율·용적률 법적 근거'),
+    )
+    expect(html.indexOf('제77조')).toBeGreaterThan(
+      html.indexOf('건폐율·용적률 법적 근거'),
+    )
     expect(html).toContain('계획 건축면적')
     expect(html).toContain('1,000㎡ × 60% =')
     expect(html).toContain('50㎡ · 5%p 여유')
@@ -415,12 +423,54 @@ describe('복수 용도지역 참고 정보', () => {
       {metric: '용적률', limitPercent: null, isReferenceOnly: true},
     ]
     const html = detail(data)
-    expect(html).toContain('61.65% · 가중평균 참고')
-    expect(html).toMatch(/대지 전체 용적률\D*한도 확인 필요/)
+    expect(html).toContain('61.65%')
+    expect(html).toMatch(/용적률\D*한도 확인 필요/)
+    expect(html).toContain('건폐율·용적률 법적 근거')
+    expect(html).not.toContain('추정 편입면적')
     expect(limitViews(data).map(({status}) => status)).toEqual([
       '직접 판단',
       '직접 판단',
     ])
+  })
+  it('가중평균은 계산식을 공개하고 법적 근거만 접는다', () => {
+    const data = mixed('330')
+    data.mixedZoning!.averageLimits = [
+      {metric: '건폐율', limitPercent: '61.65', isReferenceOnly: true},
+    ]
+    data.mixedZoning!.areaLimits = [
+      {
+        metric: '건폐율',
+        totalSqm: '1233',
+        parts: [
+          {zoningDistrictName: district, maxAreaSqm: '1002'},
+          {zoningDistrictName: '준주거지역', maxAreaSqm: '231'},
+        ],
+      },
+    ]
+    data.mixedZoning!.parts.forEach((part, i) => {
+      part.limits = [
+        {
+          metric: '건폐율',
+          limitPercent: i ? '70' : '60',
+          isReferenceOnly: true,
+        },
+      ]
+    })
+    data.siteNotes = ['별도 공제 확인', '결정도 확인']
+    const html = detail(data)
+    expect(html).toContain('1,233㎡')
+    expect(html).toContain('(1,670㎡ × 60% + 330㎡ × 70%) ÷ 2,000㎡ ≈ 61.65%')
+    expect(html).toContain('2,000㎡ × 61.65%')
+    expect(html).toContain('aria-expanded="false"')
+    expect(html).not.toMatch(/1,002㎡|231㎡|지역별 상한 면적|제94조/)
+    expect(html.match(/결정도 확인/g)).toHaveLength(1)
+    expect(html.match(/role="note"/g)).toHaveLength(1)
+    expect(html).toContain('별도 공제 확인')
+    expect(limitViews(data)[0]).toMatchObject({
+      weightedRate: '61.65',
+      referenceTotal: '1233',
+      margin: null,
+    })
   })
   it('각각 적용할 때의 부분별 상한 면적과 합계를 참고로 보여 준다', () => {
     const data = mixed('660')
@@ -434,10 +484,99 @@ describe('복수 용도지역 참고 정보', () => {
         ],
       },
     ]
+    data.mixedZoning!.parts.forEach((part, i) => {
+      part.limits = [
+        {
+          metric: '건폐율',
+          limitPercent: i ? '70' : '60',
+          isReferenceOnly: true,
+        },
+      ]
+    })
     const html = detail(data)
-    for (const text of ['804㎡', '462㎡', '1,266㎡', '부분마다 상한을 따로'])
+    expect(html).toContain('건폐율·용적률 법적 근거')
+    expect(html).toContain('aria-expanded="false"')
+    for (const text of ['1,340㎡ × 60%', '660㎡ × 70%', '804㎡', '462㎡'])
       expect(html).toContain(text)
-    expect(limitViews(data)[0].status).toBe('직접 판단')
+    expect(html).not.toContain('제94조')
+    expect(limitViews(data)[0]).toMatchObject({
+      referenceTotal: '1266',
+      maximum: null,
+      margin: null,
+    })
+    data.metrics[0].comparison = comparison('확인필요')
+    expect(limitViews(data)[0]).toMatchObject({
+      referenceTotal: '1266',
+      status: '확인 필요',
+      rate: null,
+      margin: null,
+    })
+    const pending = unchangedLimits(
+      data,
+      {pnu: data.pnu},
+      {pnu: data.pnu, siteArea: '900'},
+    )
+    expect(limitViews(pending)[0].referenceTotal).toBeUndefined()
+    expect(detail(pending!)).not.toContain('1,266㎡')
+    for (const text of ['1,266㎡', '부분마다 상한을 따로', '결정도 확인'])
+      expect(html).toContain(text)
+  })
+  it('지역별 비교에서 보류 중에도 차이를 남기고 입력이 바뀌면 이전 차이를 지운다', () => {
+    const data = mixed('660')
+    data.mixedZoning!.areaLimits = [
+      {
+        metric: '건폐율',
+        totalSqm: '1266',
+        parts: [],
+        review: {
+          status: '확인필요',
+          planSqm: '1200',
+          marginSqm: null,
+          rows: [
+            {name: district, planSqm: '805', marginSqm: '-1'},
+            {name: '준주거지역', planSqm: '395', marginSqm: '67'},
+          ],
+        },
+      },
+    ]
+    const html = detail(data)
+    expect(html).toContain('1㎡ 초과')
+    expect(html).toContain('67㎡ 여유')
+    expect(html).not.toContain('부적합')
+    const next = unchangedLimits(
+      data,
+      {pnu: data.pnu},
+      {pnu: data.pnu, zonePlans: '[{"name":"준주거지역","buildingArea":"0"}]'},
+    )!
+    expect(limitViews(next)[0]).toMatchObject({
+      status: '조회 중',
+      review: undefined,
+    })
+    expect(detail(next)).not.toContain('67㎡ 여유')
+  })
+  it('가중평균 상한은 일반 상한 판정과 미세한 초과를 함께 표시한다', () => {
+    const data = mixed('330')
+    data.mixedZoning!.averageLimits = [
+      {metric: '건폐율', limitPercent: '61.65', isReferenceOnly: true},
+    ]
+    data.mixedZoning!.areaLimits = [
+      {
+        metric: '건폐율',
+        totalSqm: '1233',
+        parts: [],
+        review: {
+          status: '부적합',
+          planSqm: '1233.0001',
+          marginSqm: '-0.0001',
+          rows: [],
+        },
+      },
+    ]
+    expect(limitViews(data)[0]).toMatchObject({
+      status: '부적합',
+      margin: '0.0001㎡ 초과',
+    })
+    expect(detail(data)).toContain('0.0001㎡ 초과')
   })
   it('근접한 면적은 서버가 지정한 최소 부분을 유지한다', () => {
     const data = mixed('330.003')

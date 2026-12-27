@@ -35,10 +35,11 @@ export const unchangedLimits = (
   const metrics = data.metrics.map((item) => {
     const {metric} = item
     const changed =
-      metric === '건폐율'
+      previous.zonePlans !== current.zonePlans ||
+      (metric === '건폐율'
         ? previous.buildingArea !== current.buildingArea
         : previous.floorAreaForFar !== current.floorAreaForFar ||
-          previous.grossFloorArea !== current.grossFloorArea
+          previous.grossFloorArea !== current.grossFloorArea)
     if (!siteArea && !changed) return item
     pending.push(metric)
     return {
@@ -51,6 +52,16 @@ export const unchangedLimits = (
     ...data,
     metrics,
     pending: {siteArea, metrics: pending},
+    ...(data.mixedZoning?.areaLimits && {
+      mixedZoning: {
+        ...data.mixedZoning,
+        areaLimits: data.mixedZoning.areaLimits.map((limit) =>
+          pending.includes(limit.metric)
+            ? {...limit, review: undefined}
+            : limit,
+        ),
+      },
+    }),
     ...(siteArea && {siteAreaSqm: null, siteAreaSource: null, siteNotes: []}),
   }
 }

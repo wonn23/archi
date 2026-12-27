@@ -8,6 +8,8 @@ export type {
 export type {
   MixedZoning,
   MixedZoningAreaLimit,
+  MixedPlanResult,
+  ZonePlanInput,
   MixedZoningBasis,
   MixedZoningLimit,
   RegulationComparison,

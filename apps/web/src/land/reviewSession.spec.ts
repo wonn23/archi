@@ -21,6 +21,7 @@ it('새로고침 후 숫자 0, 빈 면적, 검토 보기와 펼침 위치를 복
     zipCode: '',
   })
   useReviewSession.setState({
+    zoneInputs: {준주거지역: {buildingArea: '0', floorAreaForFar: '125.5'}},
     plan: {landUseNm: '업무시설', siteArea: null, parkingFloorArea: 0},
     expanded: ['plans'],
     view: '원자료',
@@ -31,6 +32,8 @@ it('새로고침 후 숫자 0, 빈 면적, 검토 보기와 펼침 위치를 복
   expect(restored.useReviewSession.getState()).toEqual(
     useReviewSession.getState(),
   )
+  restored.resetReview()
+  expect(restored.useReviewSession.getState().zoneInputs).toEqual({})
 })
 
 it('잘못된 저장 자료는 무시한다', async () => {

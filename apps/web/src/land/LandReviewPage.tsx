@@ -1,3 +1,4 @@
+import {zoneRequest, zoneTotal} from './zonePlans'
 import {zoneNames as reviewZoneNames} from '@/regulation-limits/regulationReview'
 import PageLayout from '@/components/PageLayout'
 import {useReviewSession, resetReview} from './reviewSession'
@@ -124,6 +125,7 @@ const SiteReview = ({
   const handleSelectAddress = useSelectSite(true)
   const [form] = Form.useForm<DesignValues>()
   const [initialPlan] = useState(() => useReviewSession.getState().plan)
+  const zoneInputs = useReviewSession((state) => state.zoneInputs)
   const values = Form.useWatch([], {form, preserve: true}) ?? initialPlan
   const landUseNm = values.landUseNm ?? ''
   const [searchKeyword, setSearchKeyword] = useState<string | null>(null)
@@ -184,11 +186,38 @@ const SiteReview = ({
     },
     formatErrors,
   )
-  const ready = isEqual(
-    limitsQuery,
-    toRegulationLimitsQuery(pnu, design, formatErrors),
+  const zonePlan = zoneRequest(zoneInputs, values.grossFloorArea)
+  const settledZones = useDebouncedValue(zonePlan.json)
+  const ready =
+    settledZones === zonePlan.json &&
+    isEqual(limitsQuery, toRegulationLimitsQuery(pnu, design, formatErrors))
+  const limits = useRegulationLimitsQuery(
+    limitsQuery && zonePlan.json
+      ? {...limitsQuery, zonePlans: zonePlan.json}
+      : limitsQuery,
+    ready,
   )
-  const limits = useRegulationLimitsQuery(limitsQuery, ready)
+  const mixed = limits.data?.mixedZoning
+  const regional =
+    mixed?.areaLimits?.length && !mixed.averageLimits?.length
+      ? mixed
+      : undefined
+  const names = regional?.parts.map((part) => part.zoningDistrictName) ?? []
+  const building = regional
+    ? zoneTotal(names, zoneInputs, 'buildingArea')
+    : values.buildingArea
+  const far = regional
+    ? zoneTotal(names, zoneInputs, 'floorAreaForFar')
+    : values.floorAreaForFar
+  const reviewErrors = regional
+    ? {
+        ...errors,
+        buildingArea: undefined,
+        floorAreaForFar: zonePlan.exceeds
+          ? '산정용 연면적 합계를 확인하세요.'
+          : undefined,
+      }
+    : errors
 
   // 토지대장 면적을 처음 값으로 넣는다. 사용자가 먼저 넣은 값은 덮어쓰지 않고, 나중에 지워도 다시 채우지 않는다.
   useEffect(() => {
@@ -235,9 +264,9 @@ const SiteReview = ({
             siteM2: errors.siteArea
               ? null
               : (values.siteArea ?? registeredArea),
-            buildingM2: errors.buildingArea ? null : values.buildingArea,
+            buildingM2: reviewErrors.buildingArea ? null : building,
             grossM2: errors.grossFloorArea ? null : values.grossFloorArea,
-            farAreaM2: errors.floorAreaForFar ? null : values.floorAreaForFar,
+            farAreaM2: reviewErrors.floorAreaForFar ? null : far,
           }}
           address={address}
           landUseNm={landUseNm}
@@ -267,7 +296,7 @@ const SiteReview = ({
               queries={detailQueries}
               design={design}
               limits={limits}
-              errors={errors}
+              errors={reviewErrors}
               onSearch={setSearchKeyword}
             />
           </section>
@@ -290,6 +319,8 @@ const SiteReview = ({
                 }
               >
                 <BuildingInfoFields
+                  regional={regional}
+                  exceeds={zonePlan.exceeds}
                   registeredArea={registeredArea}
                   values={values}
                   onAreaInput={checkArea}
@@ -331,7 +362,7 @@ const SiteReview = ({
         <MassingPage
           key={pnu}
           address={address}
-          plan={values}
+          plan={{...values, buildingArea: building, floorAreaForFar: far}}
           limits={massing.limits}
           onBack={() => void navigate(-1)}
           onEditLimits={() => setIsConfirming(true)}
