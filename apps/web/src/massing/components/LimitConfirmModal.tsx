@@ -105,13 +105,16 @@ const MetricFields = ({
         onChange={(next) => onChange({...draft, value: next})}
       />
       <p id={`${id}-source`} className='caption secondary mt-1 mb-0 break-keep'>
+        {isCustom && '직접 입력 · '}
         {limit
           ? `${limit.isConfirmed ? '확정' : '참고, 확인 필요'} ${percentText(limit.value)} · ${limit.source}`
           : isWaiting
-            ? '용도지역을 고르면 채워집니다.'
+            ? '용도지역을 선택해 상한을 확인하세요.'
             : found?.options.length
               ? '조건을 고르면 채워집니다.'
-              : '찾은 상한이 없습니다. 확인한 값을 입력하세요.'}
+              : isCustom
+                ? '입력한 값의 근거를 확인하세요.'
+                : '확인한 상한을 직접 입력하세요.'}
       </p>
       {limit && value !== null && value > limit.value && (
         <p className='area-warning mt-1 mb-0'>
@@ -273,6 +276,22 @@ const LimitConfirmForm = ({
   ])
   const isMixed = !!limits && isMixedSite(limits)
 
+  const limitNotice = () => {
+    if (isLoading) return '건폐율과 용적률 상한을 조회하고 있습니다.'
+    if (isError) return '대지의 건폐율·용적률 상한을 불러오지 못했습니다.'
+    if (!zone)
+      return zones.length
+        ? '용도지역을 선택해 건폐율과 용적률 상한을 확인하세요.'
+        : '건폐율과 용적률 상한을 직접 확인하세요.'
+    const missing = (['건폐율', '용적률'] as const).filter(
+      (metric) =>
+        !zone.metrics[metric].limit && !zone.metrics[metric].options.length,
+    )
+    return missing.length
+      ? `${missing.join('·')} 상한은 확인한 값을 직접 입력하세요.`
+      : '건폐율과 용적률의 적용 조건과 출처를 확인하세요.'
+  }
+
   const confirm = () => {
     setIsChecked(true)
     const confirmed = confirmDraft(draft, context)
@@ -291,8 +310,10 @@ const LimitConfirmForm = ({
       onCancel={onCancel}
     >
       <p className='secondary mt-0 mb-2 break-keep'>
-        찾은 값을 미리 채웠습니다. 그대로 쓰거나 고친 뒤 시작하세요. 법규
-        기준일은 오늘({referenceDate})입니다.
+        법규 기준일 {referenceDate}
+        <span role='status' className='block'>
+          {limitNotice()}
+        </span>
       </p>
       <Section title='건물 용도'>
         <LandUseActivitySelect
@@ -328,22 +349,23 @@ const LimitConfirmForm = ({
           )}
       </Section>
       <Section title='건폐율·용적률 상한'>
-        {isLoading ? (
-          <p role='status' className='secondary m-0'>
-            상한을 조회하고 있습니다.
-          </p>
-        ) : (
+        {!isLoading && (
           <>
             {isError && (
               <ArchiAlert
                 className='mb-3'
                 type='error'
                 title='상한 조회 실패'
-                description='다시 조회하거나, 용도지역을 골라 시행령 상한으로 시작하세요.'
+                description={
+                  zones.length
+                    ? '다시 조회하거나 용도지역을 선택해 시행령 상한을 참고하세요.'
+                    : '다시 조회하거나 확인한 상한을 직접 입력하세요.'
+                }
                 action={<Button onClick={onRetry}>다시 조회</Button>}
               />
             )}
-            {(isManualZone || zones.length > 1) && (
+            {((isManualZone && (rules.isFetching || zones.length > 0)) ||
+              zones.length > 1) && (
               <div className='mb-3'>
                 <Select
                   className='focus-field w-full'
