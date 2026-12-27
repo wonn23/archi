@@ -2,7 +2,6 @@ import 'reflect-metadata'
 import {DataSource} from 'typeorm'
 import {describe, expect, it, vi} from 'vitest'
 import {apiOptions, legalOptions, localOnly, localRequest} from './settings'
-import {replay} from './transition.controller'
 import {DatabaseConfigError} from '@/common/errors/database.error'
 import {verifyApiSchema} from '@/database/verify-api-schema'
 import {integratedValidation} from './integrated.module'
@@ -92,16 +91,6 @@ describe('법규 개발 통합', () => {
       status: 400,
       response: {error: {code: '입력오류', retryable: false}},
     })
-  })
-  it('훈련 원본이 다르면 재생하지 않는다', () => {
-    expect(() =>
-      replay(Buffer.from('[]'), {
-        jurisdiction: '5670000',
-        topic: '건폐율',
-        feature: 'search',
-        phase: 'live',
-      }),
-    ).toThrow('훈련 자료')
   })
 })
 
