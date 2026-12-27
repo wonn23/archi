@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제26조',
   sourceTitle: '홍천군 건축 조례',
   sourceArticle: '제26조제1항부터 제4항까지',
-  officialId: '1911125',
+  serialNo: '1911125',
   promulgationNo: '2976',
   effectiveFrom: '2024-03-08',
   effectiveTo: null,

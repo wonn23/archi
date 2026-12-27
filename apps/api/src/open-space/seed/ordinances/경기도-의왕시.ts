@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제29조',
   sourceTitle: '의왕시 건축 조례',
   sourceArticle: '제29조제1항부터 제3항까지',
-  officialId: '1884219',
+  serialNo: '1884219',
   promulgationNo: '2087',
   effectiveFrom: '2023-12-20',
   effectiveTo: null,

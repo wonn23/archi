@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '경상남도 창녕군',
   sourceTitle: '창녕군 건축 조례',
   sourceArticle: '제33조, 별표 2',
-  officialId: '2093825',
+  serialNo: '2093825',
   promulgationNo: '2914',
   effectiveFrom: '2025-12-18',
   effectiveTo: null,

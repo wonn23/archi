@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "강원특별자치도 철원군",
     "ordinanceTitle": "철원군 건축조례",
-    "officialId": "2093533",
+    "serialNo": "2093533",
     "promulgationNo": "2836",
     "effectiveFrom": "2025-11-12",
     "article": "제36조제1항",

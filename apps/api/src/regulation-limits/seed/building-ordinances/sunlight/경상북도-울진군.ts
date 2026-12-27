@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상북도 울진군",
     "ordinanceTitle": "울진군 건축조례",
-    "officialId": "2188599",
+    "serialNo": "2188599",
     "promulgationNo": "2808",
     "effectiveFrom": "2026-11-19",
     "article": "제26조제1항",

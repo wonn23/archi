@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제36조',
   sourceTitle: '칠곡군 건축 조례',
   sourceArticle: '제36조제1항부터 제5항까지',
-  officialId: '2110129',
+  serialNo: '2110129',
   promulgationNo: '2846',
   effectiveFrom: '2026-02-13',
   effectiveTo: null,

@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전남광주통합특별시 무안군',
   title: '무안군 주차장 조례',
-  officialId: '2199899',
+  serialNo: '2199899',
   promulgationNo: '3112',
   effectiveFrom: '2026-12-21',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2199899',

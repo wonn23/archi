@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제41조',
   sourceTitle: '고흥군 건축 조례',
   sourceArticle: '제41조제1항부터 제3항까지',
-  officialId: '2157707',
+  serialNo: '2157707',
   promulgationNo: '3256',
   effectiveFrom: '2026-08-24',
   effectiveTo: null,

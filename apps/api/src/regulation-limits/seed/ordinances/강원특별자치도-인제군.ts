@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '강원특별자치도 인제군',
   title: '인제군 군계획 조례',
-  officialId: '2099217',
+  serialNo: '2099217',
   promulgationNo: '2815',
   effectiveFrom: '2025-12-29',
   coverageArticle: '제48조',

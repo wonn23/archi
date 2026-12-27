@@ -6,7 +6,7 @@ export default defineSetbackRules({
   jurisdiction: '전국',
   sourceTitle: '건축법',
   sourceArticle: '제58조',
-  officialId: '288701',
+  serialNo: '288701',
   promulgationNo: '21880',
   effectiveFrom: '2026-11-12',
   effectiveTo: null,

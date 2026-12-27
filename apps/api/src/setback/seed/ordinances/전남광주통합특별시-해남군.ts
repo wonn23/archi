@@ -10,7 +10,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시 해남군',
   sourceTitle: '해남군 건축 조례',
   sourceArticle: '제23조, 별표 2',
-  officialId: '2049521',
+  serialNo: '2049521',
   promulgationNo: '3401',
   effectiveFrom: '2025-07-01',
   effectiveTo: null,

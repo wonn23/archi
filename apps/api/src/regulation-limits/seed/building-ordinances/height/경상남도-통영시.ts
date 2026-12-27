@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 통영시",
     "ordinanceTitle": "통영시 도시계획조례",
-    "officialId": "2180103",
+    "serialNo": "2180103",
     "promulgationNo": "2064",
     "effectiveFrom": "2026-10-27",
     "clauses": [
@@ -219,7 +219,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 통영시",
     "ordinanceTitle": "통영시 건축 조례",
-    "officialId": "2180015",
+    "serialNo": "2180015",
     "promulgationNo": "2060",
     "effectiveFrom": "2026-10-27",
     "clauses": [

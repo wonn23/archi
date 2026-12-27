@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상남도 양산시',
   title: '양산시 도시계획 조례',
-  officialId: '2193573',
+  serialNo: '2193573',
   promulgationNo: '2381',
   effectiveFrom: '2026-12-10',
   coverageArticle: '제55조',

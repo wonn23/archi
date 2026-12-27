@@ -19,7 +19,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '강원특별자치도 태백시',
   title: '태백시 주차장 설치 및 관리 조례',
-  officialId: '2146191',
+  serialNo: '2146191',
   promulgationNo: '2323',
   effectiveFrom: '2026-07-08',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2146191',

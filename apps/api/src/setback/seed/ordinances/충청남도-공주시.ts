@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '충청남도 공주시',
   sourceTitle: '공주시 건축 조례',
   sourceArticle: '제30조, 별표 3',
-  officialId: '2122877',
+  serialNo: '2122877',
   promulgationNo: '1957',
   effectiveFrom: '2026-04-15',
   effectiveTo: null,

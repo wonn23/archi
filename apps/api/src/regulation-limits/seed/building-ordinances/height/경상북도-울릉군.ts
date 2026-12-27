@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 울릉군",
     "ordinanceTitle": "울릉군 군계획 조례",
-    "officialId": "2125271",
+    "serialNo": "2125271",
     "promulgationNo": "2248",
     "effectiveFrom": "2026-04-20",
     "clauses": [
@@ -174,7 +174,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 울릉군",
     "ordinanceTitle": "울릉군 건축 조례",
-    "officialId": "1770513",
+    "serialNo": "1770513",
     "promulgationNo": "2087",
     "effectiveFrom": "2022-12-30",
     "clauses": [

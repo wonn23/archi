@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제30조',
   sourceTitle: '보령시 건축 조례',
   sourceArticle: '제30조제1항부터 제3항까지',
-  officialId: '2066811',
+  serialNo: '2066811',
   promulgationNo: '2207',
   effectiveFrom: '2025-09-10',
   effectiveTo: null,

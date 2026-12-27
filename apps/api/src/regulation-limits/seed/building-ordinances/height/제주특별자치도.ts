@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "제주특별자치도",
     "ordinanceTitle": "제주특별자치도 도시계획 조례",
-    "officialId": "2096577",
+    "serialNo": "2096577",
     "promulgationNo": "4164",
     "effectiveFrom": "2025-12-24",
     "clauses": [
@@ -334,7 +334,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "제주특별자치도",
     "ordinanceTitle": "제주특별자치도 건축 조례",
-    "officialId": "2158703",
+    "serialNo": "2158703",
     "promulgationNo": "4355",
     "effectiveFrom": "2026-08-07",
     "clauses": [

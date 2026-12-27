@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 성남시',
   title: '성남시 도시계획 조례',
-  officialId: '2179681',
+  serialNo: '2179681',
   promulgationNo: '4446',
   effectiveFrom: '2026-10-26',
   coverageArticle: '제66조제1항',

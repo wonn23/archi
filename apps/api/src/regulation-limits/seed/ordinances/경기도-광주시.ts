@@ -9,7 +9,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 광주시',
   title: '광주시 도시계획 조례',
-  officialId: '2123363',
+  serialNo: '2123363',
   promulgationNo: '1776',
   effectiveFrom: '2026-04-15',
   coverageArticle: '제55조제1항',

@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상북도 청송군',
   title: '청송군 주차장 설치 및 관리 조례',
-  officialId: '2181383',
+  serialNo: '2181383',
   promulgationNo: '2471',
   effectiveFrom: '2026-10-30',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2181383',

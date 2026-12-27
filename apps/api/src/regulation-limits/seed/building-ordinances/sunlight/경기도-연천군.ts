@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 연천군",
     "ordinanceTitle": "연천군 건축조례",
-    "officialId": "2179801",
+    "serialNo": "2179801",
     "promulgationNo": "4150",
     "effectiveFrom": "2026-10-26",
     "article": "제31조제1항",

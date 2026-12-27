@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제29조',
   sourceTitle: '청주시 건축 조례',
   sourceArticle: '제29조제1항과 제2항',
-  officialId: '2122075',
+  serialNo: '2122075',
   promulgationNo: '1775',
   effectiveFrom: '2026-04-10',
   effectiveTo: null,

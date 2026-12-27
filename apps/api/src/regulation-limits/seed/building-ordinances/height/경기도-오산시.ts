@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 오산시",
     "ordinanceTitle": "오산시 도시계획 조례",
-    "officialId": "2127873",
+    "serialNo": "2127873",
     "promulgationNo": "2372",
     "effectiveFrom": "2026-05-06",
     "clauses": [
@@ -353,7 +353,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 오산시",
     "ordinanceTitle": "오산시 건축 조례",
-    "officialId": "2189109",
+    "serialNo": "2189109",
     "promulgationNo": "2398",
     "effectiveFrom": "2026-11-19",
     "clauses": [

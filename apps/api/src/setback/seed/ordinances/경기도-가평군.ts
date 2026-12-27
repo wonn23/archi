@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 가평군',
   sourceTitle: '가평군 건축 조례',
   sourceArticle: '제34조, 별표 3',
-  officialId: '2124589',
+  serialNo: '2124589',
   promulgationNo: '3357',
   effectiveFrom: '2026-04-20',
   effectiveTo: null,

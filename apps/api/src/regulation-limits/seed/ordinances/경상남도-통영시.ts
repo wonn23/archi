@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상남도 통영시',
   title: '통영시 도시계획조례',
-  officialId: '2180103',
+  serialNo: '2180103',
   promulgationNo: '2064',
   effectiveFrom: '2026-10-27',
   coverageArticle: '제61조제1항',

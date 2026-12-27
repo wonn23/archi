@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상남도 창녕군',
   title: '창녕군계획 조례',
-  officialId: '2093817',
+  serialNo: '2093817',
   promulgationNo: '2914',
   effectiveFrom: '2025-12-18',
   coverageArticle: '제42조제1항',

@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 김포시',
   title: '김포시 도시계획 조례',
-  officialId: '2189217',
+  serialNo: '2189217',
   promulgationNo: '2330',
   effectiveFrom: '2026-11-24',
   coverageArticle: '제54조제1항',

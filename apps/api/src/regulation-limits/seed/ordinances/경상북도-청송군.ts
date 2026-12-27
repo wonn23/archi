@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상북도 청송군',
   title: '청송군 도시계획 조례',
-  officialId: '2181323',
+  serialNo: '2181323',
   promulgationNo: '2473',
   effectiveFrom: '2026-10-30',
   coverageArticle: '제53조제1항',

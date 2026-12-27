@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 예천군",
     "ordinanceTitle": "예천군 군계획 조례",
-    "officialId": "2096259",
+    "serialNo": "2096259",
     "promulgationNo": "2723",
     "effectiveFrom": "2025-12-24",
     "clauses": [
@@ -305,7 +305,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 예천군",
     "ordinanceTitle": "예천군 건축 조례",
-    "officialId": "2096263",
+    "serialNo": "2096263",
     "promulgationNo": "2725",
     "effectiveFrom": "2025-12-24",
     "clauses": [

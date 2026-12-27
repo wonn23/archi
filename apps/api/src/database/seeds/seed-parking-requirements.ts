@@ -4,54 +4,33 @@
  * 실행: pnpm --filter @archi/api seed:parking-requirements
  */
 import {type INestApplicationContext, Logger} from '@nestjs/common'
-import {getRepositoryToken, TypeOrmModule} from '@nestjs/typeorm'
-import {chunk} from 'lodash'
-import {IsNull, type Repository} from 'typeorm'
+import {DataSource} from 'typeorm'
+import {closeRules, insertRules, type RuleSeed} from './insert-rules'
 import {runCommand} from '@/common/run-command'
 import {DatabaseModule} from '@/database/database.module'
+import {parkingItemKey} from '@/legal/rules/utils/item-key'
 import {ParkingRequirementRule} from '@/parking-requirements/entities/parking-requirement-rule.entity'
 import {PARKING_REQUIREMENT_RULE_SEEDS} from '@/parking-requirements/seed/parking-requirement-rules'
 
-// PostgreSQL은 쿼리 하나에 파라미터를 65,535개까지만 받으므로 나눠 넣는다.
-const INSERT_CHUNK_SIZE = 1000
-
 const seed = async (app: INestApplicationContext) => {
-  const repository = app.get<Repository<ParkingRequirementRule>>(
-    getRepositoryToken(ParkingRequirementRule),
-  )
-  const before = await repository.count()
-  for (const rules of chunk(
-    PARKING_REQUIREMENT_RULE_SEEDS,
-    INSERT_CHUNK_SIZE,
-  )) {
-    await repository
-      .createQueryBuilder()
-      .insert()
-      .values(
-        rules.map((rule) => ({
-          ...rule,
-          verificationStatus: '원문대조' as const,
-          extractedBy: 'AI',
-        })),
-      )
-      .orIgnore()
-      .execute()
-  }
-  for (const rule of PARKING_REQUIREMENT_RULE_SEEDS) {
-    const {jurisdiction, effectiveFrom, itemKey, region, effectiveTo} = rule
-    if (effectiveTo === null) continue
-    await repository.update(
-      {jurisdiction, effectiveFrom, itemKey, region, effectiveTo: IsNull()},
-      {effectiveTo},
+  const rules = PARKING_REQUIREMENT_RULE_SEEDS.map((rule): RuleSeed => ({
+    ...rule,
+    itemKey: parkingItemKey(rule),
+    verificationStatus: '원문대조',
+    extractedBy: 'AI',
+  }))
+  await app.get(DataSource).transaction(async (manager) => {
+    const added = await insertRules(
+      manager,
+      ParkingRequirementRule,
+      '부설주차장',
+      rules,
     )
-  }
-  const after = await repository.count()
-  new Logger('Seed').log(
-    `부설주차장 규칙 시드 ${PARKING_REQUIREMENT_RULE_SEEDS.length}건 중 ${after - before}건을 새로 넣었습니다(전체 ${after}건)`,
-  )
+    await closeRules(manager, '부설주차장', rules)
+    new Logger('Seed').log(
+      `부설주차장 규칙 시드 ${rules.length}건 중 ${added}건을 새로 넣었습니다(전체 ${await manager.count(ParkingRequirementRule)}건)`,
+    )
+  })
 }
 
-void runCommand(
-  [DatabaseModule, TypeOrmModule.forFeature([ParkingRequirementRule])],
-  seed,
-)
+void runCommand([DatabaseModule], seed)

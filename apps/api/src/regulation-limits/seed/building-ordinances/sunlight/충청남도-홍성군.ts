@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "충청남도 홍성군",
     "ordinanceTitle": "홍성군 건축 조례",
-    "officialId": "2194921",
+    "serialNo": "2194921",
     "promulgationNo": "3271",
     "effectiveFrom": "2026-12-15",
     "article": "제44조제1항",

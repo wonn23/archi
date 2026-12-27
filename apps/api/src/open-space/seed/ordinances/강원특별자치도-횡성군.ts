@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제26조',
   sourceTitle: '횡성군 건축 조례',
   sourceArticle: '제26조제1항부터 제4항까지',
-  officialId: '2010591',
+  serialNo: '2010591',
   promulgationNo: '2807',
   effectiveFrom: '2024-12-18',
   effectiveTo: null,

@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전북특별자치도 무주군',
   title: '무주군 주차장 설치 및 관리 조례',
-  officialId: '2090959',
+  serialNo: '2090959',
   promulgationNo: '2810',
   effectiveFrom: '2025-12-10',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2090959',

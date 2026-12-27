@@ -19,7 +19,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청북도 진천군',
   title: '진천군 주차장 조례',
-  officialId: '2180183',
+  serialNo: '2180183',
   promulgationNo: '3340',
   effectiveFrom: '2026-10-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2180183',

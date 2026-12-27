@@ -18,7 +18,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상남도 양산시',
   title: '양산시 주차장 설치 및 관리조례',
-  officialId: '2165441',
+  serialNo: '2165441',
   promulgationNo: '2336',
   effectiveFrom: '2026-08-27',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2165441',

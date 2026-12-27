@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '충청남도 서산시',
   sourceTitle: '서산시 건축 조례',
   sourceArticle: '제33조, 별표 3',
-  officialId: '1884433',
+  serialNo: '1884433',
   promulgationNo: '1867',
   effectiveFrom: '2023-12-20',
   effectiveTo: null,

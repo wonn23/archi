@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제20조',
   sourceTitle: '통영시 건축 조례',
   sourceArticle: '제20조제1항부터 제4항까지',
-  officialId: '2180015',
+  serialNo: '2180015',
   promulgationNo: '2060',
   effectiveFrom: '2026-10-27',
   effectiveTo: null,

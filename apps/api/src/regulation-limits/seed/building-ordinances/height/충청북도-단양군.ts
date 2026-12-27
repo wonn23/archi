@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청북도 단양군",
     "ordinanceTitle": "단양군 군계획 조례",
-    "officialId": "2176129",
+    "serialNo": "2176129",
     "promulgationNo": "2996",
     "effectiveFrom": "2026-10-02",
     "clauses": [
@@ -219,7 +219,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청북도 단양군",
     "ordinanceTitle": "단양군 건축 조례",
-    "officialId": "2005845",
+    "serialNo": "2005845",
     "promulgationNo": "2895",
     "effectiveFrom": "2025-07-11",
     "clauses": [

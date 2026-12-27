@@ -14,7 +14,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시 목포시',
   sourceTitle: '목포시 건축 조례',
   sourceArticle: '제30조, 별표 2',
-  officialId: '2100691',
+  serialNo: '2100691',
   promulgationNo: '4010',
   effectiveFrom: '2025-12-29',
   effectiveTo: null,

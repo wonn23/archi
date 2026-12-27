@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '경상남도 거창군',
   sourceTitle: '거창군 건축 조례',
   sourceArticle: '제38조, 별표 3',
-  officialId: '2069885',
+  serialNo: '2069885',
   promulgationNo: '2980',
   effectiveFrom: '2025-09-24',
   effectiveTo: null,

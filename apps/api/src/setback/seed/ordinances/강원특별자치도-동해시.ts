@@ -17,7 +17,7 @@ export default defineSetbackRules({
   jurisdiction: '강원특별자치도 동해시',
   sourceTitle: '동해시 건축 조례',
   sourceArticle: '제35조, 별표 4',
-  officialId: '2129057',
+  serialNo: '2129057',
   promulgationNo: '2506',
   effectiveFrom: '2026-05-12',
   effectiveTo: null,

@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제27조',
   sourceTitle: '해남군 건축 조례',
   sourceArticle: '제27조제1항부터 제3항까지',
-  officialId: '2049521',
+  serialNo: '2049521',
   promulgationNo: '3401',
   effectiveFrom: '2025-07-01',
   effectiveTo: null,

@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "강원특별자치도 강릉시",
     "ordinanceTitle": "강릉시 건축 조례",
-    "officialId": "2071113",
+    "serialNo": "2071113",
     "promulgationNo": "1897",
     "effectiveFrom": "2025-10-22",
     "article": "제39조제1항",

@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상남도 거제시',
   title: '거제시 도시계획 조례',
-  officialId: '2120831',
+  serialNo: '2120831',
   promulgationNo: '2392',
   effectiveFrom: '2026-04-09',
   coverageArticle: '제57조',

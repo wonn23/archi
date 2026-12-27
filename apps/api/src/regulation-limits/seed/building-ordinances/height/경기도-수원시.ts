@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 수원시",
     "ordinanceTitle": "수원시 도시계획 조례",
-    "officialId": "2102141",
+    "serialNo": "2102141",
     "promulgationNo": "4816",
     "effectiveFrom": "2025-12-31",
     "clauses": [
@@ -450,7 +450,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 수원시",
     "ordinanceTitle": "수원시 건축 조례",
-    "officialId": "2172399",
+    "serialNo": "2172399",
     "promulgationNo": "4920",
     "effectiveFrom": "2026-10-01",
     "clauses": [

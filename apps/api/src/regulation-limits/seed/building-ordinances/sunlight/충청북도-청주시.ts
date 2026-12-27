@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "충청북도 청주시",
     "ordinanceTitle": "청주시 건축 조례",
-    "officialId": "2122075",
+    "serialNo": "2122075",
     "promulgationNo": "1775",
     "effectiveFrom": "2026-04-10",
     "article": "제35조제1항",

@@ -16,7 +16,7 @@ const SEED: RegulationLimitRuleSeed = {
   sourceArticle: '제26조제1항제8호',
   sourceUrl: 'https://www.law.go.kr/',
   sourceText: '8. 일반상업지역 : 1천300퍼센트 이하',
-  officialId: '1',
+  serialNo: '1',
   promulgationNo: '1',
   effectiveFrom: '2025-02-26',
 }

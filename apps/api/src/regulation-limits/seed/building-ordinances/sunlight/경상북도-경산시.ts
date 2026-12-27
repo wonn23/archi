@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상북도 경산시",
     "ordinanceTitle": "경산시 건축 조례",
-    "officialId": "2146311",
+    "serialNo": "2146311",
     "promulgationNo": "1671",
     "effectiveFrom": "2026-07-08",
     "article": "제27조제1항",

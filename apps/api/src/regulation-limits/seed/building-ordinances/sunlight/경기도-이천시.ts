@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 이천시",
     "ordinanceTitle": "이천시 건축 조례",
-    "officialId": "2182859",
+    "serialNo": "2182859",
     "promulgationNo": "2421",
     "effectiveFrom": "2026-11-06",
     "article": "제55조제1항",

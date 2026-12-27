@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 평창군",
     "ordinanceTitle": "평창군 군계획 조례",
-    "officialId": "1979117",
+    "serialNo": "1979117",
     "promulgationNo": "2980",
     "effectiveFrom": "2024-10-25",
     "clauses": [
@@ -411,7 +411,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 평창군",
     "ordinanceTitle": "평창군 건축 조례",
-    "officialId": "1983083",
+    "serialNo": "1983083",
     "promulgationNo": "2992",
     "effectiveFrom": "2024-11-08",
     "clauses": [

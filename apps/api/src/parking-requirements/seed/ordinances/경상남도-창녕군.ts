@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상남도 창녕군',
   title: '창녕군 주차장 조례',
-  officialId: '1585875',
+  serialNo: '1585875',
   promulgationNo: '2610',
   effectiveFrom: '2021-04-05',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1585875',

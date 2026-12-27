@@ -31,7 +31,7 @@ describe('planClauseSeed', () => {
   })
 
   it('새 버전이 들어오면 옛 버전을 새 시행일 전날로 닫는다', () => {
-    const old = {...seed, id: '1', officialId: '1', effectiveFrom: '2000-01-01'}
+    const old = {...seed, id: '1', serialNo: '1', effectiveFrom: '2000-01-01'}
     const {inserts, closes} = planClauseSeed([seed], [old])
     expect(inserts).toHaveLength(1)
     expect(closes).toEqual([

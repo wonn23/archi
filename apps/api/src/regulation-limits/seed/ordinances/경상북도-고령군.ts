@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상북도 고령군',
   title: '고령군 군계획 조례',
-  officialId: '2122635',
+  serialNo: '2122635',
   promulgationNo: '2593',
   effectiveFrom: '2026-04-14',
   coverageArticle: '제57조',

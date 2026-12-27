@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 봉화군",
     "ordinanceTitle": "봉화군 군계획 조례",
-    "officialId": "2188587",
+    "serialNo": "2188587",
     "promulgationNo": "3606",
     "effectiveFrom": "2026-11-19",
     "clauses": [
@@ -154,7 +154,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 봉화군",
     "ordinanceTitle": "봉화군 건축 조례",
-    "officialId": "2166803",
+    "serialNo": "2166803",
     "promulgationNo": "3584",
     "effectiveFrom": "2026-09-03",
     "clauses": [

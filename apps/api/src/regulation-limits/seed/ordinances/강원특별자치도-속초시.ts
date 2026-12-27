@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '강원특별자치도 속초시',
   title: '속초시 도시계획 조례',
-  officialId: '2121085',
+  serialNo: '2121085',
   promulgationNo: '3251',
   effectiveFrom: '2026-04-10',
   coverageArticle: '제42조제1항',

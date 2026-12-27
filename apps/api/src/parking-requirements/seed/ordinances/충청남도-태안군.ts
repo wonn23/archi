@@ -10,7 +10,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청남도 태안군',
   title: '태안군 주차장 조례',
-  officialId: '2092329',
+  serialNo: '2092329',
   promulgationNo: '1951',
   effectiveFrom: '2026-08-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2092329',

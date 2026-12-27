@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제22조의3',
   sourceTitle: '하동군 건축 조례',
   sourceArticle: '제22조의3제1항부터 제3항까지, 별표 5',
-  officialId: '2183929',
+  serialNo: '2183929',
   promulgationNo: '2775',
   effectiveFrom: '2026-11-10',
   effectiveTo: null,

@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청북도 진천군',
   title: '진천군 군계획 조례',
-  officialId: '2109249',
+  serialNo: '2109249',
   promulgationNo: '3290',
   effectiveFrom: '2026-02-09',
   coverageArticle: '제32조',

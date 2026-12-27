@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "강원특별자치도 양양군",
     "ordinanceTitle": "양양군 건축 조례",
-    "officialId": "2183375",
+    "serialNo": "2183375",
     "promulgationNo": "3156",
     "effectiveFrom": "2026-11-09",
     "article": "제37조제1항",

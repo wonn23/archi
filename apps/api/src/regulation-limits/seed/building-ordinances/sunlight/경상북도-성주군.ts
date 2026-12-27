@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상북도 성주군",
     "ordinanceTitle": "성주군 건축조례",
-    "officialId": "2077865",
+    "serialNo": "2077865",
     "promulgationNo": "2599",
     "effectiveFrom": "2025-10-02",
     "article": "제33조제1항",

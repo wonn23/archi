@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 양양군",
     "ordinanceTitle": "양양군 군계획 조례",
-    "officialId": "2102945",
+    "serialNo": "2102945",
     "promulgationNo": "3122",
     "effectiveFrom": "2025-12-31",
     "clauses": [
@@ -411,7 +411,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 양양군",
     "ordinanceTitle": "양양군 건축 조례",
-    "officialId": "2183375",
+    "serialNo": "2183375",
     "promulgationNo": "3156",
     "effectiveFrom": "2026-11-09",
     "clauses": [

@@ -20,7 +20,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시 보성군',
   sourceTitle: '보성군 건축조례',
   sourceArticle: '제33조, 별표 4',
-  officialId: '2157801',
+  serialNo: '2157801',
   promulgationNo: '2962',
   effectiveFrom: '2026-08-04',
   effectiveTo: null,

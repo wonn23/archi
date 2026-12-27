@@ -5,7 +5,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상북도 김천시',
   title: '김천시 주차장 설치 및 관리 조례',
-  officialId: '1985395',
+  serialNo: '1985395',
   promulgationNo: '1596',
   effectiveFrom: '2024-11-14',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1985395',

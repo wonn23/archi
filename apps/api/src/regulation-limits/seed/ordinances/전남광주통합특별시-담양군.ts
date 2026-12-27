@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전남광주통합특별시 담양군',
   title: '담양군 계획 조례',
-  officialId: '2159603',
+  serialNo: '2159603',
   promulgationNo: '3094',
   effectiveFrom: '2026-08-10',
   coverageArticle: '제53조',

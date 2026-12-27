@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상북도 안동시',
   title: '안동시 도시계획 조례',
-  officialId: '2103263',
+  serialNo: '2103263',
   promulgationNo: '2298',
   effectiveFrom: '2026-01-20',
   coverageArticle: '제52조제1항',

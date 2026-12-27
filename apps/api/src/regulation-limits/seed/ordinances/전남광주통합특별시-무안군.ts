@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전남광주통합특별시 무안군',
   title: '무안군 관리계획 조례',
-  officialId: '2164393',
+  serialNo: '2164393',
   promulgationNo: '3083',
   effectiveFrom: '2026-08-18',
   coverageArticle: '제46조제1항',

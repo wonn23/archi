@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상북도 영천시',
   title: '영천시 도시계획 조례',
-  officialId: '2184411',
+  serialNo: '2184411',
   promulgationNo: '1443',
   effectiveFrom: '2026-11-11',
   coverageArticle: '제56조',

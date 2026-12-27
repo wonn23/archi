@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 남원시",
     "ordinanceTitle": "남원시 도시계획 조례",
-    "officialId": "2168957",
+    "serialNo": "2168957",
     "promulgationNo": "2316",
     "effectiveFrom": "2026-09-18",
     "clauses": [
@@ -472,7 +472,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 남원시",
     "ordinanceTitle": "남원시 건축 조례",
-    "officialId": "2198267",
+    "serialNo": "2198267",
     "promulgationNo": "2333",
     "effectiveFrom": "2026-12-18",
     "clauses": [

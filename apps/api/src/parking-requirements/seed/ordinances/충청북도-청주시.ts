@@ -17,7 +17,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청북도 청주시',
   title: '청주시 주차장 조례',
-  officialId: '2170297',
+  serialNo: '2170297',
   promulgationNo: '1823',
   effectiveFrom: '2026-09-23',
   effectiveTo: '2026-12-31',

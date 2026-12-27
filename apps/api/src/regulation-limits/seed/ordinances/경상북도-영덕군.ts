@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상북도 영덕군',
   title: '영덕군 군계획 조례',
-  officialId: '2095663',
+  serialNo: '2095663',
   promulgationNo: '2446',
   effectiveFrom: '2025-12-22',
   coverageArticle: '제57조',

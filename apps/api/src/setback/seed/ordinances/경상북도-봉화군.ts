@@ -14,7 +14,7 @@ export default defineSetbackRules({
   jurisdiction: '경상북도 봉화군',
   sourceTitle: '봉화군 건축 조례',
   sourceArticle: '제34조, 별표 2',
-  officialId: '2166803',
+  serialNo: '2166803',
   promulgationNo: '3584',
   effectiveFrom: '2026-09-03',
   effectiveTo: null,

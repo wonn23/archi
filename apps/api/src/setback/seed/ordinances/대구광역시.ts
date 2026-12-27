@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '대구광역시',
   sourceTitle: '대구광역시 건축 조례',
   sourceArticle: '제36조, 별표 3',
-  officialId: '2181437',
+  serialNo: '2181437',
   promulgationNo: '6551',
   effectiveFrom: '2026-11-12',
   effectiveTo: null,

@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 순창군",
     "ordinanceTitle": "순창군 계획 조례",
-    "officialId": "2186193",
+    "serialNo": "2186193",
     "promulgationNo": "3090",
     "effectiveFrom": "2026-11-13",
     "clauses": [
@@ -387,7 +387,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 순창군",
     "ordinanceTitle": "순창군 건축 조례",
-    "officialId": "2162765",
+    "serialNo": "2162765",
     "promulgationNo": "3061",
     "effectiveFrom": "2026-08-18",
     "clauses": [

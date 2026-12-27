@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전북특별자치도 진안군',
   title: '진안군 계획 조례',
-  officialId: '2117603',
+  serialNo: '2117603',
   promulgationNo: '2879',
   effectiveFrom: '2026-03-30',
   coverageArticle: '제53조',

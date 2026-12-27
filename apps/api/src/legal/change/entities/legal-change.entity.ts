@@ -11,7 +11,6 @@ import {
 } from 'typeorm'
 
 @Entity({
-  schema: 'ops',
   name: 'legal_change',
   comment:
     '법령·자치법규의 전후 버전을 비교한 변경 내역과 개정·시행 알림 시각을 관리한다.',

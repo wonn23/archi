@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전남광주통합특별시 목포시",
     "ordinanceTitle": "목포시 건축 조례",
-    "officialId": "2100691",
+    "serialNo": "2100691",
     "promulgationNo": "4010",
     "effectiveFrom": "2025-12-29",
     "article": "제33조제1항",

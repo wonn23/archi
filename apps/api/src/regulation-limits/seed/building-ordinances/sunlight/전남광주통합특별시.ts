@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전남광주통합특별시",
     "ordinanceTitle": "광주광역시 건축 조례",
-    "officialId": "2084489",
+    "serialNo": "2084489",
     "promulgationNo": "6642",
     "effectiveFrom": "2025-11-11",
     "article": "제35조제1항",

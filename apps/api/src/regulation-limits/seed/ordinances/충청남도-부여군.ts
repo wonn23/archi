@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청남도 부여군',
   title: '부여군 군계획 조례',
-  officialId: '2165187',
+  serialNo: '2165187',
   promulgationNo: '3146',
   effectiveFrom: '2026-08-25',
   coverageArticle: '제49조',

@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상남도 하동군",
     "ordinanceTitle": "하동군 건축 조례",
-    "officialId": "2183929",
+    "serialNo": "2183929",
     "promulgationNo": "2775",
     "effectiveFrom": "2026-11-10",
     "article": "제28조제1항",

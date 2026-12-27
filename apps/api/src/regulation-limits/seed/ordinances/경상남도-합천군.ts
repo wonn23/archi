@@ -98,7 +98,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상남도 합천군',
   title: '합천군 군계획 조례',
-  officialId: '2185021',
+  serialNo: '2185021',
   promulgationNo: '2955',
   effectiveFrom: '2026-11-12',
   coverageArticle: '제53조제1항',

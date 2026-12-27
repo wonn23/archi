@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 용인시',
   title: '용인시 주차장 설치 및 관리 조례',
-  officialId: '2171615',
+  serialNo: '2171615',
   promulgationNo: '2790',
   effectiveFrom: '2026-09-29',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2171615',

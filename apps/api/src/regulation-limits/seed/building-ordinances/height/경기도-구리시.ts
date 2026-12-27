@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 구리시",
     "ordinanceTitle": "구리시 도시계획 조례",
-    "officialId": "2089953",
+    "serialNo": "2089953",
     "promulgationNo": "2375",
     "effectiveFrom": "2025-12-02",
     "clauses": [
@@ -354,7 +354,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 구리시",
     "ordinanceTitle": "구리시 건축 조례",
-    "officialId": "1939689",
+    "serialNo": "1939689",
     "promulgationNo": "2227",
     "effectiveFrom": "2024-06-21",
     "clauses": [

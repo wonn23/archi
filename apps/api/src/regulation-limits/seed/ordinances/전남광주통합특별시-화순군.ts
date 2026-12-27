@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전남광주통합특별시 화순군',
   title: '화순군 도시계획 조례',
-  officialId: '2169565',
+  serialNo: '2169565',
   promulgationNo: '3289',
   effectiveFrom: '2026-09-18',
   coverageArticle: '제53조',

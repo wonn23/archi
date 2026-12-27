@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 춘천시",
     "ordinanceTitle": "춘천시 도시계획 조례",
-    "officialId": "2160495",
+    "serialNo": "2160495",
     "promulgationNo": "2074",
     "effectiveFrom": "2026-08-13",
     "clauses": [
@@ -347,7 +347,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 춘천시",
     "ordinanceTitle": "춘천시 건축 조례",
-    "officialId": "2175005",
+    "serialNo": "2175005",
     "promulgationNo": "2077",
     "effectiveFrom": "2026-10-01",
     "clauses": [

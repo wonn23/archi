@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제36조',
   sourceTitle: '옹진군 건축 조례',
   sourceArticle: '제36조제1항부터 제4항까지',
-  officialId: '1984767',
+  serialNo: '1984767',
   promulgationNo: '2639',
   effectiveFrom: '2024-11-13',
   effectiveTo: null,

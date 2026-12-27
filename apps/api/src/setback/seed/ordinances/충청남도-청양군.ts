@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '충청남도 청양군',
   sourceTitle: '청양군 건축 조례',
   sourceArticle: '제35조, 별표 3',
-  officialId: '2194795',
+  serialNo: '2194795',
   promulgationNo: '3019',
   effectiveFrom: '2026-12-15',
   effectiveTo: null,

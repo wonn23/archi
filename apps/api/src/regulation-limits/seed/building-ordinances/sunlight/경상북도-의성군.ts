@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상북도 의성군",
     "ordinanceTitle": "의성군 건축 조례",
-    "officialId": "2103555",
+    "serialNo": "2103555",
     "promulgationNo": "2995",
     "effectiveFrom": "2026-01-01",
     "article": "제31조제1항",

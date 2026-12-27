@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전남광주통합특별시 보성군',
   title: '보성군 군계획 조례',
-  officialId: '2157793',
+  serialNo: '2157793',
   promulgationNo: '2962',
   effectiveFrom: '2026-08-04',
   coverageArticle: '제45조',

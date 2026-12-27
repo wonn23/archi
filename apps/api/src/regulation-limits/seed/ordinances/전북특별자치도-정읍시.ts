@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전북특별자치도 정읍시',
   title: '정읍시 도시계획 조례',
-  officialId: '2182987',
+  serialNo: '2182987',
   promulgationNo: '2383',
   effectiveFrom: '2026-11-06',
   coverageArticle: '제53조제1항',

@@ -9,7 +9,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 여주시',
   title: '여주시 도시계획 조례',
-  officialId: '2171207',
+  serialNo: '2171207',
   promulgationNo: '1526',
   effectiveFrom: '2026-09-28',
   coverageArticle: '제53조',

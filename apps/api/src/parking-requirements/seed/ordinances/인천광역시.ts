@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '인천광역시',
   title: '인천광역시 주차장 설치 및 관리 조례',
-  officialId: '2177551',
+  serialNo: '2177551',
   promulgationNo: '7804',
   effectiveFrom: '2026-10-08',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2177551',

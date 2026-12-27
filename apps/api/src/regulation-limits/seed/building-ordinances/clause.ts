@@ -75,7 +75,7 @@ export type ClauseEffect =
 export interface BuildingOrdinanceClauseSeed {
   jurisdiction: string
   ordinanceTitle: string
-  officialId: string
+  serialNo: string
   promulgationNo: string
   effectiveFrom: string
   effectiveTo: string | null
@@ -173,7 +173,7 @@ export const sunlightClauses = (
   const {
     jurisdiction,
     ordinanceTitle,
-    officialId,
+    serialNo,
     promulgationNo,
     effectiveFrom,
     article,
@@ -186,14 +186,14 @@ export const sunlightClauses = (
   const common = {
     jurisdiction,
     ordinanceTitle,
-    officialId,
+    serialNo,
     promulgationNo,
     effectiveFrom,
     effectiveTo: null,
     metric: '정북일조이격',
     sourceUrl,
     verificationStatus:
-      HUMAN_CHECKED_VERSIONS[jurisdiction] === officialId
+      HUMAN_CHECKED_VERSIONS[jurisdiction] === serialNo
         ? ('원문대조' as const)
         : ('초안' as const),
     extractedBy: 'AI' as const,

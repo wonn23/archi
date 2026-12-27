@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 군포시",
     "ordinanceTitle": "군포시 건축 조례",
-    "officialId": "2021999",
+    "serialNo": "2021999",
     "promulgationNo": "2266",
     "effectiveFrom": "2025-03-17",
     "article": "제38조제1항",

@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 보성군",
     "ordinanceTitle": "보성군 군계획 조례",
-    "officialId": "2157793",
+    "serialNo": "2157793",
     "promulgationNo": "2962",
     "effectiveFrom": "2026-08-04",
     "clauses": [
@@ -284,7 +284,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 보성군",
     "ordinanceTitle": "보성군 건축조례",
-    "officialId": "2157801",
+    "serialNo": "2157801",
     "promulgationNo": "2962",
     "effectiveFrom": "2026-08-04",
     "clauses": [

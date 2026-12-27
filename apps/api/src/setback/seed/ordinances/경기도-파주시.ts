@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 파주시',
   sourceTitle: '파주시 건축 조례',
   sourceArticle: '제28조, 별표 3',
-  officialId: '2022817',
+  serialNo: '2022817',
   promulgationNo: '2205',
   effectiveFrom: '2025-03-20',
   effectiveTo: null,

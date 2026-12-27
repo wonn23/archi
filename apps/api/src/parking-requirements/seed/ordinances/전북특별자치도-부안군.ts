@@ -10,7 +10,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전북특별자치도 부안군',
   title: '부안군 주차장 조례',
-  officialId: '2091451',
+  serialNo: '2091451',
   promulgationNo: '2999',
   effectiveFrom: '2026-08-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2091451',

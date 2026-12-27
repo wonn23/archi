@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "인천광역시 옹진군",
     "ordinanceTitle": "옹진군 건축 조례",
-    "officialId": "1984767",
+    "serialNo": "1984767",
     "promulgationNo": "2639",
     "effectiveFrom": "2024-11-13",
     "clauses": [

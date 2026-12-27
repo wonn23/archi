@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전남광주통합특별시 화순군",
     "ordinanceTitle": "화순군 건축 조례",
-    "officialId": "2110423",
+    "serialNo": "2110423",
     "promulgationNo": "3244",
     "effectiveFrom": "2026-02-19",
     "article": "제31조제1항",

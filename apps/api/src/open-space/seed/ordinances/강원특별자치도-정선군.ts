@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제29조',
   sourceTitle: '정선군 건축 조례',
   sourceArticle: '제29조제1항부터 제3항까지',
-  officialId: '1927417',
+  serialNo: '1927417',
   promulgationNo: '3035',
   effectiveFrom: '2024-05-13',
   effectiveTo: null,

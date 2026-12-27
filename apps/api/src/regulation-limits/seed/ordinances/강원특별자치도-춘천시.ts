@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '강원특별자치도 춘천시',
   title: '춘천시 도시계획 조례',
-  officialId: '2160495',
+  serialNo: '2160495',
   promulgationNo: '2074',
   effectiveFrom: '2026-08-13',
   coverageArticle: '제51조제1항',

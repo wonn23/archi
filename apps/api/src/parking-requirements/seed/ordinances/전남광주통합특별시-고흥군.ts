@@ -19,7 +19,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전남광주통합특별시 고흥군',
   title: '고흥군 주차장 조례',
-  officialId: '2157703',
+  serialNo: '2157703',
   promulgationNo: '3256',
   effectiveFrom: '2026-08-24',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2157703',

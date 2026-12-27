@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 해남군",
     "ordinanceTitle": "해남군 군계획 조례",
-    "officialId": "2092395",
+    "serialNo": "2092395",
     "promulgationNo": "3447",
     "effectiveFrom": "2025-12-15",
     "clauses": [
@@ -383,7 +383,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 해남군",
     "ordinanceTitle": "해남군 건축 조례",
-    "officialId": "2049521",
+    "serialNo": "2049521",
     "promulgationNo": "3401",
     "effectiveFrom": "2025-07-01",
     "clauses": [

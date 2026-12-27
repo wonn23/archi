@@ -6,6 +6,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  UseGuards,
 } from '@nestjs/common'
 import {Type} from 'class-transformer'
 import {
@@ -18,6 +19,7 @@ import {
 } from 'class-validator'
 import {DataSource} from 'typeorm'
 import type {HistoryRequest, HistorySnapshot, HistoryExport} from '@archi/types'
+import {LegalSchemaGuard} from '@/legal/integrated/legal-schema.guard'
 import {ReviewDto} from '@/legal/review/review.controller'
 import {HistoryService, fail} from './history.service'
 export class StartDto implements HistoryRequest {
@@ -31,6 +33,7 @@ export class StartDto implements HistoryRequest {
 }
 
 @Controller('legal/history')
+@UseGuards(LegalSchemaGuard)
 export class HistoryController {
   private readonly history: HistoryService
   constructor(db: DataSource) {

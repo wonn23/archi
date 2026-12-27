@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '강원특별자치도 철원군',
   title: '철원군 주차장 설치 및 관리조례',
-  officialId: '2026551',
+  serialNo: '2026551',
   promulgationNo: '2803',
   effectiveFrom: '2025-04-02',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2026551',

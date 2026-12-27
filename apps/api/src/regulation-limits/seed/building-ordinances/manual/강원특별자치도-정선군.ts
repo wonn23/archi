@@ -8,7 +8,7 @@ export default defineManualClauses(
   {
     jurisdiction: '강원특별자치도 정선군',
     ordinanceTitle: '정선군 건축 조례',
-    officialId: '1927417',
+    serialNo: '1927417',
     promulgationNo: '3035',
     effectiveFrom: '2024-05-13',
     checkedAgainst: '사용자 제공 PDF(제3035호)와 같은 공포번호의 법제처 현행본',

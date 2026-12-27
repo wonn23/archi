@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 안산시',
   sourceTitle: '안산시 건축 조례',
   sourceArticle: '제29조, 별표 3',
-  officialId: '2187687',
+  serialNo: '2187687',
   promulgationNo: '3112',
   effectiveFrom: '2026-11-18',
   effectiveTo: null,

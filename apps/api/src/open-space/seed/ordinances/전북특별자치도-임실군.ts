@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제31조',
   sourceTitle: '임실군 건축 조례',
   sourceArticle: '제31조제1항부터 제4항까지',
-  officialId: '2006069',
+  serialNo: '2006069',
   promulgationNo: '2814',
   effectiveFrom: '2024-12-31',
   effectiveTo: null,

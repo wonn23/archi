@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전남광주통합특별시 고흥군",
     "ordinanceTitle": "고흥군 건축 조례",
-    "officialId": "2157707",
+    "serialNo": "2157707",
     "promulgationNo": "3256",
     "effectiveFrom": "2026-08-24",
     "article": "제40조제1항",

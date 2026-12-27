@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "충청북도 제천시",
     "ordinanceTitle": "제천시 건축 조례",
-    "officialId": "2190453",
+    "serialNo": "2190453",
     "promulgationNo": "2237",
     "effectiveFrom": "2026-11-27",
     "article": "제34조제1항",

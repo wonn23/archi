@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 평택시',
   title: '평택시 도시계획 조례',
-  officialId: '2188345',
+  serialNo: '2188345',
   promulgationNo: '2679',
   effectiveFrom: '2026-11-16',
   coverageArticle: '제56조제1항',

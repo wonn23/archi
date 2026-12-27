@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제34조',
   sourceTitle: '아산시 건축 조례',
   sourceArticle: '제34조제1항부터 제4항까지',
-  officialId: '2187195',
+  serialNo: '2187195',
   promulgationNo: '2771',
   effectiveFrom: '2026-11-16',
   effectiveTo: null,

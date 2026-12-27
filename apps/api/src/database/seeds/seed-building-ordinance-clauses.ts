@@ -5,35 +5,67 @@
  * 실행: pnpm --filter @archi/api seed:building-ordinance-clauses (여러 번 실행해도 결과가 같다)
  */
 import {type INestApplicationContext, Logger} from '@nestjs/common'
-import {getRepositoryToken, TypeOrmModule} from '@nestjs/typeorm'
-import type {Repository} from 'typeorm'
+import {omit, pick} from 'lodash'
+import {DataSource} from 'typeorm'
+import {insertRules, type RuleSeed} from './insert-rules'
 import {runCommand} from '@/common/run-command'
 import {DatabaseModule} from '@/database/database.module'
+import {Rule} from '@/legal/rules/entities/rule.entity'
+import {clauseItemKey} from '@/legal/rules/utils/item-key'
 import {BuildingOrdinanceClause} from '@/regulation-limits/entities/building-ordinance-clause.entity'
 import {BUILDING_ORDINANCE_CLAUSE_SEEDS} from '@/regulation-limits/seed/building-ordinances/clauses'
+import type {BuildingOrdinanceClauseSeed} from '@/regulation-limits/seed/building-ordinances/clause'
 import {planClauseSeed} from '@/regulation-limits/seed/plan-clause-seed'
+import {toFlatClause} from '@/regulation-limits/utils/flat-clause'
 
-const seed = async (app: INestApplicationContext) => {
-  const repository = app.get<Repository<BuildingOrdinanceClause>>(
-    getRepositoryToken(BuildingOrdinanceClause),
-  )
-  const {inserts, updates, closes} = planClauseSeed(
-    BUILDING_ORDINANCE_CLAUSE_SEEDS,
-    await repository.find(),
-  )
-  await repository.manager.transaction(async (manager) => {
-    const target = manager.getRepository(BuildingOrdinanceClause)
-    await target.save(target.create(inserts), {chunk: 200})
-    for (const {id, content} of updates) await target.update(id, content)
-    for (const {id, effectiveTo} of closes)
-      await target.update(id, {effectiveTo})
-  })
-  new Logger('Seed').log(
-    `건축조례 조문 시드 ${BUILDING_ORDINANCE_CLAUSE_SEEDS.length}건: 새로 넣음 ${inserts.length}, 초안 고침 ${updates.length}, 옛 버전 닫음 ${closes.length}(전체 ${await repository.count()}건)`,
-  )
+// 조문 내용 가운데 rule에 두는 것
+const SOURCE_FIELDS = ['promulgationNo', 'sourceText', 'sourceUrl'] as const
+
+const toRuleSeed = (clause: BuildingOrdinanceClauseSeed): RuleSeed => {
+  const {ordinanceTitle, article, ...values} = clause
+  return {
+    ...values,
+    authorityLevel: '조례',
+    itemKey: clauseItemKey(clause),
+    sourceTitle: ordinanceTitle,
+    sourceArticle: article,
+  }
 }
 
-void runCommand(
-  [DatabaseModule, TypeOrmModule.forFeature([BuildingOrdinanceClause])],
-  seed,
-)
+const seed = async (app: INestApplicationContext) => {
+  await app.get(DataSource).transaction(async (manager) => {
+    const stored = await manager.find(BuildingOrdinanceClause, {
+      relations: {rule: true},
+    })
+    const {inserts, updates, closes} = planClauseSeed(
+      BUILDING_ORDINANCE_CLAUSE_SEEDS,
+      stored.map(toFlatClause),
+    )
+    await insertRules(
+      manager,
+      BuildingOrdinanceClause,
+      '높이일조',
+      inserts.map(toRuleSeed),
+    )
+    for (const {id, content} of updates) {
+      const {ordinanceTitle} = content
+      await manager.update(Rule, id, {
+        ...pick(content, SOURCE_FIELDS),
+        sourceTitle: ordinanceTitle,
+      })
+      await manager.update(
+        BuildingOrdinanceClause,
+        id,
+        omit(content, [...SOURCE_FIELDS, 'ordinanceTitle']),
+      )
+    }
+    for (const {id, effectiveTo} of closes) {
+      await manager.update(Rule, id, {effectiveTo})
+    }
+    new Logger('Seed').log(
+      `건축조례 조문 시드 ${BUILDING_ORDINANCE_CLAUSE_SEEDS.length}건: 새로 넣음 ${inserts.length}, 초안 고침 ${updates.length}, 옛 버전 닫음 ${closes.length}(전체 ${await manager.count(BuildingOrdinanceClause)}건)`,
+    )
+  })
+}
+
+void runCommand([DatabaseModule], seed)

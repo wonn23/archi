@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 화순군",
     "ordinanceTitle": "화순군 도시계획 조례",
-    "officialId": "2169565",
+    "serialNo": "2169565",
     "promulgationNo": "3289",
     "effectiveFrom": "2026-09-18",
     "clauses": [
@@ -347,7 +347,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 화순군",
     "ordinanceTitle": "화순군 건축 조례",
-    "officialId": "2110423",
+    "serialNo": "2110423",
     "promulgationNo": "3244",
     "effectiveFrom": "2026-02-19",
     "clauses": [

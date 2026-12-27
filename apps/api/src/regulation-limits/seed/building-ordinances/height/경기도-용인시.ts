@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 용인시",
     "ordinanceTitle": "용인시 도시계획 조례",
-    "officialId": "2191153",
+    "serialNo": "2191153",
     "promulgationNo": "2820",
     "effectiveFrom": "2026-12-02",
     "clauses": [
@@ -384,7 +384,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 용인시",
     "ordinanceTitle": "용인시 건축 조례",
-    "officialId": "2181955",
+    "serialNo": "2181955",
     "promulgationNo": "2803",
     "effectiveFrom": "2026-11-03",
     "clauses": [

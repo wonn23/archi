@@ -13,7 +13,7 @@ export default defineSetbackRules({
   jurisdiction: '경상북도 울릉군',
   sourceTitle: '울릉군 건축 조례',
   sourceArticle: '제36조, 별표 3',
-  officialId: '1770513',
+  serialNo: '1770513',
   promulgationNo: '2087',
   effectiveFrom: '2022-12-30',
   effectiveTo: null,

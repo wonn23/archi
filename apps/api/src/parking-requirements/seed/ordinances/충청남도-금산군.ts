@@ -19,7 +19,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청남도 금산군',
   title: '금산군 주차장 설치 및 사용료 징수 조례',
-  officialId: '2047591',
+  serialNo: '2047591',
   promulgationNo: '2584',
   effectiveFrom: '2025-06-30',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2047591',

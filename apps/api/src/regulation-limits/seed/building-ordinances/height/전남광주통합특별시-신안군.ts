@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 신안군",
     "ordinanceTitle": "신안군 도시계획 조례",
-    "officialId": "2164649",
+    "serialNo": "2164649",
     "promulgationNo": "2884",
     "effectiveFrom": "2026-08-14",
     "clauses": [
@@ -257,7 +257,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 신안군",
     "ordinanceTitle": "신안군 건축 조례",
-    "officialId": "2106005",
+    "serialNo": "2106005",
     "promulgationNo": "2855",
     "effectiveFrom": "2025-12-30",
     "clauses": [

@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상북도 영주시',
   title: '영주시 주차장 조례',
-  officialId: '2125925',
+  serialNo: '2125925',
   promulgationNo: '1717',
   effectiveFrom: '2026-04-27',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2125925',

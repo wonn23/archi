@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 홍천군",
     "ordinanceTitle": "홍천군 군계획 조례",
-    "officialId": "2121139",
+    "serialNo": "2121139",
     "promulgationNo": "3136",
     "effectiveFrom": "2026-04-10",
     "clauses": [
@@ -200,7 +200,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 홍천군",
     "ordinanceTitle": "홍천군 건축 조례",
-    "officialId": "1911125",
+    "serialNo": "1911125",
     "promulgationNo": "2976",
     "effectiveFrom": "2024-03-08",
     "clauses": [

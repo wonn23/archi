@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 이천시",
     "ordinanceTitle": "이천시 도시계획 조례",
-    "officialId": "2113131",
+    "serialNo": "2113131",
     "promulgationNo": "2341",
     "effectiveFrom": "2026-02-27",
     "clauses": [
@@ -347,7 +347,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 이천시",
     "ordinanceTitle": "이천시 건축 조례",
-    "officialId": "2182859",
+    "serialNo": "2182859",
     "promulgationNo": "2421",
     "effectiveFrom": "2026-11-06",
     "clauses": [

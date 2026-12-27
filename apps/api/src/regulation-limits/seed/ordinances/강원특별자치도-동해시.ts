@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '강원특별자치도 동해시',
   title: '동해시 도시계획 조례',
-  officialId: '2194559',
+  serialNo: '2194559',
   promulgationNo: '2551',
   effectiveFrom: '2026-12-15',
   coverageArticle: '제51조',

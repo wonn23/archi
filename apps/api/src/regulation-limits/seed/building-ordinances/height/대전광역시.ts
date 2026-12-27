@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "대전광역시",
     "ordinanceTitle": "대전광역시 도시계획 조례",
-    "officialId": "2110261",
+    "serialNo": "2110261",
     "promulgationNo": "6595",
     "effectiveFrom": "2026-02-13",
     "clauses": [
@@ -295,7 +295,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "대전광역시",
     "ordinanceTitle": "대전광역시 건축 조례",
-    "officialId": "2177567",
+    "serialNo": "2177567",
     "promulgationNo": "6659",
     "effectiveFrom": "2026-10-08",
     "clauses": [

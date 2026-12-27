@@ -17,7 +17,7 @@ export default defineSetbackRules({
   jurisdiction: '대전광역시',
   sourceTitle: '대전광역시 건축 조례',
   sourceArticle: '제40조, 별표 3',
-  officialId: '2177567',
+  serialNo: '2177567',
   promulgationNo: '6659',
   effectiveFrom: '2026-10-08',
   effectiveTo: null,

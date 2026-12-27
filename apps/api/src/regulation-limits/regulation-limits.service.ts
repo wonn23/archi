@@ -4,17 +4,19 @@ import {
   NOT_LINKED,
   ProvisionRevisionService,
 } from '@/legal/document/provision-revision.service'
+import {toFlatRule, type FlatRule} from '@/legal/rules/utils/flat-rule'
 import {VworldService} from '@/vworld/vworld.service'
 import type {
   BuildingOrdinanceClauseRow,
   ProvisionRevision,
+  RegulationAuthorityLevel,
   RegulationLimitRuleRow,
   RegulationLimits,
   RegulationLimitsQuery,
 } from '@archi/types'
 import {Injectable, Logger} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
-import {omit} from 'lodash'
+import {omit, orderBy} from 'lodash'
 import {In, Not, Repository} from 'typeorm'
 import {BuildingOrdinanceClause} from './entities/building-ordinance-clause.entity'
 import {RegulationLimitRule} from './entities/regulation-limit-rule.entity'
@@ -29,17 +31,21 @@ import {
   USABLE_STATUSES,
   type RegulationLimitRuleData,
 } from './utils/rules'
+import {toFlatClause} from './utils/flat-clause'
 import {toSiteContext} from './utils/site-context'
 import {zoningParts} from './utils/zoning-parts'
+
+const toFlatLimitRule = (rule: RegulationLimitRule) =>
+  toFlatRule<RegulationLimitRule, RegulationAuthorityLevel>(rule)
 
 const errorName = (error: unknown): string =>
   error instanceof Error ? error.name : '알 수 없는 오류'
 
 const toRuleData = (
-  rule: RegulationLimitRule,
+  rule: FlatRule<RegulationLimitRule, RegulationAuthorityLevel>,
   revision: ProvisionRevision = NOT_LINKED,
 ): RegulationLimitRuleData => ({
-  id: String(rule.id),
+  id: rule.id,
   metric: rule.metric,
   zoningDistrict: rule.zoningDistrict,
   authorityLevel: rule.authorityLevel,
@@ -104,23 +110,27 @@ export class RegulationLimitsService {
       referenceDate,
     )
     // 전국 시행령 규칙과, 법정동명의 앞부분(시도·시군)이 같은 지자체의 조례 규칙만 읽는다.
-    const rules = await this.rules.find({
+    const rows = await this.rules.find({
+      relations: {rule: {provisions: true}},
       where: {
-        jurisdiction: In([
-          NATIONAL_JURISDICTION,
-          ...(site.address ? jurisdictionCandidates(site.address) : []),
-        ]),
-        verificationStatus: In(USABLE_STATUSES),
+        rule: {
+          jurisdiction: In([
+            NATIONAL_JURISDICTION,
+            ...(site.address ? jurisdictionCandidates(site.address) : []),
+          ]),
+          verificationStatus: In(USABLE_STATUSES),
+        },
       },
-      order: {id: 'ASC'},
+      order: {ruleId: 'ASC'},
     })
+    const rules = rows.map(toFlatLimitRule)
     const revisions = await this.revisionService.getRevisions(
       rules.flatMap(({provisionId}) => provisionId ?? []),
       referenceDate,
     )
     const abolitions = await this.revisionService.getAbolitions(
-      rules.flatMap(({authorityLevel, officialId, provisionId}) =>
-        authorityLevel === '조례' && !provisionId ? (officialId ?? []) : [],
+      rules.flatMap(({authorityLevel, serialNo, provisionId}) =>
+        authorityLevel === '조례' && !provisionId ? (serialNo ?? []) : [],
       ),
       referenceDate,
     )
@@ -131,7 +141,7 @@ export class RegulationLimitsService {
           rule,
           rule.provisionId
             ? revisions.get(rule.provisionId)
-            : abolitions.get(rule.officialId ?? ''),
+            : abolitions.get(rule.serialNo ?? ''),
         ),
       ),
       geometry,
@@ -143,15 +153,15 @@ export class RegulationLimitsService {
   /** 규칙 테이블 전체(폐기 제외). 관할·지역·항목 순으로 정렬한다. */
   async getRegulationLimitRules(): Promise<RegulationLimitRuleRow[]> {
     const rules = await this.rules.find({
-      where: {verificationStatus: Not('폐기')},
-      order: {
-        jurisdiction: 'ASC',
-        zoningDistrict: 'ASC',
-        metric: 'ASC',
-        effectiveFrom: 'DESC',
-      },
+      relations: {rule: true},
+      where: {rule: {verificationStatus: Not('폐기')}},
     })
-    return rules.map((rule) => {
+    // 정렬 기준이 두 테이블에 나뉘어 있어 관할, 지역, 항목 순서는 읽은 뒤에 맞춘다
+    return orderBy(
+      rules.map(toFlatLimitRule),
+      ['jurisdiction', 'zoningDistrict', 'metric', 'effectiveFrom'],
+      ['asc', 'asc', 'asc', 'desc'],
+    ).map((rule) => {
       const data = toRuleData(rule)
       return omit(data, ['conditionFlag', 'revision'])
     })
@@ -160,13 +170,16 @@ export class RegulationLimitsService {
   /** 건축조례 조문 테이블 전체. 폐기된 것은 뺀다. */
   async getBuildingOrdinanceClauses(): Promise<BuildingOrdinanceClauseRow[]> {
     const clauses = await this.clauses.find({
-      where: {verificationStatus: Not('폐기')},
-      order: {jurisdiction: 'ASC', effectiveFrom: 'DESC', id: 'ASC'},
+      relations: {rule: true},
+      where: {rule: {verificationStatus: Not('폐기')}},
+      order: {
+        rule: {jurisdiction: 'ASC', effectiveFrom: 'DESC'},
+        ruleId: 'ASC',
+      },
     })
-    return clauses.map((clause) => ({
-      ...omit(clause, ['officialId', 'createdAt']),
-      id: String(clause.id),
-    }))
+    return clauses.map((clause) =>
+      omit(toFlatClause(clause), ['serialNo', 'createdAt']),
+    )
   }
 
   /** 도형 조회·면적 계산 실패를 검토 사유로 바꾸고 로그에 남긴다. 원본 예외에는 키가 든 URL이 있을 수 있어 오류 이름만 쓴다. */

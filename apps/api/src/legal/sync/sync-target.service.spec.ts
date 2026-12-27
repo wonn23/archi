@@ -1,6 +1,6 @@
 import {LAW_CONTENT_TARGETS} from '@/legal/sync/utils/law-content-targets'
 import type {LegalDocument} from '@/legal/document/entities/legal-document.entity'
-import type {RegulationLimitRule} from '@/regulation-limits/entities/regulation-limit-rule.entity'
+import type {Rule} from '@/legal/rules/entities/rule.entity'
 import type {Repository} from 'typeorm'
 import {describe, expect, it} from 'vitest'
 import {SyncTargetService} from './sync-target.service'
@@ -15,12 +15,12 @@ const setup = () =>
   new SyncTargetService(
     {
       find: async () => [
-        {officialId: '1', jurisdiction: '경상북도 울진군'},
-        {officialId: '1', jurisdiction: '경상북도 울진군'},
-        {officialId: '2', jurisdiction: '경상북도 울진군'},
-        {officialId: '9', jurisdiction: '경상북도 김천시'},
+        {serialNo: '1', jurisdiction: '경상북도 울진군'},
+        {serialNo: '1', jurisdiction: '경상북도 울진군'},
+        {serialNo: '2', jurisdiction: '경상북도 울진군'},
+        {serialNo: '9', jurisdiction: '경상북도 김천시'},
       ],
-    } as unknown as Repository<RegulationLimitRule>,
+    } as unknown as Repository<Rule>,
     {
       find: async () => [
         {...ULJIN, serialNo: '1'},

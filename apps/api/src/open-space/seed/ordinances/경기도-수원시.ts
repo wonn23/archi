@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제33조',
   sourceTitle: '수원시 건축 조례',
   sourceArticle: '제33조제1항부터 제5항까지',
-  officialId: '2172399',
+  serialNo: '2172399',
   promulgationNo: '4920',
   effectiveFrom: '2026-10-01',
   effectiveTo: null,

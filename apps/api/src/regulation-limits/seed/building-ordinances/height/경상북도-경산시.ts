@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 경산시",
     "ordinanceTitle": "경산시 도시계획 조례",
-    "officialId": "2184463",
+    "serialNo": "2184463",
     "promulgationNo": "1687",
     "effectiveFrom": "2026-11-11",
     "clauses": [
@@ -214,7 +214,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 경산시",
     "ordinanceTitle": "경산시 건축 조례",
-    "officialId": "2146311",
+    "serialNo": "2146311",
     "promulgationNo": "1671",
     "effectiveFrom": "2026-07-08",
     "clauses": [

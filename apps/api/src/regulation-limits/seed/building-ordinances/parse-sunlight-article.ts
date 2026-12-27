@@ -34,16 +34,16 @@ export interface OrdinanceDetailBody {
 const unresolved = (
   jurisdiction: string,
   reason: string,
-  found: {ordinanceTitle?: string; officialId?: string; article?: string} = {},
+  found: {ordinanceTitle?: string; serialNo?: string; article?: string} = {},
 ): SunlightRuleEntry => {
-  const {ordinanceTitle, officialId, article} = found
+  const {ordinanceTitle, serialNo, article} = found
   return {
     status: 'UNRESOLVED',
     unresolved: {
       jurisdiction,
       reason,
       ordinanceTitle: ordinanceTitle ?? null,
-      officialId: officialId ?? null,
+      serialNo: serialNo ?? null,
       article: article ?? null,
     },
   }
@@ -293,7 +293,7 @@ export const toSunlightRule = (
 ): SunlightRuleEntry => {
   const {자치법규기본정보: info, 조문} = body.LawService
   const {자치법규명, 자치법규일련번호, 공포번호, 시행일자} = info
-  const found = {ordinanceTitle: 자치법규명, officialId: 자치법규일련번호}
+  const found = {ordinanceTitle: 자치법규명, serialNo: 자치법규일련번호}
   const articles = [조문?.조 ?? []].flat()
   const picked = findSunlightArticle(articles)
   if (typeof picked === 'string') return unresolved(jurisdiction, picked, found)
@@ -395,7 +395,7 @@ export const toSunlightRule = (
     rule: {
       jurisdiction,
       ordinanceTitle: 자치법규명,
-      officialId: 자치법규일련번호,
+      serialNo: 자치법규일련번호,
       promulgationNo: 공포번호,
       effectiveFrom,
       article: `${article}제${tierNo}항`,

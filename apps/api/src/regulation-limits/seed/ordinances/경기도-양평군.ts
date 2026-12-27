@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 양평군',
   title: '양평군 도시계획 조례',
-  officialId: '2005435',
+  serialNo: '2005435',
   promulgationNo: '3139',
   effectiveFrom: '2024-12-26',
   coverageArticle: '제52조',

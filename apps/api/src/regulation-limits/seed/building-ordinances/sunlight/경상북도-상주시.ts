@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상북도 상주시",
     "ordinanceTitle": "상주시 건축조례",
-    "officialId": "2103425",
+    "serialNo": "2103425",
     "promulgationNo": "1762",
     "effectiveFrom": "2025-12-31",
     "article": "제31조제1항",

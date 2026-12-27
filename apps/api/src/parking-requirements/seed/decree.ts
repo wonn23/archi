@@ -5,7 +5,7 @@ export default defineParkingStandard({
   authorityLevel: '시행령',
   jurisdiction: '전국',
   title: '주차장법 시행령',
-  officialId: '288729',
+  serialNo: '288729',
   promulgationNo: '36623',
   effectiveFrom: '2026-08-28',
   sourceUrl:

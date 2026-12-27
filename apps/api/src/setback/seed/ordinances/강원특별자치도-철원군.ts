@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '강원특별자치도 철원군',
   sourceTitle: '철원군 건축조례',
   sourceArticle: '제33조, 별표 4',
-  officialId: '2093533',
+  serialNo: '2093533',
   promulgationNo: '2836',
   effectiveFrom: '2025-11-12',
   effectiveTo: null,

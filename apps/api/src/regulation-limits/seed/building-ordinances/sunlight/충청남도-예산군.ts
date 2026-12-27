@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "충청남도 예산군",
     "ordinanceTitle": "예산군 건축 조례",
-    "officialId": "2121635",
+    "serialNo": "2121635",
     "promulgationNo": "3156",
     "effectiveFrom": "2026-04-09",
     "article": "제43조제2항",

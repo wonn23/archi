@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 성남시",
     "ordinanceTitle": "성남시 도시계획 조례",
-    "officialId": "2179681",
+    "serialNo": "2179681",
     "promulgationNo": "4446",
     "effectiveFrom": "2026-10-26",
     "clauses": [
@@ -287,7 +287,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 성남시",
     "ordinanceTitle": "성남시 건축 조례",
-    "officialId": "2019919",
+    "serialNo": "2019919",
     "promulgationNo": "4204",
     "effectiveFrom": "2025-03-10",
     "clauses": [

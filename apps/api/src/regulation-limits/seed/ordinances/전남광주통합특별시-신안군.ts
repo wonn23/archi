@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전남광주통합특별시 신안군',
   title: '신안군 도시계획 조례',
-  officialId: '2164649',
+  serialNo: '2164649',
   promulgationNo: '2884',
   effectiveFrom: '2026-08-14',
   coverageArticle: '제50조',

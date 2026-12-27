@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 파주시",
     "ordinanceTitle": "파주시 도시계획 조례",
-    "officialId": "2022815",
+    "serialNo": "2022815",
     "promulgationNo": "2204",
     "effectiveFrom": "2025-03-20",
     "clauses": [
@@ -429,7 +429,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 파주시",
     "ordinanceTitle": "파주시 건축 조례",
-    "officialId": "2022817",
+    "serialNo": "2022817",
     "promulgationNo": "2205",
     "effectiveFrom": "2025-03-20",
     "clauses": [

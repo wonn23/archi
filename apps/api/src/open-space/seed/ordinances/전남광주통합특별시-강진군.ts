@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제26조',
   sourceTitle: '강진군 건축 조례',
   sourceArticle: '제26조제1항부터 제3항까지',
-  officialId: '2169051',
+  serialNo: '2169051',
   promulgationNo: '2895',
   effectiveFrom: '2026-08-10',
   effectiveTo: null,

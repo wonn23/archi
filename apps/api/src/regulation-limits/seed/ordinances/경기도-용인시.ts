@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 용인시',
   title: '용인시 도시계획 조례',
-  officialId: '2191153',
+  serialNo: '2191153',
   promulgationNo: '2820',
   effectiveFrom: '2026-12-02',
   coverageArticle: '제50조제1항',

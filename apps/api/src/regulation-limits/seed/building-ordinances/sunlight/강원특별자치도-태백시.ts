@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "강원특별자치도 태백시",
     "ordinanceTitle": "태백시 건축 조례",
-    "officialId": "2056769",
+    "serialNo": "2056769",
     "promulgationNo": "2256",
     "effectiveFrom": "2025-07-14",
     "article": "제31조제1항",

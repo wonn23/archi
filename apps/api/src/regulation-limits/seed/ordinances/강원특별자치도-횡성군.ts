@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '강원특별자치도 횡성군',
   title: '횡성군 군계획 조례',
-  officialId: '2125215',
+  serialNo: '2125215',
   promulgationNo: '2925',
   effectiveFrom: '2026-04-16',
   coverageArticle: '제53조제1항',

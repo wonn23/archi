@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 나주시",
     "ordinanceTitle": "나주시 도시계획 조례",
-    "officialId": "2103137",
+    "serialNo": "2103137",
     "promulgationNo": "2414",
     "effectiveFrom": "2025-12-31",
     "clauses": [
@@ -325,7 +325,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 나주시",
     "ordinanceTitle": "나주시 건축 조례",
-    "officialId": "2113941",
+    "serialNo": "2113941",
     "promulgationNo": "2430",
     "effectiveFrom": "2026-03-03",
     "clauses": [

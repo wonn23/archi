@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제28조',
   sourceTitle: '제천시 건축 조례',
   sourceArticle: '제28조제1항부터 제3항까지',
-  officialId: '2190453',
+  serialNo: '2190453',
   promulgationNo: '2237',
   effectiveFrom: '2026-11-27',
   effectiveTo: null,

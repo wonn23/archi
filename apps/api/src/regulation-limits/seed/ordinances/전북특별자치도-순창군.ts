@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전북특별자치도 순창군',
   title: '순창군 계획 조례',
-  officialId: '2186193',
+  serialNo: '2186193',
   promulgationNo: '3090',
   effectiveFrom: '2026-11-13',
   coverageArticle: '제55조제1항',

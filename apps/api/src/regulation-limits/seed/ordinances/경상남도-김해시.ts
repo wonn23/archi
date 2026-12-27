@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상남도 김해시',
   title: '김해시 도시계획 조례',
-  officialId: '2187951',
+  serialNo: '2187951',
   promulgationNo: '2308',
   effectiveFrom: '2026-11-18',
   coverageArticle: '제57조',

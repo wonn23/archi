@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "서울특별시",
     "ordinanceTitle": "서울특별시 도시계획 조례",
-    "officialId": "2149501",
+    "serialNo": "2149501",
     "promulgationNo": "10139",
     "effectiveFrom": "2026-07-13",
     "clauses": [
@@ -403,7 +403,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "서울특별시",
     "ordinanceTitle": "서울특별시 건축 조례",
-    "officialId": "2171799",
+    "serialNo": "2171799",
     "promulgationNo": "10170",
     "effectiveFrom": "2026-11-12",
     "clauses": [

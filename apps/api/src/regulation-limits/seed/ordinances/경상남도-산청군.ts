@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상남도 산청군',
   title: '산청군 군계획 조례',
-  officialId: '2089703',
+  serialNo: '2089703',
   promulgationNo: '2839',
   effectiveFrom: '2025-11-27',
   coverageArticle: '제32조',

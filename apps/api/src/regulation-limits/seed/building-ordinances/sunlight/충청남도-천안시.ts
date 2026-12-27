@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "충청남도 천안시",
     "ordinanceTitle": "천안시 건축 조례",
-    "officialId": "2084345",
+    "serialNo": "2084345",
     "promulgationNo": "2873",
     "effectiveFrom": "2025-11-11",
     "article": "제38조제1항",

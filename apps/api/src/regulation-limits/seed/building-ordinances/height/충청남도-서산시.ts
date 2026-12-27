@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 서산시",
     "ordinanceTitle": "서산시 도시계획 조례",
-    "officialId": "2199375",
+    "serialNo": "2199375",
     "promulgationNo": "2143",
     "effectiveFrom": "2026-12-21",
     "clauses": [
@@ -218,7 +218,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 서산시",
     "ordinanceTitle": "서산시 건축 조례",
-    "officialId": "1884433",
+    "serialNo": "1884433",
     "promulgationNo": "1867",
     "effectiveFrom": "2023-12-20",
     "clauses": [

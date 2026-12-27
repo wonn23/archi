@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 강진군",
     "ordinanceTitle": "강진군 군계획 조례",
-    "officialId": "2169083",
+    "serialNo": "2169083",
     "promulgationNo": "2895",
     "effectiveFrom": "2026-08-10",
     "clauses": [
@@ -304,7 +304,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 강진군",
     "ordinanceTitle": "강진군 건축 조례",
-    "officialId": "2169051",
+    "serialNo": "2169051",
     "promulgationNo": "2895",
     "effectiveFrom": "2026-08-10",
     "clauses": [

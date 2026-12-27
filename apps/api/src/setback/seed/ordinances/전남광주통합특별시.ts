@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시',
   sourceTitle: '광주광역시 건축 조례',
   sourceArticle: '제32조, 별표 4',
-  officialId: '2084489',
+  serialNo: '2084489',
   promulgationNo: '6642',
   effectiveFrom: '2025-11-11',
   effectiveTo: null,

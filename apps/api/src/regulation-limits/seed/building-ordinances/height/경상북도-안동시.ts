@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 안동시",
     "ordinanceTitle": "안동시 도시계획 조례",
-    "officialId": "2103263",
+    "serialNo": "2103263",
     "promulgationNo": "2298",
     "effectiveFrom": "2026-01-20",
     "clauses": [
@@ -442,7 +442,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 안동시",
     "ordinanceTitle": "안동시 건축 조례",
-    "officialId": "2121729",
+    "serialNo": "2121729",
     "promulgationNo": "2314",
     "effectiveFrom": "2026-04-10",
     "clauses": [

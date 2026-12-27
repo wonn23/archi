@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 고양시",
     "ordinanceTitle": "고양시 도시계획 조례",
-    "officialId": "2169855",
+    "serialNo": "2169855",
     "promulgationNo": "3023",
     "effectiveFrom": "2026-09-22",
     "clauses": [
@@ -367,7 +367,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 고양시",
     "ordinanceTitle": "고양시 건축 조례",
-    "officialId": "2011341",
+    "serialNo": "2011341",
     "promulgationNo": "2885",
     "effectiveFrom": "2025-01-10",
     "clauses": [

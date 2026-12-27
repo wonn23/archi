@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경상남도 고성군',
   sourceTitle: '고성군 건축 조례',
   sourceArticle: '제26조, 별표 3',
-  officialId: '1973561',
+  serialNo: '1973561',
   promulgationNo: '2914',
   effectiveFrom: '2024-09-30',
   effectiveTo: null,

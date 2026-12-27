@@ -18,7 +18,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 성남시',
   title: '성남시 주차장 설치 및 관리 운영에 관한 조례',
-  officialId: '2170951',
+  serialNo: '2170951',
   promulgationNo: '4416',
   effectiveFrom: '2026-09-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2170951',

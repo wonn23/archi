@@ -128,7 +128,7 @@ const collect = async (
         jurisdiction,
         reason: pick.reason,
         ordinanceTitle: null,
-        officialId: null,
+        serialNo: null,
         article: null,
       },
     }
@@ -180,7 +180,7 @@ const main = async () => {
           jurisdiction,
           reason: `법제처 조회 실패: ${error.name} ${error.message}`,
           ordinanceTitle: null,
-          officialId: null,
+          serialNo: null,
           article: null,
         },
       }),

@@ -19,7 +19,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상북도 예천군',
   title: '예천군 주차장 조례',
-  officialId: '1925583',
+  serialNo: '1925583',
   promulgationNo: '2617',
   effectiveFrom: '2024-05-09',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1925583',

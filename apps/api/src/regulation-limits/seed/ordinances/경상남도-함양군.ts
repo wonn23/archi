@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상남도 함양군',
   title: '함양군 군계획 조례',
-  officialId: '2162351',
+  serialNo: '2162351',
   promulgationNo: '2835',
   effectiveFrom: '2026-08-06',
   coverageArticle: '제29조제1항',

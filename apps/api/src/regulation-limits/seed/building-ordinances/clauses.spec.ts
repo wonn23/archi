@@ -152,14 +152,14 @@ describe('building_ordinance_clause 시드', () => {
       article,
       metric,
       kind,
-      officialId,
+      serialNo,
       verificationStatus,
       extractedBy,
     } of BUILDING_ORDINANCE_CLAUSE_SEEDS) {
       if (extractedBy === '수동') {
         expect(verificationStatus, jurisdiction).toBe('원문대조')
       } else if (verificationStatus !== '초안') {
-        expect(HUMAN_CHECKED_VERSIONS[jurisdiction], article).toBe(officialId)
+        expect(HUMAN_CHECKED_VERSIONS[jurisdiction], article).toBe(serialNo)
         expect(metric).toBe('정북일조이격')
         expect(['한도', '적용제외']).toContain(kind)
       }

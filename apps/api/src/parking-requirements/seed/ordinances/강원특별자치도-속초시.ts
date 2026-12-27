@@ -18,7 +18,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '강원특별자치도 속초시',
   title: '속초시 주차장 설치 및 관리 조례',
-  officialId: '2094535',
+  serialNo: '2094535',
   promulgationNo: '3223',
   effectiveFrom: '2025-12-19',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2094535',

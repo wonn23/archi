@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 오산시",
     "ordinanceTitle": "오산시 건축 조례",
-    "officialId": "2189109",
+    "serialNo": "2189109",
     "promulgationNo": "2398",
     "effectiveFrom": "2026-11-19",
     "article": "제35조제1항",

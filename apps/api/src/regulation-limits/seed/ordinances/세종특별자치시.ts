@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '세종특별자치시',
   title: '세종특별자치시 도시계획 조례',
-  officialId: '2186619',
+  serialNo: '2186619',
   promulgationNo: '3053',
   effectiveFrom: '2026-11-13',
   coverageArticle: '제50조',

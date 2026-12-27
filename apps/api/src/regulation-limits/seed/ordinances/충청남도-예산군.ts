@@ -9,7 +9,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청남도 예산군',
   title: '예산군 군계획 조례',
-  officialId: '2196219',
+  serialNo: '2196219',
   promulgationNo: '3188',
   effectiveFrom: '2026-12-15',
   coverageArticle: '제45조',

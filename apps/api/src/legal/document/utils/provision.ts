@@ -1,10 +1,29 @@
 import type {LegalAnnexFile} from '@archi/types'
 
 export type ProvisionKind =
-  '장' | '절' | '조' | '항' | '호' | '목' | '별표' | '서식' | '부칙'
+  | '장'
+  | '절'
+  | '조'
+  | '항'
+  | '호'
+  | '목'
+  | '별표'
+  | '서식'
+  | '부칙'
+  | '표구성'
+  | '표행'
+  | '주석'
 
 /** 버전끼리 비교하는 종류. 부칙은 개정마다 붙고, 장·절 제목과 서식은 규칙의 근거가 아니라 뺀다 */
 export const COMPARED_KINDS: ProvisionKind[] = ['조', '항', '호', '목', '별표']
+
+/** 별표 원본 파일과 글을 대조하는 종류. 서식은 규칙의 근거가 아니라 뺀다 */
+export const FILE_VERIFIED_KINDS: ProvisionKind[] = [
+  '별표',
+  '표구성',
+  '표행',
+  '주석',
+]
 
 /** 본문에서 나눈 행 하나. legal_provision에 저장한다. */
 export interface Provision {
@@ -20,6 +39,8 @@ export interface Provision {
   isDeleted: boolean
   /** 별표·서식의 파일. 그 밖에는 null */
   files: LegalAnnexFile[] | null
+  /** 글을 별표 원본 파일과 대조했는지. 대조 대상이 아닌 종류는 null */
+  isFileVerified: boolean | null
 }
 
 export interface ProvisionSplit {

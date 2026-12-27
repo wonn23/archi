@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 연천군',
   title: '연천군 군계획조례',
-  officialId: '2179803',
+  serialNo: '2179803',
   promulgationNo: '4151',
   effectiveFrom: '2026-10-26',
   coverageArticle: '제57조제1항',

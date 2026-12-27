@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청남도 서산시',
   title: '서산시 도시계획 조례',
-  officialId: '2090923',
+  serialNo: '2090923',
   promulgationNo: '2063',
   effectiveFrom: '2025-12-10',
   coverageArticle: '제33조제1항',

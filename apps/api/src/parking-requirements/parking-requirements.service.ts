@@ -2,6 +2,7 @@ import type {
   ParkingRequirement,
   ParkingRequirementQuery,
   ParkingRequirementRules,
+  RegulationAuthorityLevel,
 } from '@archi/types'
 import {Injectable} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
@@ -10,6 +11,7 @@ import {omit} from 'lodash'
 import {In, Not, Repository} from 'typeorm'
 import {nullIfNotFound} from '@/common/utils/null-if-not-found'
 import {seoulToday} from '@/common/utils/seoul-today'
+import {toFlatRule} from '@/legal/rules/utils/flat-rule'
 import {
   jurisdictionCandidates,
   NATIONAL_JURISDICTION,
@@ -54,14 +56,17 @@ export class ParkingRequirementsService {
       referenceDate,
     )
     const rules = await this.rules.find({
+      relations: {rule: true},
       where: {
-        jurisdiction: In([
-          NATIONAL_JURISDICTION,
-          ...(address ? jurisdictionCandidates(address) : []),
-        ]),
-        verificationStatus: In(USABLE_STATUSES),
+        rule: {
+          jurisdiction: In([
+            NATIONAL_JURISDICTION,
+            ...(address ? jurisdictionCandidates(address) : []),
+          ]),
+          verificationStatus: In(USABLE_STATUSES),
+        },
       },
-      order: {id: 'ASC'},
+      order: {ruleId: 'ASC'},
     })
     return computeParkingRequirement(
       {
@@ -72,34 +77,48 @@ export class ParkingRequirementsService {
         facilityAreaSqm,
         referenceDate,
       },
-      rules.map((rule) => ({...rule, id: String(rule.id)})),
+      rules.map((rule) =>
+        toFlatRule<ParkingRequirementRule, RegulationAuthorityLevel>(rule),
+      ),
     )
   }
 
   /** 규칙 테이블 전체. 폐기된 것은 뺀다. 별표의 호 순서는 시드가 넣은 순서(id)를 따른다. */
   async getParkingRequirementRules(): Promise<ParkingRequirementRules> {
     const rules = await this.rules.find({
-      where: {verificationStatus: Not('폐기')},
+      relations: {rule: true},
+      where: {rule: {verificationStatus: Not('폐기')}},
       order: {
-        authorityLevel: 'ASC',
-        jurisdiction: 'ASC',
-        effectiveFrom: 'DESC',
-        id: 'ASC',
+        rule: {
+          authorityLevel: 'ASC',
+          jurisdiction: 'ASC',
+          effectiveFrom: 'DESC',
+        },
+        ruleId: 'ASC',
       },
     })
     return {
-      rules: rules.map((rule) => ({
-        ...omit(rule, [
-          'itemKey',
-          'formula',
-          'reviewConditions',
-          'managementZones',
-          'officialId',
-          'extractedBy',
-          'createdAt',
-        ]),
-        id: String(rule.id),
-      })),
+      rules: rules.map((row) => {
+        const rule = toFlatRule<
+          ParkingRequirementRule,
+          RegulationAuthorityLevel
+        >(row)
+        return {
+          ...omit(rule, [
+            'itemKey',
+            'formula',
+            'reviewConditions',
+            'managementZones',
+            'sourceText',
+            'serialNo',
+            'provisionId',
+            'extractedBy',
+            'createdAt',
+          ]),
+          // 주차 규칙은 늘 공포번호가 있다
+          promulgationNo: rule.promulgationNo!,
+        }
+      }),
       uncollected: ORDINANCES_WITHOUT_STANDARD,
     }
   }

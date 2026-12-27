@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제17조의2',
   sourceTitle: '거제시 건축 조례',
   sourceArticle: '제17조의2제1항부터 제5항까지',
-  officialId: '2184981',
+  serialNo: '2184981',
   promulgationNo: '2432',
   effectiveFrom: '2026-11-12',
   effectiveTo: null,

@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 동두천시',
   title: '동두천시 도시계획 조례',
-  officialId: '2127631',
+  serialNo: '2127631',
   promulgationNo: '2628',
   effectiveFrom: '2026-05-06',
   coverageArticle: '제42조',

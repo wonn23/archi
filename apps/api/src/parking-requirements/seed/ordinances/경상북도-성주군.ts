@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상북도 성주군',
   title: '성주군 주차장 조례',
-  officialId: '2082529',
+  serialNo: '2082529',
   promulgationNo: '2610',
   effectiveFrom: '2025-10-30',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2082529',

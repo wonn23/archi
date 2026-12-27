@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 김포시",
     "ordinanceTitle": "김포시 도시계획 조례",
-    "officialId": "2189217",
+    "serialNo": "2189217",
     "promulgationNo": "2330",
     "effectiveFrom": "2026-11-24",
     "clauses": [
@@ -325,7 +325,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 김포시",
     "ordinanceTitle": "김포시 건축조례",
-    "officialId": "2189267",
+    "serialNo": "2189267",
     "promulgationNo": "2336",
     "effectiveFrom": "2026-11-24",
     "clauses": [

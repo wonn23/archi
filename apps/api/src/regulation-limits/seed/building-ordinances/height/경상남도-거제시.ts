@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 거제시",
     "ordinanceTitle": "거제시 도시계획 조례",
-    "officialId": "2120831",
+    "serialNo": "2120831",
     "promulgationNo": "2392",
     "effectiveFrom": "2026-04-09",
     "clauses": [
@@ -451,7 +451,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 거제시",
     "ordinanceTitle": "거제시 건축 조례",
-    "officialId": "2184981",
+    "serialNo": "2184981",
     "promulgationNo": "2432",
     "effectiveFrom": "2026-11-12",
     "clauses": [

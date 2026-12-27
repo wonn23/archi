@@ -14,7 +14,7 @@ export default defineSetbackRules({
   jurisdiction: '경상남도 남해군',
   sourceTitle: '남해군 건축 조례',
   sourceArticle: '제42조, 별표 3',
-  officialId: '2119931',
+  serialNo: '2119931',
   promulgationNo: '2896',
   effectiveFrom: '2026-04-07',
   effectiveTo: null,

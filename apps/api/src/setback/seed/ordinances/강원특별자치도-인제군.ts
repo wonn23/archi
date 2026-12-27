@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '강원특별자치도 인제군',
   sourceTitle: '인제군 건축 조례',
   sourceArticle: '제32조, 별표 2',
-  officialId: '1966277',
+  serialNo: '1966277',
   promulgationNo: '2743',
   effectiveFrom: '2024-09-12',
   effectiveTo: null,

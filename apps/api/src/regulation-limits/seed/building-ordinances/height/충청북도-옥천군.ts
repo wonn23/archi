@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청북도 옥천군",
     "ordinanceTitle": "옥천군 군계획 조례",
-    "officialId": "2181273",
+    "serialNo": "2181273",
     "promulgationNo": "3455",
     "effectiveFrom": "2026-10-30",
     "clauses": [
@@ -259,7 +259,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청북도 옥천군",
     "ordinanceTitle": "옥천군 건축 조례",
-    "officialId": "2088227",
+    "serialNo": "2088227",
     "promulgationNo": "3396",
     "effectiveFrom": "2025-11-20",
     "clauses": [

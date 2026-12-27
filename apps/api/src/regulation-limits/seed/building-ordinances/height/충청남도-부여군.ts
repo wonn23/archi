@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 부여군",
     "ordinanceTitle": "부여군 군계획 조례",
-    "officialId": "2165187",
+    "serialNo": "2165187",
     "promulgationNo": "3146",
     "effectiveFrom": "2026-08-25",
     "clauses": [
@@ -541,7 +541,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 부여군",
     "ordinanceTitle": "부여군 건축 조례",
-    "officialId": "2182449",
+    "serialNo": "2182449",
     "promulgationNo": "3164",
     "effectiveFrom": "2026-11-04",
     "clauses": [

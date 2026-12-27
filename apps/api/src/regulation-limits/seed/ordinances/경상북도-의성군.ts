@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상북도 의성군',
   title: '의성군 도시계획 조례',
-  officialId: '2124091',
+  serialNo: '2124091',
   promulgationNo: '3015',
   effectiveFrom: '2026-04-17',
   coverageArticle: '제43조',

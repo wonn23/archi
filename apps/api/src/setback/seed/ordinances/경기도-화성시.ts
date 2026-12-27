@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 화성시',
   sourceTitle: '화성시 건축 조례',
   sourceArticle: '제36조, 별표 4',
-  officialId: '2186289',
+  serialNo: '2186289',
   promulgationNo: '2661',
   effectiveFrom: '2026-11-13',
   effectiveTo: null,

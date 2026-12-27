@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청남도 서천군',
   title: '서천군 도시계획 조례',
-  officialId: '2089339',
+  serialNo: '2089339',
   promulgationNo: '3045',
   effectiveFrom: '2025-11-28',
   coverageArticle: '제37조제1항',

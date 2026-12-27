@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "강원특별자치도 인제군",
     "ordinanceTitle": "인제군 건축 조례",
-    "officialId": "1966277",
+    "serialNo": "1966277",
     "promulgationNo": "2743",
     "effectiveFrom": "2024-09-12",
     "article": "제36조제1항",

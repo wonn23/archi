@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '대구광역시',
   title: '대구광역시 도시계획 조례',
-  officialId: '2128915',
+  serialNo: '2128915',
   promulgationNo: '6487',
   effectiveFrom: '2026-05-11',
   coverageArticle: '제75조',

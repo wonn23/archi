@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제32조',
   sourceTitle: '구례군 건축 조례',
   sourceArticle: '제32조제1항부터 제3항까지',
-  officialId: '1901619',
+  serialNo: '1901619',
   promulgationNo: '2572',
   effectiveFrom: '2023-12-28',
   effectiveTo: null,

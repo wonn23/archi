@@ -3,7 +3,7 @@ import {LegalSyncRun} from '@/legal/change/entities/legal-sync-run.entity'
 import {DocumentModule} from '@/legal/document/document.module'
 import {LegalDocument} from '@/legal/document/entities/legal-document.entity'
 import {LawOpenApiModule} from '@/legal/law-open-api/law-open-api.module'
-import {RegulationLimitRule} from '@/regulation-limits/entities/regulation-limit-rule.entity'
+import {Rule} from '@/legal/rules/entities/rule.entity'
 import {Module} from '@nestjs/common'
 import {TypeOrmModule} from '@nestjs/typeorm'
 import {LegalChangeJobService} from './legal-change-job.service'
@@ -15,11 +15,7 @@ import {SyncTargetService} from './sync-target.service'
     LawOpenApiModule,
     DocumentModule,
     ChangeModule,
-    TypeOrmModule.forFeature([
-      LegalDocument,
-      LegalSyncRun,
-      RegulationLimitRule,
-    ]),
+    TypeOrmModule.forFeature([LegalDocument, LegalSyncRun, Rule]),
   ],
   providers: [
     SyncTargetService,

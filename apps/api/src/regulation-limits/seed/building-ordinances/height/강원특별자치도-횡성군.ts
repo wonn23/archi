@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 횡성군",
     "ordinanceTitle": "횡성군 군계획 조례",
-    "officialId": "2125215",
+    "serialNo": "2125215",
     "promulgationNo": "2925",
     "effectiveFrom": "2026-04-16",
     "clauses": [
@@ -393,7 +393,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 횡성군",
     "ordinanceTitle": "횡성군 건축 조례",
-    "officialId": "2010591",
+    "serialNo": "2010591",
     "promulgationNo": "2807",
     "effectiveFrom": "2024-12-18",
     "clauses": [

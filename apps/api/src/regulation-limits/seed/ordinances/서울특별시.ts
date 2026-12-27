@@ -9,7 +9,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '서울특별시',
   title: '서울특별시 도시계획 조례',
-  officialId: '2149501',
+  serialNo: '2149501',
   promulgationNo: '10139',
   effectiveFrom: '2026-07-13',
   coverageArticle: '제44조',

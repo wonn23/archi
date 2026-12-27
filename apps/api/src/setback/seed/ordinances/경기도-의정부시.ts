@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 의정부시',
   sourceTitle: '의정부시 건축 조례',
   sourceArticle: '제45조, 별표 3',
-  officialId: '2163451',
+  serialNo: '2163451',
   promulgationNo: '3727',
   effectiveFrom: '2026-08-19',
   effectiveTo: null,

@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제35조',
   sourceTitle: '거창군 건축 조례',
   sourceArticle: '제35조제1항부터 제4항까지',
-  officialId: '2069885',
+  serialNo: '2069885',
   promulgationNo: '2980',
   effectiveFrom: '2025-09-24',
   effectiveTo: null,

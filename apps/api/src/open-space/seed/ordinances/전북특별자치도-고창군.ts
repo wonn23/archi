@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제39조',
   sourceTitle: '고창군 건축 조례',
   sourceArticle: '제39조제1항부터 제3항까지',
-  officialId: '1995287',
+  serialNo: '1995287',
   promulgationNo: '2867',
   effectiveFrom: '2024-12-16',
   effectiveTo: null,

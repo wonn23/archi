@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제31조',
   sourceTitle: '계룡시 건축 조례',
   sourceArticle: '제31조제1항부터 제4항까지',
-  officialId: '2179149',
+  serialNo: '2179149',
   promulgationNo: '1159',
   effectiveFrom: '2026-10-15',
   effectiveTo: null,

@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 여주시",
     "ordinanceTitle": "여주시 건축 조례",
-    "officialId": "2199755",
+    "serialNo": "2199755",
     "promulgationNo": "1572",
     "effectiveFrom": "2026-12-21",
     "article": "제38조제1항",

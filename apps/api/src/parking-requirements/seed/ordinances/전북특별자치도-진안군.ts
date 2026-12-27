@@ -18,7 +18,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전북특별자치도 진안군',
   title: '진안군 주차장 조례',
-  officialId: '2022207',
+  serialNo: '2022207',
   promulgationNo: '2803',
   effectiveFrom: '2025-03-17',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2022207',

@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전남광주통합특별시 무안군",
     "ordinanceTitle": "무안군 건축 조례",
-    "officialId": "1897705",
+    "serialNo": "1897705",
     "promulgationNo": "2988",
     "effectiveFrom": "2025-04-07",
     "article": "제39조제1항",

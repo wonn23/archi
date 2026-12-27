@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제29조',
   sourceTitle: '동해시 건축 조례',
   sourceArticle: '제29조제1항부터 제4항까지',
-  officialId: '2129057',
+  serialNo: '2129057',
   promulgationNo: '2506',
   effectiveFrom: '2026-05-12',
   effectiveTo: null,

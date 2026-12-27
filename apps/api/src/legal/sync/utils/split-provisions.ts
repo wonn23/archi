@@ -22,38 +22,25 @@ import {
 import {verifiedAnnexText} from './verified-ordinance-annexes'
 import {groupBy, uniq} from 'lodash'
 import {toContentHash} from '@/legal/document/utils/content-hash'
-import type {
-  Provision,
-  ProvisionKind,
-  ProvisionSplit,
+import {isDeletedProvision} from '@/legal/document/utils/deleted-provision'
+import {
+  FILE_VERIFIED_KINDS,
+  type Provision,
+  type ProvisionKind,
+  type ProvisionSplit,
 } from '@/legal/document/utils/provision'
 
 // 법제처 본문(법령·자치법규)을 장·절·조·항·호·목·별표·서식·부칙 행으로 나눈다
 
 type Draft = Omit<Provision, 'contentHash' | 'isDeleted'>
 
-// "삭제 <2009.8.5>"처럼 번호와 제목을 떼면 삭제 표시만 남는 글
-const DELETED = /^삭\s*제\s*(?:[<[(〈〔＜［][^<>[\]()]*[>\])〉〕＞］]\s*)*\.?$/
-
 // '제1장 총칙', '제1절의2 공간재구조화계획'. 전각 숫자로도 온다
 const HEADING = /^제\s*(\d+)\s*(장|절)(?:\s*의\s*(\d+))?/
-
-const isDeletedText = ({kind, path, title, text}: Draft): boolean => {
-  if (kind === '별표' || kind === '서식' || kind === '부칙') return false
-  if (kind === '장' || kind === '절') {
-    return DELETED.test(text.trim().replace(HEADING, '').trim())
-  }
-  if (kind === '조') {
-    return DELETED.test(stripArticleHeader(text, path, title ?? '').trim())
-  }
-  const marker = findMarker(text)?.marker ?? ''
-  return DELETED.test(text.trim().slice(marker.length).trim())
-}
 
 const toProvision = (draft: Draft): Provision => ({
   ...draft,
   contentHash: toContentHash(draft.text),
-  isDeleted: isDeletedText(draft),
+  isDeleted: isDeletedProvision(draft),
 })
 
 const joinTexts = (texts: string[]): string =>
@@ -71,6 +58,7 @@ const draftOf = (
   title: null,
   text,
   files: null,
+  isFileVerified: FILE_VERIFIED_KINDS.includes(kind) ? false : null,
 })
 
 /**
@@ -88,6 +76,10 @@ const collapseIfDuplicated = (drafts: Draft[]): Draft[] => {
       ...first,
       text: joinTexts(drafts.map(({text}) => text)),
       files: first.files && files,
+      // 합친 글은 모두 대조했을 때만 대조한 것으로 본다
+      isFileVerified:
+        first.isFileVerified &&
+        drafts.every(({isFileVerified}) => isFileVerified),
     },
   ]
 }
@@ -318,13 +310,13 @@ const toOrdinanceAnnexDraft = (
 ): Draft => {
   const {kind, path} = ordinanceAnnexKey(annex)
   const files = toOrdinanceAnnexFiles(annex)
+  const text = toText(annex.별표내용).trim()
+  const verifiedText = text ? '' : verifiedAnnexText(serialNo, path, files)
+  const draft = draftOf(kind, path, null, text || verifiedText)
   return {
-    ...draftOf(
-      kind,
-      path,
-      null,
-      toText(annex.별표내용).trim() || verifiedAnnexText(serialNo, path, files),
-    ),
+    ...draft,
+    // 법제처가 글을 주지 않아 원본 파일에서 옮긴 별표
+    isFileVerified: verifiedText ? true : draft.isFileVerified,
     title: annex.별표제목?.trim() || null,
     files,
   }

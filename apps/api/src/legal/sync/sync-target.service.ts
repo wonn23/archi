@@ -1,6 +1,6 @@
 import {LegalDocument} from '@/legal/document/entities/legal-document.entity'
 import {LAW_CONTENT_TARGETS} from '@/legal/sync/utils/law-content-targets'
-import {RegulationLimitRule} from '@/regulation-limits/entities/regulation-limit-rule.entity'
+import {Rule} from '@/legal/rules/entities/rule.entity'
 import {Injectable} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
 import {uniq} from 'lodash'
@@ -20,8 +20,8 @@ export interface SyncTarget {
 @Injectable()
 export class SyncTargetService {
   constructor(
-    @InjectRepository(RegulationLimitRule)
-    private readonly rules: Repository<RegulationLimitRule>,
+    @InjectRepository(Rule)
+    private readonly rules: Repository<Rule>,
     @InjectRepository(LegalDocument)
     private readonly documents: Repository<LegalDocument>,
   ) {}
@@ -29,14 +29,14 @@ export class SyncTargetService {
   /** 규칙이 근거로 쓰는 조례 버전의 자치법규일련번호 */
   async findOrdinanceSerialNos(): Promise<string[]> {
     const rules = await this.findOrdinanceRules()
-    return uniq(rules.map(({officialId}) => officialId!))
+    return uniq(rules.map(({serialNo}) => serialNo!))
   }
 
   /** 새 버전을 확인할 대상. 조례는 이름이 아니라 자치법규ID로 구분한다 */
   async findTargets(): Promise<SyncTarget[]> {
     const rules = await this.findOrdinanceRules()
     const jurisdictionBySerialNo = new Map(
-      rules.map(({officialId, jurisdiction}) => [officialId!, jurisdiction]),
+      rules.map(({serialNo, jurisdiction}) => [serialNo!, jurisdiction]),
     )
     const serialNos = [...jurisdictionBySerialNo.keys()]
     const saved = await this.documents.find({
@@ -72,10 +72,14 @@ export class SyncTargetService {
     ]
   }
 
-  private findOrdinanceRules(): Promise<RegulationLimitRule[]> {
+  private findOrdinanceRules(): Promise<Rule[]> {
     return this.rules.find({
-      select: {id: true, officialId: true, jurisdiction: true},
-      where: {authorityLevel: '조례', officialId: Not(IsNull())},
+      select: {id: true, serialNo: true, jurisdiction: true},
+      where: {
+        ruleType: '건폐율용적률',
+        authorityLevel: '조례',
+        serialNo: Not(IsNull()),
+      },
       order: {id: 'ASC'},
     })
   }

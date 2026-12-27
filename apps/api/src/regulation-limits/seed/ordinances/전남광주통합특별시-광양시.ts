@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전남광주통합특별시 광양시',
   title: '광양시 도시계획 조례',
-  officialId: '2105463',
+  serialNo: '2105463',
   promulgationNo: '2293',
   effectiveFrom: '2025-12-31',
   coverageArticle: '제52조',

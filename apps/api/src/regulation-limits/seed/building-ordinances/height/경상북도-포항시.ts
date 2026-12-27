@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 포항시",
     "ordinanceTitle": "포항시 도시계획 조례",
-    "officialId": "2106311",
+    "serialNo": "2106311",
     "promulgationNo": "2332",
     "effectiveFrom": "2026-01-07",
     "clauses": [
@@ -200,7 +200,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 포항시",
     "ordinanceTitle": "포항시 건축 조례",
-    "officialId": "2110467",
+    "serialNo": "2110467",
     "promulgationNo": "2343",
     "effectiveFrom": "2026-02-19",
     "clauses": [

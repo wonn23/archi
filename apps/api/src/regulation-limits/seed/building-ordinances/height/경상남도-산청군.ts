@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 산청군",
     "ordinanceTitle": "산청군 군계획 조례",
-    "officialId": "2089703",
+    "serialNo": "2089703",
     "promulgationNo": "2839",
     "effectiveFrom": "2025-11-27",
     "clauses": [
@@ -200,7 +200,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 산청군",
     "ordinanceTitle": "산청군 건축 조례",
-    "officialId": "2033539",
+    "serialNo": "2033539",
     "promulgationNo": "2802",
     "effectiveFrom": "2025-05-01",
     "clauses": [

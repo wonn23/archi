@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제24조',
   sourceTitle: '청송군 건축 조례',
   sourceArticle: '제24조제1항부터 제4항까지',
-  officialId: '1896103',
+  serialNo: '1896103',
   promulgationNo: '2318',
   effectiveFrom: '2023-12-29',
   effectiveTo: null,

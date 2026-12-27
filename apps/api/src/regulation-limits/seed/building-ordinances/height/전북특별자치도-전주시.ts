@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 전주시",
     "ordinanceTitle": "전주시 도시계획 조례",
-    "officialId": "2122435",
+    "serialNo": "2122435",
     "promulgationNo": "4369",
     "effectiveFrom": "2026-04-13",
     "clauses": [
@@ -473,7 +473,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 전주시",
     "ordinanceTitle": "전주시 건축 조례",
-    "officialId": "2098561",
+    "serialNo": "2098561",
     "promulgationNo": "4354",
     "effectiveFrom": "2025-12-26",
     "clauses": [

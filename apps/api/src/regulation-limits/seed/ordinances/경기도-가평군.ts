@@ -9,7 +9,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 가평군',
   title: '가평군 군계획 조례',
-  officialId: '2181205',
+  serialNo: '2181205',
   promulgationNo: '3379',
   effectiveFrom: '2026-10-30',
   coverageArticle: '제49조',

@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전남광주통합특별시 강진군",
     "ordinanceTitle": "강진군 건축 조례",
-    "officialId": "2169051",
+    "serialNo": "2169051",
     "promulgationNo": "2895",
     "effectiveFrom": "2026-08-10",
     "article": "제34조제1항",

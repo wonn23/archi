@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전남광주통합특별시 함평군",
     "ordinanceTitle": "함평군 건축 조례",
-    "officialId": "2087283",
+    "serialNo": "2087283",
     "promulgationNo": "2954",
     "effectiveFrom": "2025-11-12",
     "article": "제39조제1항",

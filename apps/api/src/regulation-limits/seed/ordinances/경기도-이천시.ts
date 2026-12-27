@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 이천시',
   title: '이천시 도시계획 조례',
-  officialId: '2113131',
+  serialNo: '2113131',
   promulgationNo: '2341',
   effectiveFrom: '2026-02-27',
   coverageArticle: '제46조',

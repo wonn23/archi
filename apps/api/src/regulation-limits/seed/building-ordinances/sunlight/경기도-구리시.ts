@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 구리시",
     "ordinanceTitle": "구리시 건축 조례",
-    "officialId": "1939689",
+    "serialNo": "1939689",
     "promulgationNo": "2227",
     "effectiveFrom": "2024-06-21",
     "article": "제35조제1항",

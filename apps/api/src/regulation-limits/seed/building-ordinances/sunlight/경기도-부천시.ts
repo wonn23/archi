@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 부천시",
     "ordinanceTitle": "부천시 건축 조례",
-    "officialId": "2199173",
+    "serialNo": "2199173",
     "promulgationNo": "4384",
     "effectiveFrom": "2026-12-21",
     "article": "제30조제1항",

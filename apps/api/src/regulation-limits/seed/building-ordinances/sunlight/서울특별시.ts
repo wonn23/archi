@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "서울특별시",
     "ordinanceTitle": "서울특별시 건축 조례",
-    "officialId": "2171799",
+    "serialNo": "2171799",
     "promulgationNo": "10170",
     "effectiveFrom": "2026-11-12",
     "article": "제35조제1항",

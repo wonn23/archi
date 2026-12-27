@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 공주시",
     "ordinanceTitle": "공주시 도시계획 조례",
-    "officialId": "2092049",
+    "serialNo": "2092049",
     "promulgationNo": "1929",
     "effectiveFrom": "2025-12-15",
     "clauses": [
@@ -171,7 +171,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 공주시",
     "ordinanceTitle": "공주시 건축 조례",
-    "officialId": "2122877",
+    "serialNo": "2122877",
     "promulgationNo": "1957",
     "effectiveFrom": "2026-04-15",
     "clauses": [

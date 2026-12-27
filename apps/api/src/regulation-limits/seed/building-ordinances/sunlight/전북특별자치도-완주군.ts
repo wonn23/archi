@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전북특별자치도 완주군",
     "ordinanceTitle": "완주군 건축 조례",
-    "officialId": "2085641",
+    "serialNo": "2085641",
     "promulgationNo": "3460",
     "effectiveFrom": "2025-11-13",
     "article": "제32조제1항",

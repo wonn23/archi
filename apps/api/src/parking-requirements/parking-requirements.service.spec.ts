@@ -2,6 +2,7 @@ import type {LandUsePlan} from '@archi/types'
 import {NotFound} from 'fejl'
 import {Not, type Repository} from 'typeorm'
 import {describe, expect, it, vi} from 'vitest'
+import {toRuleDetail} from '@/legal/rules/utils/rule-detail.fixture'
 import type {VworldService} from '@/vworld/vworld.service'
 import type {ParkingRequirementRule} from './entities/parking-requirement-rule.entity'
 import {ParkingRequirementsService} from './parking-requirements.service'
@@ -27,10 +28,12 @@ const setup = (
     getLandRegister: register ? vi.fn(async () => register) : missing,
   }
   const find = vi.fn(
-    async (options: {where: {jurisdiction: {value: string[]}}}) =>
+    async (options: {where: {rule: {jurisdiction: {value: string[]}}}}) =>
       PARKING_REQUIREMENT_RULE_SEEDS.filter(({jurisdiction}) =>
-        options.where.jurisdiction.value.includes(jurisdiction),
-      ).map((seed, id) => ({...seed, id, verificationStatus: '원문대조'})),
+        options.where.rule.jurisdiction.value.includes(jurisdiction),
+      ).map((seed, id) =>
+        toRuleDetail({...seed, id, verificationStatus: '원문대조'}),
+      ),
   )
   return new ParkingRequirementsService(
     vworld as unknown as VworldService,
@@ -78,11 +81,11 @@ describe('ParkingRequirementsService', () => {
 
   it('규칙 목록은 폐기된 것을 빼고 화면에 쓰는 값만 돌려준다', async () => {
     const find = vi.fn(async () => [
-      {
-        ...PARKING_REQUIREMENT_RULE_SEEDS[0],
+      toRuleDetail({
+        ...PARKING_REQUIREMENT_RULE_SEEDS[0]!,
         id: 1,
         verificationStatus: '원문대조',
-      },
+      }),
     ])
     const service = new ParkingRequirementsService(
       {} as VworldService,
@@ -90,7 +93,9 @@ describe('ParkingRequirementsService', () => {
     )
     const {rules, uncollected} = await service.getParkingRequirementRules()
     expect(find).toHaveBeenCalledWith(
-      expect.objectContaining({where: {verificationStatus: Not('폐기')}}),
+      expect.objectContaining({
+        where: {rule: {verificationStatus: Not('폐기')}},
+      }),
     )
     expect(rules[0]).toMatchObject({id: '1', jurisdiction: '전국'})
     expect(rules[0]).not.toHaveProperty('formula')

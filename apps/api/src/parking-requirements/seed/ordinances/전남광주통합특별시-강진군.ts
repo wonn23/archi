@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전남광주통합특별시 강진군',
   title: '강진군 주차장 조례',
-  officialId: '2169057',
+  serialNo: '2169057',
   promulgationNo: '2895',
   effectiveFrom: '2026-08-10',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2169057',

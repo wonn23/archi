@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 합천군",
     "ordinanceTitle": "합천군 군계획 조례",
-    "officialId": "2185021",
+    "serialNo": "2185021",
     "promulgationNo": "2955",
     "effectiveFrom": "2026-11-12",
     "clauses": [
@@ -343,7 +343,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 합천군",
     "ordinanceTitle": "합천군 건축 조례",
-    "officialId": "2093949",
+    "serialNo": "2093949",
     "promulgationNo": "2909",
     "effectiveFrom": "2025-12-18",
     "clauses": [

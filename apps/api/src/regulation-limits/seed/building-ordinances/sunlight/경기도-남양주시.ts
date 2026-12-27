@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 남양주시",
     "ordinanceTitle": "남양주시 건축 조례",
-    "officialId": "2188431",
+    "serialNo": "2188431",
     "promulgationNo": "2561",
     "effectiveFrom": "2026-11-19",
     "article": "제30조제1항",

@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 태백시",
     "ordinanceTitle": "태백시 도시계획 조례",
-    "officialId": "2110049",
+    "serialNo": "2110049",
     "promulgationNo": "2319",
     "effectiveFrom": "2026-02-13",
     "clauses": [
@@ -405,7 +405,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 태백시",
     "ordinanceTitle": "태백시 건축 조례",
-    "officialId": "2056769",
+    "serialNo": "2056769",
     "promulgationNo": "2256",
     "effectiveFrom": "2025-07-14",
     "clauses": [

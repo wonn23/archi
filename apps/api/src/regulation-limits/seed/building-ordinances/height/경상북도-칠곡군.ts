@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 칠곡군",
     "ordinanceTitle": "칠곡군 도시계획 조례",
-    "officialId": "2098119",
+    "serialNo": "2098119",
     "promulgationNo": "2839",
     "effectiveFrom": "2025-12-26",
     "clauses": [
@@ -319,7 +319,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 칠곡군",
     "ordinanceTitle": "칠곡군 건축 조례",
-    "officialId": "2110129",
+    "serialNo": "2110129",
     "promulgationNo": "2846",
     "effectiveFrom": "2026-02-13",
     "clauses": [

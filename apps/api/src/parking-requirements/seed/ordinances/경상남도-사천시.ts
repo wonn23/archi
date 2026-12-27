@@ -17,7 +17,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상남도 사천시',
   title: '사천시 주차장 조례',
-  officialId: '2112747',
+  serialNo: '2112747',
   promulgationNo: '2287',
   effectiveFrom: '2026-02-26',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2112747',

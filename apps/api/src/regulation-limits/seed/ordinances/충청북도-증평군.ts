@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청북도 증평군',
   title: '증평군 군계획 조례',
-  officialId: '2152413',
+  serialNo: '2152413',
   promulgationNo: '1267',
   effectiveFrom: '2026-05-08',
   coverageArticle: '제31조',

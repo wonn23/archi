@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 안성시',
   title: '안성시 주차장 설치 및 관리조례',
-  officialId: '2115243',
+  serialNo: '2115243',
   promulgationNo: '2217',
   effectiveFrom: '2026-03-13',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2115243',

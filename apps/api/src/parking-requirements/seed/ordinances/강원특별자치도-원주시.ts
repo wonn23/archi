@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '강원특별자치도 원주시',
   title: '원주시 주차장 설치 및 관리 조례',
-  officialId: '2109995',
+  serialNo: '2109995',
   promulgationNo: '2606',
   effectiveFrom: '2026-02-13',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2109995',

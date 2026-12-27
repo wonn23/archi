@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상남도 합천군",
     "ordinanceTitle": "합천군 건축 조례",
-    "officialId": "2093949",
+    "serialNo": "2093949",
     "promulgationNo": "2909",
     "effectiveFrom": "2025-12-18",
     "article": "제32조제1항",

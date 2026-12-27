@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전남광주통합특별시 진도군",
     "ordinanceTitle": "진도군 건축 조례",
-    "officialId": "1884879",
+    "serialNo": "1884879",
     "promulgationNo": "2670",
     "effectiveFrom": "2023-12-20",
     "article": "제36조제1항",

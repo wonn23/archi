@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 청양군",
     "ordinanceTitle": "청양군 군계획 조례",
-    "officialId": "2194899",
+    "serialNo": "2194899",
     "promulgationNo": "3031",
     "effectiveFrom": "2026-12-15",
     "clauses": [
@@ -289,7 +289,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 청양군",
     "ordinanceTitle": "청양군 건축 조례",
-    "officialId": "2194795",
+    "serialNo": "2194795",
     "promulgationNo": "3019",
     "effectiveFrom": "2026-12-15",
     "clauses": [

@@ -22,7 +22,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상북도 경산시',
   title: '경산시 주차장 조례',
-  officialId: '2072899',
+  serialNo: '2072899',
   promulgationNo: '1596',
   effectiveFrom: '2025-09-29',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2072899',

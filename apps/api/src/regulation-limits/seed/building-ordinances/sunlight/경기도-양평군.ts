@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 양평군",
     "ordinanceTitle": "양평군 건축 조례",
-    "officialId": "2087063",
+    "serialNo": "2087063",
     "promulgationNo": "3208",
     "effectiveFrom": "2025-11-17",
     "article": "제28조제1항",

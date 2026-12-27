@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 여주시",
     "ordinanceTitle": "여주시 도시계획 조례",
-    "officialId": "2199767",
+    "serialNo": "2199767",
     "promulgationNo": "1583",
     "effectiveFrom": "2026-12-21",
     "clauses": [
@@ -451,7 +451,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 여주시",
     "ordinanceTitle": "여주시 건축 조례",
-    "officialId": "2199755",
+    "serialNo": "2199755",
     "promulgationNo": "1572",
     "effectiveFrom": "2026-12-21",
     "clauses": [

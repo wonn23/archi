@@ -17,7 +17,7 @@ const run = async () => {
   )
   db.setOptions({
     extra: {
-      options: '-c default_transaction_read_only=on -c search_path=ops,stage',
+      options: '-c default_transaction_read_only=on',
     },
   })
   await db.initialize()

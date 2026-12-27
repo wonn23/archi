@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청북도 증평군',
   title: '증평군 주차장 조례',
-  officialId: '2080985',
+  serialNo: '2080985',
   promulgationNo: '1241',
   effectiveFrom: '2025-10-10',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2080985',

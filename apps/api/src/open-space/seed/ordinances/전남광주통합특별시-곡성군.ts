@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제30조',
   sourceTitle: '곡성군 건축 조례',
   sourceArticle: '제30조제1항부터 제3항까지',
-  officialId: '2059501',
+  serialNo: '2059501',
   promulgationNo: '2684',
   effectiveFrom: '2025-07-14',
   effectiveTo: null,

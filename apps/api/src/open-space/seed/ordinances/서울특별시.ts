@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제26조',
   sourceTitle: '서울특별시 건축 조례',
   sourceArticle: '제26조제1항부터 제3항까지',
-  officialId: '2171799',
+  serialNo: '2171799',
   promulgationNo: '10170',
   effectiveFrom: '2026-11-12',
   effectiveTo: null,

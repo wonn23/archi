@@ -23,7 +23,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 이천시',
   title: '이천시 주차장 설치 및 관리 조례',
-  officialId: '2040013',
+  serialNo: '2040013',
   promulgationNo: '2224',
   effectiveFrom: '2025-05-16',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2040013',

@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제28조',
   sourceTitle: '포항시 건축 조례',
   sourceArticle: '제28조제1항부터 제4항까지',
-  officialId: '2110467',
+  serialNo: '2110467',
   promulgationNo: '2343',
   effectiveFrom: '2026-02-19',
   effectiveTo: null,

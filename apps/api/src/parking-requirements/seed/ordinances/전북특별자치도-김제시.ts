@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전북특별자치도 김제시',
   title: '김제시 주차장 조례',
-  officialId: '2168071',
+  serialNo: '2168071',
   promulgationNo: '1850',
   effectiveFrom: '2026-08-21',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2168071',

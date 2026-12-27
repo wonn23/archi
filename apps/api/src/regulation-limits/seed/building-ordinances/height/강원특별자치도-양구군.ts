@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 양구군",
     "ordinanceTitle": "양구군 도시계획조례",
-    "officialId": "2094605",
+    "serialNo": "2094605",
     "promulgationNo": "2861",
     "effectiveFrom": "2025-12-19",
     "clauses": [
@@ -411,7 +411,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 양구군",
     "ordinanceTitle": "양구군 건축조례",
-    "officialId": "2094589",
+    "serialNo": "2094589",
     "promulgationNo": "2852",
     "effectiveFrom": "2025-12-19",
     "clauses": [

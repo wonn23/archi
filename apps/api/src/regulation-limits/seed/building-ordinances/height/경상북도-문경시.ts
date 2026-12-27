@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 문경시",
     "ordinanceTitle": "문경시 도시계획 조례",
-    "officialId": "2190693",
+    "serialNo": "2190693",
     "promulgationNo": "1873",
     "effectiveFrom": "2026-11-27",
     "clauses": [
@@ -369,7 +369,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 문경시",
     "ordinanceTitle": "문경시 건축 조례",
-    "officialId": "2024865",
+    "serialNo": "2024865",
     "promulgationNo": "1748",
     "effectiveFrom": "2025-03-26",
     "clauses": [

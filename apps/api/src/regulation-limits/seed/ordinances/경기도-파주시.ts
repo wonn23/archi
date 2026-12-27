@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 파주시',
   title: '파주시 도시계획 조례',
-  officialId: '2022815',
+  serialNo: '2022815',
   promulgationNo: '2204',
   effectiveFrom: '2025-03-20',
   coverageArticle: '제32조제1항',

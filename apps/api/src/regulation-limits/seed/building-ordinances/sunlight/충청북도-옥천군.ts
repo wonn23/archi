@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "충청북도 옥천군",
     "ordinanceTitle": "옥천군 건축 조례",
-    "officialId": "2088227",
+    "serialNo": "2088227",
     "promulgationNo": "3396",
     "effectiveFrom": "2025-11-20",
     "article": "제40조제1항",

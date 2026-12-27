@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상남도 고성군',
   title: '고성군 주차장 조례',
-  officialId: '1940583',
+  serialNo: '1940583',
   promulgationNo: '2890',
   effectiveFrom: '2024-06-25',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1940583',

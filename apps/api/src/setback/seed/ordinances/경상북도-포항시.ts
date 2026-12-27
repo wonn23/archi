@@ -12,7 +12,7 @@ export default defineSetbackRules({
   jurisdiction: '경상북도 포항시',
   sourceTitle: '포항시 건축 조례',
   sourceArticle: '제28조의2, 별표 3',
-  officialId: '2110467',
+  serialNo: '2110467',
   promulgationNo: '2343',
   effectiveFrom: '2026-02-19',
   effectiveTo: null,

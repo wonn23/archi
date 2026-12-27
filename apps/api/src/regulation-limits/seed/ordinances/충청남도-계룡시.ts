@@ -9,7 +9,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청남도 계룡시',
   title: '계룡시 도시계획 조례',
-  officialId: '2088919',
+  serialNo: '2088919',
   promulgationNo: '1111',
   effectiveFrom: '2025-11-20',
   coverageArticle: '제55조',

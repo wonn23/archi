@@ -19,7 +19,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상북도 안동시',
   title: '안동시 주차장 조례',
-  officialId: '2051383',
+  serialNo: '2051383',
   promulgationNo: '2252',
   effectiveFrom: '2025-07-04',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2051383',

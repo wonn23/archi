@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '부산광역시 기장군',
   sourceTitle: '부산광역시 기장군 건축 조례',
   sourceArticle: '제39조, 별표 3',
-  officialId: '2120273',
+  serialNo: '2120273',
   promulgationNo: '1626',
   effectiveFrom: '2026-04-08',
   effectiveTo: null,

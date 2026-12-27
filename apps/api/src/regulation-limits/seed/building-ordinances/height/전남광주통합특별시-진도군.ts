@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 진도군",
     "ordinanceTitle": "진도군계획 조례",
-    "officialId": "2133547",
+    "serialNo": "2133547",
     "promulgationNo": "2817",
     "effectiveFrom": "2026-07-01",
     "clauses": [
@@ -359,7 +359,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 진도군",
     "ordinanceTitle": "진도군 건축 조례",
-    "officialId": "1884879",
+    "serialNo": "1884879",
     "promulgationNo": "2670",
     "effectiveFrom": "2023-12-20",
     "clauses": [

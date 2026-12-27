@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제36조',
   sourceTitle: '김해시 건축 조례',
   sourceArticle: '제36조제1항부터 제4항까지',
-  officialId: '2037311',
+  serialNo: '2037311',
   promulgationNo: '2160',
   effectiveFrom: '2025-05-14',
   effectiveTo: null,

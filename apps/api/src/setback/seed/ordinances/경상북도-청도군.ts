@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '경상북도 청도군',
   sourceTitle: '청도군 건축조례',
   sourceArticle: '제36조, 별표 3',
-  officialId: '2200829',
+  serialNo: '2200829',
   promulgationNo: '2737',
   effectiveFrom: '2026-12-23',
   effectiveTo: null,

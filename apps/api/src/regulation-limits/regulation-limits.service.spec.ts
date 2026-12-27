@@ -5,6 +5,7 @@ import type {Repository} from 'typeorm'
 import {describe, expect, it, vi} from 'vitest'
 import {VworldConnectionError} from '@/common/errors/vworld.error'
 import type {ProvisionRevisionService} from '@/legal/document/provision-revision.service'
+import {toRuleDetail} from '@/legal/rules/utils/rule-detail.fixture'
 import type {VworldService} from '@/vworld/vworld.service'
 import type {BuildingOrdinanceClause} from './entities/building-ordinance-clause.entity'
 import type {RegulationLimitRule} from './entities/regulation-limit-rule.entity'
@@ -42,7 +43,7 @@ const DB_RULES = [
     verificationStatus: '원문대조',
     sourceArticle: '제59조제4호',
   },
-] as unknown as RegulationLimitRule[]
+]
 
 const SQUARE = {
   type: 'Polygon' as const,
@@ -99,7 +100,7 @@ const setup = (
       ],
     })),
   }
-  const repository = {find: vi.fn(async () => DB_RULES)}
+  const repository = {find: vi.fn(async () => DB_RULES.map(toRuleDetail))}
   const revisions = {
     getRevisions: vi.fn(
       async () =>
@@ -147,11 +148,11 @@ describe('RegulationLimitsService', () => {
     expect(result.metrics[1]!.status).toBe('NEEDS_REVIEW')
     const where = (
       repository.find.mock.calls[0] as unknown as [
-        {where: {jurisdiction: {value: string[]}}},
+        {where: {rule: {jurisdiction: {value: string[]}}}},
       ]
     )[0].where
     // 시행령(전국)과 주소 앞부분마다의 조례 관할 후보로 찾는다.
-    expect(where.jurisdiction.value).toEqual([
+    expect(where.rule.jurisdiction.value).toEqual([
       '전국',
       '경상북도',
       '경상북도 김천시',

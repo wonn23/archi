@@ -9,7 +9,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상남도 함양군',
   title: '함양군 주차장 설치 및 관리 조례',
-  officialId: '2119253',
+  serialNo: '2119253',
   promulgationNo: '2831',
   effectiveFrom: '2026-08-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2119253',

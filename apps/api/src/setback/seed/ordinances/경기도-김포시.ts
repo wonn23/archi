@@ -14,7 +14,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 김포시',
   sourceTitle: '김포시 건축조례',
   sourceArticle: '제31조, 별표 3',
-  officialId: '2189267',
+  serialNo: '2189267',
   promulgationNo: '2336',
   effectiveFrom: '2026-11-24',
   effectiveTo: null,

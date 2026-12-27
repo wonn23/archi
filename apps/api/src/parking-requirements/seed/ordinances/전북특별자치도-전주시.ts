@@ -18,7 +18,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전북특별자치도 전주시',
   title: '전주시 주차장 조례',
-  officialId: '2187543',
+  serialNo: '2187543',
   promulgationNo: '4399',
   effectiveFrom: '2026-11-13',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2187543',

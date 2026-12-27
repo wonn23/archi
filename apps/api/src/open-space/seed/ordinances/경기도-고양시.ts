@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제35조',
   sourceTitle: '고양시 건축 조례',
   sourceArticle: '제35조제1항부터 제5항까지',
-  officialId: '2011341',
+  serialNo: '2011341',
   promulgationNo: '2885',
   effectiveFrom: '2025-01-10',
   effectiveTo: null,

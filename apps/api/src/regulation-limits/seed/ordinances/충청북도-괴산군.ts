@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청북도 괴산군',
   title: '괴산군 군계획 조례',
-  officialId: '2109185',
+  serialNo: '2109185',
   promulgationNo: '3051',
   effectiveFrom: '2026-02-06',
   coverageArticle: '제40조',

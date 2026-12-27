@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '전북특별자치도 김제시',
   sourceTitle: '김제시 건축 조례',
   sourceArticle: '제39조, 별표 5',
-  officialId: '2196261',
+  serialNo: '2196261',
   promulgationNo: '1881',
   effectiveFrom: '2026-12-16',
   effectiveTo: null,

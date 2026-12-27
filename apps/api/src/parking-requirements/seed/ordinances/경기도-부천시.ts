@@ -16,7 +16,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 부천시',
   title: '부천시 주차장 설치 및 관리 조례',
-  officialId: '2130259',
+  serialNo: '2130259',
   promulgationNo: '4326',
   effectiveFrom: '2026-05-18',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2130259',

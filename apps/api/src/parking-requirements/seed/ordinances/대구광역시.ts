@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '대구광역시',
   title: '대구광역시 주차장 설치 및 관리 조례',
-  officialId: '2091151',
+  serialNo: '2091151',
   promulgationNo: '6420',
   effectiveFrom: '2025-12-10',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2091151',

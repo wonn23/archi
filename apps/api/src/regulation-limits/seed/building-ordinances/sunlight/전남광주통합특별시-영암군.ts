@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전남광주통합특별시 영암군",
     "ordinanceTitle": "영암군 건축 조례",
-    "officialId": "2158047",
+    "serialNo": "2158047",
     "promulgationNo": "3022",
     "effectiveFrom": "2026-08-06",
     "article": "제35조제1항",

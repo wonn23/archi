@@ -10,7 +10,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청북도 보은군',
   title: '보은군 주차장 조례',
-  officialId: '2115451',
+  serialNo: '2115451',
   promulgationNo: '3581',
   effectiveFrom: '2026-08-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2115451',

@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시 고흥군',
   sourceTitle: '고흥군 건축 조례',
   sourceArticle: '제37조, 별표 2',
-  officialId: '2157707',
+  serialNo: '2157707',
   promulgationNo: '3256',
   effectiveFrom: '2026-08-24',
   effectiveTo: null,

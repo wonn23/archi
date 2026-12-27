@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전북특별자치도 전주시',
   title: '전주시 도시계획 조례',
-  officialId: '2122435',
+  serialNo: '2122435',
   promulgationNo: '4369',
   effectiveFrom: '2026-04-13',
   coverageArticle: '제45조제1항',

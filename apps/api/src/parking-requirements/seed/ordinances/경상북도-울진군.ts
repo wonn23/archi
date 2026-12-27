@@ -10,7 +10,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상북도 울진군',
   title: '울진군주차장조례',
-  officialId: '2040255',
+  serialNo: '2040255',
   promulgationNo: '2755',
   effectiveFrom: '2026-08-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2040255',

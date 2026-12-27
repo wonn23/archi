@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '강원특별자치도 강릉시',
   title: '강릉시 도시계획 조례',
-  officialId: '2102673',
+  serialNo: '2102673',
   promulgationNo: '1914',
   effectiveFrom: '2025-12-31',
   coverageArticle: '제54조',

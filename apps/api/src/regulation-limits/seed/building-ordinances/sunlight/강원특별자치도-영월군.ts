@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "강원특별자치도 영월군",
     "ordinanceTitle": "영월군 건축 조례",
-    "officialId": "2177315",
+    "serialNo": "2177315",
     "promulgationNo": "3092",
     "effectiveFrom": "2026-10-08",
     "article": "제38조제1항",

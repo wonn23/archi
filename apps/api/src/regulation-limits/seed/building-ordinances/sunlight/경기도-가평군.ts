@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 가평군",
     "ordinanceTitle": "가평군 건축 조례",
-    "officialId": "2124589",
+    "serialNo": "2124589",
     "promulgationNo": "3357",
     "effectiveFrom": "2026-04-20",
     "article": "제31조제1항",

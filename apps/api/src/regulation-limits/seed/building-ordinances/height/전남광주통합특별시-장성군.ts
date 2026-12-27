@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 장성군",
     "ordinanceTitle": "장성군 도시계획 조례",
-    "officialId": "2163925",
+    "serialNo": "2163925",
     "promulgationNo": "2843",
     "effectiveFrom": "2026-08-18",
     "clauses": [
@@ -431,7 +431,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 장성군",
     "ordinanceTitle": "장성군 건축 조례",
-    "officialId": "2179557",
+    "serialNo": "2179557",
     "promulgationNo": "2851",
     "effectiveFrom": "2026-10-23",
     "clauses": [

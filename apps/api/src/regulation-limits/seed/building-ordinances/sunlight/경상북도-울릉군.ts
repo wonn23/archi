@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상북도 울릉군",
     "ordinanceTitle": "울릉군 건축 조례",
-    "officialId": "1770513",
+    "serialNo": "1770513",
     "promulgationNo": "2087",
     "effectiveFrom": "2022-12-30",
     "article": "제34조제1항",

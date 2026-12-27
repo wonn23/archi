@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 논산시",
     "ordinanceTitle": "논산시 도시계획 조례",
-    "officialId": "2199511",
+    "serialNo": "2199511",
     "promulgationNo": "2090",
     "effectiveFrom": "2026-12-21",
     "clauses": [
@@ -509,7 +509,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청남도 논산시",
     "ordinanceTitle": "논산시 건축 조례",
-    "officialId": "2199515",
+    "serialNo": "2199515",
     "promulgationNo": "2092",
     "effectiveFrom": "2026-12-21",
     "clauses": [

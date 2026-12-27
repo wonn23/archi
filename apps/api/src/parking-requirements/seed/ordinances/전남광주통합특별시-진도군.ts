@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전남광주통합특별시 진도군',
   title: '진도군 주차장 조례',
-  officialId: '1764969',
+  serialNo: '1764969',
   promulgationNo: '2728',
   effectiveFrom: '2024-11-06',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1764969',

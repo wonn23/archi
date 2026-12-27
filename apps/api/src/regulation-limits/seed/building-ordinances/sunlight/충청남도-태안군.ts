@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "충청남도 태안군",
     "ordinanceTitle": "태안군 건축 조례",
-    "officialId": "2113309",
+    "serialNo": "2113309",
     "promulgationNo": "1962",
     "effectiveFrom": "2026-02-27",
     "article": "제40조제1항",

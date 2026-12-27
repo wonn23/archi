@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 양주시',
   sourceTitle: '양주시 건축 조례',
   sourceArticle: '제40조, 별표 3',
-  officialId: '2126151',
+  serialNo: '2126151',
   promulgationNo: '1520',
   effectiveFrom: '2026-04-27',
   effectiveTo: null,

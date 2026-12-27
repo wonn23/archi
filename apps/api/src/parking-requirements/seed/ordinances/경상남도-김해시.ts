@@ -22,7 +22,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상남도 김해시',
   title: '김해시 주차장 설치 및 관리 조례',
-  officialId: '1702561',
+  serialNo: '1702561',
   promulgationNo: '1839',
   effectiveFrom: '2022-04-22',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1702561',

@@ -10,7 +10,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상남도 합천군',
   title: '합천군 주차장 설치 및 관리 조례',
-  officialId: '2123745',
+  serialNo: '2123745',
   promulgationNo: '2918',
   effectiveFrom: '2026-08-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2123745',

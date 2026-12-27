@@ -8,7 +8,7 @@ export interface HeightOrdinance {
   jurisdiction: string
   /** 도시(군)계획 조례 또는 건축 조례 */
   ordinanceTitle: string
-  officialId: string
+  serialNo: string
   promulgationNo: string
   effectiveFrom: string
   clauses: CollectedClause[]
@@ -26,7 +26,7 @@ export const heightClauses = (
     effectiveTo: null,
     // 높이·층수 조문은 삭제된 영 제86조제1항에 기대지 않는다
     citesRepealedProvision: false,
-    sourceUrl: `https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=${common.officialId}`,
+    sourceUrl: `https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=${common.serialNo}`,
     verificationStatus: '초안',
     extractedBy: 'AI',
   }))

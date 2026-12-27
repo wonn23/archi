@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 속초시",
     "ordinanceTitle": "속초시 도시계획 조례",
-    "officialId": "2121085",
+    "serialNo": "2121085",
     "promulgationNo": "3251",
     "effectiveFrom": "2026-04-10",
     "clauses": [
@@ -393,7 +393,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 속초시",
     "ordinanceTitle": "속초시 건축 조례",
-    "officialId": "2079369",
+    "serialNo": "2079369",
     "promulgationNo": "3199",
     "effectiveFrom": "2025-10-15",
     "clauses": [

@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 영천시",
     "ordinanceTitle": "영천시 도시계획 조례",
-    "officialId": "2184411",
+    "serialNo": "2184411",
     "promulgationNo": "1443",
     "effectiveFrom": "2026-11-11",
     "clauses": [
@@ -174,7 +174,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 영천시",
     "ordinanceTitle": "영천시 건축 조례",
-    "officialId": "2184413",
+    "serialNo": "2184413",
     "promulgationNo": "1444",
     "effectiveFrom": "2026-11-11",
     "clauses": [

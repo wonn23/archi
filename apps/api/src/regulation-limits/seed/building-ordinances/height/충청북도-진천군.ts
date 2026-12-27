@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청북도 진천군",
     "ordinanceTitle": "진천군 군계획 조례",
-    "officialId": "2109249",
+    "serialNo": "2109249",
     "promulgationNo": "3290",
     "effectiveFrom": "2026-02-09",
     "clauses": [
@@ -154,7 +154,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "충청북도 진천군",
     "ordinanceTitle": "진천군 건축 조례",
-    "officialId": "2199255",
+    "serialNo": "2199255",
     "promulgationNo": "3372",
     "effectiveFrom": "2026-12-21",
     "clauses": [

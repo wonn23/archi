@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제29조',
   sourceTitle: '구리시 건축 조례',
   sourceArticle: '제29조제1항부터 제4항까지',
-  officialId: '1939689',
+  serialNo: '1939689',
   promulgationNo: '2227',
   effectiveFrom: '2024-06-21',
   effectiveTo: null,

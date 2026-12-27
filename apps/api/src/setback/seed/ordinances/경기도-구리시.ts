@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 구리시',
   sourceTitle: '구리시 건축 조례',
   sourceArticle: '제32조, 별표 4',
-  officialId: '1939689',
+  serialNo: '1939689',
   promulgationNo: '2227',
   effectiveFrom: '2024-06-21',
   effectiveTo: null,

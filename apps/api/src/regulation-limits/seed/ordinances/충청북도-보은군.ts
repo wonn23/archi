@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청북도 보은군',
   title: '보은군 군계획 조례',
-  officialId: '2192413',
+  serialNo: '2192413',
   promulgationNo: '3634',
   effectiveFrom: '2026-12-08',
   coverageArticle: '제36조제1항',

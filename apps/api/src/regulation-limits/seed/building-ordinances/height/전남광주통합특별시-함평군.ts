@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 함평군",
     "ordinanceTitle": "함평군 군계획 조례",
-    "officialId": "2181403",
+    "serialNo": "2181403",
     "promulgationNo": "2998",
     "effectiveFrom": "2026-10-30",
     "clauses": [
@@ -238,7 +238,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전남광주통합특별시 함평군",
     "ordinanceTitle": "함평군 건축 조례",
-    "officialId": "2087283",
+    "serialNo": "2087283",
     "promulgationNo": "2954",
     "effectiveFrom": "2025-11-12",
     "clauses": [

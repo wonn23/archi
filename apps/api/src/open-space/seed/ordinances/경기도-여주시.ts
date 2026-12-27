@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제30조',
   sourceTitle: '여주시 건축 조례',
   sourceArticle: '제30조제1항부터 제3항까지',
-  officialId: '2199755',
+  serialNo: '2199755',
   promulgationNo: '1572',
   effectiveFrom: '2026-12-21',
   effectiveTo: null,

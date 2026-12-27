@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 평택시",
     "ordinanceTitle": "평택시 건축 조례",
-    "officialId": "2186997",
+    "serialNo": "2186997",
     "promulgationNo": "2689",
     "effectiveFrom": "2026-11-16",
     "article": "제37조제1항",

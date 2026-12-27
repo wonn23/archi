@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경상북도 영주시',
   title: '영주시 도시계획 조례',
-  officialId: '2099533',
+  serialNo: '2099533',
   promulgationNo: '1701',
   effectiveFrom: '2025-12-29',
   coverageArticle: '제53조제1항',

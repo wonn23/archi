@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '충청남도 보령시',
   sourceTitle: '보령시 건축 조례',
   sourceArticle: '제33조, 별표 3',
-  officialId: '2066811',
+  serialNo: '2066811',
   promulgationNo: '2207',
   effectiveFrom: '2025-09-10',
   effectiveTo: null,

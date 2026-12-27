@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제34조',
   sourceTitle: '대전광역시 건축 조례',
   sourceArticle: '제34조제1항부터 제4항까지',
-  officialId: '2177567',
+  serialNo: '2177567',
   promulgationNo: '6659',
   effectiveFrom: '2026-10-08',
   effectiveTo: null,

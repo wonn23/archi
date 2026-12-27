@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "전남광주통합특별시 영광군",
     "ordinanceTitle": "영광군 건축 조례",
-    "officialId": "2160161",
+    "serialNo": "2160161",
     "promulgationNo": "3116",
     "effectiveFrom": "2026-08-10",
     "article": "제38조제1항",

@@ -10,7 +10,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상남도 의령군',
   title: '의령군 주차장 조례',
-  officialId: '1411963',
+  serialNo: '1411963',
   promulgationNo: '2359',
   effectiveFrom: '2026-08-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1411963',

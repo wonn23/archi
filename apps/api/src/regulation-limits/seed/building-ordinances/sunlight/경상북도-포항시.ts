@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상북도 포항시",
     "ordinanceTitle": "포항시 건축 조례",
-    "officialId": "2110467",
+    "serialNo": "2110467",
     "promulgationNo": "2343",
     "effectiveFrom": "2026-02-19",
     "article": "제27조제1항",

@@ -7,7 +7,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '전남광주통합특별시 장흥군',
   title: '장흥군 관리계획 조례',
-  officialId: '2159237',
+  serialNo: '2159237',
   promulgationNo: '2853',
   effectiveFrom: '2026-08-10',
   coverageArticle: '제53조',

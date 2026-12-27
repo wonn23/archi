@@ -18,7 +18,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상남도 진주시',
   title: '진주시 주차장 조례',
-  officialId: '1816703',
+  serialNo: '1816703',
   promulgationNo: '1876',
   effectiveFrom: '2023-06-05',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1816703',

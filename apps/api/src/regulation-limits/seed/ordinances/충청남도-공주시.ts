@@ -9,7 +9,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청남도 공주시',
   title: '공주시 도시계획 조례',
-  officialId: '2092049',
+  serialNo: '2092049',
   promulgationNo: '1929',
   effectiveFrom: '2025-12-15',
   coverageArticle: '제42조',

@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경기도 시흥시',
   title: '시흥시 주차장 설치 및 관리 조례',
-  officialId: '2128143',
+  serialNo: '2128143',
   promulgationNo: '2621',
   effectiveFrom: '2026-05-07',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2128143',

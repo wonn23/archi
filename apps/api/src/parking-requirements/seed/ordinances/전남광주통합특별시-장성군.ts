@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전남광주통합특별시 장성군',
   title: '장성군 주차장 조례',
-  officialId: '2068215',
+  serialNo: '2068215',
   promulgationNo: '2786',
   effectiveFrom: '2025-09-19',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2068215',

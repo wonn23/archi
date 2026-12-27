@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 안성시',
   title: '안성시 도시계획 조례',
-  officialId: '2121099',
+  serialNo: '2121099',
   promulgationNo: '2234',
   effectiveFrom: '2026-04-10',
   coverageArticle: '제55조제1항',

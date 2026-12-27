@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '강원특별자치도 춘천시',
   sourceTitle: '춘천시 건축 조례',
   sourceArticle: '제32조, 별표 2',
-  officialId: '2175005',
+  serialNo: '2175005',
   promulgationNo: '2077',
   effectiveFrom: '2026-10-01',
   effectiveTo: null,

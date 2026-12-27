@@ -18,7 +18,7 @@ export default defineSetbackRules({
   jurisdiction: '경상북도 경주시',
   sourceTitle: '경주시 건축 조례',
   sourceArticle: '제28조, 별표 4',
-  officialId: '2075527',
+  serialNo: '2075527',
   promulgationNo: '1918',
   effectiveFrom: '2025-10-01',
   effectiveTo: null,

@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '강원특별자치도 평창군',
   title: '평창군 군계획 조례',
-  officialId: '1979117',
+  serialNo: '1979117',
   promulgationNo: '2980',
   effectiveFrom: '2024-10-25',
   coverageArticle: '제52조제1항',

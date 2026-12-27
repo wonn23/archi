@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전북특별자치도 정읍시',
   title: '정읍시 주차장 조례',
-  officialId: '2148155',
+  serialNo: '2148155',
   promulgationNo: '2353',
   effectiveFrom: '2026-07-10',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2148155',

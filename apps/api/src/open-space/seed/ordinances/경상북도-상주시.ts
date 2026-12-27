@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제25조',
   sourceTitle: '상주시 건축조례',
   sourceArticle: '제25조제1항부터 제4항까지',
-  officialId: '2103425',
+  serialNo: '2103425',
   promulgationNo: '1762',
   effectiveFrom: '2025-12-31',
   effectiveTo: null,

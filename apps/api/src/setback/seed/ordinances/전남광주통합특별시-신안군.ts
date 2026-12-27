@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시 신안군',
   sourceTitle: '신안군 건축 조례',
   sourceArticle: '제26조, 별표 3',
-  officialId: '2201621',
+  serialNo: '2201621',
   promulgationNo: '2902',
   effectiveFrom: '2026-12-23',
   effectiveTo: null,

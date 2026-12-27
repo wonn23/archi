@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상남도 통영시",
     "ordinanceTitle": "통영시 건축 조례",
-    "officialId": "2180015",
+    "serialNo": "2180015",
     "promulgationNo": "2060",
     "effectiveFrom": "2026-10-27",
     "article": "제17조제1항",

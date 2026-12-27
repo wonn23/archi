@@ -14,7 +14,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 평택시',
   sourceTitle: '평택시 건축 조례',
   sourceArticle: '제35조, 별표 3',
-  officialId: '2186997',
+  serialNo: '2186997',
   promulgationNo: '2689',
   effectiveFrom: '2026-11-16',
   effectiveTo: null,

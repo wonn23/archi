@@ -21,6 +21,7 @@ const provision = (
   contentHash: `해시 ${path}`,
   isDeleted: false,
   files: null,
+  isFileVerified: null,
 })
 
 const ITEM = provision('호', '제1조제1항제1호', '제1조제1항')
@@ -49,7 +50,15 @@ const DOCUMENT = {
 
 const setup = (stored: object[] = [], affected = 1) => {
   let nextId = 100
+  const insertSources = {
+    insert: () => insertSources,
+    into: () => insertSources,
+    values: vi.fn((_sources: object[]) => insertSources),
+    orIgnore: () => insertSources,
+    execute: async () => undefined,
+  }
   const manager = {
+    createQueryBuilder: () => insertSources,
     update: vi.fn(async () => ({affected})),
     query: vi.fn(async (_sql: string, _values: unknown[][]) => undefined),
     getRepository: () => repository,
@@ -72,7 +81,7 @@ const setup = (stored: object[] = [], affected = 1) => {
     repository.insert.mock.calls.flatMap(([rows]) =>
       rows.map(({path, parentId, documentId}) => [path, parentId, documentId]),
     )
-  return {service, manager, repository, inserted}
+  return {service, manager, repository, inserted, insertSources}
 }
 
 describe('LegalDocumentService.saveVersions', () => {
@@ -106,6 +115,47 @@ describe('LegalDocumentService.saveVersions', () => {
         {effectiveDate: '2026-01-01'},
       ],
     ])
+  })
+})
+
+describe('LegalDocumentService가 관리하는 법 목록', () => {
+  it('버전을 넣기 전에 그 법을 한 번만 넣는다', async () => {
+    const {service, repository, insertSources} = setup()
+    const law = {kind: '법령', sourceId: '10', name: '건축법'} as const
+    await service.saveVersions([
+      {...law, serialNo: '1', effectiveDate: '2026-01-01'} as DocumentVersion,
+      {...law, serialNo: '2', effectiveDate: '2027-01-01'} as DocumentVersion,
+    ])
+    expect(insertSources.values.mock.calls).toEqual([
+      [[{...law, localGovernment: null}]],
+    ])
+    expect(insertSources.values.mock.invocationCallOrder[0]).toBeLessThan(
+      repository.upsert.mock.invocationCallOrder[0]!,
+    )
+  })
+
+  it('이름이 바뀐 법은 시행 중인 버전의 이름으로 맞춘다', async () => {
+    const version = (name: string, effectiveDate: string) => ({
+      id: effectiveDate,
+      kind: '자치법규',
+      sourceId: '20',
+      name,
+      localGovernment: '경상북도 김천시',
+      effectiveDate,
+      promulgationDate: effectiveDate,
+      revisionType: '일부개정',
+      lawStatus: '시행중',
+    })
+    const {service, manager} = setup([
+      version('옛 조례', '2020-01-01'),
+      version('새 조례', '2021-01-01'),
+      version('시행 전 조례', '2999-01-01'),
+    ])
+    await service.refreshStatuses()
+    expect(manager.query).toHaveBeenCalledWith(
+      expect.stringContaining('UPDATE "legal_source"'),
+      [['자치법규'], ['20'], ['새 조례'], ['경상북도 김천시']],
+    )
   })
 })
 

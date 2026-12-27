@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 영주시",
     "ordinanceTitle": "영주시 도시계획 조례",
-    "officialId": "2099533",
+    "serialNo": "2099533",
     "promulgationNo": "1701",
     "effectiveFrom": "2025-12-29",
     "clauses": [
@@ -200,7 +200,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상북도 영주시",
     "ordinanceTitle": "영주시 건축 조례",
-    "officialId": "2159003",
+    "serialNo": "2159003",
     "promulgationNo": "1732",
     "effectiveFrom": "2026-08-10",
     "clauses": [

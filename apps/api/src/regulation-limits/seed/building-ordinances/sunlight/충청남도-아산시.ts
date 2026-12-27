@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "충청남도 아산시",
     "ordinanceTitle": "아산시 건축 조례",
-    "officialId": "2187195",
+    "serialNo": "2187195",
     "promulgationNo": "2771",
     "effectiveFrom": "2026-11-16",
     "article": "제41조제1항",

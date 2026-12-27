@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상북도 영주시",
     "ordinanceTitle": "영주시 건축 조례",
-    "officialId": "2159003",
+    "serialNo": "2159003",
     "promulgationNo": "1732",
     "effectiveFrom": "2026-08-10",
     "article": "제40조제1항",

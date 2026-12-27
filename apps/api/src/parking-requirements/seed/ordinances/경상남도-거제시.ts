@@ -18,7 +18,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상남도 거제시',
   title: '거제시 주차장 조례',
-  officialId: '2184983',
+  serialNo: '2184983',
   promulgationNo: '2434',
   effectiveFrom: '2026-11-12',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2184983',

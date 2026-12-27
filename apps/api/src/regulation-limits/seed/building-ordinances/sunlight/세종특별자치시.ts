@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "세종특별자치시",
     "ordinanceTitle": "세종특별자치시 건축 조례",
-    "officialId": "2163009",
+    "serialNo": "2163009",
     "promulgationNo": "3029",
     "effectiveFrom": "2026-08-18",
     "article": "제40조제1항",

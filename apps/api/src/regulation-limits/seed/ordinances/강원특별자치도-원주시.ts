@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '강원특별자치도 원주시',
   title: '원주시 도시계획 조례',
-  officialId: '2106795',
+  serialNo: '2106795',
   promulgationNo: '2592',
   effectiveFrom: '2025-12-31',
   coverageArticle: '제49조',

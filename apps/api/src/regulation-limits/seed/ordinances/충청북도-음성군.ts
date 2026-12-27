@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '충청북도 음성군',
   title: '음성군 군계획 조례',
-  officialId: '2194533',
+  serialNo: '2194533',
   promulgationNo: '3231',
   effectiveFrom: '2026-12-15',
   coverageArticle: '제49조제1항',

@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시 나주시',
   sourceTitle: '나주시 건축 조례',
   sourceArticle: '제40조, 별표 2',
-  officialId: '2113941',
+  serialNo: '2113941',
   promulgationNo: '2430',
   effectiveFrom: '2026-03-03',
   effectiveTo: null,

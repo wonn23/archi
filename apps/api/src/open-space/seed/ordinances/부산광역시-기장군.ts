@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제42조',
   sourceTitle: '부산광역시 기장군 건축 조례',
   sourceArticle: '제42조제1항부터 제4항까지',
-  officialId: '2120273',
+  serialNo: '2120273',
   promulgationNo: '1626',
   effectiveFrom: '2026-04-08',
   effectiveTo: null,

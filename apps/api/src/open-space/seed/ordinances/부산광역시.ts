@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제48조',
   sourceTitle: '부산광역시 건축 조례',
   sourceArticle: '제48조제1항부터 제4항까지, 제7항',
-  officialId: '2112259',
+  serialNo: '2112259',
   promulgationNo: '7894',
   effectiveFrom: '2026-02-25',
   effectiveTo: null,

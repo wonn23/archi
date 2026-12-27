@@ -275,6 +275,38 @@ describe('toOrdinanceProvisions', () => {
     })
   })
 
+  it('별표만 원본 파일 대조 여부를 두고, 파일에서 옮긴 별표는 대조한 것으로 적는다', () => {
+    const annex = (별표번호: string, 별표구분: string, 별표내용: string) => ({
+      별표번호,
+      별표가지번호: '00',
+      별표구분,
+      별표제목: `[${별표구분 === '별표' ? '별표' : '별지'} ${Number(별표번호)}] 제목`,
+      별표내용,
+      별표첨부파일구분: 'HWP',
+      별표첨부파일명:
+        'http://www.law.go.kr/flDownload.do?gubun=ELIS&flSeq=163373187',
+    })
+    const split = toOrdinanceProvisions({
+      자치법규기본정보: {자치법규일련번호: '2120867'},
+      조문: {조: [{조문번호: '000100', 조문여부: 'Y', 조내용: '제1조 목적'}]},
+      별표: {
+        별표단위: [
+          annex('0024', '별표', ''),
+          annex('0025', '별표', '법제처가 준 글'),
+          annex('0001', '서식', ''),
+        ],
+      },
+    } as unknown as Parameters<typeof toOrdinanceProvisions>[0])
+    expect(
+      split.provisions.map(({path, isFileVerified}) => [path, isFileVerified]),
+    ).toEqual([
+      ['제1조', null],
+      ['별표 24', true],
+      ['별표 25', false],
+      ['별지 제1호서식', null],
+    ])
+  })
+
   it('장·절과 한 글로 이어 온 부칙을 나눈다. 장·절이 아닌 제목 줄은 뺀다', () => {
     const heading = (조내용: string) => ({
       조문번호: '000000',

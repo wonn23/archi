@@ -191,7 +191,7 @@ const common = {
   conditionNote: null,
   provisos: [],
   sourceTitle: TITLE,
-  officialId: null,
+  serialNo: null,
   promulgationNo: null,
   effectiveFrom: EFFECTIVE_FROM,
 }

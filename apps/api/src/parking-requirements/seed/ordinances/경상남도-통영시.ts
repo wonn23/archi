@@ -18,7 +18,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상남도 통영시',
   title: '통영시 주차장 조례',
-  officialId: '2039005',
+  serialNo: '2039005',
   promulgationNo: '1983',
   effectiveFrom: '2025-05-16',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2039005',

@@ -19,7 +19,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상남도 하동군',
   title: '하동군 주차장 조례',
-  officialId: '2190715',
+  serialNo: '2190715',
   promulgationNo: '2787',
   effectiveFrom: '2026-11-30',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2190715',

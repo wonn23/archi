@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 남양주시',
   title: '남양주시 도시계획 조례',
-  officialId: '2099095',
+  serialNo: '2099095',
   promulgationNo: '2485',
   effectiveFrom: '2025-12-29',
   coverageArticle: '제41조',

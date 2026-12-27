@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 의왕시",
     "ordinanceTitle": "의왕시 건축 조례",
-    "officialId": "1884219",
+    "serialNo": "1884219",
     "promulgationNo": "2087",
     "effectiveFrom": "2023-12-20",
     "article": "제37조제1항",

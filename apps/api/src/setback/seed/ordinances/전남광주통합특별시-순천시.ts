@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시 순천시',
   sourceTitle: '순천시 건축 조례',
   sourceArticle: '제29조, 별표 2',
-  officialId: '2139759',
+  serialNo: '2139759',
   promulgationNo: '2903',
   effectiveFrom: '2026-07-01',
   effectiveTo: null,

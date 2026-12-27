@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경상남도 사천시',
   sourceTitle: '사천시 건축조례',
   sourceArticle: '제29조, 별표 3',
-  officialId: '2177359',
+  serialNo: '2177359',
   promulgationNo: '2349',
   effectiveFrom: '2026-10-08',
   effectiveTo: null,

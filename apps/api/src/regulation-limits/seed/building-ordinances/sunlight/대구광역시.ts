@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "대구광역시",
     "ordinanceTitle": "대구광역시 건축 조례",
-    "officialId": "2181437",
+    "serialNo": "2181437",
     "promulgationNo": "6551",
     "effectiveFrom": "2026-11-12",
     "article": "제40조제1항",

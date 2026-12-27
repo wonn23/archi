@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상남도 창원시",
     "ordinanceTitle": "창원시 건축 조례",
-    "officialId": "2129943",
+    "serialNo": "2129943",
     "promulgationNo": "2315",
     "effectiveFrom": "2026-05-15",
     "article": "제33조제1항",

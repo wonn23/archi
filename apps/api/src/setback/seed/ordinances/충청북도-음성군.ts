@@ -19,7 +19,7 @@ export default defineSetbackRules({
   jurisdiction: '충청북도 음성군',
   sourceTitle: '음성군 건축 조례',
   sourceArticle: '제30조, 별표 3',
-  officialId: '2080465',
+  serialNo: '2080465',
   promulgationNo: '3084',
   effectiveFrom: '2025-10-02',
   effectiveTo: null,

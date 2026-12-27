@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전남광주통합특별시 곡성군',
   title: '곡성군 주차장 조례',
-  officialId: '2002903',
+  serialNo: '2002903',
   promulgationNo: '2653',
   effectiveFrom: '2024-12-30',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2002903',

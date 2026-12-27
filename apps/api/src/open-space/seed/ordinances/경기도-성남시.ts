@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제21조',
   sourceTitle: '성남시 건축 조례',
   sourceArticle: '제21조제1항부터 제3항까지',
-  officialId: '2019919',
+  serialNo: '2019919',
   promulgationNo: '4204',
   effectiveFrom: '2025-03-10',
   effectiveTo: null,

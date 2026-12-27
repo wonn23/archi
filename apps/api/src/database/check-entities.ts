@@ -1,6 +1,5 @@
 import type {DataSource, EntityMetadata} from 'typeorm'
 import {DatabaseConfigError} from '@/common/errors/database.error'
-import {SCHEMAS} from './db-seed/restore'
 
 interface Definition {
   key: string
@@ -178,7 +177,7 @@ export const checkEntities = async (db: DataSource) =>
   db.transaction('REPEATABLE READ', async (manager) => {
     await manager.query('SET TRANSACTION READ ONLY')
     await manager.query('SET LOCAL search_path=pg_catalog')
-    const rows = await manager.query<Definition[]>(catalog, [SCHEMAS])
+    const rows = await manager.query<Definition[]>(catalog, [['public']])
     const all = db.entityMetadatas
     const differences = compareDefinitions(
       all.flatMap((meta) => describeEntity(db, meta)),

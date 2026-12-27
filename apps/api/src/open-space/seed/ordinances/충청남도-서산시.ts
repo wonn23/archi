@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제38조',
   sourceTitle: '서산시 건축 조례',
   sourceArticle: '제38조제1항부터 제3항까지',
-  officialId: '1884433',
+  serialNo: '1884433',
   promulgationNo: '1867',
   effectiveFrom: '2023-12-20',
   effectiveTo: null,

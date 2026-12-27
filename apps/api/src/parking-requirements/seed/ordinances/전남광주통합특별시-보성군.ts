@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전남광주통합특별시 보성군',
   title: '보성군 주차장 조례',
-  officialId: '2157749',
+  serialNo: '2157749',
   promulgationNo: '2962',
   effectiveFrom: '2026-08-04',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2157749',

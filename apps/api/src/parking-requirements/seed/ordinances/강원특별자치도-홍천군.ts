@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '강원특별자치도 홍천군',
   title: '홍천군 주차장 설치 및 관리 조례',
-  officialId: '2072581',
+  serialNo: '2072581',
   promulgationNo: '3107',
   effectiveFrom: '2025-09-25',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2072581',

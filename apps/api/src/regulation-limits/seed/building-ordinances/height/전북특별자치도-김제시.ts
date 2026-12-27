@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 김제시",
     "ordinanceTitle": "김제시 도시계획 조례",
-    "officialId": "2092743",
+    "serialNo": "2092743",
     "promulgationNo": "1827",
     "effectiveFrom": "2025-12-16",
     "clauses": [
@@ -525,7 +525,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "전북특별자치도 김제시",
     "ordinanceTitle": "김제시 건축 조례",
-    "officialId": "2196261",
+    "serialNo": "2196261",
     "promulgationNo": "1881",
     "effectiveFrom": "2026-12-16",
     "clauses": [

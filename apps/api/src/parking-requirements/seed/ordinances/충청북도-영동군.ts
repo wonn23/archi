@@ -10,7 +10,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '충청북도 영동군',
   title: '영동군 주차장 운영 조례',
-  officialId: '1950603',
+  serialNo: '1950603',
   promulgationNo: '3087',
   effectiveFrom: '2026-08-28',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1950603',

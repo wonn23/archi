@@ -29,7 +29,6 @@ describe('법규 개발 통합', () => {
       database: env.DB_DATABASE,
       username,
       password,
-      schema: 'ops',
       extra: {options: expect.stringContaining('search_path=ops ')},
       synchronize: false,
       migrationsRun: false,
@@ -59,7 +58,7 @@ describe('법규 개발 통합', () => {
     expect(apiOptions(production)).toMatchObject({
       host: 'db.example.org',
       port: 12345,
-      schema: 'ops',
+      schema: 'public',
       ssl: {rejectUnauthorized: false},
     })
     expect(legalOptions(production)).toMatchObject({
@@ -95,10 +94,9 @@ describe('법규 개발 통합', () => {
 })
 
 describe('기본 연결의 스키마', () => {
-  it('기본 풀은 ops와 stage에서만 표를 찾는다', () => {
+  it('기본 연결은 public 스키마를 쓰고 테이블을 스스로 바꾸지 않는다', () => {
     expect(apiOptions(env)).toMatchObject({
-      schema: 'ops',
-      extra: {options: '-c search_path=ops,stage'},
+      schema: 'public',
       synchronize: false,
       migrationsRun: false,
     })
@@ -108,12 +106,12 @@ describe('기본 연결의 스키마', () => {
     const query = vi.spyOn(db, 'query').mockResolvedValue([{ok: true}])
     await expect(verifySchema(db)).rejects.toThrow('스키마')
     Object.defineProperty(db, 'entityMetadatas', {
-      value: [{schema: 'ops', tableName: 'legal_document'}],
+      value: [{tableName: 'legal_document'}],
     })
     await verifySchema(db)
     expect(query).toHaveBeenLastCalledWith(
-      expect.stringContaining("current_schemas(false)=ARRAY['ops','stage']"),
-      [['ops.legal_document']],
+      expect.stringContaining("current_schema()='public'"),
+      [['public.legal_document']],
     )
     query.mockResolvedValue([{ok: false}])
     await expect(verifySchema(db)).rejects.toThrow('스키마')

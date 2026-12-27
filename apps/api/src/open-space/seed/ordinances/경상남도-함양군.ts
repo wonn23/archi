@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제31조',
   sourceTitle: '함양군 건축 조례',
   sourceArticle: '제31조제1항부터 제4항까지',
-  officialId: '1921639',
+  serialNo: '1921639',
   promulgationNo: '2721',
   effectiveFrom: '2024-04-17',
   effectiveTo: null,

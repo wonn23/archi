@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경상남도 김해시',
   sourceTitle: '김해시 건축 조례',
   sourceArticle: '제41조, 별표 5',
-  officialId: '2201097',
+  serialNo: '2201097',
   promulgationNo: '2335',
   effectiveFrom: '2026-12-23',
   effectiveTo: null,

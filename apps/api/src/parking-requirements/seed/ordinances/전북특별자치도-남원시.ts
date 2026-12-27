@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전북특별자치도 남원시',
   title: '남원시 주차장 조례',
-  officialId: '2183037',
+  serialNo: '2183037',
   promulgationNo: '2325',
   effectiveFrom: '2026-11-06',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2183037',

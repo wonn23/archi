@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 정선군",
     "ordinanceTitle": "정선군 군계획 조례",
-    "officialId": "2168855",
+    "serialNo": "2168855",
     "promulgationNo": "3163",
     "effectiveFrom": "2026-09-18",
     "clauses": [
@@ -405,7 +405,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 정선군",
     "ordinanceTitle": "정선군 건축 조례",
-    "officialId": "1927417",
+    "serialNo": "1927417",
     "promulgationNo": "3035",
     "effectiveFrom": "2024-05-13",
     "clauses": [

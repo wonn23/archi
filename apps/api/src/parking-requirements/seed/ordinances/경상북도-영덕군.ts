@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상북도 영덕군',
   title: '영덕군 주차장 설치 및 관리 조례',
-  officialId: '2183449',
+  serialNo: '2183449',
   promulgationNo: '2470',
   effectiveFrom: '2026-11-09',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2183449',

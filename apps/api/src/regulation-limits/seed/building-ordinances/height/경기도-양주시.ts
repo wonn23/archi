@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 양주시",
     "ordinanceTitle": "양주시 도시계획 조례",
-    "officialId": "2088967",
+    "serialNo": "2088967",
     "promulgationNo": "1484",
     "effectiveFrom": "2025-11-24",
     "clauses": [
@@ -411,7 +411,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경기도 양주시",
     "ordinanceTitle": "양주시 건축 조례",
-    "officialId": "2126151",
+    "serialNo": "2126151",
     "promulgationNo": "1520",
     "effectiveFrom": "2026-04-27",
     "clauses": [

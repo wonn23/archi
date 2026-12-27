@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 양산시",
     "ordinanceTitle": "양산시 도시계획 조례",
-    "officialId": "2193573",
+    "serialNo": "2193573",
     "promulgationNo": "2381",
     "effectiveFrom": "2026-12-10",
     "clauses": [
@@ -425,7 +425,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 양산시",
     "ordinanceTitle": "양산시 건축조례",
-    "officialId": "2196353",
+    "serialNo": "2196353",
     "promulgationNo": "2404",
     "effectiveFrom": "2026-12-17",
     "clauses": [

@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 용인시",
     "ordinanceTitle": "용인시 건축 조례",
-    "officialId": "2181955",
+    "serialNo": "2181955",
     "promulgationNo": "2803",
     "effectiveFrom": "2026-11-03",
     "article": "제36조제1항",

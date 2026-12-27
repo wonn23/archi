@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 철원군",
     "ordinanceTitle": "철원군 도시계획조례",
-    "officialId": "2165573",
+    "serialNo": "2165573",
     "promulgationNo": "2871",
     "effectiveFrom": "2026-08-28",
     "clauses": [
@@ -393,7 +393,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "강원특별자치도 철원군",
     "ordinanceTitle": "철원군 건축조례",
-    "officialId": "2093533",
+    "serialNo": "2093533",
     "promulgationNo": "2836",
     "effectiveFrom": "2025-11-12",
     "clauses": [

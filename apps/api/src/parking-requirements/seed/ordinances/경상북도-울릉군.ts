@@ -20,7 +20,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '경상북도 울릉군',
   title: '울릉군 주차장 조례',
-  officialId: '2125269',
+  serialNo: '2125269',
   promulgationNo: '2246',
   effectiveFrom: '2026-04-20',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2125269',

@@ -18,7 +18,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전남광주통합특별시 순천시',
   title: '순천시 주차장 설치 및 관리 조례',
-  officialId: '2139803',
+  serialNo: '2139803',
   promulgationNo: '2903',
   effectiveFrom: '2026-07-01',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2139803',

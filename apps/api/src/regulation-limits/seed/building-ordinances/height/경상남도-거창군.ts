@@ -5,7 +5,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 거창군",
     "ordinanceTitle": "거창군 계획조례",
-    "officialId": "2189713",
+    "serialNo": "2189713",
     "promulgationNo": "3056",
     "effectiveFrom": "2026-11-25",
     "clauses": [
@@ -387,7 +387,7 @@ export default defineHeightClauses([
   {
     "jurisdiction": "경상남도 거창군",
     "ordinanceTitle": "거창군 건축 조례",
-    "officialId": "2069885",
+    "serialNo": "2069885",
     "promulgationNo": "2980",
     "effectiveFrom": "2025-09-24",
     "clauses": [

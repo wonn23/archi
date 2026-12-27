@@ -11,7 +11,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 의왕시',
   title: '의왕시 도시계획 조례',
-  officialId: '2002325',
+  serialNo: '2002325',
   promulgationNo: '2209',
   effectiveFrom: '2024-12-30',
   coverageArticle: '제55조제1항',

@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제40조',
   sourceTitle: '진안군 건축 조례',
   sourceArticle: '제40조제1항부터 제3항까지',
-  officialId: '1927813',
+  serialNo: '1927813',
   promulgationNo: '2740',
   effectiveFrom: '2024-05-14',
   effectiveTo: null,

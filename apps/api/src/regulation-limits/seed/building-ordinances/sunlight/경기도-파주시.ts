@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경기도 파주시",
     "ordinanceTitle": "파주시 건축 조례",
-    "officialId": "2022817",
+    "serialNo": "2022817",
     "promulgationNo": "2205",
     "effectiveFrom": "2025-03-20",
     "article": "제31조제1항",

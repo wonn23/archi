@@ -21,7 +21,7 @@ export default defineParkingStandard({
   authorityLevel: '조례',
   jurisdiction: '전북특별자치도 고창군',
   title: '고창군 주차장 조례',
-  officialId: '1995295',
+  serialNo: '1995295',
   promulgationNo: '2871',
   effectiveFrom: '2024-12-16',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1995295',

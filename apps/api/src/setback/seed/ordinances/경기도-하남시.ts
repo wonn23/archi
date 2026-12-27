@@ -19,7 +19,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 하남시',
   sourceTitle: '하남시 건축 조례',
   sourceArticle: '제31조, 별표 3',
-  officialId: '2076419',
+  serialNo: '2076419',
   promulgationNo: '2464',
   effectiveFrom: '2025-10-02',
   effectiveTo: null,

@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상남도 거창군",
     "ordinanceTitle": "거창군 건축 조례",
-    "officialId": "2069885",
+    "serialNo": "2069885",
     "promulgationNo": "2980",
     "effectiveFrom": "2025-09-24",
     "article": "제41조제1항",

@@ -17,7 +17,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 동두천시',
   sourceTitle: '동두천시 건축 조례',
   sourceArticle: '제28조, 별표 3',
-  officialId: '2127711',
+  serialNo: '2127711',
   promulgationNo: '2635',
   effectiveFrom: '2026-05-06',
   effectiveTo: null,

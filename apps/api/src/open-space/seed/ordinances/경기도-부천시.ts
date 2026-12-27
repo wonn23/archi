@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제34조',
   sourceTitle: '부천시 건축 조례',
   sourceArticle: '제34조제1항부터 제3항까지',
-  officialId: '2199173',
+  serialNo: '2199173',
   promulgationNo: '4384',
   effectiveFrom: '2026-12-21',
   effectiveTo: null,

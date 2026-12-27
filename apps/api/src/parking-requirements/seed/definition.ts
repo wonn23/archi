@@ -27,7 +27,7 @@ export interface ParkingStandardDefinition {
   jurisdiction: string
   title: string
   /** 법제처 일련번호(MST) */
-  officialId: string
+  serialNo: string
   promulgationNo: string
   effectiveFrom: string
   /** 다음 개정본이 시행되기 전날. 미래에 시행될 개정본이 있을 때만 적는다. */
@@ -45,7 +45,7 @@ export interface ParkingStandardDefinition {
 export type ParkingRequirementRuleSeed = Omit<
   ParkingRuleData,
   'id' | 'verificationStatus'
-> & {itemKey: string; officialId: string; promulgationNo: string}
+> & {itemKey: string; serialNo: string; promulgationNo: string}
 
 export const defineParkingStandard = (definition: ParkingStandardDefinition) =>
   definition

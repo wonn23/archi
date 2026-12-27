@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '울산광역시 울주군',
   sourceTitle: '울산광역시 울주군 건축 조례',
   sourceArticle: '제49조의2, 별표 2',
-  officialId: '2079721',
+  serialNo: '2079721',
   promulgationNo: '1686',
   effectiveFrom: '2025-10-30',
   effectiveTo: null,

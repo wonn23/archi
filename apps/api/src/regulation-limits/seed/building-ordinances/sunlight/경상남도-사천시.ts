@@ -6,7 +6,7 @@ export default defineSunlightRule({
   "rule": {
     "jurisdiction": "경상남도 사천시",
     "ordinanceTitle": "사천시 건축조례",
-    "officialId": "2177359",
+    "serialNo": "2177359",
     "promulgationNo": "2349",
     "effectiveFrom": "2026-10-08",
     "article": "제35조제1항",

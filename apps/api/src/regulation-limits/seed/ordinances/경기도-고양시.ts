@@ -8,7 +8,7 @@ import {defineOrdinance} from '@/regulation-limits/seed/ordinance'
 export default defineOrdinance({
   jurisdiction: '경기도 고양시',
   title: '고양시 도시계획 조례',
-  officialId: '2169855',
+  serialNo: '2169855',
   promulgationNo: '3023',
   effectiveFrom: '2026-09-22',
   coverageArticle: '제56조',

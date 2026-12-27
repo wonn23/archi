@@ -8,12 +8,7 @@ export type StoredClause = Omit<BuildingOrdinanceClauseSeed, 'extractedBy'> & {
 
 type Versioned = Pick<
   BuildingOrdinanceClauseSeed,
-  | 'jurisdiction'
-  | 'officialId'
-  | 'effectiveFrom'
-  | 'article'
-  | 'metric'
-  | 'kind'
+  'jurisdiction' | 'serialNo' | 'effectiveFrom' | 'article' | 'metric' | 'kind'
 >
 
 const CONTENT = [
@@ -36,9 +31,8 @@ export type ClauseContent = Pick<
 >
 
 const keyOf = (clause: Versioned) => {
-  const {jurisdiction, officialId, effectiveFrom, article, metric, kind} =
-    clause
-  return [jurisdiction, officialId, effectiveFrom, article, metric, kind].join(
+  const {jurisdiction, serialNo, effectiveFrom, article, metric, kind} = clause
+  return [jurisdiction, serialNo, effectiveFrom, article, metric, kind].join(
     '|',
   )
 }

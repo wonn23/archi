@@ -17,7 +17,7 @@ export default defineSetbackRules({
   jurisdiction: '충청남도 홍성군',
   sourceTitle: '홍성군 건축 조례',
   sourceArticle: '제42조, 별표 3',
-  officialId: '2194921',
+  serialNo: '2194921',
   promulgationNo: '3271',
   effectiveFrom: '2026-12-15',
   effectiveTo: null,

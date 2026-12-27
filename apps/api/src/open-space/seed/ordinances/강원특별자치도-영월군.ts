@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제31조',
   sourceTitle: '영월군 건축 조례',
   sourceArticle: '제31조제1항부터 제4항까지',
-  officialId: '2177315',
+  serialNo: '2177315',
   promulgationNo: '3092',
   effectiveFrom: '2026-10-08',
   effectiveTo: null,
