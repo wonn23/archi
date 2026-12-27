@@ -163,7 +163,6 @@ api는 `apps/api/.env.development`에서 다음 값을 읽습니다. 각 키는 
 | `SLACK_WEBHOOK_URL` | 법령 개정을 알릴 슬랙 수신 웹훅 주소. 없으면 보내지 않습니다 |
 | `WEB_URL` | 슬랙 글에 넣을 web 주소. 없으면 링크를 뺍니다 |
 | `LEGAL_SYNC_ENABLED` | `true`인 서버만 매일 04:00(한국 시간)에 법령 개정을 확인합니다 |
-| `LEGAL_DB_WRITER_PASSWORD` | 검토 기록을 저장하는 계정의 비밀번호 |
 
 ### 운영 DB를 개발 DB로 채우기
 

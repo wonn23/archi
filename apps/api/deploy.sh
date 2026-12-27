@@ -16,7 +16,6 @@
 #
 # 서버에는 Node.js와 pm2만 있으면 된다. 환경 변수 파일(<DEPLOY_DIR>/.env.production)은
 # 서버에서 직접 만들어 두고, 이 스크립트는 그 파일을 보내지도 지우지도 않는다.
-# 검토 기록 계정의 비밀번호(LEGAL_DB_WRITER_PASSWORD) 한 줄만 REPLACE_DB=1일 때 서버 파일에 맞춰 넣는다.
 # 파일을 보낸 뒤 pm2를 다시 띄우기 전에 서버에서 DB 마이그레이션과
 # 규칙·조례 시드를 차례로 실행한다(이미 실행한 마이그레이션과 이미 있는 규칙은 건너뛴다).
 set -euo pipefail
@@ -92,13 +91,6 @@ if [[ -n "${REPLACE_DB:-}" ]]; then
   # 채우기 시작한 때부터 api가 다시 뜰 때까지 조회가 실패한다.
   (cd apps/api && NODE_ENV=production node dist/database/db-seed/cli.js load) ||
     fail '운영 DB를 채우지 못해 api를 다시 띄우지 않았습니다. 위 오류를 확인해 주세요.'
-  grep '^LEGAL_DB_WRITER_PASSWORD=' apps/api/.env.production | ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "
-    set -e
-    umask 077
-    cd '$DEPLOY_DIR'
-    { grep -v '^LEGAL_DB_WRITER_PASSWORD=' .env.production; echo; cat; } >.env.production.new
-    mv .env.production.new .env.production
-  " || fail 'DB는 채웠지만 검토 기록 계정의 비밀번호를 서버에 보내지 못했습니다. apps/api/.env.production의 LEGAL_DB_WRITER_PASSWORD를 서버 파일에 넣고 REPLACE_DB 없이 다시 배포해 주세요.'
 fi
 
 step 'DB 확인'

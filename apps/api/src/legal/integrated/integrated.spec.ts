@@ -1,7 +1,7 @@
 import 'reflect-metadata'
 import {DataSource} from 'typeorm'
 import {describe, expect, it, vi} from 'vitest'
-import {apiOptions, localOnly, localRequest, writerOptions} from './settings'
+import {apiOptions, legalOptions, localOnly, localRequest} from './settings'
 import {replay} from './transition.controller'
 import {DatabaseConfigError} from '@/common/errors/database.error'
 import {verifyApiSchema} from '@/database/verify-api-schema'
@@ -14,17 +14,22 @@ const env = {
   DB_PORT: '5434',
   DB_DATABASE: 'archi_dev',
   DB_USERNAME: 'archi_dev_app',
-  LEGAL_DB_WRITER_PASSWORD: '시험',
+  DB_PASSWORD: '시험',
 }
 describe('법규 개발 통합', () => {
   it('개발 서버에만 로컬 제한을 둔다', () => {
     expect(localOnly(env)).toBe(true)
     expect(localOnly({...env, NODE_ENV: 'production'})).toBe(false)
-    expect(writerOptions(env)).toMatchObject({
+  })
+  it('기존 기능과 법규 기능이 같은 계정으로 접속한다', () => {
+    const {username, password} = apiOptions(env)
+    expect(username).toBe('archi_dev_app')
+    expect(legalOptions(env)).toMatchObject({
       host: env.DB_HOSTNAME,
       port: 5434,
       database: env.DB_DATABASE,
-      username: 'cw1_writer',
+      username,
+      password,
       schema: 'ops',
       extra: {options: expect.stringContaining('search_path=ops ')},
       synchronize: false,
@@ -37,9 +42,9 @@ describe('법규 개발 통합', () => {
     {DB_PORT: '5432'},
     {DB_DATABASE: 'archi'},
     {DB_USERNAME: 'postgres'},
-    {LEGAL_DB_WRITER_PASSWORD: ''},
+    {DB_PASSWORD: ''},
   ])('잘못된 연결 차단 %o', (override) => {
-    expect(() => writerOptions({...env, ...override})).toThrow(
+    expect(() => legalOptions({...env, ...override})).toThrow(
       DatabaseConfigError,
     )
   })
@@ -56,9 +61,10 @@ describe('법규 개발 통합', () => {
       host: 'db.example.org',
       port: 12345,
       schema: 'api',
+      ssl: {rejectUnauthorized: false},
     })
-    expect(writerOptions(production)).toMatchObject({
-      username: 'cw1_writer',
+    expect(legalOptions(production)).toMatchObject({
+      username: 'admin',
       ssl: {rejectUnauthorized: false},
     })
   })
@@ -109,7 +115,7 @@ describe('개발 DB 스키마 전환', () => {
     })
   })
   it('기본 연결에서 엔티티 조회 권한이 빠지면 기동을 거부한다', async () => {
-    const db = new DataSource(writerOptions(env))
+    const db = new DataSource(legalOptions(env))
     const query = vi.spyOn(db, 'query').mockResolvedValue([{ok: true}])
     await expect(verifyApiSchema(db)).rejects.toThrow('스키마')
     Object.defineProperty(db, 'entityMetadatas', {

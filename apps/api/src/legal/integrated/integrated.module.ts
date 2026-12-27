@@ -17,24 +17,25 @@ import {ReviewDto} from '@/legal/review/review.controller'
 import {RuleStatusService} from '@/legal/rules/status.service'
 import {DirectSearchDto} from '@/legal/search/search.controller'
 import {SearchService} from '@/legal/search/search.service'
-import {writerOptions} from './settings'
+import {legalOptions} from './settings'
 
-class Writer extends DataSource implements OnModuleDestroy {
+class LegalDataSource extends DataSource implements OnModuleDestroy {
   async onModuleDestroy() {
     if (this.isInitialized) await this.destroy()
   }
 }
 
-const openWriter = async () => {
-  const db = new Writer(writerOptions())
+const openLegal = async () => {
+  const db = new LegalDataSource(legalOptions())
   // 접속 오류 원문에는 접속 정보가 들어갈 수 있어 남기지 않는다.
   const isReady = await db
     .initialize()
     .then(() =>
-      db.query<{ok: boolean}[]>(`SELECT current_user='cw1_writer'
-  AND to_regprocedure('stage.save_links_v4()') IS NOT NULL
-  AND NOT EXISTS(SELECT 1 FROM pg_class WHERE relnamespace='api'::regnamespace AND relkind IN ('r','p') AND
-    has_table_privilege(current_user,oid,'INSERT,UPDATE,DELETE,TRUNCATE')) ok`),
+      db.query<{ok: boolean}[]>(
+        `SELECT to_regprocedure('stage.save_links_v4()') IS NOT NULL
+          AND has_table_privilege('search.search_doc','SELECT')
+          AND has_table_privilege('ledger.review','SELECT,INSERT') ok`,
+      ),
     )
     .then(([guard]) => guard.ok)
     .catch(() => false)
@@ -43,11 +44,11 @@ const openWriter = async () => {
   return db
 }
 
-// 이 모듈 안에서만 원장 연결을 사용한다. 기본 연결이나 기존 저장소로 내보내지 않는다.
+// 이 모듈 안에서만 법규 연결을 사용한다. 기본 연결이나 기존 저장소로 내보내지 않는다.
 @Module({
   controllers: [CurrentController, RuleStatusController, HistoryController],
   providers: [
-    {provide: DataSource, useFactory: openWriter},
+    {provide: DataSource, useFactory: openLegal},
     SearchService,
     RuleStatusService,
   ],
