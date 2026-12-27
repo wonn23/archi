@@ -147,6 +147,7 @@ export class LegalChangeQueryService {
     const today = seoulToday()
     const changes = await this.changes.find({
       relations: {document: true, previousDocument: true},
+      order: {id: 'ASC'},
     })
     const rulesByDocument = await this.findRules(changes)
     const revisionsByDate = await this.findRevisions(changes, rulesByDocument)

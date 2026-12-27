@@ -35,10 +35,11 @@ const connection = (env = process.env) => {
   }
 }
 
+/** 기본 연결. 법령 문서와 실행 기록은 ops, 규칙은 stage에 있다. 스키마를 적지 않은 SQL도 이 순서로 찾는다. */
 export const apiOptions = (env = process.env) => ({
   ...connection(env),
-  schema: 'api',
-  extra: {options: '-c search_path=api'},
+  schema: 'ops',
+  extra: {options: '-c search_path=ops,stage'},
   installExtensions: false,
   migrationsRun: false,
   synchronize: false,

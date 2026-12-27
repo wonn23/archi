@@ -1,7 +1,8 @@
 ## api 규칙
 
 - 기능(도메인) 단위로 `src/<도메인>/` 폴더를 만들고, 그 안에 module·controller·service·DTO를 둔다.
-- 법령·자치법규·법령해석례는 `src/legal/`에 모은다. `law-open-api`(법제처 호출과 응답 변환), `document`(`legal_document`·`legal_provision` 저장과 조회), `change`(개정 비교, 개정 화면 API, 슬랙), `sync`(수집, 매일 실행, 명령)로 나눈다.
+- 법령·자치법규·법령해석례는 `src/legal/`에 모은다. `law-open-api`(법제처 호출과 응답 변환), `document`(`legal_document`·`legal_provision` 저장과 조회), `annex`(자치법규 별표 본문 열기), `change`(개정 비교, 개정 화면 API, 슬랙), `sync`(수집, 매일 실행, 명령), `search`·`review`·`rules`·`history`(법규 DB 검색, 신축 근거 탐색, 규칙 상태, 검토 기록), `integrated`(법규 DB 접속과 모듈)로 나눈다.
+- 환경 파일은 `@/common/env-files`의 `envFilePath()`로만 고른다. DB 기본 연결은 `ops`(법령 문서·조문, 수집 일지, 개정 이력)와 `stage`(규칙)를 쓴다. 규칙 엔티티에는 `schema: 'stage'`를 적고, SQL에 `public.`을 쓰지 않는다.
 - 외부 API 응답 해석·변환 같은 순수 로직은 NestJS에 의존하지 않는 파일로 분리하고 vitest로 단위 테스트한다. 서비스는 HTTP 호출과 설정 조회만 맡는다.
 - 입력은 class-validator DTO로 검증한다. 컨트롤러에서 직접 검사하지 않는다.
 - TypeORM 엔티티의 설명은 코드 주석(`//`, `/** */`)이 아니라 `@Column`의 `comment` 옵션에 쓴다. 설명이 DB 컬럼 주석으로 남아 DB에서도 바로 보이게 하기 위함이다.

@@ -14,7 +14,7 @@ import type {
   ClauseScope,
 } from '@/regulation-limits/seed/building-ordinances/clause'
 
-@Entity({name: 'building_ordinance_clause'})
+@Entity({name: 'building_ordinance_clause', schema: 'stage'})
 @Index(
   'building_ordinance_clause_version_uq',
   ['jurisdiction', 'officialId', 'effectiveFrom', 'article', 'metric', 'kind'],

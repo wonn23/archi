@@ -15,7 +15,7 @@ import type {
   ReviewCondition,
 } from '@/parking-requirements/utils/rules'
 
-@Entity({name: 'parking_requirement_rule'})
+@Entity({name: 'parking_requirement_rule', schema: 'stage'})
 @Index(
   'parking_requirement_rule_version_uq',
   ['jurisdiction', 'effectiveFrom', 'itemKey', 'region'],

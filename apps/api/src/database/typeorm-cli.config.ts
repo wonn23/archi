@@ -23,8 +23,4 @@ export default new DataSource({
   ...options,
   entities: [__dirname + '/../**/*.entity.{js,ts}'],
   migrations: [__dirname + '/migrations/*.{js,ts}'],
-  // 실행 기록은 ops 스키마에 있다. schema를 함께 주면 TypeORM이 api.ops라는 표를 새로 만들므로
-  // 비워 두고, 스키마를 적지 않은 SQL은 search_path로 api를 찾게 한다
-  schema: undefined,
-  migrationsTableName: 'ops.migrations',
 })

@@ -1,6 +1,6 @@
 import {apiOptions} from '@/legal/integrated/settings'
 import {DataSource} from 'typeorm'
-import {verifyApiSchema} from './verify-api-schema'
+import {verifySchema} from './verify-schema'
 import {Module} from '@nestjs/common'
 import {TypeOrmModule} from '@nestjs/typeorm'
 
@@ -22,10 +22,10 @@ import {TypeOrmModule} from '@nestjs/typeorm'
   ],
   providers: [
     {
-      provide: 'API_SCHEMA_CHECK',
+      provide: 'SCHEMA_CHECK',
       inject: [DataSource],
       useFactory: async (db: DataSource) => {
-        await verifyApiSchema(db)
+        await verifySchema(db)
         return true
       },
     },

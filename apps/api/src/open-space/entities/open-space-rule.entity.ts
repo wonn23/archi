@@ -18,7 +18,7 @@ import type {
   OpenSpaceTarget,
 } from '@/open-space/utils/rules'
 
-@Entity({name: 'open_space_rule'})
+@Entity({name: 'open_space_rule', schema: 'stage'})
 @Index(
   'open_space_rule_version_uq',
   ['jurisdiction', 'effectiveFrom', 'itemKey'],
