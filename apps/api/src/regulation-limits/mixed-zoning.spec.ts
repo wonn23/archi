@@ -527,6 +527,16 @@ describe('computeRegulationLimits 복수용도지역', () => {
       [null, null],
       [null, null],
     ])
+    // 준주거 70%·500%, 제2종일반주거 60%·250%(김천시 도시계획 조례 제59조·제64조)
+    const areas = mixedZoning!.areaLimits!.map(({totalSqm, parts}) =>
+      [...parts.map(({maxAreaSqm}) => maxAreaSqm), totalSqm].map((value) =>
+        Math.round(Number(value)),
+      ),
+    )
+    expect(areas).toEqual([
+      [3368, 629, 3997],
+      [24057, 2621, 26677],
+    ])
     // 도형과 토지특성의 용도지역 목록이 같으면 불일치 사유를 더하지 않는다.
     expect(result.metrics.map((m) => m.comparison?.status)).toEqual([
       '직접판단',
@@ -672,6 +682,103 @@ describe('복수 지역 지표별 보류', () => {
         })
     },
   )
+  const judge = (
+    parts: Array<[SiteContext['zoningDistricts'][number], string]>,
+    overrides: Partial<SiteContext> = {},
+    rules = SEED_RULES,
+  ) => {
+    const shape = geometry(parts)
+    return computeRegulationLimits(
+      site({
+        siteAreaSqm: shape.parcelAreaSqm.toString(),
+        zoningDistricts: parts.map(([name]) => name),
+        ...overrides,
+      }),
+      rules,
+      shape,
+    ).mixedZoning!
+  }
+  it('최소 부분이 330㎡이면 면적으로 가중평균한다', () => {
+    const {averageLimits, areaLimits, parts, reasons} = judge([
+      ['준주거지역', '670'],
+      ['제2종일반주거지역', '330'],
+    ])
+    for (const {metric, limitPercent} of averageLimits!) {
+      const [large, small] = parts.map(({limits}) =>
+        Number(limits.find((limit) => limit.metric === metric)!.limitPercent),
+      )
+      expect(Number(limitPercent)).toBeCloseTo(large! * 0.67 + small! * 0.33, 8)
+    }
+    expect(reasons.join()).not.toContain('330㎡를 넘습니다')
+    // 가중평균하면 부분별 상한은 없고 합계만 준다. 대지 1,000㎡라 비율의 10배다.
+    areaLimits!.forEach(({totalSqm, parts}, index) => {
+      expect(parts).toEqual([])
+      expect(Number(totalSqm)).toBeCloseTo(
+        Number(averageLimits![index]!.limitPercent) * 10,
+        8,
+      )
+    })
+  })
+  it.each(['330.01', '660', '660.01'])(
+    '최소 부분 %s㎡이면 적용 방식을 사용자에게 맡긴다',
+    (area) => {
+      const {averageLimits, reasons} = judge([
+        ['일반상업지역', '2000'],
+        ['준주거지역', area],
+      ])
+      expect(averageLimits).toBeNull()
+      expect(reasons.join()).toContain('직접 판단하세요')
+      expect(reasons.join()).toContain('띠 모양')
+    },
+  )
+  it('330㎡ 이하이면 상업지역이 걸쳐도 띠 모양 확인을 요구하지 않는다', () => {
+    const {averageLimits, reasons} = judge([
+      ['일반상업지역', '700'],
+      ['준주거지역', '300'],
+    ])
+    expect(averageLimits).toHaveLength(2)
+    expect(reasons.join()).not.toContain('띠 모양')
+  })
+  it('녹지지역이 걸치면 최소 부분이 녹지일 때만 가중평균한다', () => {
+    const small = judge([
+      ['제2종일반주거지역', '800'],
+      ['자연녹지지역', '200'],
+    ])
+    const large = judge([
+      ['자연녹지지역', '800'],
+      ['제2종일반주거지역', '200'],
+    ])
+    expect(small.averageLimits).toHaveLength(2)
+    expect(large.averageLimits).toBeNull()
+    expect(large.areaLimits![0]!.parts).toHaveLength(2)
+    expect(large.reasons.join()).toContain('제84조제3항')
+  })
+  it('면적이나 용도지역이 불확실하면 330㎡ 이하여도 판단하지 않는다', () => {
+    const parts: Parameters<typeof judge>[0] = [
+      ['준주거지역', '700'],
+      ['제2종일반주거지역', '300'],
+    ]
+    expect(judge(parts, {siteAreaSqm: null}).averageLimits).toBeNull()
+    expect(judge(parts, {siteAreaSqm: '1100'}).averageLimits).toBeNull()
+    expect(judge(parts, {siteAreaSqm: '1100'}).areaLimits).toBeNull()
+    expect(
+      judge(parts, {zoningDistricts: ['준주거지역']}).averageLimits,
+    ).toBeNull()
+  })
+  it('조례 상한이 없는 지표는 가중평균 값을 비운다', () => {
+    const {averageLimits} = judge(
+      [
+        ['준주거지역', '700'],
+        ['제2종일반주거지역', '300'],
+      ],
+      {},
+      SEED_RULES.filter(
+        (r) => r.metric === '건폐율' || r.authorityLevel === '시행령',
+      ),
+    )
+    expect(averageLimits![0]!.limitPercent).not.toBeNull()
+    expect(averageLimits![1]!.limitPercent).toBeNull()
+  })
   it('도형 실패 시 속성 지역과 근거를 보존한다', () => {
     const result = computeRegulationLimits(site(), SEED_RULES, {
       failureReason: '도형 조회 실패',

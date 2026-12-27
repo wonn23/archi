@@ -7,6 +7,7 @@ export type {
 } from './address.ts'
 export type {
   MixedZoning,
+  MixedZoningAreaLimit,
   MixedZoningBasis,
   MixedZoningLimit,
   RegulationComparison,

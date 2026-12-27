@@ -3,6 +3,7 @@ import type {
   ProvisionRevision,
   ProvisionRevisionResult,
   MixedZoning,
+  MixedZoningAreaLimit,
   MixedZoningBasis,
   MixedZoningLimit,
   RegulationComparison,
@@ -415,6 +416,45 @@ export class MixedZoningSmallestPartDto {
   areaSqm: string
 }
 
+/** 각각 적용할 때 부분 하나의 상한 면적. */
+export class MixedZoningPartAreaDto {
+  @ApiProperty({description: '용도지역명', example: '준주거지역'})
+  zoningDistrictName: string
+
+  @ApiProperty({
+    description: '추정 편입면적 × 한도(㎡). 한도를 모르면 null',
+    example: '3367.91',
+    nullable: true,
+    type: String,
+  })
+  maxAreaSqm: string | null
+}
+
+/** 복수 지역의 상한 면적(참고값). */
+export class MixedZoningAreaLimitDto implements MixedZoningAreaLimit {
+  @ApiProperty({
+    description: '항목(건폐율은 건축면적, 용적률은 용적률 산정용 연면적)',
+    enum: ['건폐율', '용적률'],
+    example: '건폐율',
+  })
+  metric: RegulationLimitMetric
+
+  @ApiProperty({
+    description: '부분별 상한의 합(㎡). 한도를 모르는 부분이 있으면 null',
+    example: '3996.89',
+    nullable: true,
+    type: String,
+  })
+  totalSqm: string | null
+
+  @ApiProperty({
+    description:
+      '각각 적용할 때 부분마다 지킬 상한. 가중평균하는 대지이면 빈 배열',
+    type: [MixedZoningPartAreaDto],
+  })
+  parts: MixedZoningPartAreaDto[]
+}
+
 /** 둘 이상의 용도지역에 걸친 대지의 부분별 면적. */
 export class MixedZoningDto implements MixedZoning {
   @ApiProperty({
@@ -442,6 +482,21 @@ export class MixedZoningDto implements MixedZoning {
     type: [MixedZoningPartDto],
   })
   parts: MixedZoningPartDto[]
+
+  @ApiProperty({
+    description:
+      '가장 작은 부분이 330㎡ 이하일 때 면적으로 가중평균한 대지 전체 참고 상한(법 제84조제1항). 330㎡를 넘거나 면적이 불확실하면 사용자가 판단하므로 null',
+    type: [MixedZoningLimitDto],
+    nullable: true,
+  })
+  averageLimits: MixedZoningLimitDto[] | null
+
+  @ApiProperty({
+    description: '상한 면적(참고값). 면적이나 경계가 불확실하면 null',
+    type: [MixedZoningAreaLimitDto],
+    nullable: true,
+  })
+  areaLimits: MixedZoningAreaLimitDto[] | null
 
   @ApiProperty({description: '필지 도형 면적(㎡)', example: '5871.54'})
   parcelGeometryAreaSqm: string
@@ -567,7 +622,7 @@ export class RegulationLimitsDto implements RegulationLimits {
 
   @ApiProperty({
     description: '산출 엔진 버전',
-    example: 'regulation-limits/2.0.0',
+    example: 'regulation-limits/2.1.0',
   })
   engineVersion: string
 }

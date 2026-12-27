@@ -167,6 +167,15 @@ export interface MixedZoningPart {
   limits: MixedZoningLimit[]
 }
 
+/** 복수 지역의 상한 면적(건축면적 또는 용적률 산정용 연면적). 추정 편입면적으로 계산한 참고값 */
+export interface MixedZoningAreaLimit {
+  metric: RegulationLimitMetric
+  /** 부분별 상한의 합(㎡). 한도를 모르는 부분이 있으면 null */
+  totalSqm: string | null
+  /** 각각 적용할 때 부분마다 지킬 상한. 가중평균하는 대지이면 빈 배열 */
+  parts: {zoningDistrictName: string; maxAreaSqm: string | null}[]
+}
+
 /** 둘 이상의 용도지역에 걸친 대지의 부분별 면적(법 제84조, 영 제94조). */
 export interface MixedZoning {
   /** 면적이 브이월드 추정값이라 항상 NEEDS_REVIEW */
@@ -178,6 +187,10 @@ export interface MixedZoning {
   smallestPart: null | {zoningDistrictName: string; areaSqm: string}
   /** 넓은 순 */
   parts: MixedZoningPart[]
+  /** 가장 작은 부분이 330㎡ 이하일 때 가중평균한 대지 전체 참고 상한. 사용자가 판단할 대지이면 null. 구 응답에는 없다 */
+  averageLimits?: MixedZoningLimit[] | null
+  /** 상한 면적. 면적이나 경계가 불확실하면 null. 구 응답에는 없다 */
+  areaLimits?: MixedZoningAreaLimit[] | null
   /** 필지 도형 면적(㎡) */
   parcelGeometryAreaSqm: string
   /** 어느 용도지역 도형에도 속하지 않는 필지 비율(%) */

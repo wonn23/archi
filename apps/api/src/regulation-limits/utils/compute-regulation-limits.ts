@@ -21,6 +21,7 @@ import {
   MIXED_ZONING_BASIS,
   AREA_DIFF_LIMIT_PERCENT,
   checkCoverage,
+  judgeSmallPart,
   toMixedZoning,
   zoningMismatchReason,
 } from './mixed-zoning'
@@ -32,7 +33,7 @@ import {
   type ParcelZoningParts,
 } from './zoning-parts'
 
-export const ENGINE_VERSION = 'regulation-limits/2.0.0'
+export const ENGINE_VERSION = 'regulation-limits/2.1.0'
 
 /** 필지·용도지역 도형의 교차 면적, 또는 도형을 가져오지 못한 사유. */
 export type ZoningGeometry = ParcelZoningParts | {failureReason: string}
@@ -551,7 +552,14 @@ export const computeRegulationLimits = (
     siteReasons: uniq(siteReasons),
     siteNotes: uniq(siteNotes),
     mixedBasis: multiple ? MIXED_ZONING_BASIS : [],
-    mixedZoning,
+    mixedZoning:
+      mixedZoning && area && !commonCheck
+        ? judgeSmallPart(mixedZoning, (metric) =>
+            metrics
+              .find((m) => m.metric === metric)!
+              .zones.every((z) => z.status === 'CONFIRMED'),
+          )
+        : mixedZoning,
     slivers: sliversOf(geometry),
     engineVersion: ENGINE_VERSION,
   }

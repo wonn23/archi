@@ -1,7 +1,13 @@
-import type {MixedZoning, MixedZoningBasis} from '@archi/types'
+import type {
+  MixedZoning,
+  MixedZoningAreaLimit,
+  MixedZoningBasis,
+  MixedZoningLimit,
+} from '@archi/types'
 import {isEqual} from 'lodash'
 import {memo} from 'react'
 import {roundNumber} from '@/lib/roundNumber'
+import {METRIC} from '@/regulation-limits/regulationReview'
 import LawArticleLink from './LawArticleLink'
 
 const defaultBasis = [
@@ -42,14 +48,62 @@ export const PartEstimate = ({
   )
 }
 
+const areaText = (value: string | null) =>
+  value === null ? '확인 필요' : `${roundNumber(value)}㎡`
+
+/** 각각 적용할 때는 부분별 상한과 합계를, 가중평균할 때는 합계만 보여 준다. */
+const AreaLimits = ({limits}: {limits: MixedZoningAreaLimit[]}) => {
+  const separate = limits.some(({parts}) => parts.length > 0)
+  return (
+    <div className='flex flex-col gap-2'>
+      {separate && (
+        <div>
+          <div className='strong'>각각 적용할 때의 상한 면적 · 참고</div>
+          <div className='secondary'>
+            추정 편입면적으로 계산했습니다. 합계 안이어도 부분마다 상한을 따로
+            지켜야 합니다.
+          </div>
+        </div>
+      )}
+      <div className='limit-pair grid min-w-0 gap-3'>
+        {limits.map(({metric, totalSqm, parts}) => (
+          <dl key={metric} className='m-0 flex min-w-0 flex-col gap-1'>
+            {parts.map(({zoningDistrictName, maxAreaSqm}) => (
+              <div
+                key={zoningDistrictName}
+                className='flex flex-wrap justify-between gap-x-3'
+              >
+                <dt className='secondary'>{zoningDistrictName}</dt>
+                <dd className='m-0'>{areaText(maxAreaSqm)}</dd>
+              </div>
+            ))}
+            <div className='strong order-first flex flex-wrap justify-between gap-x-3'>
+              <dt>
+                {METRIC[metric].area}
+                {separate && ' 합계'}
+              </dt>
+              <dd className='m-0'>{areaText(totalSqm)}</dd>
+            </div>
+          </dl>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 const MixedZoningSection = memo(
   ({
     hasParts,
     missingArea,
+    averageLimits,
+    areaLimits,
     basis,
   }: {
     hasParts: boolean
     missingArea: boolean
+    /** 가장 작은 부분이 330㎡ 이하일 때만 있다 */
+    averageLimits?: MixedZoningLimit[] | null
+    areaLimits?: MixedZoningAreaLimit[] | null
     basis?: MixedZoningBasis[]
   }) => {
     return (
@@ -66,6 +120,25 @@ const MixedZoningSection = memo(
             있습니다.
           </div>
         )}
+        {averageLimits && (
+          <div>
+            <div>
+              추정 최소 부분이 330㎡ 이하라 두 비율을 면적으로 가중평균합니다(법
+              제84조제1항).
+            </div>
+            <div className='strong mt-1 flex flex-wrap gap-x-4 gap-y-1'>
+              {averageLimits.map(({metric, limitPercent}) => (
+                <span key={metric}>
+                  대지 전체 {metric}{' '}
+                  {limitPercent === null
+                    ? '한도 확인 필요'
+                    : `${roundNumber(limitPercent)}% · 가중평균 참고`}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+        {areaLimits && <AreaLimits limits={areaLimits} />}
         {hasParts && missingArea && (
           <div>대지면적이 없어 도형 면적을 표시합니다.</div>
         )}

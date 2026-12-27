@@ -1,9 +1,11 @@
 /**
  * 둘 이상의 용도지역에 걸친 대지의 건폐율·용적률 참고 자료를 산출한다(법 제84조, 영 제94조).
  * 부분 면적은 브이월드 도형으로 추정한 값이라 결과는 늘 검토필요다. 설계안과의 적합 판정은 하지 않는다.
+ * 적용 방식은 가장 작은 부분이 330㎡ 이하일 때의 가중평균만 정하고, 나머지는 사용자가 판단한다.
  */
 import type {
   MixedZoning,
+  MixedZoningAreaLimit,
   MixedZoningBasis,
   MixedZoningLimit,
   MixedZoningPart,
@@ -17,6 +19,11 @@ import type {ParcelZoningParts, ZoningPart} from './zoning-parts'
 export const UNASSIGNED_LIMIT_PERCENT = new Decimal(1)
 /** 필지 도형 면적과 토지대장 면적의 차이가 이 이상이면 검토 사유로 적는다(%). */
 export const AREA_DIFF_LIMIT_PERCENT = new Decimal(5)
+/** 영 제94조 본문의 규모(㎡). 단서의 660㎡는 띠 모양 상업지역인지 자동으로 알 수 없어 판정에 쓰지 않는다. */
+const SMALL_PART_SQM = new Decimal(330)
+
+const STRIP_REASON =
+  '도시·군관리계획 결정도와 지정 고시에서 도로변 띠 모양 상업지역 지정 여부를 확인하세요(영 제94조 단서, 660㎡).'
 
 const LAND_ACT = '국토의 계획 및 이용에 관한 법률'
 const LAND_DECREE = '국토의 계획 및 이용에 관한 법률 시행령'
@@ -251,9 +258,7 @@ export const toMixedZoning = (input: {
       zoningDistrictName.endsWith('상업지역'),
     )
   )
-    reasons.push(
-      '도시·군관리계획 결정도와 지정 고시에서 도로변 띠 모양 상업지역 지정 여부를 확인하세요(영 제94조 단서, 660㎡).',
-    )
+    reasons.push(STRIP_REASON)
   if (
     parts.some(({zoningDistrictName}) =>
       zoningDistrictName.endsWith('녹지지역'),
@@ -273,11 +278,95 @@ export const toMixedZoning = (input: {
           areaSqm: sizeOf(smallest).toString(),
         },
     parts: measured,
+    averageLimits: null,
+    areaLimits: null,
     parcelGeometryAreaSqm: geometry.parcelAreaSqm.toDecimalPlaces(2).toString(),
     unassignedPercent: unassignedPercent.toDecimalPlaces(2).toString(),
     overlapPercent: overlapPercent.toDecimalPlaces(2).toString(),
     siteAreaSqm: siteArea?.toString() ?? null,
     registerAreaSqm: register?.toString() ?? null,
     areaDiffPercent: areaDiffPercent?.toDecimalPlaces(2).toString() ?? null,
+  }
+}
+
+/** 부분마다 추정 편입면적 × 한도(㎡)와 그 합. 한도를 모르는 부분은 null이고 합도 비운다. */
+const areaLimit = (
+  parts: MixedZoningPart[],
+  metric: RegulationLimitMetric,
+  isUsable: boolean,
+): MixedZoningAreaLimit => {
+  const areas = parts.map(({zoningDistrictName, areaSqm, limits}) => {
+    const limit = limits.find((item) => item.metric === metric)?.limitPercent
+    return {
+      zoningDistrictName,
+      maxAreaSqm:
+        isUsable && areaSqm !== null && limit != null
+          ? new Decimal(areaSqm).mul(limit).div(100).toString()
+          : null,
+    }
+  })
+  const known = areas.flatMap(({maxAreaSqm}) =>
+    maxAreaSqm === null ? [] : [new Decimal(maxAreaSqm)],
+  )
+  return {
+    metric,
+    totalSqm: known.length === areas.length ? sum(known).toString() : null,
+    parts: areas,
+  }
+}
+
+/** 법 제84조제1항 각 호: (f1x1 + … + fnxn) ÷ 전체 대지 면적. 상한 면적의 합을 모르면 null */
+const weightedPercent = (
+  parts: MixedZoningPart[],
+  totalSqm: string | null,
+): string | null =>
+  totalSqm === null
+    ? null
+    : new Decimal(totalSqm)
+        .mul(100)
+        .div(sum(parts.map(({areaSqm}) => new Decimal(areaSqm!))))
+        .toString()
+
+/**
+ * 부분별 상한 면적을 붙이고, 가장 작은 부분이 330㎡ 이하이면 가중평균한 참고 상한도 붙인다.
+ * 330㎡를 넘으면 적용 방식을 사용자에게 맡긴다. 부분별 상한은 각각 적용할 때의 값이고, 합은 두 방식이 같다.
+ * 녹지지역이 걸치면 가장 작은 부분이 녹지일 때만 가중평균한다(법 제84조제3항 괄호).
+ * 면적이나 경계가 불확실한 대지에는 부르지 않는다.
+ */
+export const judgeSmallPart = (
+  mixedZoning: MixedZoning,
+  /** 용도지역별 일반 상한이 모두 확인된 지표인지 */
+  isUsable: (metric: RegulationLimitMetric) => boolean,
+): MixedZoning => {
+  const {smallestPart, parts, reasons} = mixedZoning
+  if (!smallestPart) return mixedZoning
+  const areaLimits = METRICS.map((metric) =>
+    areaLimit(parts, metric, isUsable(metric)),
+  )
+  if (new Decimal(smallestPart.areaSqm).gt(SMALL_PART_SQM))
+    return {
+      ...mixedZoning,
+      areaLimits,
+      reasons: [
+        ...reasons,
+        `추정 최소 부분이 ${SMALL_PART_SQM}㎡를 넘습니다. 가중평균할지 용도지역별로 각각 적용할지 직접 판단하세요.`,
+      ],
+    }
+  const isGreen = (name: string) => name.endsWith('녹지지역')
+  if (
+    parts.some(({zoningDistrictName}) => isGreen(zoningDistrictName)) &&
+    !isGreen(smallestPart.zoningDistrictName)
+  )
+    return {...mixedZoning, areaLimits}
+  return {
+    ...mixedZoning,
+    // 330㎡ 이하이면 띠 모양 상업지역이어도 결과가 같다.
+    reasons: reasons.filter((reason) => reason !== STRIP_REASON),
+    averageLimits: areaLimits.map(({metric, totalSqm}) => ({
+      metric,
+      limitPercent: weightedPercent(parts, totalSqm),
+      isReferenceOnly: true,
+    })),
+    areaLimits: areaLimits.map((limit) => ({...limit, parts: []})),
   }
 }

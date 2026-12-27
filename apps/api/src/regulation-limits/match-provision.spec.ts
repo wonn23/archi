@@ -138,3 +138,45 @@ describe('검증된 별표 원문', () => {
     expect(splitJoinedItems(a)).toEqual([a])
   })
 })
+
+describe('CW-BCR-001 창원시 별표 오연결 회귀', () => {
+  const rule = REGULATION_LIMIT_RULE_SEEDS.find(
+    (r) =>
+      r.officialId === '2110201' &&
+      r.metric === '건폐율' &&
+      r.zoningDistrict === '제1종일반주거지역',
+  )!
+  const text = verifiedAnnexText('2110201', '별표 27', [
+    {
+      format: 'HWP',
+      url: 'https://www.law.go.kr/flDownload.do?gubun=ELIS&flSeq=170836987',
+    },
+  ])
+  const doc = source('별표 27', text, {effectiveDate: rule.effectiveFrom})
+  const fourth = '4. 제2종 일반주거지역 : 60퍼센트'
+  it('두 행 모두 60%이지만 제1종 규칙은 제3호에만 연결한다', () => {
+    expect(text).toContain(fourth)
+    expect(matchProvision(rule, doc).provisionId).toBe('7')
+    const wrong = {
+      ...rule,
+      sourceArticle: '제58조 별표 27제4호',
+      sourceText: fourth,
+    }
+    expect(matchProvision(wrong, doc)).toEqual({
+      provisionId: null,
+      reason: '창원시 용도지역·지표·별표·호 불일치',
+    })
+    expect(
+      matchProvision({...wrong, zoningDistrict: '제2종일반주거지역'}, doc)
+        .provisionId,
+    ).toBe('7')
+  })
+  it.each([
+    {metric: '용적률'},
+    {zoningDistrict: '제2종일반주거지역'},
+    {sourceArticle: '제60조 별표 27제3호'},
+    {sourceArticle: '제58조 별표 28제3호'},
+  ])('지역·지표·위치 중 하나만 달라도 거부한다 %o', (patch) => {
+    expect(matchProvision({...rule, ...patch}, doc).provisionId).toBeNull()
+  })
+})
