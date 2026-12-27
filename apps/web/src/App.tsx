@@ -1,3 +1,4 @@
+import {features} from '@/lib/features'
 import {Navigate, Route, Routes, useLocation} from 'react-router'
 import AdminHomePage from '@/admin/AdminHomePage'
 import AdminLayout from '@/admin/AdminLayout'
@@ -21,7 +22,12 @@ const App = () => (
   <Routes>
     <Route path='/' element={<HomePage />} />
     <Route path='/land-review' element={<LandReviewPage />} />
-    <Route path='/legal-search' element={<LegalSearchPage />} />
+    <Route
+      path='/legal-search'
+      element={
+        features.legalSearch ? <LegalSearchPage /> : <Navigate to='/' replace />
+      }
+    />
     <Route path={ADMIN_HOME} element={<AdminLayout />}>
       <Route index element={<AdminHomePage />} />
       <Route

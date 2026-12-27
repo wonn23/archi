@@ -1,3 +1,4 @@
+import {features} from '@/lib/features'
 import {FolderOpenOutlined} from '@ant-design/icons'
 import {Button} from 'antd'
 import {NavLink} from 'react-router'
@@ -6,7 +7,7 @@ import NavDrawer from './NavDrawer'
 
 const USER_LINKS = [
   {to: '/land-review', label: '대지 검토'},
-  {to: '/legal-search', label: '법규 검색'},
+  ...(features.legalSearch ? [{to: '/legal-search', label: '법규 검색'}] : []),
 ]
 
 const MainNav = ({mobile}: {mobile: boolean}) => {
@@ -29,15 +30,17 @@ const MainNav = ({mobile}: {mobile: boolean}) => {
           </NavLink>
         ))}
       </nav>
-      <Button
-        className='justify-self-end'
-        icon={<FolderOpenOutlined />}
-        disabled
-        title='준비 중'
-        aria-label='내 프로젝트 (준비 중)'
-      >
-        내 프로젝트
-      </Button>
+      {features.projects && (
+        <Button
+          className='justify-self-end'
+          icon={<FolderOpenOutlined />}
+          disabled
+          title='준비 중'
+          aria-label='내 프로젝트 (준비 중)'
+        >
+          내 프로젝트
+        </Button>
+      )}
     </>
   )
 

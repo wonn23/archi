@@ -1,3 +1,4 @@
+import {features} from '@/lib/features'
 import ReviewExplorer from '@/legal-review/ReviewExplorer'
 import type {ReviewDraft} from '@/legal-review/reviewRequest'
 import {
@@ -71,17 +72,24 @@ const LandSummary = ({
         >
           주소 변경
         </Button>
-        <Button
-          className='max-[481px]:px-1.5'
-          icon={
-            <SearchOutlined aria-hidden='true' className='max-[481px]:hidden' />
-          }
-          aria-haspopup='dialog'
-          onClick={onSearch}
-        >
-          법규 검색
-        </Button>
-        <ReviewExplorer initial={reviewDraft} />
+        {features.legalSearch && (
+          <>
+            <Button
+              className='max-[481px]:px-1.5'
+              icon={
+                <SearchOutlined
+                  aria-hidden='true'
+                  className='max-[481px]:hidden'
+                />
+              }
+              aria-haspopup='dialog'
+              onClick={onSearch}
+            >
+              법규 검색
+            </Button>
+            <ReviewExplorer initial={reviewDraft} />
+          </>
+        )}
         <Button
           id='massing-button'
           className='max-[481px]:px-1.5'

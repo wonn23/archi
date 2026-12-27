@@ -1,3 +1,4 @@
+import {features} from '@/lib/features'
 import {zoneRequest, zoneTotal} from './zonePlans'
 import {zoneNames as reviewZoneNames} from '@/regulation-limits/regulationReview'
 import PageLayout from '@/components/PageLayout'
@@ -330,25 +331,27 @@ const SiteReview = ({
             </ConfigProvider>
           </PlanPanel>
         </div>
-        <LegalSearchDrawer
-          keyword={searchKeyword}
-          context={
-            limits.isSuccess && !limits.isPlaceholderData
-              ? {
-                  asOf: limits.data.referenceDate,
-                  jurisdiction:
-                    limits.data.address
-                      ?.split(' ')
-                      .find(
-                        (part) =>
-                          /[시군구]$/.test(part) &&
-                          !/(광역시|특별시)$/.test(part),
-                      ) ?? '',
-                }
-              : undefined
-          }
-          onClose={() => setSearchKeyword(null)}
-        />
+        {features.legalSearch && (
+          <LegalSearchDrawer
+            keyword={searchKeyword}
+            context={
+              limits.isSuccess && !limits.isPlaceholderData
+                ? {
+                    asOf: limits.data.referenceDate,
+                    jurisdiction:
+                      limits.data.address
+                        ?.split(' ')
+                        .find(
+                          (part) =>
+                            /[시군구]$/.test(part) &&
+                            !/(광역시|특별시)$/.test(part),
+                        ) ?? '',
+                  }
+                : undefined
+            }
+            onClose={() => setSearchKeyword(null)}
+          />
+        )}
       </div>
       {showExcel && (
         <ExcelDownloadPage
