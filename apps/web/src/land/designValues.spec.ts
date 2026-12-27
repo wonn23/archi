@@ -4,12 +4,10 @@ import {
   areaErrors,
   areaFormatError,
   editedSiteArea,
-  northSunlightMissing,
   openSpaceMissing,
   parkingMissing,
   registerArea,
   toBuildingUseQuery,
-  toNorthSunlightQuery,
   setbackMissing,
   toOpenSpaceQuery,
   toSetbackQuery,
@@ -150,41 +148,6 @@ describe('toSetbackQuery', () => {
     expect(toSetbackQuery(PNU, values)).not.toHaveProperty('groundFloors')
     expect(setbackMissing({landUseNm: ''})).toEqual(['용도', '연면적'])
     expect(toSetbackQuery(PNU, {landUseNm: '판매시설'})).toBeNull()
-  })
-})
-
-describe('toNorthSunlightQuery', () => {
-  it('높이와 거리(0m 포함)가 있으면 지상 층수·용도와 함께 조회한다', () => {
-    expect(
-      toNorthSunlightQuery(PNU, {
-        landUseNm: '아파트',
-        groundFloors: 5,
-        buildingHeight: 16.5,
-        northBoundaryDistance: 0,
-      }),
-    ).toEqual({
-      pnu: PNU,
-      buildingHeightM: '16.5',
-      northBoundaryDistanceM: '0',
-      floors: '5',
-      buildingUse: '아파트',
-    })
-  })
-
-  it('공동주택은 아파트인지 모르므로 용도를 넘기지 않는다', () => {
-    expect(
-      toNorthSunlightQuery(PNU, {
-        landUseNm: '공동주택',
-        buildingHeight: 10,
-        northBoundaryDistance: 3,
-      }),
-    ).not.toHaveProperty('buildingUse')
-  })
-
-  it('높이나 거리가 없으면 조회하지 않는다', () => {
-    const values = {landUseNm: '', buildingHeight: 10}
-    expect(northSunlightMissing(values)).toEqual(['정북 경계까지 거리'])
-    expect(toNorthSunlightQuery(PNU, values)).toBeNull()
   })
 })
 

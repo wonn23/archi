@@ -1,6 +1,6 @@
 /** 필지 경계를 그림과 배치 계산에 쓰는 모양으로 바꾼다. 좌표는 m이고 x는 동쪽, y는 북쪽이다. */
 import type {AreaGeometry} from '@archi/types'
-import {maxBy, sumBy} from 'lodash'
+import {sumBy} from 'lodash'
 import polygonClipping, {type MultiPolygon} from 'polygon-clipping'
 
 export type Point = [number, number]
@@ -189,7 +189,3 @@ export const mainAngles = ({sides}: ParcelShape, count = 8): number[] => {
   }
   return angles
 }
-
-/** 가장 긴 변의 바깥 방향. 3D 그림을 처음 볼 때의 기준으로 쓴다. */
-export const longestSide = ({sides}: ParcelShape): Side | undefined =>
-  maxBy(sides, 'length')

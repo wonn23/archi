@@ -5,7 +5,6 @@ import {
   needsAttention,
   queryStatus,
   statusTone,
-  verdictStatus,
 } from './reviewStatus'
 
 describe('검토 상태 표시', () => {
@@ -19,7 +18,6 @@ describe('검토 상태 표시', () => {
     expect(needsAttention('일반 상한 기준 초과')).toBe(true)
     expect(limitStatus.한도산출).toBe('한도 산출')
     expect(applicabilityStatus.해당).toBe('해당')
-    expect(verdictStatus.COMPLIANT).toBe('적합')
   })
   it('입력 대기, 조회 중, 빈 조회 결과를 해당 없음과 구분한다', () => {
     const idle = {isError: false, isLoading: false, data: undefined}
@@ -38,8 +36,7 @@ describe('검토 상태 표시', () => {
     for (const state of [
       limitStatus.직접판단,
       limitStatus.확인필요,
-      verdictStatus.NEEDS_REVIEW,
-      verdictStatus.NON_COMPLIANT,
+      applicabilityStatus.부적합,
       applicabilityStatus.직접판단,
     ])
       expect(needsAttention(state)).toBe(true)

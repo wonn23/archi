@@ -30,16 +30,6 @@ const toError = (error: unknown): Error => {
   return error instanceof Error ? error : new Error(String(error))
 }
 
-/** api에 POST로 조회하고 응답 본문을 돌려준다. */
-export const postApi = async <T>(path: string, body: unknown): Promise<T> => {
-  try {
-    const {data} = await axios.post<T>(path, body)
-    return data
-  } catch (error) {
-    throw toError(error)
-  }
-}
-
 /** api에 GET으로 조회하고 응답 본문을 돌려준다. params는 쿼리 문자열로 붙는다. */
 export const getApi = async <T>(path: string, params?: object): Promise<T> => {
   try {
