@@ -1,0 +1,73 @@
+import {
+  type ArgumentMetadata,
+  Module,
+  type OnModuleDestroy,
+  ValidationPipe,
+} from '@nestjs/common'
+import {DataSource} from 'typeorm'
+import {DatabaseConfigError} from '@/common/errors/database.error'
+import {
+  CurrentController,
+  RuleStatusController,
+  ScopeDto,
+  historyValidation,
+} from '@/legal/history/current.controller'
+import {HistoryController, StartDto} from '@/legal/history/history.controller'
+import {ReviewDto} from '@/legal/review/review.controller'
+import {RuleStatusService} from '@/legal/rules/status.service'
+import {DirectSearchDto} from '@/legal/search/search.controller'
+import {SearchService} from '@/legal/search/search.service'
+import {writerOptions} from './settings'
+
+class Writer extends DataSource implements OnModuleDestroy {
+  async onModuleDestroy() {
+    if (this.isInitialized) await this.destroy()
+  }
+}
+
+const openWriter = async () => {
+  const db = new Writer(writerOptions())
+  // 접속 오류 원문에는 접속 정보가 들어갈 수 있어 남기지 않는다.
+  const isReady = await db
+    .initialize()
+    .then(() =>
+      db.query<{ok: boolean}[]>(`SELECT current_user='cw1_writer'
+  AND to_regprocedure('stage.save_links_v4()') IS NOT NULL
+  AND NOT EXISTS(SELECT 1 FROM pg_class WHERE relnamespace='api'::regnamespace AND relkind IN ('r','p') AND
+    has_table_privilege(current_user,oid,'INSERT,UPDATE,DELETE,TRUNCATE')) ok`),
+    )
+    .then(([guard]) => guard.ok)
+    .catch(() => false)
+  if (!isReady) await db.onModuleDestroy()
+  DatabaseConfigError.assert(isReady, '법규 DB 접속과 권한을 확인하세요')
+  return db
+}
+
+// 이 모듈 안에서만 원장 연결을 사용한다. 기본 연결이나 기존 저장소로 내보내지 않는다.
+@Module({
+  controllers: [CurrentController, RuleStatusController, HistoryController],
+  providers: [
+    {provide: DataSource, useFactory: openWriter},
+    SearchService,
+    RuleStatusService,
+  ],
+})
+export class IntegratedModule {}
+
+export const integratedValidation = () => {
+  const standard = new ValidationPipe({transform: true, whitelist: true})
+  const strict = historyValidation()
+  return {
+    transform: (value: unknown, metadata: ArgumentMetadata) => {
+      const {metatype} = metadata
+      const pipe =
+        metatype &&
+        [ScopeDto, ReviewDto, StartDto, DirectSearchDto].some(
+          (type) => type === metatype,
+        )
+          ? strict
+          : standard
+      return pipe.transform(value, metadata)
+    },
+  }
+}

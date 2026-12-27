@@ -2,10 +2,10 @@
  * 슬랙 수신 웹훅이 연결되는지 한 줄을 보내 확인한다. 실제 채널에 글이 올라간다.
  * 실행: pnpm --filter @archi/api slack:test
  */
-import {resolve} from 'node:path'
 import {Logger, Module} from '@nestjs/common'
 import {ConfigModule} from '@nestjs/config'
 import {NestFactory} from '@nestjs/core'
+import {envFilePaths} from '@/common/env-files'
 import {toErrorReason} from '@/common/utils/error-reason'
 import {SlackService} from './slack.service'
 
@@ -13,13 +13,7 @@ import {SlackService} from './slack.service'
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: resolve(
-        __dirname,
-        '..',
-        '..',
-        '..',
-        `.env.${process.env.NODE_ENV || 'development'}`,
-      ),
+      envFilePath: envFilePaths(),
     }),
   ],
   providers: [SlackService],

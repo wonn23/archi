@@ -155,3 +155,36 @@ export type {
   LegalCheck,
   LegalCheckFailure,
 } from './legal-change.ts'
+export type {
+  LegalSearchRequest,
+  LegalSearchItem,
+  LegalSearchResponse,
+  LegalSearchFailure,
+} from './legal-search.ts'
+export type {
+  LegalReviewRequest,
+  LegalReviewResponse,
+  ReviewRole,
+  ReviewEvidence,
+  ReviewRelation,
+  ReviewBranch,
+  ReviewTopic,
+} from './legal-review.ts'
+export type {
+  LegalRuleStatus,
+  RuleCandidate,
+  RuleChange,
+} from './legal-rule-status.ts'
+export type {
+  HistoryRequest,
+  HistorySnapshot,
+  HistoryExport,
+} from './legal-review.ts'
+export type {
+  ReviewConditions,
+  ReviewCheck,
+  ReviewLink,
+  ReviewFreshness,
+  UpdateScope,
+  ReviewSupplement,
+} from './legal-review.ts'

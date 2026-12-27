@@ -1,8 +1,8 @@
 import type {IncomingMessage} from 'node:http'
-import {resolve} from 'node:path'
 import {Module} from '@nestjs/common'
 import {ConfigModule} from '@nestjs/config'
 import {APP_FILTER} from '@nestjs/core'
+import {envFilePaths} from '@/common/env-files'
 import {LoggerModule} from 'nestjs-pino'
 import {JusoModule} from '@/juso/juso.module'
 import {DataGoModule} from '@/data-go/data-go.module'
@@ -21,16 +21,20 @@ import {NorthSunlightReviewModule} from '@/north-sunlight-review/north-sunlight-
 import {EumModule} from '@/eum/eum.module'
 import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'
 import {LegalScheduleModule} from '@/legal/sync/legal-schedule.module'
+import {
+  integrated,
+  localOnly,
+  recoverySource,
+} from '@/legal/integrated/settings'
+import {IntegratedModule} from '@/legal/integrated/integrated.module'
+import {TransitionModule} from '@/legal/integrated/transition.module'
+import {SyncModule} from '@/legal/sync/sync.module'
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: resolve(
-        __dirname,
-        '..',
-        `.env.${process.env.NODE_ENV || 'development'}`,
-      ),
+      envFilePath: envFilePaths(),
     }),
     LoggerModule.forRoot({
       pinoHttp: {
@@ -60,7 +64,10 @@ import {LegalScheduleModule} from '@/legal/sync/legal-schedule.module'
     LawOpenApiModule,
     EumModule,
     LandUseLawsModule,
-    LegalScheduleModule,
+    // 개발의 법규 DB와 복구용 원본에는 예약 작업이 쓰지 않는다
+    localOnly() || recoverySource() ? SyncModule : LegalScheduleModule,
+    ...(integrated() ? [IntegratedModule] : []),
+    ...(localOnly() ? [TransitionModule] : []),
   ],
   controllers: [AppController],
   providers: [{provide: APP_FILTER, useClass: GlobalExceptionFilter}],
