@@ -164,6 +164,14 @@ api는 `apps/api/.env.development`에서 다음 값을 읽습니다. 각 키는 
 | `WEB_URL` | 슬랙 글에 넣을 web 주소. 없으면 링크를 뺍니다 |
 | `LEGAL_SYNC_ENABLED` | `true`인 서버만 매일 04:00(한국 시간)에 법령 개정을 확인합니다 |
 
+### 개발 DB와 TypeORM 엔티티 대조
+
+프로젝트 루트에서 `pnpm --filter @archi/api db:check-entities`를 실행합니다. 개발 DB에 읽기 전용으로 연결해 `ops`, `stage`, `ledger`, `bulk`, `search`의 테이블과 엔티티를 양방향으로 비교하고 각 테이블에서 최대 한 행을 조회합니다. 조회한 행은 출력하지 않습니다.
+
+- 열 이름·자료형·길이·정밀도·NULL 허용 여부·정렬 규칙·기본값·생성식, 기본 키·외래 키·고유·검사·배제 제약과 인덱스를 검사합니다. 뷰·함수·트리거·권한·시퀀스 현재값은 별도 관리합니다.
+- `ops.migrations`와 `ops.schema_history`는 이력 관리용입니다. `search.search_doc`와 stage의 규칙 표 5개는 PostgreSQL 생성 열을 사용하며 기존 DB에는 TypeORM 생성식 보조 테이블이 없습니다. 이 8개 표도 대조 대상이며, 구조 변경은 자동 생성에서 제외하고 명시적인 마이그레이션으로 관리합니다.
+- TypeORM이 `ledger.edge.recorded`의 기간 기본값에서 형 변환 표기를 다르게 해석해 동일한 기본값을 다시 설정하는 SQL을 제안할 수 있습니다. 변경 전 PostgreSQL 정의와 생성된 SQL을 대조합니다.
+
 ### 운영 DB를 개발 DB로 채우기
 
 개발 DB를 시드 파일로 저장한 뒤 운영 DB를 비우고 채웁니다. **운영 DB의 데이터는 모두 지워집니다.** 지우기 전에 이 컴퓨터에 백업하고, 비우기와 채우기는 한 트랜잭션이라 실패하면 이전 데이터가 남습니다. Docker와 `apps/api/.env.production`이 있는 컴퓨터에서 실행합니다.

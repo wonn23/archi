@@ -10,9 +10,19 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm'
 
-@Entity({name: 'legal_change'})
+@Entity({
+  schema: 'ops',
+  name: 'legal_change',
+  comment:
+    '법령·자치법규의 전후 버전을 비교한 변경 내역과 개정·시행 알림 시각을 관리한다.',
+})
 export class LegalChange {
-  @PrimaryGeneratedColumn({type: 'bigint'})
+  @PrimaryGeneratedColumn('identity', {
+    generatedIdentity: 'BY DEFAULT',
+    type: 'bigint',
+    primaryKeyConstraintName: 'PK_3a227f2ec79603b3d317da7dfbd',
+    comment: '새 문서 버전별 개정 감지 기록 ID',
+  })
   id: string
 
   @Column({
@@ -52,7 +62,10 @@ export class LegalChange {
   })
   changes: VersionChange[]
 
-  @CreateDateColumn({type: 'timestamptz', comment: '발견 일시'})
+  @CreateDateColumn({
+    type: 'timestamptz',
+    comment: '두 문서 버전의 변경을 감지한 시각. 새 버전의 시행일과 구분한다',
+  })
   detectedAt: Date
 
   @Column({

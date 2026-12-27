@@ -12,10 +12,19 @@ import {
 } from 'typeorm'
 import {LegalDocument} from './legal-document.entity'
 
-@Entity({name: 'legal_provision'})
+@Entity({
+  schema: 'ops',
+  name: 'legal_provision',
+  comment:
+    '법령·자치법규의 한 버전을 조·항·호·별표 등으로 나눠 원문 순서와 상하 관계를 보존한다.',
+})
 @Unique('legal_provision_path_uq', ['documentId', 'path'])
 export class LegalProvision {
-  @PrimaryGeneratedColumn({type: 'bigint'})
+  @PrimaryGeneratedColumn({
+    type: 'bigint',
+    primaryKeyConstraintName: 'PK_b5d4891e075d9966c1c14cc6d88',
+    comment: '문서 버전 안에서 분리한 개별 조문·별표·서식의 내부 ID',
+  })
   id: string
 
   @Column({
@@ -97,6 +106,9 @@ export class LegalProvision {
   })
   files: LegalAnnexFile[] | null
 
-  @CreateDateColumn({type: 'timestamptz', comment: '저장 일시'})
+  @CreateDateColumn({
+    type: 'timestamptz',
+    comment: '해당 기록을 DB에 처음 저장한 시각',
+  })
   createdAt: Date
 }

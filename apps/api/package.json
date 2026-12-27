@@ -19,6 +19,7 @@
     "check:legal-changes": "nest build && node dist/legal/sync/commands/check-legal-changes.js",
     "slack:test": "nest build && node dist/legal/change/slack-test.js",
     "link:regulation-limits": "nest build && node dist/regulation-limits/link-regulation-limits.js",
+    "db:check-entities": "nest build && NODE_ENV=development node dist/database/check-entities.cli.js",
     "db:seed:dump": "nest build && node dist/database/db-seed/cli.js dump",
     "db:seed:check": "nest build && NODE_ENV=production node dist/database/db-seed/cli.js check",
     "typeorm": "typeorm -d dist/database/typeorm-cli.config.js",

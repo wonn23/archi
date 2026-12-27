@@ -1,8 +1,10 @@
+import {LedgerRule} from '@/legal/ledger/entities/ledger-rule.entity'
 import type {
   RegulationRuleVerificationStatus,
   ReviewAuthorityLevel,
 } from '@archi/types'
 import {
+  ForeignKey,
   Column,
   CreateDateColumn,
   Entity,
@@ -16,14 +18,35 @@ import type {
   SetbackMeasuredFrom,
 } from '@/setback/utils/rules'
 
-@Entity({name: 'setback_rule', schema: 'stage'})
+@Entity({
+  name: 'setback_rule',
+  schema: 'stage',
+  synchronize: false,
+  comment:
+    '대지 안의 공지 검토에 필요한 건축선·인접대지경계선별 이격 기준과 예외를 저장한다.',
+})
 @Index(
   'setback_rule_version_uq',
   ['jurisdiction', 'effectiveFrom', 'itemKey'],
   {unique: true},
 )
+@ForeignKey(() => LedgerRule, ['ruleId'], ['id'], {
+  name: 'setback_rule_rule_id_fkey',
+})
+@ForeignKey(
+  () => LedgerRule,
+  ['ruleId', 'sourceTable', 'id'],
+  ['id', 'sourceTable', 'sourceId'],
+  {name: 'setback_rule_rule_id_source_table_id_fkey'},
+)
+@Index('setback_rule_rule_id_idx', ['ruleId'])
 export class SetbackRule {
-  @PrimaryGeneratedColumn({type: 'bigint'})
+  @PrimaryGeneratedColumn('identity', {
+    generatedIdentity: 'BY DEFAULT',
+    type: 'bigint',
+    primaryKeyConstraintName: 'setback_rule_pkey',
+    comment: '대지 안의 공지 기준의 개별 항목 ID',
+  })
   id: string
 
   @Column({
@@ -169,6 +192,31 @@ export class SetbackRule {
   @Column({length: 16, comment: '추출 주체(AI·수동)'})
   extractedBy: string
 
-  @CreateDateColumn({type: 'timestamptz', comment: '저장 일시'})
+  @CreateDateColumn({
+    type: 'timestamptz',
+    comment: '해당 기록을 DB에 처음 저장한 시각',
+  })
   createdAt: Date
+
+  @Column({
+    name: 'rule_id',
+    type: 'bigint',
+    nullable: true,
+    select: false,
+    comment: '연결된 ledger.rule 버전 ID. 미연결이면 비어 있다',
+  })
+  ruleId?: string | null
+
+  @Column({
+    name: 'source_table',
+    type: 'text',
+    nullable: true,
+    asExpression: "'setback_rule'::text",
+    generatedType: 'STORED',
+    insert: false,
+    update: false,
+    select: false,
+    comment: '원천 테이블을 나타내는 자동 생성값 setback_rule',
+  })
+  sourceTable?: string | null
 }
