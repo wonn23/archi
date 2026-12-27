@@ -14,7 +14,6 @@ export interface DesignValues {
   /** 토지이용행위명이자 건축물 용도 */
   landUseNm: string
   groundFloors?: number | null
-  basementFloors?: number | null
   buildingArea?: number | null
   grossFloorArea?: number | null
   floorAreaForFar?: number | null

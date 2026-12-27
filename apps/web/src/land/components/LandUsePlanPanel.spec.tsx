@@ -1,6 +1,7 @@
 import type {LandUsePlan} from '@archi/types'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {describe, expect, it} from 'vitest'
+import {groupLandUsePlans} from '@/land/landUsePlanGroups'
 import LandUsePlanPanel from './LandUsePlanPanel'
 
 const plan: LandUsePlan = {
@@ -24,17 +25,50 @@ const renderPlans = (data: LandUsePlan[]) =>
     .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ')
 
+const named = (
+  name: string,
+  cnflcAt: LandUsePlan['cnflcAt'],
+  registDt: string,
+): LandUsePlan => ({
+  ...plan,
+  cnflcAt,
+  cnflcAtNm: {'1': '포함', '2': '저촉', '3': '접함'}[cnflcAt],
+  prposAreaDstrcCodeNm: name,
+  registDt,
+  manageNo: `${name}-${cnflcAt}-${registDt}`,
+})
+
 describe('토지이용계획 원자료', () => {
-  it('공통 기준일은 한 번만 표시하고 코드와 도면번호를 숨겨도 등록일이 다른 행을 모두 유지한다', () => {
+  it('같은 이름은 한 줄로 묶고 저촉여부는 모두 남기며 포함, 저촉, 접함 순으로 놓는다', () => {
+    const plans = [
+      named('건축선', '2', '2025-06-24'),
+      named('준주거지역', '3', '2026-04-15'),
+      named('준주거지역', '1', '2026-04-15'),
+      named('토지거래계약에관한허가구역', '1', '2025-10-17'),
+      named('토지거래계약에관한허가구역', '1', '2025-08-25'),
+    ]
+    const groups = groupLandUsePlans(plans)
+    expect(
+      groups.map(({name, conflicts}) => [
+        name,
+        conflicts.map(({cnflcAtNm}) => cnflcAtNm).join(' · '),
+      ]),
+    ).toEqual([
+      ['준주거지역', '포함 · 접함'],
+      ['토지거래계약에관한허가구역', '포함'],
+      ['건축선', '저촉'],
+    ])
+  })
+
+  it('공통 기준일은 한 번만 표시하고 등록일자·도면번호와 펼침 버튼은 두지 않는다', () => {
     const text = renderPlans([
       plan,
       {...plan, manageNo: '도면-02', registDt: '2026-01-02'},
     ])
     expect(text.match(/2026-12-06/g)).toHaveLength(1)
     expect(text).toContain('데이터 기준일 2026-12-06')
-    expect(text).not.toMatch(/도면번호|코드|UQA130|도면-0/)
-    expect(text).toContain('포함 준주거지역 2019-04-15')
-    expect(text).toContain('포함 준주거지역 2026-01-02')
+    expect(text.match(/준주거지역/g)).toHaveLength(1)
+    expect(text).not.toMatch(/2019-04-15|2026-01-02|도면-0|펼치/)
   })
 
   it('주소별로 조회한 기준일을 사용한다', () => {
@@ -45,21 +79,12 @@ describe('토지이용계획 원자료', () => {
     expect(text).not.toContain(plan.lastUpdtDt)
   })
 
-  it.each(['2026-12-07', ''])(
-    '기준일이 다르거나 누락되면 행별로 표시한다 (%s)',
-    (date) => {
-      const text = renderPlans([
-        plan,
-        {
-          ...plan,
-          manageNo: '도면-02',
-          registDt: '2026-01-02',
-          lastUpdtDt: date,
-        },
-      ])
-      expect(text).toContain('등록일자 데이터 기준일')
-      expect(text).toContain('2019-04-15 2026-12-06')
-      expect(text).toContain(`2026-01-02 ${date || '-'}`)
-    },
-  )
+  it('기준일이 다르거나 누락되면 모두 적는다', () => {
+    const dated = (lastUpdtDt: string) =>
+      renderPlans([plan, {...plan, lastUpdtDt}])
+    expect(dated('2026-12-07')).toContain(
+      '데이터 기준일 2026-12-06, 2026-12-07',
+    )
+    expect(dated('')).toContain('데이터 기준일 2026-12-06, 일부 확인 필요')
+  })
 })

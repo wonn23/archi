@@ -587,9 +587,8 @@ const MassingPage = ({
             </div>
             {!!plan.parkingFloorArea && (
               <p className='caption secondary m-0 break-keep'>
-                건축계획의 주차장 면적 {areaText(plan.parkingFloorArea)}를{' '}
-                {plan.basementFloors ? '지하' : '지상'} 주차면적으로
-                가져왔습니다. 나뉘어 있으면 고치세요.
+                건축계획의 주차장 면적 {areaText(plan.parkingFloorArea)}를 지상
+                주차면적으로 가져왔습니다. 지하에 있으면 고치세요.
               </p>
             )}
           </div>

@@ -16,13 +16,11 @@ export const initialDials = (
     buildingArea,
     floorAreaForFar,
     groundFloors,
-    basementFloors,
     parkingFloorArea,
   } = values
   const floors = groundFloors || DEFAULT_FLOORS
-  // 주차장 면적은 지상과 지하를 나누지 않으므로, 지하층이 있으면 지하로, 없으면 지상으로 본다.
-  const parking = parkingFloorArea || null
-  const groundParking = basementFloors ? null : parking
+  // 주차장 면적은 지상과 지하를 나누지 않으므로 지상으로 보고, 지하 몫은 시뮬레이션에서 고치게 한다.
+  const groundParking = parkingFloorArea || null
   const groundArea = floorAreaForFar
     ? floorAreaForFar + (groundParking ?? 0)
     : null
@@ -42,7 +40,7 @@ export const initialDials = (
       upperRatio: clamp(upperRatio, 30, 100),
       floorHeight: DEFAULT_FLOOR_HEIGHT,
       firstFloorHeight: null,
-      undergroundParking: basementFloors ? (parking ?? 0) : 0,
+      undergroundParking: 0,
       groundParking,
       undergroundOther: null,
     },
