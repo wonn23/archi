@@ -1,4 +1,5 @@
 import type {
+  MixedPlanResult,
   RegulationComparison,
   RegulationLimitMetric,
   RegulationLimits,
@@ -129,12 +130,20 @@ const statusFor = (
   return comparison ? limitStatus[comparison.status] : '한도 산출'
 }
 
+export const mixedDifference = (value: string | null) => {
+  if (value == null) return null
+  if (Number(value) === 0) return '상한과 동일'
+  return `${measured(value.replace(/^-/, ''), '㎡')} ${value.startsWith('-') ? '초과' : '여유'}`
+}
 export interface LimitView {
+  review?: MixedPlanResult
   title: RegulationLimitMetric
   status: ReviewStatus
   headline: string
   rate: string | null
   maximum: string | null
+  weightedRate?: string | null
+  referenceTotal?: string | null
   planArea: string | null
   planRate: string | null
   margin: string | null
@@ -176,22 +185,47 @@ export const limitViews = (
     const {comparison, limitPercent, maxAreaSqm} = metric
     const state = statusFor(metric, zones, mixed, data)
     const held = state === '확인 필요' || state === '직접 판단'
-    const status =
-      !held && issue
+    const review =
+      mixed && !data.pending?.metrics.includes(title) && !issue
+        ? data.mixedZoning?.areaLimits?.find((limit) => limit.metric === title)
+            ?.review
+        : undefined
+    const status: ReviewStatus = review
+      ? (
+          {
+            적합: '적합',
+            부적합: '부적합',
+            확인필요: '확인 필요',
+            입력필요: '입력 필요',
+          } as const
+        )[review.status]
+      : (mixed || !held) && issue
         ? '입력 필요'
         : data.pending?.metrics.includes(title)
           ? '조회 중'
           : state
     const rate = held ? null : limitPercent
     const maximum = !held && data.siteAreaSqm != null ? maxAreaSqm : null
-    const planArea = issue ? null : (comparison?.planAreaSqm ?? null)
+    const referenceTotal = mixed
+      ? (data.mixedZoning?.areaLimits?.find((item) => item.metric === title)
+          ?.totalSqm ?? null)
+      : null
+    const planArea = review
+      ? review.planSqm
+      : issue
+        ? null
+        : (comparison?.planAreaSqm ?? null)
     const planRate =
-      planArea != null && data.siteAreaSqm != null
+      !review?.rows.length && planArea != null && data.siteAreaSqm != null
         ? (comparison?.planPercent ?? null)
         : null
     const compared =
       status === '일반 상한 기준 초과' || status === '일반 상한 기준 충족'
-    const margin = compared && comparison ? difference(comparison) : null
+    const margin = review
+      ? mixedDifference(review.marginSqm)
+      : compared && comparison
+        ? difference(comparison)
+        : null
     const headline = mixed
       ? '지역별 일반 상한 · 참고'
       : rate != null
@@ -212,6 +246,14 @@ export const limitViews = (
       headline,
       rate,
       maximum,
+      review,
+      weightedRate:
+        mixed && data.mixedZoning?.averageLimits?.length
+          ? (data.mixedZoning.averageLimits.find(
+              (item) => item.metric === title,
+            )?.limitPercent ?? null)
+          : undefined,
+      referenceTotal,
       planArea,
       planRate,
       margin,

@@ -54,6 +54,55 @@ export class RegulationLimitsQueryDto implements RegulationLimitsQuery {
   buildingArea?: string
 
   @ApiPropertyOptional({
+    description:
+      '용도지역별 계획 면적 JSON 배열(name, buildingArea, floorAreaForFar)',
+  })
+  @IsOptional()
+  @ValidateBy(
+    {
+      name: 'zonePlans',
+      validator: {
+        validate: (value: unknown, args) => {
+          if (typeof value !== 'string' || value.length > 6000) return false
+          try {
+            const rows: unknown = JSON.parse(value)
+            if (!Array.isArray(rows) || !rows.length || rows.length > 40)
+              return false
+            const names = new Set<string>()
+            let total = new Decimal(0)
+            for (const row of rows) {
+              if (!row || typeof row !== 'object' || Array.isArray(row))
+                return false
+              const {name, buildingArea, floorAreaForFar} = row
+              if (
+                typeof name !== 'string' ||
+                !name.trim() ||
+                name.length > 80 ||
+                names.has(name)
+              )
+                return false
+              names.add(name)
+              for (const area of [buildingArea, floorAreaForFar])
+                if (
+                  area !== undefined &&
+                  (typeof area !== 'string' || !AREA.test(area))
+                )
+                  return false
+              total = total.plus(floorAreaForFar ?? 0)
+            }
+            const {grossFloorArea} = args?.object as RegulationLimitsQuery
+            return !grossFloorArea || total.lte(grossFloorArea)
+          } catch {
+            return false
+          }
+        },
+      },
+    },
+    {message: '용도지역 이름, 계획 면적 및 전체 연면적을 확인하세요.'},
+  )
+  zonePlans?: string
+
+  @ApiPropertyOptional({
     description: '전체 연면적(㎡), 0 이상 소수 4자리 이내',
     example: '550',
   })

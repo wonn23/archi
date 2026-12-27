@@ -505,6 +505,64 @@ const KIMCHEON_GEOMETRY: ParcelZoningParts = {
 }
 
 describe('computeRegulationLimits 복수용도지역', () => {
+  it('가중평균은 대지 전체를 기준으로 상한 일치와 0.0001㎡ 초과를 구별한다', () => {
+    const shape = geometry([
+      ['준주거지역', '670'],
+      ['제2종일반주거지역', '330'],
+    ])
+    const run = (buildingArea: string, siteReasons: string[] = []) =>
+      computeRegulationLimits(
+        site({siteAreaSqm: '1000', siteReasons}),
+        SEED_RULES,
+        shape,
+        null,
+        {buildingArea, floorAreaForFar: '4100'},
+      ).mixedZoning!.areaLimits!.map((l) => l.review)
+    expect(run('667')).toMatchObject([
+      {status: '적합', marginSqm: '0', rows: []},
+      {status: '적합', marginSqm: '75'},
+    ])
+    expect(run('667.0001')[0]).toMatchObject({
+      status: '부적합',
+      marginSqm: '-0.0001',
+    })
+    expect(run('670', ['추가 검토'])[0]).toMatchObject({
+      status: '확인필요',
+      marginSqm: '-3',
+    })
+  })
+  it('지역별 계획은 합계에 여유가 있어도 한 지역이 초과하면 부적합이고 공제 보류 시 차이만 남긴다', () => {
+    const run = (uncertainArea = false) =>
+      computeRegulationLimits(
+        site({uncertainArea}),
+        SEED_RULES,
+        KIMCHEON_GEOMETRY,
+        null,
+        {
+          zonePlans: JSON.stringify([
+            {name: '제2종일반주거지역', buildingArea: '700'},
+            {name: '준주거지역', buildingArea: '3000', floorAreaForFar: '0'},
+          ]),
+        },
+      ).mixedZoning!.areaLimits!.map((l) => l.review)
+    expect(run()).toMatchObject([
+      {
+        status: '부적합',
+        planSqm: '3700',
+        marginSqm: null,
+        rows: [{marginSqm: '367.94675'}, {marginSqm: '-71.05162'}],
+      },
+      {
+        status: '입력필요',
+        planSqm: null,
+        rows: [{planSqm: '0'}, {planSqm: null}],
+      },
+    ])
+    expect(run(true)[0]).toMatchObject({
+      status: '확인필요',
+      rows: [{marginSqm: '367.94675'}, {marginSqm: '-71.05162'}],
+    })
+  })
   it('김천 평화동 298-3은 준주거 약 4,811㎡·제2종일반주거 약 1,048㎡로 추정한다', () => {
     const result = computeRegulationLimits(
       site(),
@@ -542,6 +600,42 @@ describe('computeRegulationLimits 복수용도지역', () => {
       '직접판단',
       '직접판단',
     ])
+  })
+
+  it('김천 공공청사 공제 면적 검토 중에도 두 지역의 참고 면적과 합계만 제공한다', () => {
+    const result = computeRegulationLimits(
+      site({uncertainArea: true, siteReasons: ['도시·군계획시설(공공청사)']}),
+      SEED_RULES,
+      KIMCHEON_GEOMETRY,
+      null,
+      {buildingArea: '500', floorAreaForFar: '30000'},
+    )
+    expect(result.mixedZoning?.smallestPart).toBeNull()
+    expect(result.mixedZoning?.averageLimits).toBeNull()
+    expect(result.siteNotes?.join()).toContain('공제 범위')
+    expect(result.mixedZoning?.areaLimits).toMatchObject([
+      {
+        metric: '건폐율',
+        parts: [{maxAreaSqm: '3367.94675'}, {maxAreaSqm: '628.94838'}],
+        totalSqm: '3996.89513',
+      },
+      {
+        metric: '용적률',
+        parts: [{maxAreaSqm: '24056.7625'}, {maxAreaSqm: '2620.61825'}],
+        totalSqm: '26677.38075',
+      },
+    ])
+    for (const metric of result.metrics) {
+      expect(metric).toMatchObject({
+        limitPercent: null,
+        maxAreaSqm: null,
+        comparison: {
+          status: '확인필요',
+          marginSqm: null,
+          marginPercentPoint: null,
+        },
+      })
+    }
   })
 
   it('도형 조회에 실패하면 기존 결과를 그대로 주고 실패를 사유로 적는다', () => {
@@ -710,9 +804,12 @@ describe('복수 지역 지표별 보류', () => {
       expect(Number(limitPercent)).toBeCloseTo(large! * 0.67 + small! * 0.33, 8)
     }
     expect(reasons.join()).not.toContain('330㎡를 넘습니다')
-    // 가중평균하면 부분별 상한은 없고 합계만 준다. 대지 1,000㎡라 비율의 10배다.
+    // 가중평균에서도 합계의 산출 내역을 제공한다.
     areaLimits!.forEach(({totalSqm, parts}, index) => {
-      expect(parts).toEqual([])
+      expect(parts).toHaveLength(2)
+      expect(
+        parts.reduce((sum, part) => sum + Number(part.maxAreaSqm), 0),
+      ).toBeCloseTo(Number(totalSqm), 8)
       expect(Number(totalSqm)).toBeCloseTo(
         Number(averageLimits![index]!.limitPercent) * 10,
         8,
@@ -759,11 +856,38 @@ describe('복수 지역 지표별 보류', () => {
       ['제2종일반주거지역', '300'],
     ]
     expect(judge(parts, {siteAreaSqm: null}).averageLimits).toBeNull()
+    expect(judge(parts, {siteAreaSqm: null}).areaLimits).toBeNull()
+    expect(
+      judge(parts, {zoningDistricts: ['준주거지역']}).areaLimits,
+    ).toBeNull()
     expect(judge(parts, {siteAreaSqm: '1100'}).averageLimits).toBeNull()
     expect(judge(parts, {siteAreaSqm: '1100'}).areaLimits).toBeNull()
     expect(
       judge(parts, {zoningDistricts: ['준주거지역']}).averageLimits,
     ).toBeNull()
+  })
+  it('한 지역의 조례가 없으면 해당 면적과 그 지표의 합계만 비운다', () => {
+    const {areaLimits} = judge(
+      [
+        ['준주거지역', '600'],
+        ['제2종일반주거지역', '400'],
+      ],
+      {siteReasons: ['지구단위계획 확인']},
+      SEED_RULES.filter(
+        (r) =>
+          r.metric !== '용적률' ||
+          r.authorityLevel !== '조례' ||
+          r.zoningDistrict !== '준주거지역',
+      ),
+    )
+    expect(areaLimits).toMatchObject([
+      {metric: '건폐율', totalSqm: '660'},
+      {
+        metric: '용적률',
+        totalSqm: null,
+        parts: [{maxAreaSqm: null}, {maxAreaSqm: '1000'}],
+      },
+    ])
   })
   it('조례 상한이 없는 지표는 가중평균 값을 비운다', () => {
     const {averageLimits} = judge(

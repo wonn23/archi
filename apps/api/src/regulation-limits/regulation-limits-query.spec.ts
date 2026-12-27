@@ -23,6 +23,21 @@ describe('계획 면적 검증', () => {
     expect(values.siteArea).toBeUndefined()
     expect(values.grossFloorArea).toBeUndefined()
   })
+  it('지역별 계획은 중복 이름·음수·전체 연면적 초과를 거절한다', async () => {
+    const row = {name: '준주거지역', buildingArea: '0', floorAreaForFar: '100'}
+    await expect(
+      parse({zonePlans: JSON.stringify([row])}),
+    ).resolves.toBeDefined()
+    for (const rows of [
+      [row, row],
+      [{...row, buildingArea: '-1'}],
+      [row, {...row, name: '일반상업지역'}],
+      {},
+    ])
+      await expect(
+        parse({zonePlans: JSON.stringify(rows), grossFloorArea: '150'}),
+      ).rejects.toThrow()
+  })
   it.each([
     {siteArea: '0'},
     {buildingArea: '-1'},

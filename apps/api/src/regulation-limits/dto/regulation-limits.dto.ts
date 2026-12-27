@@ -433,6 +433,14 @@ export class MixedZoningPartAreaDto {
 /** 복수 지역의 상한 면적(참고값). */
 export class MixedZoningAreaLimitDto implements MixedZoningAreaLimit {
   @ApiProperty({
+    required: false,
+    type: Object,
+    description:
+      '일반 상한 비교 상태, 계획 면적과 여유 면적(음수는 초과), 지역별 비교 내역',
+  })
+  review?: MixedZoningAreaLimit['review']
+
+  @ApiProperty({
     description: '항목(건폐율은 건축면적, 용적률은 용적률 산정용 연면적)',
     enum: ['건폐율', '용적률'],
     example: '건폐율',
@@ -449,7 +457,7 @@ export class MixedZoningAreaLimitDto implements MixedZoningAreaLimit {
 
   @ApiProperty({
     description:
-      '각각 적용할 때 부분마다 지킬 상한. 가중평균하는 대지이면 빈 배열',
+      '지역별 일반 상한 환산 면적. 가중평균 시 합계의 산출 내역이며 구 응답은 빈 배열',
     type: [MixedZoningPartAreaDto],
   })
   parts: MixedZoningPartAreaDto[]
@@ -492,7 +500,8 @@ export class MixedZoningDto implements MixedZoning {
   averageLimits: MixedZoningLimitDto[] | null
 
   @ApiProperty({
-    description: '상한 면적(참고값). 면적이나 경계가 불확실하면 null',
+    description:
+      '상한 면적(참고값). 산정 면적이 없거나 도형 배분을 신뢰할 수 없으면 null',
     type: [MixedZoningAreaLimitDto],
     nullable: true,
   })
@@ -622,7 +631,7 @@ export class RegulationLimitsDto implements RegulationLimits {
 
   @ApiProperty({
     description: '산출 엔진 버전',
-    example: 'regulation-limits/2.1.0',
+    example: 'regulation-limits/2.3.0',
   })
   engineVersion: string
 }

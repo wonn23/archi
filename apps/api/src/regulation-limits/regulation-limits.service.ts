@@ -82,6 +82,7 @@ export class RegulationLimitsService {
       referenceDate = seoulToday(),
       buildingArea,
       floorAreaForFar,
+      zonePlans,
     } = query
     const [plans, characteristic, register, geometry] = await Promise.all([
       this.vworldService.getLandUsePlans({pnu}),
@@ -135,7 +136,7 @@ export class RegulationLimitsService {
       ),
       geometry,
       siteArea ?? null,
-      {buildingArea, floorAreaForFar},
+      {buildingArea, floorAreaForFar, zonePlans},
     )
   }
 

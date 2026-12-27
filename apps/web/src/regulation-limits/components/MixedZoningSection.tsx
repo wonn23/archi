@@ -7,6 +7,7 @@ import type {
 import {isEqual} from 'lodash'
 import {memo} from 'react'
 import {roundNumber} from '@/lib/roundNumber'
+import {measured} from '@/regulation-limits/limitPresentation'
 import {METRIC} from '@/regulation-limits/regulationReview'
 import LawArticleLink from './LawArticleLink'
 
@@ -49,63 +50,205 @@ export const PartEstimate = ({
 }
 
 const areaText = (value: string | null) =>
-  value === null ? '확인 필요' : `${roundNumber(value)}㎡`
+  value === null ? '확인 필요' : measured(value, '㎡')
 
-/** 각각 적용할 때는 부분별 상한과 합계를, 가중평균할 때는 합계만 보여 준다. */
-const AreaLimits = ({limits}: {limits: MixedZoningAreaLimit[]}) => {
-  const separate = limits.some(({parts}) => parts.length > 0)
-  return (
-    <div className='flex flex-col gap-2'>
-      {separate && (
-        <div>
-          <div className='strong'>각각 적용할 때의 상한 면적 · 참고</div>
-          <div className='secondary'>
-            추정 편입면적으로 계산했습니다. 합계 안이어도 부분마다 상한을 따로
-            지켜야 합니다.
+const AreaLimits = ({
+  limits,
+  zones,
+}: {
+  limits: MixedZoningAreaLimit[]
+  zones: MixedZoning['parts']
+}) => (
+  <section className='surface min-w-0'>
+    <div className='grid gap-3 p-4'>
+      <h4 className='strong m-0'>용도지역별 상한 면적 · 참고</h4>
+      <div className='limit-pair grid min-w-0 gap-4'>
+        {limits.map(({metric, totalSqm}) => (
+          <div key={metric} className='min-w-0'>
+            <h5 className='strong m-0'>{METRIC[metric].area} 합계</h5>
+            <div className='limit-number mt-1'>{areaText(totalSqm)}</div>
           </div>
-        </div>
-      )}
-      <div className='limit-pair grid min-w-0 gap-3'>
-        {limits.map(({metric, totalSqm, parts}) => (
-          <dl key={metric} className='m-0 flex min-w-0 flex-col gap-1'>
-            {parts.map(({zoningDistrictName, maxAreaSqm}) => (
-              <div
-                key={zoningDistrictName}
-                className='flex flex-wrap justify-between gap-x-3'
-              >
-                <dt className='secondary'>{zoningDistrictName}</dt>
-                <dd className='m-0'>{areaText(maxAreaSqm)}</dd>
-              </div>
-            ))}
-            <div className='strong order-first flex flex-wrap justify-between gap-x-3'>
-              <dt>
-                {METRIC[metric].area}
-                {separate && ' 합계'}
-              </dt>
-              <dd className='m-0'>{areaText(totalSqm)}</dd>
-            </div>
-          </dl>
         ))}
       </div>
+      <div className='secondary'>
+        용도지역별로 적용할 경우 부분마다 상한을 따로 확인하세요. 이 합계로
+        충족·초과를 판정하지 않습니다.
+      </div>
+    </div>
+    <div className='separated p-4'>
+      <div className='limit-pair grid min-w-0 gap-4'>
+        {limits.map(({metric, parts}) => (
+          <div key={metric} className='min-w-0'>
+            <h5 className='strong m-0'>{METRIC[metric].area}</h5>
+            <dl className='mb-0 mt-3 grid gap-3'>
+              {parts.map(({zoningDistrictName, maxAreaSqm}) => {
+                const zone = zones.find(
+                  (part) => part.zoningDistrictName === zoningDistrictName,
+                )
+                const rate = zone?.limits.find(
+                  (item) => item.metric === metric,
+                )?.limitPercent
+                return (
+                  <div key={zoningDistrictName}>
+                    <dt>{zoningDistrictName}</dt>
+                    <dd className='m-0 flex flex-wrap items-baseline gap-x-1'>
+                      {zone?.areaSqm != null &&
+                        rate != null &&
+                        maxAreaSqm != null && (
+                          <span className='secondary'>
+                            {measured(zone.areaSqm, '㎡', 4)} × {rate}% ≈
+                          </span>
+                        )}
+                      <strong className='limit-number'>
+                        {areaText(maxAreaSqm)}
+                      </strong>
+                    </dd>
+                  </div>
+                )
+              })}
+            </dl>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)
+
+const WeightedFormula = ({
+  limit,
+  total,
+  zones,
+  siteArea,
+}: {
+  total?: string | null
+  limit: MixedZoningLimit
+  zones: MixedZoning['parts']
+  siteArea: string | null
+}) => {
+  const {metric, limitPercent} = limit
+  if (limitPercent == null || !siteArea || !zones.length) return null
+  const terms = zones.map(({areaSqm, limits}) => {
+    const rate = limits.find((item) => item.metric === metric)?.limitPercent
+    return areaSqm == null || rate == null
+      ? null
+      : `${measured(areaSqm, '㎡', 4)} × ${rate}%`
+  })
+  if (terms.includes(null)) return null
+  return (
+    <div>
+      <strong>{metric}</strong>
+      <div className='secondary'>
+        ({terms.join(' + ')}) ÷ {measured(siteArea, '㎡', 4)} ≈{' '}
+        {measured(limitPercent, '%')}
+      </div>
+      {total != null && (
+        <div className='secondary'>
+          {METRIC[metric].area} · {measured(siteArea, '㎡', 4)} ×{' '}
+          {measured(limitPercent, '%')} ≈{' '}
+          <strong className='strong body-copy'>{areaText(total)}</strong>
+        </div>
+      )}
     </div>
   )
 }
 
+export const MixedBasisLinks = ({basis}: {basis?: MixedZoningBasis[]}) => (
+  <div className='flex flex-wrap gap-x-4 gap-y-1'>
+    {(basis?.length ? basis : defaultBasis).map(
+      ({sourceTitle, sourceArticle}) => (
+        <LawArticleLink
+          key={`${sourceTitle}-${sourceArticle}`}
+          title={sourceTitle}
+          article={sourceArticle}
+        />
+      ),
+    )}
+  </div>
+)
+
 const MixedZoningSection = memo(
   ({
-    hasParts,
+    zones,
     missingArea,
     averageLimits,
     areaLimits,
-    basis,
+    siteArea,
   }: {
-    hasParts: boolean
+    zones: MixedZoning['parts']
     missingArea: boolean
     /** 가장 작은 부분이 330㎡ 이하일 때만 있다 */
     averageLimits?: MixedZoningLimit[] | null
     areaLimits?: MixedZoningAreaLimit[] | null
-    basis?: MixedZoningBasis[]
+    siteArea: string | null
   }) => {
+    if (averageLimits?.length) {
+      return (
+        <section className='surface min-w-0'>
+          <div className='grid gap-3 p-4'>
+            <h4 className='strong m-0'>대지 전체 상한 · 가중평균 참고</h4>
+            <div className='limit-pair grid gap-4'>
+              {averageLimits.map(({metric, limitPercent}) => {
+                const total = areaLimits?.find(
+                  (item) => item.metric === metric,
+                )?.totalSqm
+                return (
+                  <div key={metric} className='grid gap-1'>
+                    <div className='strong'>
+                      {metric}{' '}
+                      <span className='limit-number'>
+                        {limitPercent == null
+                          ? '한도 확인 필요'
+                          : measured(limitPercent, '%')}
+                      </span>
+                    </div>
+                    <div className='secondary flex flex-wrap items-baseline gap-x-2'>
+                      {METRIC[metric].area}{' '}
+                      <strong className='limit-number'>
+                        {areaText(total ?? null)}
+                      </strong>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+          <div className='separated grid min-w-0 gap-3 p-4'>
+            <div>
+              추정 최소 부분이 330㎡ 이하로, 각 용도지역의 편입면적에 해당 상한
+              비율을 곱한 뒤 합산해 전체 대지면적으로 나눕니다.
+            </div>
+            <div className='secondary flex flex-wrap gap-x-4 gap-y-1'>
+              {zones.map(
+                ({zoningDistrictName, areaSqm}) =>
+                  areaSqm != null && (
+                    <span key={zoningDistrictName}>
+                      {zoningDistrictName} {measured(areaSqm, '㎡', 4)}
+                    </span>
+                  ),
+              )}
+            </div>
+            {averageLimits.map((limit) => (
+              <WeightedFormula
+                key={limit.metric}
+                limit={limit}
+                zones={zones}
+                total={
+                  areaLimits?.find((item) => item.metric === limit.metric)
+                    ?.totalSqm
+                }
+                siteArea={siteArea}
+              />
+            ))}
+            <div className='caption secondary'>
+              상한 면적은 반올림 전 가중평균 비율을 기준으로 합니다.
+            </div>
+          </div>
+        </section>
+      )
+    }
+    if (areaLimits?.some((item) => item.review))
+      return <AreaLimits limits={areaLimits} zones={zones} />
+    const hasParts = zones.length > 0
     return (
       <section className='flex flex-col gap-2'>
         <div className='strong'>복수 용도지역 · 지역별 일반 상한 참고</div>
@@ -120,39 +263,13 @@ const MixedZoningSection = memo(
             있습니다.
           </div>
         )}
-        {averageLimits && (
-          <div>
-            <div>
-              추정 최소 부분이 330㎡ 이하라 두 비율을 면적으로 가중평균합니다(법
-              제84조 제1항).
-            </div>
-            <div className='strong mt-1 flex flex-wrap gap-x-4 gap-y-1'>
-              {averageLimits.map(({metric, limitPercent}) => (
-                <span key={metric}>
-                  대지 전체 {metric}{' '}
-                  {limitPercent === null
-                    ? '한도 확인 필요'
-                    : `${roundNumber(limitPercent)}% · 가중평균 참고`}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-        {areaLimits && <AreaLimits limits={areaLimits} />}
+
         {hasParts && missingArea && (
           <div>대지면적이 없어 도형 면적을 표시합니다.</div>
         )}
-        <div className='flex flex-wrap gap-x-4 gap-y-1'>
-          {(basis?.length ? basis : defaultBasis).map(
-            ({sourceTitle, sourceArticle}) => (
-              <LawArticleLink
-                key={`${sourceTitle}-${sourceArticle}`}
-                title={sourceTitle}
-                article={sourceArticle}
-              />
-            ),
-          )}
-        </div>
+        {!!areaLimits?.length && (
+          <AreaLimits limits={areaLimits} zones={zones} />
+        )}
       </section>
     )
   },
