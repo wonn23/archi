@@ -9,7 +9,6 @@ import type {LegalSearchState} from '@/legal-search/legalSearchParams'
 import {ReviewError, useLegalReviewMutation} from './review.queries'
 import Fields from './ReviewFields'
 import HistoryDrawer from './HistoryDrawer'
-import TransitionDrawer from './TransitionDrawer'
 import {toReviewRequest, type ReviewDraft} from './reviewRequest'
 import ReviewResults from './ReviewResults'
 import RuleStatusPanel from './RuleStatusPanel'
@@ -189,9 +188,6 @@ const ReviewExplorer = ({initial = {}}: {initial?: ReviewDraft}) => {
         신축 근거 탐색
       </Button>
       <HistoryDrawer initial={initial} />
-      {import.meta.env.DEV && (
-        <TransitionDrawer initial={initial.jurisdiction} />
-      )}
       <Drawer
         title='신축 근거 탐색'
         open={open}

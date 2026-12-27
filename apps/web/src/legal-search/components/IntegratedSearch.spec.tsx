@@ -16,7 +16,7 @@ const render = (params: string) =>
     </QueryClientProvider>,
   )
 
-it('개발 DB 검색과 검토 도구를 먼저 제공하고 전환 훈련을 구분한다', () => {
+it('DB 검색을 기본으로 표시하고 검토 기록과 신축 근거 탐색을 제공한다', () => {
   const html = render('area=5670000&asOf=2026-12-26')
   for (const label of [
     'DB 검색',
@@ -26,7 +26,6 @@ it('개발 DB 검색과 검토 도구를 먼저 제공하고 전환 훈련을 �
     '2026-12-26',
     '검토 기록',
     '신축 근거 탐색',
-    '전환 훈련 기록',
   ]) {
     expect(html).toContain(label)
   }
