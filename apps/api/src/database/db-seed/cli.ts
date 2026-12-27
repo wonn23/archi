@@ -9,9 +9,7 @@
  * DB_CAPACITY_MB: DB 요금제의 저장 용량. 넘치면 운영 DB가 멈출 수 있어 직접 확인해 넣게 한다.
  */
 import {spawnSync} from 'node:child_process'
-import {randomBytes} from 'node:crypto'
 import {
-  appendFileSync,
   closeSync,
   existsSync,
   mkdirSync,
@@ -25,7 +23,6 @@ import {
 import {homedir} from 'node:os'
 import {join} from 'node:path'
 import {isEqual} from 'lodash'
-import {envFilePath} from '@/common/env-files'
 import {DatabaseConfigError} from '@/common/errors/database.error'
 import dataSource from '@/database/typeorm-cli.config'
 import {verifyApiSchema} from '@/database/verify-api-schema'
@@ -33,12 +30,10 @@ import {
   checkTarget,
   CLEAR_SQL,
   countSql,
-  createRoles,
   keepToc,
   REVIEW_RECORDS,
   SCHEMAS,
   type SeedManifest,
-  setWriterPassword,
 } from './restore'
 
 const IMAGE = 'postgres:18'
@@ -194,18 +189,17 @@ const load = async () => {
   run([], ['pg_dump', '-Fc'], before)
 
   step('운영 DB를 비우고 시드로 채우기')
-  await createRoles(dataSource)
   const mount = ['-v', `${SEED}:/seed:ro`, '-v', `${folder}:/work:ro`]
   writeFileSync(
     join(folder, 'restore.list'),
     keepToc(run(mount, ['pg_restore', '-l', `/seed/${DUMP}`])),
   )
   writeFileSync(join(folder, 'clear.sql'), CLEAR_SQL)
-  // 시드를 SQL로 다 푼 뒤에 실행한다. 한 트랜잭션이라 실패하면 이전 데이터가 그대로 남는다
+  // 접속 계정 하나가 모두 소유하므로 개발 계정에 준 권한은 넣지 않는다. 시드를 SQL로 다 푼 뒤에 실행한다. 한 트랜잭션이라 실패하면 이전 데이터가 그대로 남는다
   run(mount, [
     'sh',
     '-ec',
-    `pg_restore --no-owner -L /work/restore.list -f /tmp/seed.sql /seed/${DUMP}
+    `pg_restore --no-owner --no-acl -L /work/restore.list -f /tmp/seed.sql /seed/${DUMP}
      psql -X -q -o /dev/null -v ON_ERROR_STOP=1 --single-transaction -f /work/clear.sql -f /tmp/seed.sql`,
   ])
   await dataSource.query('ANALYZE')
@@ -219,26 +213,11 @@ const load = async () => {
     '시드와 운영의 건수가 다릅니다',
   )
   console.log(`표 ${Object.keys(counts).length}개의 건수가 같습니다`)
-
-  const {LEGAL_DB_WRITER_PASSWORD: saved} = process.env
-  const password = saved ?? randomBytes(32).toString('hex')
-  if (!saved)
-    appendFileSync(
-      envFilePath(),
-      `\n\n# 검토 기록 저장 계정\nLEGAL_DB_WRITER_PASSWORD=${password}\n`,
-    )
-  await setWriterPassword(dataSource, password)
   console.log('운영 DB를 시드로 채웠습니다.')
 }
 
 /** 새 코드를 띄울 수 있는 DB인지 서버에서 확인한다 */
-const ready = async () => {
-  DatabaseConfigError.assert(
-    process.env.LEGAL_DB_WRITER_PASSWORD,
-    '서버의 .env.production에 LEGAL_DB_WRITER_PASSWORD가 없습니다',
-  )
-  await verifyApiSchema(dataSource)
-}
+const ready = () => verifyApiSchema(dataSource)
 
 const actions: Record<string, () => Promise<unknown>> = {check, load, ready}
 
