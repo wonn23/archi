@@ -1,6 +1,7 @@
 import type {ProvisionRevision} from '@archi/types'
 import {Typography} from 'antd'
 import type {FunctionComponent} from 'react'
+import {formatArticle} from '@/regulation-limits/lawLink'
 
 interface ProvisionRevisionNoticeProps {
   /** 규칙이 확인한 버전의 시행일 */
@@ -20,7 +21,7 @@ const ProvisionRevisionNotice: FunctionComponent<
         <div key={article} className='grid grid-cols-1 md:grid-cols-2 gap-2'>
           <div>
             <div className='strong'>
-              옛 조문 {article} ({previousEffectiveFrom} 시행)
+              옛 조문 {formatArticle(article)} ({previousEffectiveFrom} 시행)
             </div>
             <div className='whitespace-pre-wrap'>
               {previousText ?? '이 시행본에는 없던 조문입니다'}
@@ -28,7 +29,7 @@ const ProvisionRevisionNotice: FunctionComponent<
           </div>
           <div>
             <div className='strong'>
-              새 조문 {article} ({effectiveFrom} 시행)
+              새 조문 {formatArticle(article)} ({effectiveFrom} 시행)
             </div>
             <div className='whitespace-pre-wrap'>
               {currentText ?? '이 시행본에는 같은 번호의 조문이 없습니다'}

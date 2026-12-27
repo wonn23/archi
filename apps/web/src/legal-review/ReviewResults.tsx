@@ -6,7 +6,8 @@ import type {
 } from '@archi/types'
 import {ExclamationCircleOutlined} from '@ant-design/icons'
 import ArchiAlert from '@/components/ArchiAlert'
-import {openLawSourcePopup} from '@/legal-search/lawSourcePopup'
+import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
+import {formatArticle, lawArticleUrl} from '@/regulation-limits/lawLink'
 import {registeredCount} from './reviewRequest'
 
 const routeNames: Record<string, string> = {
@@ -46,6 +47,16 @@ const Evidence = ({item}: {item: ReviewEvidence}) => {
     url,
   } = item
   const found = state === '위치확인' && fragmentId != null
+  const official =
+    found && url && /^https:\/\/([a-z0-9-]+\.)*law\.go\.kr\//i.test(url)
+      ? url
+      : null
+  const reference = {
+    title: title ?? '필요 자료',
+    article: path,
+    isOrdinance: !!official?.includes('/ordinInfoP.do'),
+    sourceUrl: official,
+  }
   return (
     <li className='separated flex flex-col gap-1 py-3'>
       <div className='flex flex-wrap items-center gap-2'>
@@ -56,7 +67,13 @@ const Evidence = ({item}: {item: ReviewEvidence}) => {
         </span>
       </div>
       <div className='strong'>
-        {title ?? '필요 자료'} {path}
+        {official && title && path ? (
+          <LawArticleLink {...reference} />
+        ) : (
+          <>
+            {title ?? '필요 자료'} {formatArticle(path ?? '')}
+          </>
+        )}
       </div>
       {found && excerpt && <div className='whitespace-pre-wrap'>{excerpt}</div>}
       {found && (
@@ -68,18 +85,21 @@ const Evidence = ({item}: {item: ReviewEvidence}) => {
       <div className='secondary'>{reason}</div>
       {needed && <div>확인 자료 · {needed}</div>}
       {!found && nextQuestion && <div>다음 질문 · {nextQuestion}</div>}
-      {found && url && /^https:\/\/([a-z0-9-]+\.)*law\.go\.kr\//i.test(url) && (
+      {official && (
         <a
           className='self-start'
-          href={url}
+          href={
+            reference.isOrdinance
+              ? (lawArticleUrl(reference) ?? official)
+              : official
+          }
           target='_blank'
           rel='noreferrer'
-          onClick={openLawSourcePopup}
         >
           공식 원문 ↗
           <span className='sr-only'>
             {' '}
-            {title} {path} 새 창에서 열기
+            {title} {formatArticle(path ?? '')} 새 탭에서 열기
           </span>
         </a>
       )}

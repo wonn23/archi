@@ -7,6 +7,7 @@ import type {
   RegulationLimits,
 } from '@archi/types'
 import {uniq, uniqBy} from 'lodash'
+import {formatArticle} from '@/regulation-limits/lawLink'
 import {
   type ReviewRow,
   toReviewRows,
@@ -16,7 +17,7 @@ import type {MassingLimits} from './dials'
 /** 프로그램이 찾은 상한 하나 */
 export interface FoundLimit {
   value: number
-  /** 예: '김천시 도시계획 조례 제59조제6호' */
+  /** 예: '김천시 도시계획 조례 제59조 제6호' */
   source: string
   /** 대지 전체의 상한으로 확정된 값인지. 아니면 참고값이다 */
   isConfirmed: boolean
@@ -48,7 +49,7 @@ const sourceName = ({
   sourceTitle,
   sourceArticle,
 }: Pick<RegulationLimitBasis, 'sourceTitle' | 'sourceArticle'>): string =>
-  `${sourceTitle} ${sourceArticle}`
+  `${sourceTitle} ${formatArticle(sourceArticle)}`
 
 const toFoundMetric = (row: ReviewRow): FoundMetric => {
   const {limitPercent, candidates, decree, ordinance, isReferenceOnly} = row
@@ -60,7 +61,7 @@ const toFoundMetric = (row: ReviewRow): FoundMetric => {
       options: candidates.map((candidate) => ({
         condition: candidate.condition,
         value: Number(candidate.limitPercent),
-        source: [basis?.sourceTitle, candidate.sourceArticle]
+        source: [basis?.sourceTitle, formatArticle(candidate.sourceArticle)]
           .filter(Boolean)
           .join(' '),
         isConfirmed: false,
@@ -193,7 +194,7 @@ export const foundHeights = (
         {
           id,
           value,
-          source: `${title} ${article}`,
+          source: `${title} ${formatArticle(article)}`,
           note: [
             ...matchedBy,
             isConditional ? '조문의 조건에 맞을 때만 적용' : null,

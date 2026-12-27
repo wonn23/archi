@@ -10,6 +10,9 @@ import {isPlainObject, isString} from 'lodash'
 
 const parser = new XMLParser({
   parseTagValue: false, // 조문번호('000200' 등)의 앞자리 0이 사라지지 않도록 값을 모두 문자열로 둔다.
+  // 속성은 별표 본문 화면을 여는 별표키만 태그 값처럼 읽는다. 법령 본문(JSON)에는 같은 이름의 값으로 온다
+  ignoreAttributes: (name) => name !== '별표키',
+  attributeNamePrefix: '',
 })
 
 interface OpenLawXml {

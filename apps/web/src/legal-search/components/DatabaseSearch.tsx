@@ -7,7 +7,8 @@ import {
   SearchFailure,
   useInfiniteDatabaseSearchQuery,
 } from '@/legal-search/database.queries'
-import {openLawSourcePopup} from '@/legal-search/lawSourcePopup'
+import LawArticleLink from '@/regulation-limits/components/LawArticleLink'
+import {lawArticleUrl} from '@/regulation-limits/lawLink'
 
 interface Conditions {
   asOf: string
@@ -38,6 +39,17 @@ const Result = ({item}: {item: LegalSearchItem}) => {
     applicability,
   } = item
   const titleOnly = status === '본문 미수집' || fragmentId == null
+  const reference = {
+    title,
+    article: path,
+    isOrdinance: url.includes('/ordinInfoP.do'),
+    sourceUrl: url,
+  }
+  // 법령은 이름 주소가 현행본을 열므로, 찾은 판본을 가리키는 주소를 그대로 둔다.
+  const officialUrl =
+    !titleOnly && reference.isOrdinance
+      ? (lawArticleUrl(reference) ?? url)
+      : url
   const source = /^https:\/\/([a-z0-9-]+\.)*law\.go\.kr\//i.test(url)
   return (
     <li className='separated grid min-w-0 gap-2 py-4 [overflow-wrap:anywhere]'>
@@ -53,7 +65,11 @@ const Result = ({item}: {item: LegalSearchItem}) => {
         {partial && <span className='secondary'>일부 자료 미확인</span>}
       </div>
       <div className='strong'>
-        {title} {!titleOnly && path}
+        {!titleOnly && path && source ? (
+          <LawArticleLink {...reference} />
+        ) : (
+          title
+        )}
       </div>
       <div className='secondary'>
         {[
@@ -75,13 +91,12 @@ const Result = ({item}: {item: LegalSearchItem}) => {
       {titleOnly && <div>해당 판본의 원문 확보가 필요합니다.</div>}
       {source ? (
         <a
-          href={url}
+          href={officialUrl}
           target='_blank'
           rel='noreferrer'
-          onClick={openLawSourcePopup}
           className='justify-self-start'
         >
-          공식 원문 ↗<span className='sr-only'> {title} 새 창에서 열기</span>
+          공식 원문 ↗<span className='sr-only'> {title} 새 탭에서 열기</span>
         </a>
       ) : (
         <span>공식 원문 링크 미확보</span>

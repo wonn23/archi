@@ -1,14 +1,18 @@
 /** 토지이용규제 법령정보를 토지이음처럼 지역지구와 조문(조·별표·부칙) 단위로 묶는다. */
 import type {LandUseLaw} from '@archi/types'
 import {groupBy, uniqBy} from 'lodash'
-import {lawArticleUrl} from '@/regulation-limits/lawLink'
+import {
+  lawAnnexUrl,
+  lawArticleUrl,
+  spaceProvisions,
+} from '@/regulation-limits/lawLink'
 import {isTextTable} from './lawText'
 
 export interface LawArticle {
   key: string
   /** 법령명 또는 조례명. 응답에서 알 수 없으면 빈 문자열 */
   lawName: string
-  /** 조문 번호와 제목(예: '제56조(개발행위의 허가)', '별표5(…)', '부칙2(…)') */
+  /** 조문 번호와 제목(예: '제56조(개발행위의 허가)', '별표 5(…)', '부칙2(…)') */
   label: string
   isOrdinance: boolean
   /** 국가법령정보센터 주소. 법령명을 모르면 null */
@@ -64,19 +68,16 @@ const appendixTitle = (contents: string): string => {
   return title && title.length <= APPENDIX_TITLE_LIMIT ? `(${title})` : ''
 }
 
-/** 조문으로 바로 가는 주소를 만들 수 없는 조례 별표와 부칙은 법령 첫 화면으로 보낸다. */
+/** 별표는 별표 본문 화면으로 보낸다. 조문으로 바로 가는 주소를 만들 수 없는 부칙은 법령 첫 화면으로 보낸다. */
 const lawCenterUrl = (
   lawName: string,
   no: string,
   isOrdinance: boolean,
 ): string | null => {
   if (!lawName) return null
-  const article = lawArticleUrl(lawName, no, isOrdinance)
-  if (article) return article
-  if (no.startsWith('별표') && !isOrdinance) {
-    const name = encodeURIComponent(lawName.replace(/\s/g, ''))
-    return `https://www.law.go.kr/법령별표서식/(${name},${no})`
-  }
+  const reference = {title: lawName, article: no, isOrdinance}
+  const url = lawArticleUrl(reference) ?? lawAnnexUrl(reference)
+  if (url) return url
   return `https://www.law.go.kr/${isOrdinance ? '자치법규' : '법령'}/${encodeURIComponent(lawName)}`
 }
 
@@ -108,14 +109,16 @@ const toArticle = (
   }
 
   const heading = rows.find(({lawLevel}) => lawLevel === '0')?.lawContents ?? ''
-  const contents = rows.find(({lawLevel}) => lawLevel === '1')?.lawContents ?? ''
+  const contents =
+    rows.find(({lawLevel}) => lawLevel === '1')?.lawContents ?? ''
   const no = LOCATOR.exec(heading)?.[1].replace(/\s/g, '') ?? ''
-  const title = kind === APPENDIX ? appendixTitle(contents) : articleTitle(contents)
+  const title =
+    kind === APPENDIX ? appendixTitle(contents) : articleTitle(contents)
   return {
     key,
     lawName,
     // 번호를 읽지 못하면 받은 글을 그대로 보여 줘 조문이 빠져 보이지 않게 한다.
-    label: no ? `${no}${title}` : heading || contents,
+    label: no ? `${spaceProvisions(no)}${title}` : heading || contents,
     isOrdinance,
     href: lawCenterUrl(lawName, no, isOrdinance),
     lines: rows.filter(({lawLevel}) => lawLevel !== '0'),
@@ -126,14 +129,18 @@ const toArticle = (
 export const groupLandUseLaws = (laws: LandUseLaw[]): LawZone[] => {
   const lawNames = new Map(
     laws
-      .filter(({lawLevel, lawContents}) => lawLevel === '0' && LOCATOR.test(lawContents))
+      .filter(
+        ({lawLevel, lawContents}) =>
+          lawLevel === '0' && LOCATOR.test(lawContents),
+      )
       .filter(({lawFullCd}) => lawFullCd[LAW_ID_LENGTH] !== ADDENDUM)
       .map((law) => [lawIdOf(law), law.lawContents.replace(LOCATOR, '')]),
   )
   const byZone = groupBy(laws, 'ucode')
   return uniqBy(laws, 'ucode').map(({ucode, uname}) => {
     const rows = byZone[ucode]
-    const articleKey = ({lawFullCd}: LandUseLaw) => lawFullCd.slice(0, ARTICLE_LENGTH)
+    const articleKey = ({lawFullCd}: LandUseLaw) =>
+      lawFullCd.slice(0, ARTICLE_LENGTH)
     const byArticle = groupBy(rows, articleKey)
     return {
       ucode,

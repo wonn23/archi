@@ -32,6 +32,8 @@ export interface OrdinanceArticle {
 }
 
 export interface OrdinanceAnnex {
+  // 별표 본문 화면(ordinBylInfoPLinkR.do)의 bylSeq
+  별표키?: string
   별표번호: string
   별표가지번호?: string
   // 별표인데도 '서식'으로 오는 조례가 많아 제목과 함께 봐야 한다

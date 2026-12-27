@@ -6,7 +6,6 @@ import type {ReactNode} from 'react'
 import {QueryState} from '@/land/components/QueryState'
 import {LEGAL_SEARCH_PAGE_SIZE} from '@/legal-search/legalSearch.queries'
 import type {LegalSearchScope} from '@/legal-search/legalSearchParams'
-import {openLawSourcePopup} from '@/legal-search/lawSourcePopup'
 
 export interface SearchResultRow {
   key: string
@@ -36,7 +35,6 @@ const ResultRow = ({row}: {row: SearchResultRow}) => {
         href={url}
         target='_blank'
         rel='noreferrer'
-        onClick={openLawSourcePopup}
         className='legal-result flex items-start justify-between gap-3'
       >
         <span className='min-w-0'>
@@ -54,7 +52,7 @@ const ResultRow = ({row}: {row: SearchResultRow}) => {
         <span className='shrink-0'>
           공식 원문{' '}
           <ExportOutlined aria-hidden='true' className='max-[461px]:hidden' />
-          <span className='sr-only'> (새 창에서 열기)</span>
+          <span className='sr-only'> (새 탭에서 열기)</span>
         </span>
       </a>
       <div className='secondary mt-1'>
