@@ -16,7 +16,7 @@ const renderRoute = (path: string, client = new QueryClient()) =>
 describe('운영 화면', () => {
   it('일반 화면에는 운영 메뉴와 법령 개정 조회가 없다', () => {
     const client = new QueryClient()
-    const html = renderRoute('/legal-search', client)
+    const html = renderRoute('/', client)
     expect(html).toContain('주 메뉴')
     expect(html).not.toContain('/admin')
     expect(html).not.toContain('법령 개정')

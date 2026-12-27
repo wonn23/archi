@@ -42,6 +42,16 @@ describe('홈과 대지 검토 경로', () => {
     useReviewSession.setState(useReviewSession.getInitialState())
   })
 
+  it('홈·대지 검토·잘못된 주소에서 준비 중인 기능을 노출하지 않는다', () => {
+    startReview(address)
+    for (const path of ['/', '/land-review', '/unknown', '/legal-search']) {
+      const html = renderPage(path)
+      expect(html).not.toMatch(
+        /법규 검색|신축 근거 탐색|검토 기록|내 프로젝트|href="\/legal-search"/,
+      )
+    }
+  })
+
   it('주소가 없으면 대지 검토 메뉴가 홈으로 연결된다', () => {
     const html = renderPage('/')
     expect(html).toContain('이 땅에 얼마나')

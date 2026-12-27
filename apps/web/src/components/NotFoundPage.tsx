@@ -1,3 +1,4 @@
+import {features} from '@/lib/features'
 import {Button} from 'antd'
 import {useNavigate} from 'react-router'
 import {useReviewSession} from '@/land/reviewSession'
@@ -28,7 +29,9 @@ const NotFoundPage = () => {
           >
             {hasSite ? '홈으로' : '홈에서 대지 검토 시작'}
           </Button>
-          <Button onClick={() => navigate('/legal-search')}>법규 검색</Button>
+          {features.legalSearch && (
+            <Button onClick={() => navigate('/legal-search')}>법규 검색</Button>
+          )}
         </div>
       </section>
     </PageLayout>
