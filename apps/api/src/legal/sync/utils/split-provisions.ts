@@ -222,7 +222,7 @@ const KINDS_BY_DEPTH = ['항', '호', '목'] as const
 const PATHS_BY_DEPTH = [paragraphPath, subparagraphPath, itemPath] as const
 
 // 조 하나가 줄글로 오므로 줄 앞의 번호로 나눈다. 번호가 없는 줄과 목 아래의 번호('1)')는 앞 행에 이어 붙인다
-const toOrdinanceArticleDrafts = (article: OrdinanceArticle): Draft[] => {
+export const toOrdinanceArticleDrafts = (article: OrdinanceArticle): Draft[] => {
   const {조문번호, 조제목 = '', 조내용 = ''} = article
   const path = toArticleNumber(조문번호.slice(0, 4), 조문번호.slice(4))
   const content = 조내용.trim()
@@ -279,7 +279,7 @@ const FORM_NUMBER = /별지\s*(?:제\s*)?(\d+)(?:\s*호)?(?:\s*의\s*(\d+))?/
  * 별표구분이 대부분 '서식'으로 오고 별표번호는 붙은 순서일 뿐이라 제목의 번호를 먼저 쓴다.
  * 별표가 아닌 것은 모두 서식으로 보고, 제목에 번호가 없으면 붙은 순서로 구분한다.
  */
-const ordinanceAnnexKey = (
+export const ordinanceAnnexKey = (
   annex: OrdinanceAnnex,
 ): {kind: ProvisionKind; path: string} => {
   const {별표번호, 별표가지번호, 별표구분, 별표제목 = ''} = annex

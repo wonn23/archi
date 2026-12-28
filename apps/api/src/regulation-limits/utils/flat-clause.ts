@@ -1,39 +1,34 @@
-import {omit} from 'lodash'
-import {toFlatRule, type FlatRule} from '@/legal/rules/utils/flat-rule'
-import type {BuildingOrdinanceClause} from '@/regulation-limits/entities/building-ordinance-clause.entity'
+import type {RegulationRuleVerificationStatus} from '@archi/types'
+import type {
+  ClauseCondition,
+  ClauseEffect,
+  ClauseKind,
+  ClauseObligation,
+  ClauseScope,
+} from '@/regulation-limits/seed/building-ordinances/clause'
 
-/** 건축조례 조문과 규칙의 공통 정보를 합친 것. 출처 이름과 조문은 조례의 말로 부른다 */
-export type FlatClause = Omit<
-  FlatRule<BuildingOrdinanceClause>,
-  | 'authorityLevel'
-  | 'itemKey'
-  | 'provisionId'
-  | 'sourceTitle'
-  | 'sourceArticle'
-  | 'serialNo'
-  | 'promulgationNo'
-> & {
+/** 계산에 넣는 건축조례 조문 하나. 항목의 뜻은 시드의 BuildingOrdinanceClauseSeed와 같다 */
+export interface FlatClause {
+  id: string
+  jurisdiction: string
   ordinanceTitle: string
   article: string
   serialNo: string
   promulgationNo: string
-}
-
-export const toFlatClause = (clause: BuildingOrdinanceClause): FlatClause => {
-  const flat = toFlatRule(clause)
-  const {sourceTitle, sourceArticle, serialNo, promulgationNo} = flat
-  return {
-    ...omit(flat, [
-      'authorityLevel',
-      'itemKey',
-      'provisionId',
-      'sourceTitle',
-      'sourceArticle',
-    ]),
-    ordinanceTitle: sourceTitle,
-    article: sourceArticle,
-    // 조례는 늘 일련번호와 공포번호가 있다
-    serialNo: serialNo!,
-    promulgationNo: promulgationNo!,
-  }
+  sourceUrl: string
+  sourceText: string
+  effectiveFrom: string
+  effectiveTo: string | null
+  verificationStatus: RegulationRuleVerificationStatus
+  extractedBy: string
+  createdAt: Date
+  kind: ClauseKind
+  metric: string
+  delegatedBy: string[]
+  citesRepealedProvision: boolean
+  scope: ClauseScope | null
+  condition: ClauseCondition | null
+  effect: ClauseEffect | null
+  obligation: ClauseObligation
+  note: string | null
 }

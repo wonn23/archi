@@ -2,10 +2,8 @@ import {
   findOrdinanceAnnex,
   ordinancePageUrl,
 } from '@/legal/annex/utils/annex-page'
-import type {LegalDocument} from '@/legal/document/entities/legal-document.entity'
 import type {OrdinanceApiClient} from '@/law-open-api/ordinance-api.client'
 import {parseOrdinance} from '@/law-open-api/utils/ordinance-document'
-import type {Repository} from 'typeorm'
 import {describe, expect, it, vi} from 'vitest'
 import {AnnexPageService} from './annex-page.service'
 
@@ -55,15 +53,11 @@ describe('findOrdinanceAnnex', () => {
 describe('AnnexPageService', () => {
   const setup = (
     getContent = vi.fn().mockResolvedValue({body: body(item('7', '[별표 3]'))}),
-    documents: object[] = [],
   ) => ({
     getContent,
-    service: new AnnexPageService(
-      {
-        find: vi.fn().mockResolvedValue(documents),
-      } as unknown as Repository<LegalDocument>,
-      {getContent} as unknown as OrdinanceApiClient,
-    ),
+    service: new AnnexPageService({
+      getContent,
+    } as unknown as OrdinanceApiClient),
   })
   const request = {title: '고성군 건축 조례', annex: '별표 3'}
   const VIEWER =
@@ -74,16 +68,8 @@ describe('AnnexPageService', () => {
     expect(await service.findUrl({...request, serialNo: '9'})).toBe(VIEWER)
   })
 
-  it('일련번호가 없으면 이름이 같은 현행본에서 찾는다', async () => {
-    const {service} = setup(undefined, [{sourceId: 'a', serialNo: '9'}])
-    expect(await service.findUrl(request)).toBe(VIEWER)
-  })
-
-  it('이름이 같은 다른 지자체 조례 가운데 하나를 고르지 않는다', async () => {
-    const {service, getContent} = setup(undefined, [
-      {sourceId: 'a', serialNo: '9'},
-      {sourceId: 'b', serialNo: '8'},
-    ])
+  it('일련번호가 없으면 조례 본문 화면으로 보낸다', async () => {
+    const {service, getContent} = setup()
     expect(await service.findUrl(request)).toBe(ordinancePageUrl(request.title))
     expect(getContent).not.toHaveBeenCalled()
   })

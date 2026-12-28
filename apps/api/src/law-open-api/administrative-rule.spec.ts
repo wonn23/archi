@@ -34,6 +34,15 @@ describe('행정규칙 목록', () => {
     await expect(service.searchAll('없음', '현행')).resolves.toEqual([])
   })
 
+  it('검색어의 숫자가 강조돼 온 발령번호를 원래 순서대로 읽는다', async () => {
+    const {service} = setup(
+      '<?xml version="1.0" encoding="UTF-8"?><AdmRulSearch><totalCnt>1</totalCnt><resultCode>00</resultCode><admrul id="1"><발령번호>2024-<strong class="tbl_tx_type">10</strong>66</발령번호></admrul></AdmRulSearch>',
+    )
+    await expect(service.searchAll('기준 10', '현행')).resolves.toEqual([
+      {발령번호: '2024-1066'},
+    ])
+  })
+
   it('전체버전이면 nw=2로 다음 페이지까지 받는다', async () => {
     const {service, fetchMock} = setup(
       page(101, Array(100).fill(info)),
@@ -76,7 +85,7 @@ describe('행정규칙 목록 조건', () => {
     expect(Object.fromEntries(searchParams)).toEqual({
       OC: 'KEY',
       target: 'admrul',
-      type: 'JSON',
+      type: 'XML',
       search: '2',
       nw: '1',
       knd: '3',
@@ -204,6 +213,11 @@ describe('법제처 파일 확인', () => {
     expect(toLawFile(bytes, 'attachment; filename="a%5D.hwp"').format).toBe(
       'HWP',
     )
+  })
+
+  it('조례 그림처럼 이름이 비어도 앞머리로 알 수 있으면 받는다', () => {
+    const bytes = Buffer.from('ffd8ffe0', 'hex')
+    expect(toLawFile(bytes, 'attachment; filename=""').format).toBe('JPG')
   })
 
   it('파일이 없다는 HTML이면 실패시킨다', () => {

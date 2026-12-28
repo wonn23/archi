@@ -58,7 +58,7 @@ describe('toOrdinanceSearchUrl', () => {
     expect(Object.fromEntries(url.searchParams)).toEqual({
       OC: 'KEY',
       target: 'ordin',
-      type: 'JSON',
+      type: 'XML',
       nw: '1',
       search: '1',
       query: '도시',
@@ -124,6 +124,41 @@ describe('toOrdinanceSearchPage', () => {
     })
 
     expect(page.items).toEqual([item()])
+  })
+
+  it('검색어의 숫자가 강조돼 온 공포번호를 원래 순서대로 읽는다', () => {
+    const toLaw = (promulgationNo: string) =>
+      `<law id="1"><자치법규명><![CDATA[청도군 군계획 조례 [제명개정 2020. 10. 5.]]]></자치법규명><공포번호>${promulgationNo}</공포번호></law>`
+    const strong = (digits: string) =>
+      `<strong class="tbl_tx_type">${digits}</strong>`
+    const {items} = toOrdinanceSearchPage(
+      `<?xml version="1.0" encoding="UTF-8"?><OrdinSearch><totalCnt>4</totalCnt><resultCode>00</resultCode>${[
+        `268${strong('5')}`,
+        `${strong('5')}268`,
+        `2${strong('10')}2`,
+        '0085',
+      ]
+        .map(toLaw)
+        .join('')}</OrdinSearch>`,
+    )
+
+    expect(items.map((one) => one.공포번호)).toEqual([
+      '2685',
+      '5268',
+      '2102',
+      '0085',
+    ])
+    expect(items[0].자치법규명).toBe(
+      '청도군 군계획 조례 [제명개정 2020. 10. 5.]',
+    )
+  })
+
+  it('XML로 온 인증 오류도 법제처 메시지를 담아 던진다', () => {
+    expect(() =>
+      toOrdinanceSearchPage(
+        '<?xml version="1.0" encoding="UTF-8"?><Response><result>검증 실패</result><msg>확인</msg></Response>',
+      ),
+    ).toThrow(new LawResultError('검증 실패 확인'))
   })
 
   it('결과가 없으면 빈 목록이다', () => {

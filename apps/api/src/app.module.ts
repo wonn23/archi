@@ -8,23 +8,13 @@ import {JusoModule} from '@/juso/juso.module'
 import {DataGoModule} from '@/data-go/data-go.module'
 import {DatabaseModule} from '@/database/database.module'
 import {GlobalExceptionFilter} from '@/common/errors/global-exception.filter'
-import {HeightRegulationsModule} from '@/height-regulations/height-regulations.module'
-import {RegulationLimitsModule} from '@/regulation-limits/regulation-limits.module'
-import {BuildingUseModule} from '@/building-use/building-use.module'
-import {OpenSpaceModule} from '@/open-space/open-space.module'
-import {SetbackModule} from '@/setback/setback.module'
-import {ParkingRequirementsModule} from '@/parking-requirements/parking-requirements.module'
 import {VworldModule} from '@/vworld/vworld.module'
 import {AppController} from './app.controller'
 import {AnnexModule} from '@/legal/annex/annex.module'
 import {LawOpenApiModule} from '@/law-open-api/law-open-api.module'
-import {NorthSunlightReviewModule} from '@/north-sunlight-review/north-sunlight-review.module'
 import {EumModule} from '@/eum/eum.module'
 import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'
-import {LegalScheduleModule} from '@/legal/sync/legal-schedule.module'
-import {localOnly} from '@/legal/integrated/settings'
 import {IntegratedModule} from '@/legal/integrated/integrated.module'
-import {SyncModule} from '@/legal/sync/sync.module'
 
 @Module({
   imports: [
@@ -50,19 +40,10 @@ import {SyncModule} from '@/legal/sync/sync.module'
     JusoModule,
     VworldModule,
     DataGoModule,
-    RegulationLimitsModule,
-    HeightRegulationsModule,
-    NorthSunlightReviewModule,
-    ParkingRequirementsModule,
-    BuildingUseModule,
-    OpenSpaceModule,
-    SetbackModule,
     LawOpenApiModule,
     AnnexModule,
     EumModule,
     LandUseLawsModule,
-    // 개발 DB에는 예약 작업이 쓰지 않는다
-    localOnly() ? SyncModule : LegalScheduleModule,
     IntegratedModule,
   ],
   controllers: [AppController],

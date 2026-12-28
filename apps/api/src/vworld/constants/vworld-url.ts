@@ -16,3 +16,7 @@ export const ZONING_LAYERS: Record<ZoningLayer, string> = {
   농림지역: 'LT_C_UQ113',
   자연환경보전지역: 'LT_C_UQ114',
 }
+
+/** 행정구역 경계 레이어. 이름과 코드만 쓴다. */
+export const SIDO_LAYER = 'LT_C_ADSIDO_INFO'
+export const SIGUNGU_LAYER = 'LT_C_ADSIGG_INFO'

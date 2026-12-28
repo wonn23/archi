@@ -9,8 +9,15 @@ import {
 } from 'typeorm'
 import {RuleSet} from './rule-set.entity'
 
+/** 조건 하나. any는 하나라도 맞으면, not은 안의 조건이 맞지 않으면 맞는 것으로 본다. 묶음 안에 묶음을 넣을 수 있다 */
+export type RuleCondition =
+  | {field: string; op: string; value: unknown}
+  | {all: RuleCondition[]}
+  | {any: RuleCondition[]}
+  | {not: RuleCondition}
+
 export interface RuleConditions {
-  all: {field: string; op: string; value: unknown}[]
+  all: RuleCondition[]
   otherwise: boolean
 }
 
@@ -56,7 +63,7 @@ export class Rule {
   @Column({
     type: 'jsonb',
     comment:
-      '적용 조건({all: [{field, op, value}], otherwise}). all은 모두 맞아야 한다. otherwise는 "그 밖의 모든 건축물"처럼 metric이 같은 다른 줄이 안 맞을 때만 쓰는 줄인지',
+      '적용 조건({all: [{field, op, value}], otherwise}). all은 모두 맞아야 한다. all 안에는 {any: […]}(하나라도 맞음), {not: …}(맞지 않음)도 넣는다. otherwise는 "그 밖의 모든 건축물"처럼 metric이 같은 다른 줄이 안 맞을 때만 쓰는 줄인지',
   })
   conditions: RuleConditions
 

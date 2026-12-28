@@ -12,6 +12,7 @@ import type {LawSort} from '@/common/constants/law-sorts'
 import {toDateRange} from '@/common/utils/date-range'
 import {administrativeRuleSourceUrl} from '@/common/utils/law-source-url'
 import {assertNotHtml, toDate} from '@/common/utils/open-law-response'
+import {parseOpenLawList} from '@/common/utils/open-law-xml'
 import {
   ADMINISTRATIVE_RULE_KIND_CODES,
   ADMINISTRATIVE_RULE_SEARCH_SCOPE_CODES,
@@ -121,7 +122,8 @@ export const administrativeRuleSearchUrl = (
     {
       OC: key,
       target: 'admrul',
-      type: 'JSON',
+      // JSON은 강조된 발령번호의 순서를 잃는다(parseOpenLawList)
+      type: 'XML',
       search: ADMINISTRATIVE_RULE_SEARCH_SCOPE_CODES[searchScope],
       query: keyword,
       nw: ADMINISTRATIVE_RULE_VERSION_SCOPE_CODES[versionScope],
@@ -168,8 +170,9 @@ const assertNoError = (response: unknown): void => {
 export const toAdministrativeRuleSearchPage = (
   response: unknown,
 ): AdministrativeRuleSearchPage => {
-  assertNoError(response)
-  const {AdmRulSearch: search} = response as {
+  const parsed = parseOpenLawList(response)
+  assertNoError(parsed)
+  const {AdmRulSearch: search} = parsed as {
     AdmRulSearch?: {
       resultCode?: string
       resultMsg?: string

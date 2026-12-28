@@ -10,9 +10,9 @@ import {DirectSearchDto} from '@/legal/search/search.controller'
 const env = {
   NODE_ENV: 'development',
   DB_HOSTNAME: '127.0.0.1',
-  DB_PORT: '5434',
-  DB_DATABASE: 'archi_dev',
-  DB_USERNAME: 'archi_dev_app',
+  DB_PORT: '5433',
+  DB_DATABASE: 'archi',
+  DB_USERNAME: 'root',
   DB_PASSWORD: '시험',
 }
 describe('법규 개발 통합', () => {
@@ -22,10 +22,10 @@ describe('법규 개발 통합', () => {
   })
   it('기존 기능과 법규 기능이 같은 계정으로 접속한다', () => {
     const {username, password} = apiOptions(env)
-    expect(username).toBe('archi_dev_app')
+    expect(username).toBe('root')
     expect(legalOptions(env)).toMatchObject({
       host: env.DB_HOSTNAME,
-      port: 5434,
+      port: 5433,
       database: env.DB_DATABASE,
       username,
       password,
@@ -37,8 +37,8 @@ describe('법규 개발 통합', () => {
   })
   it.each([
     {DB_HOSTNAME: 'example.org'},
-    {DB_PORT: '5432'},
-    {DB_DATABASE: 'archi'},
+    {DB_PORT: '5434'},
+    {DB_DATABASE: 'archi_dev'},
     {DB_USERNAME: 'postgres'},
     {DB_PASSWORD: ''},
   ])('잘못된 연결 차단 %o', (override) => {
