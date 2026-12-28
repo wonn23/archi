@@ -1,5 +1,5 @@
 /** 별표가 '상업지역'처럼 묶어 부르는 용도지역. */
-import type {ZoningDistrict} from '@/regulation-limits/utils/zoning-districts'
+import type {ZoningDistrict} from '@/rule/regulation-limits/utils/zoning-districts'
 
 export const EXCLUSIVE_RESIDENTIAL_ZONES: ZoningDistrict[] = [
   '제1종전용주거지역',

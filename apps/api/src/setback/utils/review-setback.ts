@@ -15,7 +15,7 @@ import {
 import type {SiteZone} from '@/common/review/site-zones'
 import {classifyUse, type UsePath} from '@/common/utils/building-uses'
 import {withDirection} from '@/common/utils/korean-particle'
-import {ZONING_DISTRICTS} from '@/regulation-limits/utils/zoning-districts'
+import {ZONING_DISTRICTS} from '@/rule/regulation-limits/utils/zoning-districts'
 import {
   coversUse,
   coversZone,

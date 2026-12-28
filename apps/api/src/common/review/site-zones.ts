@@ -1,7 +1,7 @@
 /** 대지의 용도지역을 교차 면적과 함께 정리한다. */
 import {uniq} from 'lodash'
-import type {ParcelZoningParts} from '@/regulation-limits/utils/zoning-parts'
-import {toZoningDistrict} from '@/regulation-limits/utils/zoning-districts'
+import type {ParcelZoningParts} from '@/rule/regulation-limits/utils/zoning-parts'
+import {toZoningDistrict} from '@/rule/regulation-limits/utils/zoning-districts'
 
 export interface SiteZone {
   name: string
