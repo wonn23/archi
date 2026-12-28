@@ -2,7 +2,7 @@
 
 - 기능(도메인) 단위로 `src/<도메인>/` 폴더를 만들고, 그 안에 module·controller·service·DTO를 둔다.
 - 법령·자치법규·법령해석례는 `src/legal/`에 모은다. `law-open-api`(법제처 호출과 응답 변환), `document`(`legal_document`·`legal_provision` 저장과 조회), `annex`(자치법규 별표 본문 열기), `change`(개정 비교, 개정 화면 API, 슬랙), `sync`(수집, 매일 실행, 명령), `search`·`review`·`rules`·`history`(법규 DB 검색, 신축 근거 탐색, 규칙 상태, 검토 기록), `integrated`(법규 DB 접속과 모듈)로 나눈다.
-- 환경 파일은 `@/common/env-files`의 `envFilePath()`로만 고른다. DB 기본 연결은 `ops`(법령 문서·조문, 수집 일지, 개정 이력)와 `stage`(규칙)를 쓴다. 규칙 엔티티에는 `schema: 'stage'`를 적고, SQL에 `public.`을 쓰지 않는다.
+- 환경 파일은 `@/common/env-files`의 `envFilePath()`로만 고른다. 테이블은 모두 `public`에 엔티티로만 만든다. 엔티티에 `schema`를 적지 않고, DB 함수·트리거·뷰를 만들지 않는다(그 일은 서비스 코드로 한다).
 - 외부 API 응답 해석·변환 같은 순수 로직은 NestJS에 의존하지 않는 파일로 분리하고 vitest로 단위 테스트한다. 서비스는 HTTP 호출과 설정 조회만 맡는다.
 - 입력은 class-validator DTO로 검증한다. 컨트롤러에서 직접 검사하지 않는다.
 - TypeORM 엔티티의 설명은 코드 주석(`//`, `/** */`)이 아니라 `@Column`의 `comment` 옵션에 쓴다. 설명이 DB 컬럼 주석으로 남아 DB에서도 바로 보이게 하기 위함이다.
@@ -34,10 +34,10 @@
 - 도메인 오류는 `src/common/errors/`에 `MakeErrorClass(기본 메시지, {statusCode})`로 만든다. 사용자가 입력을 고쳐 해결되는 오류(4xx)와 서버 쪽 오류(5xx)를 다른 클래스로 구분한다. 오류 클래스의 메서드 안에서도 `HttpException`이 아니라 그 클래스 자신을 던진다. 그래야 전역 예외 필터를 거치고 응답의 `error`에 클래스 이름이 남는다.
 - 외부 API 오류 클래스는 실패 종류(`Config`·`Connection`·`Response`·`Result`)마다 하나씩 만들고 `<출처><종류>Error`로 이름 짓는다. 같은 종류의 검사는 여러 곳에서 같은 클래스를 쓴다. 호출하는 줄만 읽어도 어느 외부 API의 어떤 실패인지 보이게 하기 위함이다. 메시지는 클래스 정의에만 쓰고 `assert`에 넘기지 않는다. 단, `<출처>ResultError`는 외부 API가 보낸 오류 메시지와 코드를 그대로 넘긴다.
   ```ts
-  VworldConfigError.assert(key) // 키 환경변수가 없음
-  VworldConnectionError.assert(response.ok) // 서버에 닿지 못함
-  VworldResponseError.assert(result) // 응답 형식이 예상과 다름
-  VworldResultError.assert(ok, `${resultMsg} (${resultCode})`) // 외부 API가 오류로 응답함
+  VworldConfigError.assert(key)                    // 키 환경변수가 없음
+  VworldConnectionError.assert(response.ok)        // 서버에 닿지 못함
+  VworldResponseError.assert(result)               // 응답 형식이 예상과 다름
+  VworldResultError.assert(ok, `${resultMsg} (${resultCode})`)  // 외부 API가 오류로 응답함
   // 응답·로그: 인증키 정보가 올바르지 않습니다. (INCORRECT_KEY)
   ```
 - fejl 기본 오류(`NotFound` 등)는 이름이 범용이라 메시지를 넘겨 쓴다.
@@ -47,23 +47,18 @@
   - 같은 검사를 여러 곳에서 하면 `makeAssert`로 만든 함수를 상수로 두고 다시 쓴다.
   ```ts
   const key = this.config.get<string>('VWORLD_KR_KEY')
-  VworldConfigError.assert(key) // 값이 변수에 있음
+  VworldConfigError.assert(key)                                   // 값이 변수에 있음
   const response = await fetch(url).catch((error) => {
-    throw new VworldConnectionError(undefined, failureKind(error)) // 원인 분류를 남김
+    throw new VworldConnectionError(undefined, failureKind(error))  // 원인 분류를 남김
   })
-  VworldConnectionError.assert(response.ok) // 속성을 검사함
-  const land = await this.findLand(pnu).then(
-    NotFound.makeAssert('토지특성 정보를 찾을 수 없습니다'),
-  )
+  VworldConnectionError.assert(response.ok)                       // 속성을 검사함
+  const land = await this.findLand(pnu).then(NotFound.makeAssert('토지특성 정보를 찾을 수 없습니다'))
   ```
 - fejl의 `makeAssert`는 타입상 메시지가 필수다. 그래서 도메인 오류에서 `makeAssert`를 쓰려면 그 클래스에 메시지를 선택으로 받는 `makeAssert`를 다시 정의한다. 실제로 `makeAssert`를 쓰는 클래스에만 둔다. 메시지를 넘기지 않으면 클래스의 기본 메시지가 쓰인다.
   ```ts
-  export class VworldResponseError extends MakeErrorClass(
-    '브이월드 응답 형식이 올바르지 않습니다',
-    {
-      statusCode: 502,
-    },
-  ) {
+  export class VworldResponseError extends MakeErrorClass('브이월드 응답 형식이 올바르지 않습니다', {
+    statusCode: 502,
+  }) {
     static makeAssert<T>(message?: string | (() => string)): Asserter<T> {
       return (value) => {
         this.assert(value, message)
@@ -76,9 +71,7 @@
 - juso처럼 새로 붙이는 외부 API는 `@/common/http/fetch-json`의 `fetchJson(url, <출처>ConnectionError)`로 호출한다. 원본 예외를 잡는 곳은 이 헬퍼뿐이라 서비스에는 `try/catch`도 `.catch`도 두지 않는다. vworld·data-go는 아직 서비스 안에서 같은 처리를 한다.
 - 응답에는 보일 필요가 없고 원인을 찾는 데만 필요한 값(HTTP 상태 등)은 `assert`의 세 번째 인자로 오류 객체에 붙인다. 전역 예외 필터가 5xx 오류를 기록할 때 메시지 뒤에 함께 적고, 응답에는 싣지 않는다.
   ```ts
-  VworldConnectionError.assert(response.ok, undefined, {
-    status: response.status,
-  })
+  VworldConnectionError.assert(response.ok, undefined, {status: response.status})
   // 로그: 브이월드 서버에 연결하지 못했습니다 {"status":503}
   ```
 - 컨트롤러 반환 타입은 `@archi/types`의 타입으로 명시해 web과 계약을 맞춘다.
