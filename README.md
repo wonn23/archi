@@ -96,7 +96,7 @@ packages/
 처음에는 api를 Render(미국 오리건)에 배포했는데, 브이월드 API가 해외 IP의 요청을 502로 막아 토지 조회가 운영 환경에서만 실패했습니다. 국내 IP가 필요해 api를 네이버 클라우드 서버로 옮겼습니다.
 
 - Nginx가 443(HTTPS, Let's Encrypt)으로 받아 서버 안의 api로 넘기고, Vercel의 rewrites가 web의 `/api/*` 요청을 그 주소로 보냅니다. web은 api를 같은 도메인의 상대 경로로 부르므로 CORS 설정이 필요 없습니다.
-- 서버 메모리가 1GB라 빌드는 로컬에서 하고, `pnpm deploy`로 api와 운영 의존성만 묶어 rsync로 보낸 뒤 DB 마이그레이션과 규칙·조례 시드를 실행하고 pm2로 다시 띄우는 [배포 스크립트](apps/api/deploy.sh)를 만들었습니다. 마이그레이션이나 시드가 실패하면 api를 다시 띄우지 않아 실행 중인 api는 이전 코드로 남습니다.
+- 서버 메모리가 1GB라 빌드는 로컬에서 하고, `pnpm deploy`로 api와 운영 의존성만 묶어 rsync로 보낸 뒤 DB 확인과 마이그레이션을 실행하고 pm2로 다시 띄우는 [배포 스크립트](apps/api/deploy.sh)를 만들었습니다. DB 확인이나 마이그레이션이 실패하면 api를 다시 띄우지 않아 실행 중인 api는 이전 코드로 남습니다.
 - 커밋하지 않은 변경이 있으면 배포를 멈춰, 운영에 올라간 코드를 언제나 커밋으로 추적할 수 있게 했습니다. 배포 뒤에는 api가 응답할 때까지 기다려 성공 여부를 확인합니다.
 
 ### 2. 외부 API의 제약을 api 안에서 흡수
@@ -160,6 +160,7 @@ api는 `apps/api/.env.development`에서 다음 값을 읽습니다. 각 키는 
 | `EUM_GO_KR_ID`, `EUM_GO_KR_KEY` | 토지이음 연계 ID와 key |
 | `RULE_DRAFTS_ENABLED` | 사람이 원문과 대조하기 전인 초안 규칙을 계산에 쓸지(`true`, `false`). 적지 않으면 개발에서는 쓰고 운영에서는 쓰지 않습니다 |
 | `DB_HOSTNAME`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` | PostgreSQL 18 접속 정보. 개발은 이 컴퓨터의 `archi-postgres`(127.0.0.1:5433)의 `archi` DB만 허용합니다 |
+| `DB_SYNC` | 개발 서버를 켤 때 엔티티에 맞춰 테이블을 고칠지(`true`). 컬럼이 바뀌면 데이터를 잃을 수 있어 먼저 백업합니다. 운영과 명령에서는 값과 관계없이 끕니다 |
 | `PORT` | api 포트 |
 | `SLACK_WEBHOOK_URL` | 법령 개정을 알릴 슬랙 수신 웹훅 주소. 없으면 보내지 않습니다 |
 
@@ -170,19 +171,8 @@ api는 `apps/api/.env.development`에서 다음 값을 읽습니다. 각 키는 
 - 열 이름·자료형·길이·정밀도·NULL 허용 여부·정렬 규칙·기본값·생성식, 기본 키·외래 키·고유·검사·배제 제약과 인덱스를 검사합니다.
 - 테이블은 엔티티로만 만듭니다. DB 함수·트리거·뷰는 두지 않습니다.
 
-### 운영 DB를 개발 DB로 채우기
+### 운영 배포
 
-개발 DB를 시드 파일로 저장한 뒤 운영 DB를 비우고 채웁니다. **운영 DB의 데이터는 모두 지워집니다.** 지우기 전에 이 컴퓨터에 백업하고, 비우기와 채우기는 한 트랜잭션이라 실패하면 이전 데이터가 남습니다. Docker와 `apps/api/.env.production`이 있는 컴퓨터에서 실행합니다.
-
-```sh
-# 1. 개발 DB를 시드 파일로 저장 (저장소 밖 ~/Library/Application Support/ARCHI/seed)
-pnpm --filter @archi/api db:seed:dump
-# 2. 운영 DB를 바꾸지 않고 권한과 용량만 확인
-DB_CAPACITY_MB=<DB 저장 용량> pnpm --filter @archi/api db:seed:check
-# 3. 배포하면서 운영 DB를 비우고 채우기
-REPLACE_DB=1 DB_CAPACITY_MB=<DB 저장 용량> DEPLOY_HOST=<서버> pnpm deploy:api
-```
-
-api를 먼저 배포하고 web을 배포합니다. web은 새 api가 있어야 DB 검색과 신축 근거 탐색을 보여 줄 수 있습니다.
+새 법규 DB의 운영 적용 절차가 정해질 때까지 API 배포는 `DRY_RUN=1`로 변경 예정 파일만 확인할 수 있습니다.
 
 개발 중에는 Vite가 web의 `/api` 요청을 api(`127.0.0.1:8000`)로 넘기고, Swagger 문서는 api 서버의 `/document`에서 볼 수 있습니다.
