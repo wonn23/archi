@@ -11,12 +11,14 @@ import {
 import {InterpretationSearchRequestDto} from '@/law-open-api/dto/interpretation-search-request.dto'
 import {Controller, Get, Query} from '@nestjs/common'
 import {ApiOkResponse, ApiOperation, ApiTags} from '@nestjs/swagger'
-import {InterpretationService} from './interpretation.service'
+import {InterpretationApiClient} from './interpretation-api.client'
 
 @ApiTags('법령해석례')
 @Controller('interpretations')
-export class InterpretationController {
-  constructor(private readonly interpretation: InterpretationService) {}
+export class InterpretationApiController {
+  constructor(
+    private readonly interpretationApiClient: InterpretationApiClient,
+  ) {}
 
   @Get()
   @ApiOperation({
@@ -28,7 +30,7 @@ export class InterpretationController {
   getInterpretationList(
     @Query() dto: InterpretationSearchRequestDto,
   ): Promise<LegalSearchResult<InterpretationSummary>> {
-    return this.interpretation.search(dto)
+    return this.interpretationApiClient.search(dto)
   }
 
   @Get('document')
@@ -41,6 +43,6 @@ export class InterpretationController {
     @Query() dto: InterpretationDocumentRequestDto,
   ): Promise<InterpretationDocument> {
     const {interpretationId} = dto
-    return this.interpretation.getDocument(interpretationId)
+    return this.interpretationApiClient.getDocument(interpretationId)
   }
 }

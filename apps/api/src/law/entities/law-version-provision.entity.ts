@@ -28,7 +28,7 @@ export class LawVersionProvision {
   lawVersionId: string
 
   @ManyToOne(() => LawVersion, {onDelete: 'CASCADE', nullable: false})
-  @JoinColumn({name: 'lawVersionId'})
+  @JoinColumn()
   lawVersion: LawVersion
 
   @Column({
@@ -39,7 +39,7 @@ export class LawVersionProvision {
   provisionId: string
 
   @ManyToOne(() => Provision, {onDelete: 'RESTRICT', nullable: false})
-  @JoinColumn({name: 'provisionId'})
+  @JoinColumn()
   provision: Provision
 
   @Column({
@@ -49,7 +49,7 @@ export class LawVersionProvision {
   textId: string
 
   @ManyToOne(() => ProvisionText, {onDelete: 'RESTRICT', nullable: false})
-  @JoinColumn({name: 'textId'})
+  @JoinColumn()
   text: ProvisionText
 
   @Column({

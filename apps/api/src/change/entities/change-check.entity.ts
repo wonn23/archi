@@ -57,7 +57,7 @@ export class ChangeCheck {
   causeId: string
 
   @ManyToOne(() => LawVersionProvision, {onDelete: 'RESTRICT', nullable: false})
-  @JoinColumn({name: 'causeId'})
+  @JoinColumn()
   cause: LawVersionProvision
 
   @Column({
@@ -69,7 +69,7 @@ export class ChangeCheck {
   targetRuleSetId: string | null
 
   @ManyToOne(() => RuleSet, {onDelete: 'CASCADE', nullable: true})
-  @JoinColumn({name: 'targetRuleSetId'})
+  @JoinColumn()
   targetRuleSet: RuleSet | null
 
   @Column({
@@ -81,7 +81,7 @@ export class ChangeCheck {
   targetProvisionId: string | null
 
   @ManyToOne(() => Provision, {onDelete: 'CASCADE', nullable: true})
-  @JoinColumn({name: 'targetProvisionId'})
+  @JoinColumn()
   targetProvision: Provision | null
 
   @Column({

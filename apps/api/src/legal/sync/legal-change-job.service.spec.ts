@@ -10,6 +10,11 @@ import {LegalChangeJobService, WHOLE_CHECK} from './legal-change-job.service'
 import type {LegalDocumentCollectorService} from './legal-document-collector.service'
 import type {SyncTarget, SyncTargetService} from './sync-target.service'
 
+// 테스트에서는 수집 간격을 기다리지 않는다
+vi.mock('@/common/utils/collect-interval', () => ({
+  waitCollectInterval: async () => undefined,
+}))
+
 const NOW = new Date('2026-12-24T04:00:00+09:00')
 
 const TARGETS: SyncTarget[] = [

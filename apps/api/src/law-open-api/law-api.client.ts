@@ -18,11 +18,7 @@ import {
   type DocumentContent,
   toDocumentContent,
 } from '@/law-open-api/utils/document-content'
-import {
-  type LawBody,
-  toLawBody,
-  toLawDocument,
-} from '@/law-open-api/utils/law-document'
+import {toLawBody, toLawDocument} from '@/law-open-api/utils/law-document'
 import {
   type DelegatedLawParams,
   type LinkedLawParams,
@@ -39,7 +35,7 @@ import {ConfigService} from '@nestjs/config'
 const RAW_FETCH_OPTIONS = {timeoutMs: 20_000, retries: 1}
 
 @Injectable()
-export class LawService {
+export class LawApiClient {
   constructor(private readonly config: ConfigService) {}
 
   async search(params: LawSearchParams): Promise<LawSearchPage> {
@@ -76,7 +72,7 @@ export class LawService {
   async getContent(
     serialNo: string,
     effectiveDate: string,
-  ): Promise<DocumentContent<LawBody>> {
+  ): Promise<DocumentContent<ReturnType<typeof toLawBody>>> {
     const body = toLawBody(
       await this.getDetail({lawSerialNo: serialNo, effectiveDate}),
     )
@@ -112,24 +108,25 @@ export class LawService {
   }
 
   // 검색어로 나온 모든 페이지를 받는다. 검색어를 포함하는 다른 법령도 함께 나온다.
-  // 전체 건수만큼 받지 못하고 끝났으면 isComplete가 false다
+  // lawId를 주면 그 법령만 나온다. 전체 건수만큼 받지 못하고 끝났으면 isComplete가 false다
   async searchAll(
     keyword: string,
     statuses?: LawStatus[],
+    lawId?: string,
   ): Promise<{items: LawSearchItem[]; isComplete: boolean}> {
     const items: LawSearchItem[] = []
     for (let page = 1; ; page++) {
       const result = await this.search({
         keyword,
         statuses,
+        lawId,
         currentPage: page,
         pageSize: LAW_SEARCH_MAX_PAGE_SIZE,
       })
       items.push(...result.items)
-      if (
-        result.items.length === 0 ||
-        page * LAW_SEARCH_MAX_PAGE_SIZE >= result.totalCount
-      ) {
+      const isEmptyPage = result.items.length === 0
+      const isLastPage = page * LAW_SEARCH_MAX_PAGE_SIZE >= result.totalCount
+      if (isEmptyPage || isLastPage) {
         return {items, isComplete: items.length >= result.totalCount}
       }
     }

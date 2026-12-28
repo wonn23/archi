@@ -27,7 +27,7 @@ export class RuleSetBasis {
   ruleSetId: string
 
   @ManyToOne(() => RuleSet, {onDelete: 'CASCADE', nullable: false})
-  @JoinColumn({name: 'ruleSetId'})
+  @JoinColumn()
   ruleSet: RuleSet
 
   @Column({
@@ -38,7 +38,7 @@ export class RuleSetBasis {
   textId: string
 
   @ManyToOne(() => ProvisionText, {onDelete: 'RESTRICT', nullable: false})
-  @JoinColumn({name: 'textId'})
+  @JoinColumn()
   text: ProvisionText
 
   @Column({

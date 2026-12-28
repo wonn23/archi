@@ -32,7 +32,7 @@ export class ProvisionLink {
   fromTextId: string
 
   @ManyToOne(() => ProvisionText, {onDelete: 'CASCADE', nullable: false})
-  @JoinColumn({name: 'fromTextId'})
+  @JoinColumn()
   fromText: ProvisionText
 
   @Column({
@@ -42,7 +42,7 @@ export class ProvisionLink {
   toProvisionId: string
 
   @ManyToOne(() => Provision, {onDelete: 'RESTRICT', nullable: false})
-  @JoinColumn({name: 'toProvisionId'})
+  @JoinColumn()
   toProvision: Provision
 
   @Column({

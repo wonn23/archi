@@ -32,6 +32,12 @@ ARCHI는 건축사가 클라이언트로부터 건축 의뢰를 받았을 때 �
 - 앱 안의 다른 폴더 파일은 `@/`(각 앱의 `src/`)로 가져온다. 같은 폴더 파일만 `./`로 가져오고 `../`는 쓰지 않는다. 별칭은 각 앱 `tsconfig.json`의 `paths`에만 정의한다(Vite·vitest는 `resolve.tsconfigPaths`로, `nest build`는 Nest CLI가 읽는다).
 - 함수는 화살표 함수로 작성한다. `function` 선언문·표현식은 쓰지 않는다. 클래스 메서드는 메서드 문법 그대로 둔다.
 - 객체 인자(`params`·`dto`)의 속성은 한 번만 써도 `params.keyword`처럼 접근하지 않고 맨 위에서 `const {keyword, statuses, pageSize} = params`로 구조 분해해서 쓴다.
+- 비교식이나 계산식이 들어가거나 여러 조건을 묶는 조건문은 식을 그대로 쓰지 않고, 각 조건을 뜻이 드러나는 변수(`is`·`has` 등으로 시작)에 담아 쓴다. 앞 조건이 참일 때만 뒤 식을 안전하게 계산할 수 있으면(null 검사 등) 그 순서를 지킨다.
+  ```ts
+  const isEmptyPage = result.items.length === 0
+  const isLastPage = page * LAW_SEARCH_MAX_PAGE_SIZE >= result.totalCount
+  if (isEmptyPage || isLastPage) {
+  ```
 
 ## 명령어
 

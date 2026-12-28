@@ -37,7 +37,7 @@ type EffectiveRange = Pick<
 >
 
 @Injectable()
-export class OrdinanceService {
+export class OrdinanceApiClient {
   constructor(private readonly config: ConfigService) {}
 
   async search(params: OrdinanceSearchParams): Promise<OrdinanceSearchPage> {

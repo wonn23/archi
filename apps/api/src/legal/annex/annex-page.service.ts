@@ -5,7 +5,7 @@ import {
   ordinancePageUrl,
 } from '@/legal/annex/utils/annex-page'
 import {LegalDocument} from '@/legal/document/entities/legal-document.entity'
-import {OrdinanceService} from '@/law-open-api/ordinance.service'
+import {OrdinanceApiClient} from '@/law-open-api/ordinance-api.client'
 import {Injectable, Logger} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
 import {uniqBy} from 'lodash'
@@ -18,7 +18,7 @@ export class AnnexPageService {
   constructor(
     @InjectRepository(LegalDocument)
     private readonly documents: Repository<LegalDocument>,
-    private readonly ordinances: OrdinanceService,
+    private readonly ordinanceApiClient: OrdinanceApiClient,
   ) {}
 
   /** 조례 별표의 본문을 보여 주는 법제처 화면 주소. 별표를 찾지 못하면 조례 본문 화면 주소를 준다. */
@@ -45,7 +45,7 @@ export class AnnexPageService {
     serialNo: string,
     annex: string,
   ): Promise<string | undefined> {
-    return this.ordinances
+    return this.ordinanceApiClient
       .getContent(serialNo)
       .then(({body}) => findOrdinanceAnnex(body, annex)?.별표키)
       .catch((error: unknown) => {

@@ -16,7 +16,7 @@ import {Injectable} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
 
 @Injectable()
-export class InterpretationService {
+export class InterpretationApiClient {
   constructor(private readonly config: ConfigService) {}
 
   async search(

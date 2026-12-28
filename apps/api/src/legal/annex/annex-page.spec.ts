@@ -3,7 +3,7 @@ import {
   ordinancePageUrl,
 } from '@/legal/annex/utils/annex-page'
 import type {LegalDocument} from '@/legal/document/entities/legal-document.entity'
-import type {OrdinanceService} from '@/law-open-api/ordinance.service'
+import type {OrdinanceApiClient} from '@/law-open-api/ordinance-api.client'
 import {parseOrdinance} from '@/law-open-api/utils/ordinance-document'
 import type {Repository} from 'typeorm'
 import {describe, expect, it, vi} from 'vitest'
@@ -62,7 +62,7 @@ describe('AnnexPageService', () => {
       {
         find: vi.fn().mockResolvedValue(documents),
       } as unknown as Repository<LegalDocument>,
-      {getContent} as unknown as OrdinanceService,
+      {getContent} as unknown as OrdinanceApiClient,
     ),
   })
   const request = {title: '고성군 건축 조례', annex: '별표 3'}

@@ -21,7 +21,7 @@ import {LegalDocumentDto} from '@/common/dto/legal-document.dto'
 import {LawDocumentRequestDto} from '@/law-open-api/dto/law-document-request.dto'
 import {LawSearchResultDto} from '@/law-open-api/dto/law-search-result.dto'
 import {toLawSummary} from '@/law-open-api/utils/law'
-import {LawService} from './law.service'
+import {LawApiClient} from './law-api.client'
 
 // XML 원본은 문자열이라 그대로 돌려주면 text/plain이 된다
 const toRawBody = (raw: unknown): unknown =>
@@ -31,8 +31,8 @@ const toRawBody = (raw: unknown): unknown =>
 
 @ApiTags('법령')
 @Controller('laws')
-export class LawController {
-  constructor(private readonly lawService: LawService) {}
+export class LawApiController {
+  constructor(private readonly lawApiClient: LawApiClient) {}
 
   @Get()
   @ApiOperation({
@@ -44,7 +44,7 @@ export class LawController {
   async getLawList(
     @Query() dto: LawSearchRequestDto,
   ): Promise<LegalSearchResult<LawSummary>> {
-    const {totalCount, items} = await this.lawService.search(dto)
+    const {totalCount, items} = await this.lawApiClient.search(dto)
     return {totalCount, items: items.map(toLawSummary)}
   }
 
@@ -59,7 +59,7 @@ export class LawController {
     @Query() dto: LawDocumentRequestDto,
   ): Promise<LegalDocumentContent> {
     const {lawSerialNo, effectiveDate} = dto
-    return this.lawService.getDocument(lawSerialNo, effectiveDate)
+    return this.lawApiClient.getDocument(lawSerialNo, effectiveDate)
   }
 
   @Get('detail')
@@ -69,7 +69,7 @@ export class LawController {
       '법령일련번호와 시행일자(lawSerialNo + effectiveDate), 또는 법령ID(lawId) 중 하나는 반드시 입력해야 한다. 시행일자는 기준일이 아니라 그 버전의 시행일자와 정확히 같아야 한다. lawId만 주면 현행 버전을 조회한다. 조 번호를 주면 그 조만, 주지 않으면 법령 전체를 조회한다.',
   })
   getLawDetail(@Query() dto: LawDetailDto): Promise<LawDetail> {
-    return this.lawService.getDetail(dto)
+    return this.lawApiClient.getDetail(dto)
   }
 
   @Get('delegated/raw')
@@ -83,7 +83,7 @@ export class LawController {
   async getDelegatedLawRaw(
     @Query() dto: DelegatedLawRequestDto,
   ): Promise<unknown> {
-    return toRawBody(await this.lawService.getDelegatedRaw(dto))
+    return toRawBody(await this.lawApiClient.getDelegatedRaw(dto))
   }
 
   @Get('linked/raw')
@@ -95,7 +95,7 @@ export class LawController {
   @ApiProduces('application/json', 'text/xml')
   @ApiOkResponse({description: '법제처 원본 응답. 최상위 이름은 LawSearch'})
   async getLinkedLawsRaw(@Query() dto: LinkedLawRequestDto): Promise<unknown> {
-    return toRawBody(await this.lawService.getLinkedLawsRaw(dto))
+    return toRawBody(await this.lawApiClient.getLinkedLawsRaw(dto))
   }
 
   @Get('ordinance-links/raw')
@@ -111,6 +111,6 @@ export class LawController {
   async getOrdinanceLinksRaw(
     @Query() dto: OrdinanceLinkRequestDto,
   ): Promise<unknown> {
-    return toRawBody(await this.lawService.getOrdinanceLinksRaw(dto))
+    return toRawBody(await this.lawApiClient.getOrdinanceLinksRaw(dto))
   }
 }

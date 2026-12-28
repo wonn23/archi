@@ -2,7 +2,7 @@ import type {ConfigService} from '@nestjs/config'
 import {afterEach, describe, expect, it, vi} from 'vitest'
 import {LawConfigError} from '@/common/errors/law.error'
 import type {LawSearchItem} from '@/law-open-api/utils/law'
-import {LawService} from './law.service'
+import {LawApiClient} from './law-api.client'
 
 const item = (
   법령명한글: string,
@@ -45,7 +45,7 @@ const setup = (bodies: unknown[], {hasKey = true} = {}) => {
   const config = {
     get: vi.fn(() => (hasKey ? 'KEY' : undefined)),
   } as unknown as ConfigService
-  return {service: new LawService(config), fetchMock}
+  return {service: new LawApiClient(config), fetchMock}
 }
 
 const requestedUrl = (fetchMock: ReturnType<typeof vi.fn>, call: number) =>
@@ -55,7 +55,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe('LawService.searchAll', () => {
+describe('LawApiClient.searchAll', () => {
   it('전체 건수가 한 페이지(100건)를 넘으면 다음 페이지까지 받는다', async () => {
     const first = Array.from({length: 100}, (_, i) =>
       item('건축법 시행령', String(1000 + i)),
@@ -90,7 +90,7 @@ describe('LawService.searchAll', () => {
   })
 })
 
-describe('LawService.getContent', () => {
+describe('LawApiClient.getContent', () => {
   it('원본 응답에서 인증키를 빼고 나머지는 그대로 준다', async () => {
     const {service} = setup([
       {
@@ -116,7 +116,7 @@ describe('LawService.getContent', () => {
   })
 })
 
-describe('LawService.getDetail', () => {
+describe('LawApiClient.getDetail', () => {
   it('본문 조회 URL로 호출해 응답을 돌려준다', async () => {
     const {service, fetchMock} = setup([{법령: {법령ID: '009294'}}])
 

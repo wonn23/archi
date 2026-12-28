@@ -68,6 +68,7 @@ interface LawSupplement {
 
 export interface LawBody {
   기본정보?: {
+    법령ID?: string
     법령명_한글: string
     소관부처?: {content?: string}
     제개정구분: string

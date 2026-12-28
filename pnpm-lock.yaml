@@ -92,6 +92,9 @@ importers:
       typeorm:
         specifier: ^1.1.4
         version: 1.1.4(mysql2@3.26.6(@types/node@22.20.8))(pg@8.23.1)
+      typeorm-naming-strategies:
+        specifier: ^4.1.0
+        version: 4.1.0(typeorm@1.1.4(mysql2@3.26.6(@types/node@22.20.8))(pg@8.23.1))
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1
@@ -3430,6 +3433,11 @@ packages:
   type-is@2.1.0:
     resolution: {integrity: sha512-faYHw0anBbc/kWF3zFTEnxSFOAGUX9GFbOBthvDdLsIlEoWOFOtS0zgCiQYwIskL9iGXZL3kAXD8OoZ4GmMATA==}
     engines: {node: '>= 18'}
+
+  typeorm-naming-strategies@4.1.0:
+    resolution: {integrity: sha512-vPekJXzZOTZrdDvTl1YoM+w+sUIfQHG4kZTpbFYoTsufyv9NIBRe4Q+PdzhEAFA2std3D9LZHEb1EjE9zhRpiQ==}
+    peerDependencies:
+      typeorm: ^0.2.0 || ^0.3.0
 
   typeorm@1.1.4:
     resolution: {integrity: sha512-IM1ILTrrDWCfl10GVk2wAMS7ek0Lw0h1XpvENCv6GLMS7QGt45zYe9m+iUM2EweXYSQVyIGefaZ64nHkdHIv3w==}
@@ -6962,6 +6970,10 @@ snapshots:
       media-typer: 1.1.1
       mime-types: 3.0.2
     optional: true
+
+  typeorm-naming-strategies@4.1.0(typeorm@1.1.4(mysql2@3.26.6(@types/node@22.20.8))(pg@8.23.1)):
+    dependencies:
+      typeorm: 1.1.4(mysql2@3.26.6(@types/node@22.20.8))(pg@8.23.1)
 
   typeorm@1.1.4(mysql2@3.26.6(@types/node@22.20.8))(pg@8.23.1):
     dependencies:

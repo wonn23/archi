@@ -1,4 +1,5 @@
 import {ABOLITION_TYPES} from '@/common/constants/revision-types'
+import {waitCollectInterval} from '@/common/utils/collect-interval'
 import {toErrorReason} from '@/common/utils/error-reason'
 import {LegalSyncRun} from '@/legal/change/entities/legal-sync-run.entity'
 import {LegalChangeNotifierService} from '@/legal/change/legal-change-notifier.service'
@@ -65,6 +66,7 @@ export class LegalChangeJobService {
     // 2. 새 버전을 받는다. 법제처 서버에 부담을 주지 않도록 하나씩 차례로 받고, 하나가 실패해도 나머지는 계속한다
     for (const target of targets ?? []) {
       await this.collector.collectTarget(target).catch(fail(target.label))
+      await waitCollectInterval()
     }
     // 3. 앞 버전과 비교해 바뀐 조문을 기록한다
     const recorded = await this.recorder

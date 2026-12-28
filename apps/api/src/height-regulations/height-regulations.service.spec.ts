@@ -3,8 +3,8 @@ import type {Repository} from 'typeorm'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {LawConnectionError} from '@/common/errors/law.error'
 import {VworldConnectionError} from '@/common/errors/vworld.error'
-import type {LawService} from '@/law-open-api/law.service'
-import type {OrdinanceService} from '@/law-open-api/ordinance.service'
+import type {LawApiClient} from '@/law-open-api/law-api.client'
+import type {OrdinanceApiClient} from '@/law-open-api/ordinance-api.client'
 import type {OrdinanceVersion} from '@/law-open-api/utils/ordinance'
 import type {BuildingOrdinanceClause} from '@/regulation-limits/entities/building-ordinance-clause.entity'
 import type {VworldService} from '@/vworld/vworld.service'
@@ -106,8 +106,8 @@ const setup = (
   }
   const service = new HeightRegulationsService(
     vworld as unknown as VworldService,
-    law as unknown as LawService,
-    ordinance as unknown as OrdinanceService,
+    law as unknown as LawApiClient,
+    ordinance as unknown as OrdinanceApiClient,
     snapshots as unknown as Repository<HeightRegulationSnapshot>,
     {
       find: vi.fn(async () => clauses),

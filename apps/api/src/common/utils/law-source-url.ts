@@ -13,6 +13,12 @@ export const lawSourceUrl = (
 export const ordinanceSourceUrl = (ordinanceSerialNo: string): string =>
   `${LAW_PAGE_URL}/ordinInfoP.do?ordinSeq=${ordinanceSerialNo}`
 
+/** 행정규칙 원문. */
+export const administrativeRuleSourceUrl = (
+  administrativeRuleSerialNo: string,
+): string =>
+  `${LAW_PAGE_URL}/admRulInfoP.do?admRulSeq=${administrativeRuleSerialNo}`
+
 /** 법령해석례 원문. */
 export const interpretationSourceUrl = (interpretationId: string): string =>
   `${LAW_PAGE_URL}/expcInfoP.do?expcSeq=${interpretationId}`

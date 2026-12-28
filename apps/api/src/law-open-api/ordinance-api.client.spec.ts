@@ -6,7 +6,7 @@ import {
   LawResultError,
 } from '@/common/errors/law.error'
 import type {OrdinanceSearchItem} from '@/law-open-api/utils/ordinance'
-import {OrdinanceService} from './ordinance.service'
+import {OrdinanceApiClient} from './ordinance-api.client'
 
 const item = (
   자치법규일련번호: string,
@@ -40,14 +40,14 @@ const setup = (bodies: unknown[], {hasKey = true} = {}) => {
   const config = {
     get: vi.fn(() => (hasKey ? 'KEY' : undefined)),
   } as unknown as ConfigService
-  return {service: new OrdinanceService(config), fetchMock}
+  return {service: new OrdinanceApiClient(config), fetchMock}
 }
 
 afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe('OrdinanceService.searchAll', () => {
+describe('OrdinanceApiClient.searchAll', () => {
   it('지자체와 최신공포본(nw=1)으로 좁혀 모든 페이지를 받는다', async () => {
     const serialNos = Array.from({length: 101}, (_, index) => String(index))
     const items = serialNos.map((serialNo) => item(serialNo))
@@ -92,7 +92,7 @@ describe('OrdinanceService.searchAll', () => {
   })
 })
 
-describe('OrdinanceService.findVersions', () => {
+describe('OrdinanceApiClient.findVersions', () => {
   it('자치법규ID가 같은 버전만 한 번씩 준다', async () => {
     const {service} = setup([
       page([item('1', '1001'), item('1', '1001'), item('2', '2002')]),

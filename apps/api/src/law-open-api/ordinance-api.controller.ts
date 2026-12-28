@@ -10,13 +10,13 @@ import {OrdinanceSearchRequestDto} from '@/law-open-api/dto/ordinance-search-req
 import {Controller, Get, Query} from '@nestjs/common'
 import {ApiOkResponse, ApiOperation, ApiTags} from '@nestjs/swagger'
 import {toOrdinanceSummary} from '@/law-open-api/utils/ordinance'
-import {OrdinanceService} from './ordinance.service'
+import {OrdinanceApiClient} from './ordinance-api.client'
 import {OrdinanceDetailDto} from '@/law-open-api/dto/ordinance-detail.dto'
 
 @ApiTags('자치법규')
 @Controller('ordinances')
-export class OrdinanceController {
-  constructor(private readonly ordinance: OrdinanceService) {}
+export class OrdinanceApiController {
+  constructor(private readonly ordinanceApiClient: OrdinanceApiClient) {}
 
   @Get()
   @ApiOperation({
@@ -28,7 +28,7 @@ export class OrdinanceController {
   async getOrdinanceList(
     @Query() dto: OrdinanceSearchRequestDto,
   ): Promise<LegalSearchResult<OrdinanceSummary>> {
-    const {totalCount, items} = await this.ordinance.search(dto)
+    const {totalCount, items} = await this.ordinanceApiClient.search(dto)
     return {totalCount, items: items.map(toOrdinanceSummary)}
   }
 
@@ -43,7 +43,7 @@ export class OrdinanceController {
     @Query() dto: OrdinanceDocumentRequestDto,
   ): Promise<LegalDocumentContent> {
     const {ordinanceSerialNo} = dto
-    return this.ordinance.getDocument(ordinanceSerialNo)
+    return this.ordinanceApiClient.getDocument(ordinanceSerialNo)
   }
 
   @Get('detail')
@@ -51,6 +51,6 @@ export class OrdinanceController {
     summary: '자치법규 본문 조회',
   })
   getOrdinanceDetail(@Query() dto: OrdinanceDetailDto) {
-    return this.ordinance.getDetail(dto)
+    return this.ordinanceApiClient.getDetail(dto)
   }
 }

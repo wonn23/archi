@@ -8,14 +8,19 @@ import type {
   DocumentContents,
   LegalDocumentService,
 } from '@/legal/document/legal-document.service'
-import type {LawService} from '@/law-open-api/law.service'
-import type {OrdinanceService} from '@/law-open-api/ordinance.service'
+import type {LawApiClient} from '@/law-open-api/law-api.client'
+import type {OrdinanceApiClient} from '@/law-open-api/ordinance-api.client'
 import type {LawSearchItem} from '@/law-open-api/utils/law'
 import {Logger} from '@nestjs/common'
 import {orderBy, sortBy} from 'lodash'
 import type {Repository} from 'typeorm'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {LegalDocumentCollectorService} from './legal-document-collector.service'
+
+// 테스트에서는 수집 간격을 기다리지 않는다
+vi.mock('@/common/utils/collect-interval', () => ({
+  waitCollectInterval: async () => undefined,
+}))
 
 const version = (serialNo: string, effectiveDate: string) =>
   ({
@@ -86,7 +91,7 @@ const setup = (saved: LegalDocument[] = []) => {
       }),
     ),
   }
-  const lawService = {
+  const lawApiClient = {
     searchAll: vi.fn(
       async (
         _name: string,
@@ -97,7 +102,7 @@ const setup = (saved: LegalDocument[] = []) => {
       }),
     ),
   }
-  const ordinanceService = {
+  const ordinanceApiClient = {
     getContent: vi.fn(async (serialNo: string) => content(serialNo)),
     getLatestBody: vi.fn(async () => content('2181629').body),
     findVersions: vi.fn(
@@ -106,8 +111,8 @@ const setup = (saved: LegalDocument[] = []) => {
     ),
   }
   const service = new LegalDocumentCollectorService(
-    lawService as unknown as LawService,
-    ordinanceService as unknown as OrdinanceService,
+    lawApiClient as unknown as LawApiClient,
+    ordinanceApiClient as unknown as OrdinanceApiClient,
     documentService as unknown as LegalDocumentService,
     {...documents, update} as unknown as Repository<LegalDocument>,
   )
@@ -116,8 +121,8 @@ const setup = (saved: LegalDocument[] = []) => {
     documents,
     update,
     documentService,
-    lawService,
-    ordinanceService,
+    lawApiClient,
+    ordinanceApiClient,
     rows,
   }
 }
@@ -139,7 +144,7 @@ describe('LegalDocumentCollectorService.collectAll', () => {
   })
 
   it('규칙이 가리키는 버전과 같은 자치법규ID의 최신 버전을 저장한다', async () => {
-    const {service, ordinanceService} = setup()
+    const {service, ordinanceApiClient} = setup()
     const result = await service.collectAll(['1932763'])
 
     expect(result.failures).toEqual([])
@@ -152,23 +157,23 @@ describe('LegalDocumentCollectorService.collectAll', () => {
       ['2024-05-17', 3],
       ['2027-02-01', 3],
     ])
-    expect(ordinanceService.findVersions).toHaveBeenCalledWith(
+    expect(ordinanceApiClient.findVersions).toHaveBeenCalledWith(
       '천안시 도시계획 조례',
       '2152964',
       '최신공포본',
     )
     // 규칙이 가리키는 버전의 본문은 자치법규ID를 얻을 때 받은 것을 다시 쓴다
-    expect(ordinanceService.getContent.mock.calls).toEqual([
+    expect(ordinanceApiClient.getContent.mock.calls).toEqual([
       ['1932763'],
       ['2181629'],
     ])
   })
 
   it('규칙이 가리키는 버전과 최신본 사이에 공포된 버전도 저장한다', async () => {
-    const {service, ordinanceService} = setup()
+    const {service, ordinanceApiClient} = setup()
     const between = version('2100000', '2026-01-01')
     const ancient = version('1000000', '2010-01-01')
-    ordinanceService.findVersions.mockImplementation(
+    ordinanceApiClient.findVersions.mockImplementation(
       async (_name, _id, versionScope) =>
         versionScope === '최신공포본'
           ? [LATEST]
@@ -192,14 +197,14 @@ describe('LegalDocumentCollectorService.collectAll', () => {
   })
 
   it('규칙이 가리키는 버전 뒤에 이름이 바뀐 조례도 새 이름으로 찾아 저장한다', async () => {
-    const {service, ordinanceService} = setup()
+    const {service, ordinanceApiClient} = setup()
     const former = '천안시 옛 도시계획 조례'
-    ordinanceService.getContent.mockImplementation(async (serialNo) => {
+    ordinanceApiClient.getContent.mockImplementation(async (serialNo) => {
       const {body, ...rest} = content(serialNo)
       const info = {...body.자치법규기본정보, 자치법규명: former}
       return {...rest, body: {...body, 자치법규기본정보: info}}
     })
-    ordinanceService.findVersions.mockImplementation(
+    ordinanceApiClient.findVersions.mockImplementation(
       async (name, _id, versionScope) => {
         if (name === former) return versionScope === '전체버전' ? [OLD] : []
         return [LATEST]
@@ -215,20 +220,20 @@ describe('LegalDocumentCollectorService.collectAll', () => {
 
   it('이미 본문을 저장한 버전은 다시 받지 않는다', async () => {
     const contentFetchedAt = new Date()
-    const {service, documentService, ordinanceService} = setup([
+    const {service, documentService, ordinanceApiClient} = setup([
       {...OLD, contentFetchedAt},
       {...LATEST, contentFetchedAt},
     ])
     const result = await service.collectAll(['1932763'])
 
     expect(result).toEqual({saved: [], skippedCount: 2, failures: []})
-    expect(ordinanceService.getContent).not.toHaveBeenCalled()
+    expect(ordinanceApiClient.getContent).not.toHaveBeenCalled()
     expect(documentService.saveContent).not.toHaveBeenCalled()
   })
 
   it('하나가 실패해도 나머지를 저장하고, 실패는 오류 종류만 남긴다', async () => {
-    const {service, ordinanceService} = setup()
-    ordinanceService.getContent.mockRejectedValueOnce(
+    const {service, ordinanceApiClient} = setup()
+    ordinanceApiClient.getContent.mockRejectedValueOnce(
       new LawConnectionError('https://example.test?OC=SECRET'),
     )
     const result = await service.collectAll(['999', '1932763'])
@@ -261,12 +266,12 @@ describe('LegalDocumentCollectorService.collectNewOrdinanceVersions', () => {
   const SAVED = {...OLD, contentFetchedAt: new Date()}
 
   it('새 버전이 없으면 본문을 받지 않는다', async () => {
-    const {service, documentService, ordinanceService} = setup([
+    const {service, documentService, ordinanceApiClient} = setup([
       {...LATEST, contentFetchedAt: new Date()},
     ])
     await service.collectNewOrdinanceVersions('2152964')
-    expect(ordinanceService.findVersions).toHaveBeenCalledTimes(1)
-    expect(ordinanceService.getContent).not.toHaveBeenCalled()
+    expect(ordinanceApiClient.findVersions).toHaveBeenCalledTimes(1)
+    expect(ordinanceApiClient.getContent).not.toHaveBeenCalled()
     expect(documentService.saveVersions).not.toHaveBeenCalled()
   })
 
@@ -280,10 +285,10 @@ describe('LegalDocumentCollectorService.collectNewOrdinanceVersions', () => {
   })
 
   it('지난 확인 뒤 두 번 개정됐으면 사이의 버전도 먼저 공포된 순서로 저장한다', async () => {
-    const {service, documentService, ordinanceService} = setup([SAVED])
+    const {service, documentService, ordinanceApiClient} = setup([SAVED])
     const between = version('2100000', '2026-01-01')
     const ancient = version('1000000', '2010-01-01')
-    ordinanceService.findVersions.mockImplementation(
+    ordinanceApiClient.findVersions.mockImplementation(
       async (_name, _id, versionScope) =>
         versionScope === '최신공포본'
           ? [LATEST]
@@ -299,28 +304,28 @@ describe('LegalDocumentCollectorService.collectNewOrdinanceVersions', () => {
   })
 
   it('이름이 바뀌어 찾지 못하면 자치법규ID로 본문을 받아 새 이름으로 찾는다', async () => {
-    const {service, ordinanceService} = setup([
+    const {service, ordinanceApiClient} = setup([
       {...SAVED, name: '천안시 옛 도시계획 조례'},
     ])
-    ordinanceService.findVersions.mockImplementation(
+    ordinanceApiClient.findVersions.mockImplementation(
       async (name, _id, versionScope) =>
         name === LATEST.name && versionScope === '최신공포본' ? [LATEST] : [],
     )
     const saved = await service.collectNewOrdinanceVersions('2152964')
-    expect(ordinanceService.getLatestBody).toHaveBeenCalledWith('2152964')
+    expect(ordinanceApiClient.getLatestBody).toHaveBeenCalledWith('2152964')
     expect(saved.filter(Boolean)).toHaveLength(1)
   })
 
   const ABOLISHED = {...version('2196999', '2026-12-17'), revisionType: '폐지'}
 
   it('최신공포본에 없고 전체버전의 마지막이 폐지면, 본문 없이 폐지 행만 저장하고 실패하지 않는다', async () => {
-    const {service, documentService, ordinanceService, rows} = setup([SAVED])
+    const {service, documentService, ordinanceApiClient, rows} = setup([SAVED])
     // 시행일을 모르는 옛 버전은 시행일자가 9999-12-31이다
     const unknown = {
       ...version('741644', '9999-12-31'),
       promulgationDate: '2006-09-29',
     }
-    ordinanceService.findVersions.mockImplementation(
+    ordinanceApiClient.findVersions.mockImplementation(
       async (_name, _id, versionScope) =>
         versionScope === '최신공포본' ? [] : [ABOLISHED, unknown, OLD],
     )
@@ -330,16 +335,16 @@ describe('LegalDocumentCollectorService.collectNewOrdinanceVersions', () => {
       ABOLISHED,
       OLD,
     ])
-    expect(ordinanceService.getContent).not.toHaveBeenCalled()
-    expect(ordinanceService.getLatestBody).not.toHaveBeenCalled()
+    expect(ordinanceApiClient.getContent).not.toHaveBeenCalled()
+    expect(ordinanceApiClient.getLatestBody).not.toHaveBeenCalled()
   })
 
   it('이미 저장한 폐지는 다시 저장하지 않는다', async () => {
-    const {service, documentService, ordinanceService} = setup([
+    const {service, documentService, ordinanceApiClient} = setup([
       SAVED,
       ABOLISHED,
     ])
-    ordinanceService.findVersions.mockImplementation(
+    ordinanceApiClient.findVersions.mockImplementation(
       async (_name, _id, versionScope) =>
         versionScope === '최신공포본' ? [] : [ABOLISHED, OLD],
     )
@@ -348,20 +353,20 @@ describe('LegalDocumentCollectorService.collectNewOrdinanceVersions', () => {
   })
 
   it('폐지 뒤 다시 제정되면 폐지 행과 새 버전을 저장하고 새 버전의 본문만 받는다', async () => {
-    const {service, ordinanceService, rows} = setup([SAVED])
+    const {service, ordinanceApiClient, rows} = setup([SAVED])
     const enacted = {...version('3000000', '2027-03-01'), revisionType: '제정'}
-    ordinanceService.findVersions.mockImplementation(
+    ordinanceApiClient.findVersions.mockImplementation(
       async (_name, _id, versionScope) =>
         versionScope === '최신공포본' ? [enacted] : [enacted, ABOLISHED, OLD],
     )
     await service.collectNewOrdinanceVersions('2152964')
     expect([...rows.keys()].sort()).toEqual(['1932763', '2196999', '3000000'])
-    expect(ordinanceService.getContent.mock.calls).toEqual([['3000000']])
+    expect(ordinanceApiClient.getContent.mock.calls).toEqual([['3000000']])
   })
 
   it('조회가 실패하면 폐지로 보지 않고 실패한다', async () => {
-    const {service, documentService, ordinanceService} = setup([SAVED])
-    ordinanceService.findVersions
+    const {service, documentService, ordinanceApiClient} = setup([SAVED])
+    ordinanceApiClient.findVersions
       .mockResolvedValueOnce([])
       .mockRejectedValueOnce(new LawConnectionError())
     await expect(
@@ -371,8 +376,8 @@ describe('LegalDocumentCollectorService.collectNewOrdinanceVersions', () => {
   })
 
   it('목록에서 끝내 찾지 못하면 변경 없음으로 넘기지 않고 실패한다', async () => {
-    const {service, ordinanceService} = setup([SAVED])
-    ordinanceService.findVersions.mockResolvedValue([])
+    const {service, ordinanceApiClient} = setup([SAVED])
+    ordinanceApiClient.findVersions.mockResolvedValue([])
     await expect(
       service.collectNewOrdinanceVersions('2152964'),
     ).rejects.toBeInstanceOf(LawNotFoundError)
@@ -410,20 +415,20 @@ describe('LegalDocumentCollectorService.collectAbolition', () => {
   })
 
   it('연혁의 마지막 버전이 폐지면 그 버전만 저장한다', async () => {
-    const {service, documentService, lawService} = setup()
-    lawService.searchAll.mockResolvedValue({
+    const {service, documentService, lawApiClient} = setup()
+    lawApiClient.searchAll.mockResolvedValue({
       items: [lawItem('100', '20260101'), abolished],
       isComplete: true,
     })
     await expect(service.collectAbolition('건축법')).resolves.toBe(true)
-    expect(lawService.searchAll).toHaveBeenCalledWith('건축법', ['연혁'])
+    expect(lawApiClient.searchAll).toHaveBeenCalledWith('건축법', ['연혁'])
     const [[versions]] = documentService.saveVersions.mock.calls
     expect(versions.map(({serialNo}) => serialNo)).toEqual(['102'])
   })
 
   it('마지막 버전이 폐지가 아니면 저장하지 않는다', async () => {
-    const {service, documentService, lawService} = setup()
-    lawService.searchAll.mockResolvedValue({
+    const {service, documentService, lawApiClient} = setup()
+    lawApiClient.searchAll.mockResolvedValue({
       items: [lawItem('103', '20270101'), abolished],
       isComplete: true,
     })
@@ -434,9 +439,9 @@ describe('LegalDocumentCollectorService.collectAbolition', () => {
 
 describe('LegalDocumentCollectorService.collectLaw', () => {
   it('법령명이 정확히 일치하는 버전만 한 번씩 저장하고 상세링크에 인증키를 남기지 않는다', async () => {
-    const {service, documents, documentService, lawService} = setup()
+    const {service, documents, documentService, lawApiClient} = setup()
     documents.find.mockResolvedValue([])
-    lawService.searchAll.mockResolvedValue({
+    lawApiClient.searchAll.mockResolvedValue({
       items: [
         lawItem('100'),
         lawItem('100'),
@@ -458,11 +463,11 @@ describe('LegalDocumentCollectorService.collectLaw', () => {
   })
 
   it('현행·시행예정에 없으면 연혁에서 폐지를 확인하고, 폐지가 아니면 실패한다', async () => {
-    const {service, lawService} = setup()
+    const {service, lawApiClient} = setup()
     await expect(service.collectLaw('건축법')).rejects.toBeInstanceOf(
       LawNotFoundError,
     )
-    lawService.searchAll.mockImplementation(async (_name, statuses) => ({
+    lawApiClient.searchAll.mockImplementation(async (_name, statuses) => ({
       items: statuses
         ? [lawItem('102', '20261217', {제개정구분명: '폐지'})]
         : [],
@@ -472,15 +477,15 @@ describe('LegalDocumentCollectorService.collectLaw', () => {
   })
 
   it('목록을 일부만 받았으면 폐지로 보지 않고 실패한다', async () => {
-    const {service, lawService, documentService} = setup()
-    lawService.searchAll.mockResolvedValue({items: [], isComplete: false})
+    const {service, lawApiClient, documentService} = setup()
+    lawApiClient.searchAll.mockResolvedValue({items: [], isComplete: false})
     await expect(service.collectLaw('건축법')).rejects.toBeInstanceOf(
       LawResponseError,
     )
-    expect(lawService.searchAll).toHaveBeenCalledTimes(1)
+    expect(lawApiClient.searchAll).toHaveBeenCalledTimes(1)
 
     // 현행·시행예정은 다 받았지만 연혁을 일부만 받은 경우
-    lawService.searchAll.mockImplementation(async (_name, statuses) => ({
+    lawApiClient.searchAll.mockImplementation(async (_name, statuses) => ({
       items: statuses
         ? [lawItem('102', '20261217', {제개정구분명: '폐지'})]
         : [],
@@ -493,8 +498,8 @@ describe('LegalDocumentCollectorService.collectLaw', () => {
   })
 
   it('목록을 일부만 받았으면 받은 버전은 저장하고 실패로 알린다', async () => {
-    const {service, lawService, documentService} = setup()
-    lawService.searchAll.mockResolvedValue({
+    const {service, lawApiClient, documentService} = setup()
+    lawApiClient.searchAll.mockResolvedValue({
       items: [lawItem('100')],
       isComplete: false,
     })
@@ -505,7 +510,7 @@ describe('LegalDocumentCollectorService.collectLaw', () => {
   })
 
   it('시행 전에 시행일이 바뀐 버전은 있던 행의 시행일을 고치고, 정하지 못하면 실패로 알린다', async () => {
-    const {service, documents, lawService, update} = setup()
+    const {service, documents, lawApiClient, update} = setup()
     const row = {
       id: '7',
       serialNo: '100',
@@ -513,7 +518,7 @@ describe('LegalDocumentCollectorService.collectLaw', () => {
       contentFetchedAt: new Date(),
     }
     const old = {...row, effectiveDate: '2999-01-01'} as LegalDocument
-    lawService.searchAll.mockResolvedValue({
+    lawApiClient.searchAll.mockResolvedValue({
       items: [lawItem('100', '29990701')],
       isComplete: true,
     })
@@ -538,7 +543,7 @@ describe('LegalDocumentCollectorService.collectLaw', () => {
   })
 
   it('이름이 바뀔 법령의 새 이름 버전을 시행일이 바뀐 버전으로 보지 않는다', async () => {
-    const {service, documents, lawService} = setup()
+    const {service, documents, lawApiClient} = setup()
     const renamed = {
       id: '8',
       name: '새 건축법',
@@ -550,7 +555,7 @@ describe('LegalDocumentCollectorService.collectLaw', () => {
     documents.find.mockImplementation(async ({where}) =>
       'name' in where && where.name === '건축법' ? [] : [renamed],
     )
-    lawService.searchAll.mockResolvedValue({
+    lawApiClient.searchAll.mockResolvedValue({
       items: [lawItem('100', '20261217')],
       isComplete: true,
     })
@@ -558,8 +563,8 @@ describe('LegalDocumentCollectorService.collectLaw', () => {
   })
 
   it('일련번호가 같아도 법제처 목록에 없는 시행일의 버전은 본문을 받지 않는다', async () => {
-    const {service, documents, documentService, lawService} = setup()
-    lawService.searchAll.mockResolvedValue({
+    const {service, documents, documentService, lawApiClient} = setup()
+    lawApiClient.searchAll.mockResolvedValue({
       items: [lawItem('100', '20261217')],
       isComplete: true,
     })
