@@ -7,12 +7,9 @@ import {
   splitSupplements,
   toOrdinanceAnnexFiles,
 } from '@/law-open-api/utils/ordinance-document'
-import {isDeletedProvision} from '@/legal/document/utils/deleted-provision'
-import {
-  ordinanceAnnexKey,
-  toOrdinanceArticleDrafts,
-} from '@/legal/sync/utils/split-provisions'
-import {verifiedAnnexText} from '@/legal/sync/utils/verified-ordinance-annexes'
+import {isDeletedProvision} from './deleted-provision'
+import {ordinanceAnnexKey, toOrdinanceArticleDrafts} from './split-ordinance'
+import {verifiedAnnexText} from './verified-ordinance-annexes'
 import {unescape} from 'lodash'
 import {
   createImageCollector,

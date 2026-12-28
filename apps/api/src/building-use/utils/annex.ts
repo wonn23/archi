@@ -1,5 +1,5 @@
 /** 별표 글을 호와 목으로 나누고, 법제처 표기 차이를 지워 비교한다. */
-import {toComparableText} from '@/legal/document/utils/content-hash'
+import {toComparableText} from '@/law/utils/content-hash'
 
 export interface AnnexItem {
   /** 별표 안의 위치(예: '제1호가목') */

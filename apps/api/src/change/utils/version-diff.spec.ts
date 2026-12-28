@@ -1,4 +1,4 @@
-import {toContentHash} from '@/legal/document/utils/content-hash'
+import {toContentHash} from '@/law/utils/content-hash'
 import {describe, expect, it} from 'vitest'
 import {
   adjacentVersions,

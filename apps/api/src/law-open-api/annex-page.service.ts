@@ -1,10 +1,10 @@
-import type {AnnexPageRequestDto} from '@/legal/annex/dto/annex-page-request.dto'
+import type {AnnexPageRequestDto} from '@/law-open-api/dto/annex-page-request.dto'
 import {
   annexViewerUrl,
   findOrdinanceAnnex,
   ordinancePageUrl,
-} from '@/legal/annex/utils/annex-page'
-import {OrdinanceApiClient} from '@/law-open-api/ordinance-api.client'
+} from '@/law-open-api/utils/annex-page'
+import {OrdinanceApiClient} from './ordinance-api.client'
 import {Injectable, Logger} from '@nestjs/common'
 
 @Injectable()

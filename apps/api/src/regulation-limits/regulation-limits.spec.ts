@@ -5,7 +5,7 @@ import type {
   RegulationLimits,
 } from '@archi/types'
 import {describe, expect, it} from 'vitest'
-import {NOT_LINKED} from '@/legal/document/utils/provision-revision'
+import {NOT_LINKED} from '@/law/utils/provision-revision'
 import {REGULATION_LIMIT_RULE_SEEDS} from './seed/regulation-limit-rules'
 import {computeRegulationLimits} from './utils/compute-regulation-limits'
 import {

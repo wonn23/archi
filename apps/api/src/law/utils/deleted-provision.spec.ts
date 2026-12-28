@@ -1,6 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {isDeletedProvision, isUnclearDeletion} from './deleted-provision'
-import type {ProvisionKind} from './provision'
+import {isDeletedProvision, type ProvisionKind} from './deleted-provision'
 
 const provision = (
   kind: ProvisionKind,
@@ -40,7 +39,6 @@ describe('isDeletedProvision', () => {
     annex('[별표 7]건축할 수 있는 건축물<삭제 2023.7.13.>'),
   ])('$kind "$text$title"은 삭제다', (item) => {
     expect(isDeletedProvision(item)).toBe(true)
-    expect(isUnclearDeletion(item)).toBe(false)
   })
 
   it.each([
@@ -51,23 +49,12 @@ describe('isDeletedProvision', () => {
     provision('목', '제1조제1호가목', '가. 서류 1) 삭제 <2022.8.17> 2) 증명서'),
     provision('부칙', '부칙 1', '부칙 삭제 <2009.8.5>'),
     annex('[별표 7] 사고지 삭제 방법'),
-  ])('$kind "$text$title"은 삭제가 아니고 확인할 것도 아니다', (item) => {
+  ])('$kind "$text$title"은 삭제가 아니다', (item) => {
     expect(isDeletedProvision(item)).toBe(false)
-    expect(isUnclearDeletion(item)).toBe(false)
   })
 
   it('삭제한 번호를 나중에 다시 신설했으면 삭제가 아니다', () => {
     const text = '③ <삭제 2013.4.5.> <신설 2021.9.30.>'
     expect(isDeletedProvision(provision('항', '제1조제3항', text))).toBe(false)
-  })
-})
-
-describe('isUnclearDeletion', () => {
-  it.each([
-    provision('항', '제1조제3항', '③ 위원은 과장이 된다. <삭제 2019.9.27.>'),
-    provision('조', '제43조', '제43조 삭제<2018.6.14.> 44조 삭제<2018.6.14.>'),
-  ])('글이 남았는데 삭제 표시가 있으면 확인하게 한다: $text', (item) => {
-    expect(isDeletedProvision(item)).toBe(false)
-    expect(isUnclearDeletion(item)).toBe(true)
   })
 })

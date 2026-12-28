@@ -4,7 +4,7 @@ import type {
   ProvisionFile,
   ProvisionItem,
 } from '@/law/entities/provision-text.entity'
-import {toContentHash} from '@/legal/document/utils/content-hash'
+import {toContentHash} from './content-hash'
 
 // 법령·행정규칙·자치법규 본문을 provision(자리)과 provision_text(글)에 넣을 값으로 바꿀 때 함께 쓰는 것
 

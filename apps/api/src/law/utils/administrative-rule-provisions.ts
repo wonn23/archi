@@ -3,7 +3,7 @@ import {toArticleNumber, toText} from '@/common/utils/legal-blocks'
 import type {ProvisionItem} from '@/law/entities/provision-text.entity'
 import type {AdministrativeRuleBody} from '@/law-open-api/utils/administrative-rule'
 import {type LawAnnex, toLawAnnexFiles} from '@/law-open-api/utils/law-document'
-import {isDeletedProvision} from '@/legal/document/utils/deleted-provision'
+import {isDeletedProvision} from './deleted-provision'
 import {unescape} from 'lodash'
 import {toLawAnnexPath} from './law-provisions'
 import {
