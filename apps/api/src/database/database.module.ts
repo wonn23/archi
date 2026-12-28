@@ -3,7 +3,6 @@ import {DataSource} from 'typeorm'
 import {verifySchema} from './verify-schema'
 import {Module} from '@nestjs/common'
 import {TypeOrmModule} from '@nestjs/typeorm'
-import {SnakeNamingStrategy} from 'typeorm-naming-strategies'
 
 @Module({
   imports: [
@@ -15,7 +14,6 @@ import {SnakeNamingStrategy} from 'typeorm-naming-strategies'
         ...apiOptions(),
         retryAttempts: 5,
         retryDelay: 2000,
-        namingStrategy: new SnakeNamingStrategy(),
         // logging: true
         // dropSchema: true,
       }),

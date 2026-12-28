@@ -1,10 +1,7 @@
 import type {LawBody} from '@/law-open-api/utils/law-document'
 import {describe, expect, it} from 'vitest'
-import {
-  DELETED_HASH,
-  toLawProvisions,
-  toProvisionContent,
-} from './law-provisions'
+import {toLawProvisions} from './law-provisions'
+import {DELETED_HASH, toProvisionContent} from './provision-draft'
 
 const article = {
   조문번호: '61',

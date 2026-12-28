@@ -28,21 +28,21 @@ export type ChangeCheckReason =
 })
 @Index('change_check_rule_set_uq', ['targetRuleSetId', 'causeId', 'reason'], {
   unique: true,
-  where: `"targetRuleSetId" IS NOT NULL AND "status" = '대기'`,
+  where: `"target_rule_set_id" IS NOT NULL AND "status" = '대기'`,
 })
 @Index(
   'change_check_provision_uq',
   ['targetProvisionId', 'causeId', 'reason'],
   {
     unique: true,
-    where: `"targetProvisionId" IS NOT NULL AND "status" = '대기'`,
+    where: `"target_provision_id" IS NOT NULL AND "status" = '대기'`,
   },
 )
 @Index('change_check_rule_set_ix', ['targetRuleSetId'])
 @Index('change_check_cause_ix', ['causeId'])
 @Check(
   'change_check_target_ck',
-  `("targetRuleSetId" IS NULL) <> ("targetProvisionId" IS NULL)`,
+  `("target_rule_set_id" IS NULL) <> ("target_provision_id" IS NULL)`,
 )
 @Check('change_check_status_ck', `"status" IN ('대기', '영향없음', '교체함')`)
 export class ChangeCheck {

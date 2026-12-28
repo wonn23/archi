@@ -1,6 +1,6 @@
 import {LawFileService} from '@/law-open-api/law-file.service'
 import type {ProvisionFile} from '@/law/entities/provision-text.entity'
-import type {ProvisionAttachment} from '@/law/utils/law-provisions'
+import type {ProvisionAttachment} from '@/law/utils/provision-draft'
 import {toLawFileUrl} from '@/common/utils/legal-blocks'
 import {Injectable} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'

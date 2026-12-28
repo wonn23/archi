@@ -7,9 +7,9 @@ const run = async () => {
   DatabaseConfigError.assert(
     options.type === 'postgres' &&
       options.host === '127.0.0.1' &&
-      options.port === 5434 &&
-      options.database === 'archi_dev' &&
-      options.username === 'archi_dev_app' &&
+      options.port === 5433 &&
+      options.database === 'archi' &&
+      options.username === 'root' &&
       !options.synchronize &&
       !options.migrationsRun &&
       !options.dropSchema,

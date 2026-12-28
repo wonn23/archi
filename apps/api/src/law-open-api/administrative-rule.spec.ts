@@ -206,6 +206,11 @@ describe('법제처 파일 확인', () => {
     )
   })
 
+  it('조례 그림처럼 이름이 비어도 앞머리로 알 수 있으면 받는다', () => {
+    const bytes = Buffer.from('ffd8ffe0', 'hex')
+    expect(toLawFile(bytes, 'attachment; filename=""').format).toBe('JPG')
+  })
+
   it('파일이 없다는 HTML이면 실패시킨다', () => {
     const bytes = Buffer.from("<script>alert(' 파일이 없습니다. ')</script>")
     expect(() => toLawFile(bytes, '')).toThrow('파일을 받지 못했습니다')

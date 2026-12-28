@@ -158,7 +158,7 @@ api는 `apps/api/.env.development`에서 다음 값을 읽습니다. 각 키는 
 | `VWORLD_KR_KEY`, `VWORLD_KR_DOMAIN` | 브이월드 인증키와 키에 등록한 도메인 |
 | `DATA_GO_KR_KEY` | 공공데이터포털 인증키 |
 | `EUM_GO_KR_ID`, `EUM_GO_KR_KEY` | 토지이음 연계 ID와 key |
-| `DB_HOSTNAME`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` | PostgreSQL 18 접속 정보. 개발은 이 컴퓨터의 `archi-integrated-dev`(127.0.0.1:5434)만 허용합니다 |
+| `DB_HOSTNAME`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` | PostgreSQL 18 접속 정보. 개발은 이 컴퓨터의 `archi-postgres`(127.0.0.1:5433)의 `archi` DB만 허용합니다 |
 | `PORT` | api 포트 |
 | `SLACK_WEBHOOK_URL` | 법령 개정을 알릴 슬랙 수신 웹훅 주소. 없으면 보내지 않습니다 |
 | `WEB_URL` | 슬랙 글에 넣을 web 주소. 없으면 링크를 뺍니다 |

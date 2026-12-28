@@ -2,14 +2,15 @@
 
 - 기능(도메인) 단위로 `src/<도메인>/` 폴더를 만들고, 그 안에 module·controller·service·DTO를 둔다.
 - 법제처 API 호출과 응답 변환은 `src/law-open-api/`에만 두고 DB를 쓰지 않는다. 새 법규 DB(`law` 등)에 저장하는 코드는 `src/law/`에 두고, 법제처를 직접 부르지 않고 `law-open-api`의 `○○ApiClient`를 주입받는다. 법제처를 부르는 클래스는 DB 서비스와 구분되게 `LawApiClient`(`law-api.client.ts`)처럼 이름 짓는다. 별표 파일과 법제처 원본 응답은 `LawFileStoreService`로만 보관하고, DB에는 보관 폴더(`LAW_FILE_DIR`, 기본 `apps/api/storage`) 안의 경로를 적는다.
-- 옛 테이블을 쓰는 법령·자치법규 코드는 `src/legal/`에 있다. `document`(`legal_document`·`legal_provision` 저장과 조회), `annex`(자치법규 별표 본문 열기), `change`(개정 비교, 개정 화면 API, 슬랙), `sync`(수집, 매일 실행, 명령), `search`·`review`·`rules`·`history`(법규 DB 검색, 신축 근거 탐색, 규칙 상태, 검토 기록), `integrated`(법규 DB 접속과 모듈)로 나눈다.
+- 법규 저장은 `collect:laws`, `collect:ordinances`, `collect:admin-rules`, `collect:links` 순서로 실행한다. 연결은 의존하는 쪽의 글에 붙으므로 `collect:links`가 마지막이다. 종류마다의 수집 서비스는 본문을 `ProvisionDraft`로 바꾸기만 하고, DB 저장은 `LawStoreService`로만 한다.
+- 엔티티는 새 법규 DB의 10개(`src/law`, `src/rule`, `src/change`)뿐이다. 건폐율·주차 같은 검토 폴더에는 계산 코드(`utils`), 규칙 시드(`seed`), DTO만 있고, DB를 읽는 서비스와 컨트롤러는 새 엔티티로 다시 만든다. `src/legal/`의 `search`·`review`·`rules`·`history`는 엔티티 없이 옛 스키마를 SQL로 읽으며, 옛 스키마가 없는 DB에서는 503으로 응답한다.
 - 환경 파일은 `@/common/env-files`의 `envFilePath()`로만 고른다. 테이블은 모두 `public`에 엔티티로만 만든다. 엔티티에 `schema`를 적지 않고, DB 함수·트리거·뷰를 만들지 않는다(그 일은 서비스 코드로 한다).
 - 외부 API 응답 해석·변환 같은 순수 로직은 NestJS에 의존하지 않는 파일로 분리하고 vitest로 단위 테스트한다. 서비스는 HTTP 호출과 설정 조회만 맡는다.
 - 입력은 class-validator DTO로 검증한다. 컨트롤러에서 직접 검사하지 않는다.
 - TypeORM 엔티티의 설명은 코드 주석(`//`, `/** */`)이 아니라 `@Column`의 `comment` 옵션에 쓴다. 설명이 DB 컬럼 주석으로 남아 DB에서도 바로 보이게 하기 위함이다.
   ```ts
-  @Entity({name: 'legal_document'})
-  export class LegalDocument {
+  @Entity({name: 'law'})
+  export class Law {
     @Column({length: 255, comment: '법령명 또는 자치법규명'})
     name: string
   }

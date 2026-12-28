@@ -1,6 +1,10 @@
 import type {LawStatus} from '@/common/constants/law-statuses'
 import type {LawDetail, LegalDocumentContent} from '@archi/types'
-import {LawConfigError, LawConnectionError} from '@/common/errors/law.error'
+import {
+  LawConfigError,
+  LawConnectionError,
+  LawResponseError,
+} from '@/common/errors/law.error'
 import {LAW_FETCH_OPTIONS} from '@/common/constants/law-fetch-options'
 import {fetchJson} from '@/common/http/fetch-json'
 import {
@@ -21,18 +25,27 @@ import {
 import {toLawBody, toLawDocument} from '@/law-open-api/utils/law-document'
 import {
   type DelegatedLawParams,
+  type DelegatingArticle,
   type LinkedLawParams,
+  ORDINANCE_LINK_MAX_PAGE_SIZE,
+  type OrdinanceLink,
   type OrdinanceLinkParams,
   delegatedLawUrl,
   linkedLawUrl,
   ordinanceLinkUrl,
+  toDelegatingArticles,
+  toOrdinanceLinkPage,
   toRawResponse,
 } from '@/law-open-api/utils/law-linkage'
 import {Injectable} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
+import {chunk, range} from 'lodash'
 
 // 위임법령은 법령 전체가 한 번에 와서(건축법 약 2.4MB) 5초 안팎이 걸린다
 const RAW_FETCH_OPTIONS = {timeoutMs: 20_000, retries: 1}
+
+// 연계 목록은 법 하나에 60쪽 안팎이라 몇 쪽씩 함께 받는다
+const LINK_PAGE_CONCURRENCY = 4
 
 @Injectable()
 export class LawApiClient {
@@ -92,6 +105,37 @@ export class LawApiClient {
   // 법 조문에 연결된 조례 조문 목록의 법제처 원본 응답
   getOrdinanceLinksRaw(params: OrdinanceLinkParams): Promise<unknown> {
     return this.fetchRaw(ordinanceLinkUrl(params, this.authKey()))
+  }
+
+  // 법령의 조마다 하위 법령·행정규칙에 맡긴 곳과 인용한 곳
+  async getDelegatingArticles(lawId: string): Promise<DelegatingArticle[]> {
+    const response = await this.getDelegatedRaw({lawId, format: 'JSON'})
+    return toDelegatingArticles(response, lawId)
+  }
+
+  // 법령의 조에 연결된 전국 자치법규의 조. 일부만 받은 목록으로는 연결이 빠진 것을 알 수 없어 실패시킨다
+  async getOrdinanceLinks(lawId: string): Promise<OrdinanceLink[]> {
+    const fetchPage = async (currentPage: number) =>
+      toOrdinanceLinkPage(
+        await this.getOrdinanceLinksRaw({
+          lawId,
+          currentPage,
+          pageSize: ORDINANCE_LINK_MAX_PAGE_SIZE,
+          sort: 'lasc',
+          format: 'JSON',
+        }),
+      )
+    const first = await fetchPage(1)
+    const lastPage = Math.ceil(first.totalCount / ORDINANCE_LINK_MAX_PAGE_SIZE)
+    const items = [...first.items]
+    for (const pages of chunk(range(2, lastPage + 1), LINK_PAGE_CONCURRENCY)) {
+      const results = await Promise.all(pages.map(fetchPage))
+      items.push(...results.flatMap((result) => result.items))
+    }
+    LawResponseError.assert(items.length >= first.totalCount, undefined, {
+      reason: '목록이 끝까지 오지 않음',
+    })
+    return items
   }
 
   private async fetchRaw(url: string): Promise<unknown> {

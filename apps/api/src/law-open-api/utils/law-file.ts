@@ -19,14 +19,16 @@ const SIGNATURES: readonly [string, string][] = [
 /**
  * 내려받은 내용을 파일로 확인한다.
  * 없는 파일이면 법제처가 status 200으로 "파일이 없습니다"라는 HTML을 보내고, 이때는 파일 이름이 없다.
+ * 조례 조문 속 그림도 이름이 빈 채로 오므로, 앞머리로 형식을 알 수 있으면 이름이 없어도 받는다.
  */
 export const toLawFile = (bytes: Buffer, disposition: string): LawFile => {
-  const extension = /filename="[^"]*\.([a-z0-9]+)"/i.exec(disposition)?.[1]
-  LawResponseError.assert(
-    extension && bytes.length > 0,
-    '법제처에서 파일을 받지 못했습니다',
-  )
   const head = bytes.subarray(0, 4).toString('hex')
   const known = SIGNATURES.find(([signature]) => head.startsWith(signature))
-  return {bytes, format: known?.[1] ?? extension.toUpperCase()}
+  const extension = /filename="[^"]*\.([a-z0-9]+)"/i.exec(disposition)?.[1]
+  const format = known?.[1] ?? extension?.toUpperCase()
+  LawResponseError.assert(
+    format && bytes.length > 0,
+    '법제처에서 파일을 받지 못했습니다',
+  )
+  return {bytes, format}
 }

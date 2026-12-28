@@ -30,9 +30,14 @@ import {
   parseLandRegisters,
 } from './utils/land-registers'
 import {landUsePlansUrl, parseLandUsePlans} from './utils/land-use-plans'
-import {ZONING_LAYERS} from '@/vworld/constants/vworld-url'
+import {
+  SIDO_LAYER,
+  SIGUNGU_LAYER,
+  ZONING_LAYERS,
+} from '@/vworld/constants/vworld-url'
 import {parcelUrl, parseParcel} from './utils/continuous-cadastral-map'
 import {bboxOf} from './utils/geometry'
+import {findRegionCode, parseRegions, regionLayerUrl} from './utils/region-code'
 import {parseZoningAreas, zoningLayerUrl} from './utils/zoning-layer'
 
 // 응답 본문까지 이 시간 안에 받지 못하면 연결 실패로 본다. fetchJson과 같은 10초다.
@@ -92,6 +97,22 @@ export class VworldService {
       ),
     )
     return {parcel, zonings: flatten(areas)}
+  }
+
+  /** 지자체 이름(경상북도 김천시)으로 그 지역 PNU의 공통 앞자리(47150)를 찾는다. */
+  async getRegionCode(organization: string): Promise<string> {
+    const [sidos, sigungus] = await Promise.all(
+      ([SIDO_LAYER, SIGUNGU_LAYER] as const).map(async (layer) =>
+        parseRegions(
+          await this.fetchJson(
+            regionLayerUrl(layer, this.key(), this.domain()),
+          ),
+        ),
+      ),
+    )
+    const code = findRegionCode(organization, sidos!, sigungus!)
+    NotFound.assert(code, `지역코드를 찾을 수 없습니다: ${organization}`)
+    return code
   }
 
   /** 응답 본문을 JSON으로 읽는다. JSON이 아니면 null을 돌려 파서가 VworldResponseError로 던지게 한다. */

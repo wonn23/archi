@@ -1,5 +1,9 @@
 import {isAbolished} from '@/common/constants/revision-types'
-import type {ProvisionChange, ProvisionRevisionResult} from '@archi/types'
+import type {
+  ProvisionChange,
+  ProvisionRevision,
+  ProvisionRevisionResult,
+} from '@archi/types'
 
 // 규칙이 가리키는 조문이 기준일에 시행 중인 버전에서도 그대로인지 판단한다.
 // 결과를 저장하지 않고 조회할 때 계산한다. 저장해 두면 실제 조문과 어긋날 수 있다
@@ -84,4 +88,12 @@ export const compareProvisions = (
     return {result: '삭제됨', changes}
   }
   return {result: changes.length > 0 ? '변경됨' : '변경없음', changes}
+}
+
+/** 규칙에 연결한 조문이 없을 때의 개정 정보 */
+export const NOT_LINKED: ProvisionRevision = {
+  result: '연결안됨',
+  effectiveFrom: null,
+  sourceUrl: null,
+  changes: [],
 }

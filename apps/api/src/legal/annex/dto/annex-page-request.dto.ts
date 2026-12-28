@@ -22,7 +22,7 @@ export class AnnexPageRequestDto {
 
   @ApiPropertyOptional({
     description:
-      '자치법규일련번호(법제처 MST). 있으면 그 시행본의 별표를, 없으면 이름이 같은 현행본의 별표를 연다',
+      '자치법규일련번호(법제처 MST). 있으면 그 시행본의 별표를, 없으면 조례 본문 화면을 연다',
     example: '2098025',
   })
   @IsOptional()

@@ -1,4 +1,5 @@
 import type {DataSourceOptions} from 'typeorm'
+import {SnakeNamingStrategy} from 'typeorm-naming-strategies'
 import {DatabaseConfigError} from '@/common/errors/database.error'
 
 /** 접속과 요청을 이 컴퓨터로 제한하는 개발 서버인지 */
@@ -19,10 +20,10 @@ const connection = (env = process.env) => {
   DatabaseConfigError.assert(
     !localOnly(env) ||
       (host === '127.0.0.1' &&
-        DB_PORT === '5434' &&
-        database === 'archi_dev' &&
-        username === 'archi_dev_app'),
-    '개발 서버는 이 컴퓨터의 통합 개발 DB에만 연결합니다',
+        DB_PORT === '5433' &&
+        database === 'archi' &&
+        username === 'root'),
+    '개발 서버는 이 컴퓨터의 새 법규 DB(archi)에만 연결합니다',
   )
   return {
     host,
@@ -46,6 +47,8 @@ export const apiOptions = (env = process.env) => ({
   installExtensions: false,
   migrationsRun: false,
   synchronize: false,
+  // 서버와 typeorm 명령이 같은 컬럼 이름(snake_case)을 쓰게 한다
+  namingStrategy: new SnakeNamingStrategy(),
 })
 
 /**
