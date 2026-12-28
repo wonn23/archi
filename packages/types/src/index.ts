@@ -111,6 +111,7 @@ export type {
   UncollectedParkingOrdinance,
 } from './parking-requirement.ts'
 export type {
+  AdministrativeRuleSummary,
   InterpretationDocument,
   InterpretationSummary,
   LawSummary,

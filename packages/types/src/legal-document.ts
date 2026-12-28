@@ -42,6 +42,29 @@ export interface OrdinanceSummary {
   sourceUrl: string
 }
 
+/** 행정규칙 검색 결과 한 건. */
+export interface AdministrativeRuleSummary {
+  /** 행정규칙일련번호. 버전마다 다르다 */
+  administrativeRuleSerialNo: string
+  /** 행정규칙ID. 개정돼도 바뀌지 않는다 */
+  administrativeRuleId: string
+  name: string
+  /** 현행, 연혁. 아직 시행하지 않은 버전도 연혁으로 온다 */
+  status: string
+  /** 국토교통부고시처럼 부처 이름이 붙어 있다 */
+  kindName: string
+  ministryName: string
+  /** 발령번호(예: 2024-1066) */
+  issueNo: string
+  revisionType: string
+  /** 발령일자. YYYY-MM-DD */
+  issuedDate: string
+  /** YYYY-MM-DD */
+  effectiveDate: string
+  /** 법제처 원문 주소 */
+  sourceUrl: string
+}
+
 /** 법령해석례 검색 결과 한 건. */
 export interface InterpretationSummary {
   /** 법령해석례일련번호 */

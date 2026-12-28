@@ -11,14 +11,14 @@ import {
   type LawArticle,
   type LawBody,
   toLawAnnexFiles,
-} from '@/legal/law-open-api/utils/law-document'
+} from '@/law-open-api/utils/law-document'
 import {
   type OrdinanceAnnex,
   type OrdinanceArticle,
   type OrdinanceBody,
   splitSupplements,
   toOrdinanceAnnexFiles,
-} from '@/legal/law-open-api/utils/ordinance-document'
+} from '@/law-open-api/utils/ordinance-document'
 import {verifiedAnnexText} from './verified-ordinance-annexes'
 import {groupBy, uniq} from 'lodash'
 import {toContentHash} from '@/legal/document/utils/content-hash'

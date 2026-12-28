@@ -1,5 +1,5 @@
 // 법제처 본문 응답(2026-12-24 조회)에서 시험에 쓰는 조만 잘라 냈다. 글은 고치지 않았다.
-import type {LawArticle} from '@/legal/law-open-api/utils/law-document'
+import type {LawArticle} from '@/law-open-api/utils/law-document'
 
 /** 시행령 292103(2026-12-03 시행) 제3조·제8조·제84조(제1항 제1~5호만) */
 export const DECREE_ARTICLES: LawArticle[] = [

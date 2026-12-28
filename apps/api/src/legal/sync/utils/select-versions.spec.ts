@@ -1,4 +1,4 @@
-import type {OrdinanceVersion} from '@/legal/law-open-api/utils/ordinance'
+import type {OrdinanceVersion} from '@/law-open-api/utils/ordinance'
 import {describe, expect, it} from 'vitest'
 import {
   findAbolished,

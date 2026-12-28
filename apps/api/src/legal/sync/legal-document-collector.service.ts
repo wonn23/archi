@@ -1,5 +1,6 @@
 import {ABOLITION_TYPES, isAbolished} from '@/common/constants/revision-types'
 import {LawNotFoundError, LawResponseError} from '@/common/errors/law.error'
+import {waitCollectInterval} from '@/common/utils/collect-interval'
 import {toErrorReason} from '@/common/utils/error-reason'
 import {seoulToday} from '@/common/utils/seoul-today'
 import {LegalDocument} from '@/legal/document/entities/legal-document.entity'
@@ -9,10 +10,10 @@ import {
   LegalDocumentService,
   type SavedVersion,
 } from '@/legal/document/legal-document.service'
-import {LawService} from '@/legal/law-open-api/law.service'
-import {OrdinanceService} from '@/legal/law-open-api/ordinance.service'
-import {type LawVersion, toLawVersion} from '@/legal/law-open-api/utils/law'
-import type {OrdinanceVersion} from '@/legal/law-open-api/utils/ordinance'
+import {LawApiClient} from '@/law-open-api/law-api.client'
+import {OrdinanceApiClient} from '@/law-open-api/ordinance-api.client'
+import {type LawVersion, toLawVersion} from '@/law-open-api/utils/law'
+import type {OrdinanceVersion} from '@/law-open-api/utils/ordinance'
 import {LAW_CONTENT_TARGETS} from '@/legal/sync/utils/law-content-targets'
 import {
   toLawProvisions,
@@ -56,7 +57,7 @@ const versionKey = (
 }
 
 const toOrdinanceContents = (
-  content: Awaited<ReturnType<OrdinanceService['getContent']>>,
+  content: Awaited<ReturnType<OrdinanceApiClient['getContent']>>,
 ): DocumentContents => {
   const {body, ...rest} = content
   return {...rest, ...toOrdinanceProvisions(body)}
@@ -71,8 +72,8 @@ export class LegalDocumentCollectorService {
   private readonly logger = new Logger(LegalDocumentCollectorService.name)
 
   constructor(
-    private readonly lawService: LawService,
-    private readonly ordinanceService: OrdinanceService,
+    private readonly lawApiClient: LawApiClient,
+    private readonly ordinanceApiClient: OrdinanceApiClient,
     private readonly documentService: LegalDocumentService,
     @InjectRepository(LegalDocument)
     private readonly documents: Repository<LegalDocument>,
@@ -93,7 +94,7 @@ export class LegalDocumentCollectorService {
     /** 시행일이 바뀐 옛 버전을 모두 정리했는지 */
     isResolved: boolean
   }> {
-    const {items, isComplete} = await this.lawService.searchAll(lawName)
+    const {items, isComplete} = await this.lawApiClient.searchAll(lawName)
     if (!isComplete) this.logger.warn(`${lawName} 목록을 끝까지 받지 못함`)
     // 페이지가 겹쳐 온 중복을 뺀다
     const versions = uniqBy(
@@ -144,7 +145,7 @@ export class LegalDocumentCollectorService {
    * 연혁의 마지막 버전이 폐지가 아니면 다른 이유로 빠진 것이라 저장하지 않고 false를 돌려준다.
    */
   async collectAbolition(lawName: string): Promise<boolean> {
-    const {items, isComplete} = await this.lawService.searchAll(lawName, [
+    const {items, isComplete} = await this.lawApiClient.searchAll(lawName, [
       '연혁',
     ])
     // 빠진 버전이 있으면 어느 것이 마지막인지 알 수 없다
@@ -184,6 +185,7 @@ export class LegalDocumentCollectorService {
         if (version) result.saved.push(version)
         else result.skippedCount++
       }
+      await waitCollectInterval()
     }
 
     for (const lawName of LAW_CONTENT_TARGETS) {
@@ -283,7 +285,7 @@ export class LegalDocumentCollectorService {
     const all: OrdinanceVersion[] = []
     for (const name of names) {
       all.push(
-        ...(await this.ordinanceService.findVersions(
+        ...(await this.ordinanceApiClient.findVersions(
           name,
           ordinanceId,
           '전체버전',
@@ -300,13 +302,13 @@ export class LegalDocumentCollectorService {
     ordinanceId: string,
   ): Promise<OrdinanceVersion | null> {
     return findAbolished(
-      await this.ordinanceService.findVersions(name, ordinanceId, '전체버전'),
+      await this.ordinanceApiClient.findVersions(name, ordinanceId, '전체버전'),
     )
   }
 
   // 조례명으로 최신 버전을 찾는다. 목록에 없으면 폐지됐는지 먼저 본다. 이름이 바뀌어 나오지 않으면 자치법규ID로 본문을 받아 새 이름으로 다시 찾는다
   private async findLatest(name: string, ordinanceId: string) {
-    const latest = await this.ordinanceService.findVersions(
+    const latest = await this.ordinanceApiClient.findVersions(
       name,
       ordinanceId,
       '최신공포본',
@@ -315,8 +317,8 @@ export class LegalDocumentCollectorService {
     const abolition = await this.findAbolition(name, ordinanceId)
     if (abolition) return {latest: [abolition], names: [name]}
     const {자치법규기본정보: info} =
-      await this.ordinanceService.getLatestBody(ordinanceId)
-    const renamed = await this.ordinanceService.findVersions(
+      await this.ordinanceApiClient.getLatestBody(ordinanceId)
+    const renamed = await this.ordinanceApiClient.findVersions(
       info.자치법규명,
       ordinanceId,
       '최신공포본',
@@ -332,7 +334,7 @@ export class LegalDocumentCollectorService {
     // 규칙에는 일련번호만 있으므로 그 본문의 기본정보에서 자치법규ID를 얻는다
     const content = known?.contentFetchedAt
       ? null
-      : await this.ordinanceService.getContent(serialNo)
+      : await this.ordinanceApiClient.getContent(serialNo)
     const info = content?.body.자치법규기본정보
     const ordinanceId = info?.자치법규ID ?? known?.sourceId
     const name = info?.자치법규명 ?? known?.name
@@ -423,12 +425,14 @@ export class LegalDocumentCollectorService {
   ): Promise<DocumentContents> {
     const {kind, serialNo, effectiveDate} = document
     if (kind === '법령') {
-      const {body, ...content} = await this.lawService.getContent(
+      const {body, ...content} = await this.lawApiClient.getContent(
         serialNo,
         toDateParam(effectiveDate),
       )
       return {...content, ...toLawProvisions(body)}
     }
-    return toOrdinanceContents(await this.ordinanceService.getContent(serialNo))
+    return toOrdinanceContents(
+      await this.ordinanceApiClient.getContent(serialNo),
+    )
   }
 }

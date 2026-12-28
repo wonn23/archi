@@ -16,6 +16,7 @@
 #
 # 서버에는 Node.js와 pm2만 있으면 된다. 환경 변수 파일(<DEPLOY_DIR>/.env.production)은
 # 서버에서 직접 만들어 두고, 이 스크립트는 그 파일을 보내지도 지우지도 않는다.
+# 서버가 수집한 법제처 파일(<DEPLOY_DIR>/storage)도 마찬가지다.
 # 파일을 보낸 뒤 pm2를 다시 띄우기 전에 서버에서 DB 마이그레이션과
 # 규칙·조례 시드를 차례로 실행한다(이미 실행한 마이그레이션과 이미 있는 규칙은 건너뛴다).
 set -euo pipefail
@@ -62,8 +63,9 @@ pnpm --filter @archi/api deploy --prod --legacy "$OUT" >/dev/null
 cp -R apps/api/dist "$OUT/dist"
 echo "$COMMIT" >"$OUT/REVISION"
 
-# --delete: 로컬에서 지운 파일은 서버에서도 지운다. --exclude: 서버의 .env.* 는 보내지도 지우지도 않는다.
-RSYNC=(rsync -az --delete --exclude '.env.*' -e "ssh ${SSH_OPTS[*]}")
+# --delete: 로컬에서 지운 파일은 서버에서도 지운다. --exclude: 서버의 .env.* 와
+# 맨 위 storage 폴더(법제처 원본 응답과 별표 파일)는 보내지도 지우지도 않는다.
+RSYNC=(rsync -az --delete --exclude '.env.*' --exclude '/storage/' -e "ssh ${SSH_OPTS[*]}")
 
 if [[ -n "${DRY_RUN:-}" ]]; then
   step "서버에서 바뀔 파일 ($DEPLOY_HOST:$DEPLOY_DIR)"

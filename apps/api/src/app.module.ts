@@ -17,7 +17,7 @@ import {ParkingRequirementsModule} from '@/parking-requirements/parking-requirem
 import {VworldModule} from '@/vworld/vworld.module'
 import {AppController} from './app.controller'
 import {AnnexModule} from '@/legal/annex/annex.module'
-import {LawOpenApiModule} from '@/legal/law-open-api/law-open-api.module'
+import {LawOpenApiModule} from '@/law-open-api/law-open-api.module'
 import {NorthSunlightReviewModule} from '@/north-sunlight-review/north-sunlight-review.module'
 import {EumModule} from '@/eum/eum.module'
 import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'

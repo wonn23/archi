@@ -1,7 +1,7 @@
 import {isAbolished} from '@/common/constants/revision-types'
 import {versionInForce} from '@/legal/document/utils/provision-revision'
-import type {LawVersion} from '@/legal/law-open-api/utils/law'
-import type {OrdinanceVersion} from '@/legal/law-open-api/utils/ordinance'
+import type {LawVersion} from '@/law-open-api/utils/law'
+import type {OrdinanceVersion} from '@/law-open-api/utils/ordinance'
 import {groupBy, maxBy, uniqBy} from 'lodash'
 
 // 법제처 목록에서 저장할 버전을 고른다. NestJS에 의존하지 않는 순수 함수다

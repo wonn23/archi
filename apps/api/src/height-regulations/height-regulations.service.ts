@@ -14,14 +14,14 @@ import {isAbolished} from '@/common/constants/revision-types'
 import {nullIfNotFound} from '@/common/utils/null-if-not-found'
 import {seoulToday, toSeoulDate} from '@/common/utils/seoul-today'
 import {createTtlCache} from '@/common/utils/ttl-cache'
-import {LawService} from '@/legal/law-open-api/law.service'
+import {LawApiClient} from '@/law-open-api/law-api.client'
 import {versionInForce} from '@/legal/document/utils/provision-revision'
-import {OrdinanceService} from '@/legal/law-open-api/ordinance.service'
+import {OrdinanceApiClient} from '@/law-open-api/ordinance-api.client'
 import {
   type OrdinanceSearchItem,
   type OrdinanceVersion,
   toOrdinanceVersion,
-} from '@/legal/law-open-api/utils/ordinance'
+} from '@/law-open-api/utils/ordinance'
 import {toFlatClause} from '@/regulation-limits/utils/flat-clause'
 import {BuildingOrdinanceClause} from '@/regulation-limits/entities/building-ordinance-clause.entity'
 import {
@@ -160,8 +160,8 @@ export class HeightRegulationsService {
 
   constructor(
     private readonly vworldService: VworldService,
-    private readonly lawService: LawService,
-    private readonly ordinanceService: OrdinanceService,
+    private readonly lawApiClient: LawApiClient,
+    private readonly ordinanceApiClient: OrdinanceApiClient,
     @InjectRepository(HeightRegulationSnapshot)
     private readonly snapshots: Repository<HeightRegulationSnapshot>,
     @InjectRepository(BuildingOrdinanceClause)
@@ -290,7 +290,7 @@ export class HeightRegulationsService {
     const law = await this.findCurrentLaw(name)
     if (!law) return null
     const {법령일련번호: lawSerialNo, 시행일자: effectiveDate} = law
-    const detail = await this.lawService.getDetail({
+    const detail = await this.lawApiClient.getDetail({
       lawSerialNo,
       // 시행일자가 정확히 같아야 본문이 온다
       effectiveDate,
@@ -302,7 +302,7 @@ export class HeightRegulationsService {
   /** 법령명이 정확히 같은 현행 법령 하나. 시행예정 버전은 쓰지 않는다. */
   private async findCurrentLaw(name: string) {
     const {items} = await this.cached(`law-search:${name}`, () =>
-      this.lawService.search({
+      this.lawApiClient.search({
         keyword: name,
         currentPage: 1,
         pageSize: 20,
@@ -363,7 +363,7 @@ export class HeightRegulationsService {
   }> {
     const {자치법규명, 자치법규ID, 시행일자} = item
     const latest = toOrdinanceVersion(item)
-    const found = await this.ordinanceService.findVersions(
+    const found = await this.ordinanceApiClient.findVersions(
       자치법규명,
       자치법규ID,
       '전체버전',
@@ -402,7 +402,7 @@ export class HeightRegulationsService {
       const {items} = await this.cached(
         `ordinance-search:${jurisdiction}`,
         () =>
-          this.ordinanceService.search({
+          this.ordinanceApiClient.search({
             keyword: `${localName(jurisdiction)} 건축`,
             searchScope: 'LAW_NAME',
             versionScope: '최신공포본',
@@ -427,7 +427,7 @@ export class HeightRegulationsService {
         )
         break
       }
-      const body = (await this.ordinanceService.getDetail({
+      const body = (await this.ordinanceApiClient.getDetail({
         ordinanceSerialNo: inForce.serialNo,
       })) as unknown as OrdinanceDetailBody
       const {자치법규명, 공포번호, 시행일자} = body.LawService.자치법규기본정보

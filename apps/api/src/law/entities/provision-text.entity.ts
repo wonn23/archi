@@ -34,7 +34,7 @@ export class ProvisionText {
   provisionId: string
 
   @ManyToOne(() => Provision, {onDelete: 'RESTRICT', nullable: false})
-  @JoinColumn({name: 'provisionId'})
+  @JoinColumn()
   provision: Provision
 
   @Column({

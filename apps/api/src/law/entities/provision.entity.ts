@@ -22,7 +22,7 @@ export class Provision {
   lawId: string
 
   @ManyToOne(() => Law, {onDelete: 'RESTRICT', nullable: false})
-  @JoinColumn({name: 'lawId'})
+  @JoinColumn()
   law: Law
 
   @Column({
