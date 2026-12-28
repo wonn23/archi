@@ -1,11 +1,9 @@
 import 'reflect-metadata'
 import {DataSource} from 'typeorm'
 import {describe, expect, it, vi} from 'vitest'
-import {apiOptions, legalOptions, localOnly, localRequest} from './settings'
+import {apiOptions, localOnly, localRequest} from './settings'
 import {DatabaseConfigError} from '@/common/errors/database.error'
 import {verifySchema} from '@/database/verify-schema'
-import {integratedValidation} from './integrated.module'
-import {DirectSearchDto} from '@/legal/search/search.controller'
 
 const env = {
   NODE_ENV: 'development',
@@ -15,25 +13,10 @@ const env = {
   DB_USERNAME: 'root',
   DB_PASSWORD: '시험',
 }
-describe('법규 개발 통합', () => {
+describe('DB 접속 설정', () => {
   it('개발 서버에만 로컬 제한을 둔다', () => {
     expect(localOnly(env)).toBe(true)
     expect(localOnly({...env, NODE_ENV: 'production'})).toBe(false)
-  })
-  it('기존 기능과 법규 기능이 같은 계정으로 접속한다', () => {
-    const {username, password} = apiOptions(env)
-    expect(username).toBe('root')
-    expect(legalOptions(env)).toMatchObject({
-      host: env.DB_HOSTNAME,
-      port: 5433,
-      database: env.DB_DATABASE,
-      username,
-      password,
-      extra: {options: expect.stringContaining('search_path=ops ')},
-      synchronize: false,
-      migrationsRun: false,
-      installExtensions: false,
-    })
   })
   it.each([
     {DB_HOSTNAME: 'example.org'},
@@ -42,9 +25,7 @@ describe('법규 개발 통합', () => {
     {DB_USERNAME: 'postgres'},
     {DB_PASSWORD: ''},
   ])('잘못된 연결 차단 %o', (override) => {
-    expect(() => legalOptions({...env, ...override})).toThrow(
-      DatabaseConfigError,
-    )
+    expect(() => apiOptions({...env, ...override})).toThrow(DatabaseConfigError)
   })
   it('운영은 서버의 접속 정보를 쓰고 SSL로 연결한다', () => {
     const production = {
@@ -58,11 +39,8 @@ describe('법규 개발 통합', () => {
     expect(apiOptions(production)).toMatchObject({
       host: 'db.example.org',
       port: 12345,
-      schema: 'public',
-      ssl: {rejectUnauthorized: false},
-    })
-    expect(legalOptions(production)).toMatchObject({
       username: 'admin',
+      schema: 'public',
       ssl: {rejectUnauthorized: false},
     })
   })
@@ -79,18 +57,6 @@ describe('법규 개발 통합', () => {
     ])
       expect(localRequest({host, origin})).toBe(false)
   })
-  it('검색 요청은 정의되지 않은 필드를 무시하지 않고 거부한다', async () => {
-    const pipe = integratedValidation()
-    await expect(
-      pipe.transform(
-        {query: '건폐율', asOf: '2026-12-26', invalid: true},
-        {type: 'body', metatype: DirectSearchDto},
-      ),
-    ).rejects.toMatchObject({
-      status: 400,
-      response: {error: {code: '입력오류', retryable: false}},
-    })
-  })
 })
 
 describe('기본 연결의 스키마', () => {
@@ -102,16 +68,16 @@ describe('기본 연결의 스키마', () => {
     })
   })
   it('기본 연결에서 엔티티 조회 권한이 빠지면 기동을 거부한다', async () => {
-    const db = new DataSource(legalOptions(env))
+    const db = new DataSource({type: 'postgres', ...apiOptions(env)})
     const query = vi.spyOn(db, 'query').mockResolvedValue([{ok: true}])
     await expect(verifySchema(db)).rejects.toThrow('스키마')
     Object.defineProperty(db, 'entityMetadatas', {
-      value: [{tableName: 'legal_document'}],
+      value: [{tableName: 'law'}],
     })
     await verifySchema(db)
     expect(query).toHaveBeenLastCalledWith(
       expect.stringContaining("current_schema()='public'"),
-      [['public.legal_document']],
+      [['public.law']],
     )
     query.mockResolvedValue([{ok: false}])
     await expect(verifySchema(db)).rejects.toThrow('스키마')

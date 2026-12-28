@@ -1,4 +1,3 @@
-import type {DataSourceOptions} from 'typeorm'
 import {SnakeNamingStrategy} from 'typeorm-naming-strategies'
 import {DatabaseConfigError} from '@/common/errors/database.error'
 
@@ -49,23 +48,6 @@ export const apiOptions = (env = process.env) => ({
   synchronize: false,
   // 서버와 typeorm 명령이 같은 컬럼 이름(snake_case)을 쓰게 한다
   namingStrategy: new SnakeNamingStrategy(),
-})
-
-/**
- * 법규 검색과 검토 기록이 쓰는 연결. 계정은 같고, 오래 걸리는 검색이 다른 조회를 막지 않게 연결 수와 시간을 제한한다.
- * 이 기능의 SQL은 아직 옛 스키마(ledger, stage, search)를 읽는다. 엔티티는 쓰지 않는다.
- */
-export const legalOptions = (env = process.env): DataSourceOptions => ({
-  type: 'postgres',
-  ...connection(env),
-  synchronize: false,
-  migrationsRun: false,
-  installExtensions: false,
-  extra: {
-    max: 4,
-    options:
-      '-c search_path=ops -c timezone=UTC -c lock_timeout=3000 -c statement_timeout=15000 -c max_parallel_workers_per_gather=0 -c work_mem=4MB -c jit=off',
-  },
 })
 
 export const localOrigin = /^http:\/\/localhost:5173$/

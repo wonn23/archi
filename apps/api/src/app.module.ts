@@ -20,7 +20,6 @@ import {OpenSpaceModule} from '@/open-space/open-space.module'
 import {BuildingUseModule} from '@/building-use/building-use.module'
 import {EumModule} from '@/eum/eum.module'
 import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'
-import {IntegratedModule} from '@/legal/integrated/integrated.module'
 
 @Module({
   imports: [
@@ -56,7 +55,6 @@ import {IntegratedModule} from '@/legal/integrated/integrated.module'
     AnnexModule,
     EumModule,
     LandUseLawsModule,
-    IntegratedModule,
   ],
   controllers: [AppController],
   providers: [{provide: APP_FILTER, useClass: GlobalExceptionFilter}],
