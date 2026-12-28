@@ -1,5 +1,5 @@
 import {isProvided} from '@/common/utils/is-provided'
-import {LawDetailParams} from '@/legal/law-open-api/utils/law'
+import {LawDetailParams} from '@/law-open-api/utils/law'
 import {ApiPropertyOptional} from '@nestjs/swagger'
 import {IsNotEmpty, IsOptional, Matches, ValidateIf} from 'class-validator'
 

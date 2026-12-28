@@ -11,7 +11,7 @@ import {
   interpretationSearchUrl,
   toInterpretationDocument,
   toInterpretationSearchResult,
-} from '@/legal/law-open-api/utils/interpretation'
+} from '@/law-open-api/utils/interpretation'
 import {Injectable} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
 

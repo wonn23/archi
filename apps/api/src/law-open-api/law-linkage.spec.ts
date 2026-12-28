@@ -5,7 +5,7 @@ import {
   linkedLawUrl,
   ordinanceLinkUrl,
   toRawResponse,
-} from '@/legal/law-open-api/utils/law-linkage'
+} from '@/law-open-api/utils/law-linkage'
 
 const KEY = 'SECRET'
 

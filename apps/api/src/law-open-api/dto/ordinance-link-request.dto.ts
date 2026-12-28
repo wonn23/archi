@@ -1,9 +1,6 @@
-import {
-  LINK_SORTS,
-  type LinkSort,
-} from '@/legal/law-open-api/constants/link-sorts'
-import {LinkedLawRequestDto} from '@/legal/law-open-api/dto/linked-law-request.dto'
-import type {OrdinanceLinkParams} from '@/legal/law-open-api/utils/law-linkage'
+import {LINK_SORTS, type LinkSort} from '@/law-open-api/constants/link-sorts'
+import {LinkedLawRequestDto} from '@/law-open-api/dto/linked-law-request.dto'
+import type {OrdinanceLinkParams} from '@/law-open-api/utils/law-linkage'
 import {ApiPropertyOptional, PickType} from '@nestjs/swagger'
 import {IsIn, IsNotEmpty, IsOptional, IsString, Matches} from 'class-validator'
 

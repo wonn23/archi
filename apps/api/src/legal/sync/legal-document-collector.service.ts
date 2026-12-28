@@ -9,10 +9,10 @@ import {
   LegalDocumentService,
   type SavedVersion,
 } from '@/legal/document/legal-document.service'
-import {LawService} from '@/legal/law-open-api/law.service'
-import {OrdinanceService} from '@/legal/law-open-api/ordinance.service'
-import {type LawVersion, toLawVersion} from '@/legal/law-open-api/utils/law'
-import type {OrdinanceVersion} from '@/legal/law-open-api/utils/ordinance'
+import {LawService} from '@/law-open-api/law.service'
+import {OrdinanceService} from '@/law-open-api/ordinance.service'
+import {type LawVersion, toLawVersion} from '@/law-open-api/utils/law'
+import type {OrdinanceVersion} from '@/law-open-api/utils/ordinance'
 import {LAW_CONTENT_TARGETS} from '@/legal/sync/utils/law-content-targets'
 import {
   toLawProvisions,

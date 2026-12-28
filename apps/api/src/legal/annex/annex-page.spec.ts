@@ -3,8 +3,8 @@ import {
   ordinancePageUrl,
 } from '@/legal/annex/utils/annex-page'
 import type {LegalDocument} from '@/legal/document/entities/legal-document.entity'
-import type {OrdinanceService} from '@/legal/law-open-api/ordinance.service'
-import {parseOrdinance} from '@/legal/law-open-api/utils/ordinance-document'
+import type {OrdinanceService} from '@/law-open-api/ordinance.service'
+import {parseOrdinance} from '@/law-open-api/utils/ordinance-document'
 import type {Repository} from 'typeorm'
 import {describe, expect, it, vi} from 'vitest'
 import {AnnexPageService} from './annex-page.service'

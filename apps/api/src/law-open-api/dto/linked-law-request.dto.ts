@@ -1,12 +1,6 @@
-import {
-  LINK_SORTS,
-  type LinkSort,
-} from '@/legal/law-open-api/constants/link-sorts'
-import {
-  RAW_FORMATS,
-  type RawFormat,
-} from '@/legal/law-open-api/constants/raw-formats'
-import type {LinkedLawParams} from '@/legal/law-open-api/utils/law-linkage'
+import {LINK_SORTS, type LinkSort} from '@/law-open-api/constants/link-sorts'
+import {RAW_FORMATS, type RawFormat} from '@/law-open-api/constants/raw-formats'
+import type {LinkedLawParams} from '@/law-open-api/utils/law-linkage'
 import {ApiPropertyOptional} from '@nestjs/swagger'
 import {Type} from 'class-transformer'
 import {

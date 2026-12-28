@@ -12,15 +12,15 @@ import {
   ApiTags,
 } from '@nestjs/swagger'
 import {isString} from 'lodash'
-import {DelegatedLawRequestDto} from '@/legal/law-open-api/dto/delegated-law-request.dto'
-import {LinkedLawRequestDto} from '@/legal/law-open-api/dto/linked-law-request.dto'
-import {OrdinanceLinkRequestDto} from '@/legal/law-open-api/dto/ordinance-link-request.dto'
-import {LawSearchRequestDto} from '@/legal/law-open-api/dto/law-search-request.dto'
-import {LawDetailDto} from '@/legal/law-open-api/dto/law-detail.dto'
+import {DelegatedLawRequestDto} from '@/law-open-api/dto/delegated-law-request.dto'
+import {LinkedLawRequestDto} from '@/law-open-api/dto/linked-law-request.dto'
+import {OrdinanceLinkRequestDto} from '@/law-open-api/dto/ordinance-link-request.dto'
+import {LawSearchRequestDto} from '@/law-open-api/dto/law-search-request.dto'
+import {LawDetailDto} from '@/law-open-api/dto/law-detail.dto'
 import {LegalDocumentDto} from '@/common/dto/legal-document.dto'
-import {LawDocumentRequestDto} from '@/legal/law-open-api/dto/law-document-request.dto'
-import {LawSearchResultDto} from '@/legal/law-open-api/dto/law-search-result.dto'
-import {toLawSummary} from '@/legal/law-open-api/utils/law'
+import {LawDocumentRequestDto} from '@/law-open-api/dto/law-document-request.dto'
+import {LawSearchResultDto} from '@/law-open-api/dto/law-search-result.dto'
+import {toLawSummary} from '@/law-open-api/utils/law'
 import {LawService} from './law.service'
 
 // XML 원본은 문자열이라 그대로 돌려주면 text/plain이 된다

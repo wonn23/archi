@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest'
 import {LawResponseError} from '@/common/errors/law.error'
-import {toLawDocument} from '@/legal/law-open-api/utils/law-document'
+import {toLawDocument} from '@/law-open-api/utils/law-document'
 
 // 2026-12-23 법제처 eflaw 본문 조회 응답(주차장법 시행령)을 줄인 것
 const RESPONSE = {

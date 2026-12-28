@@ -4,7 +4,7 @@ import {
   interpretationSearchUrl,
   toInterpretationDocument,
   toInterpretationSearchResult,
-} from '@/legal/law-open-api/utils/interpretation'
+} from '@/law-open-api/utils/interpretation'
 
 const ITEM = {
   id: '1',

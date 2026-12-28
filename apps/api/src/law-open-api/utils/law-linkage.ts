@@ -5,9 +5,9 @@ import {
   LAW_OPEN_DATA_SERVICE_URL,
 } from '@/common/constants/law-api-urls'
 import {assertNotHtml} from '@/common/utils/open-law-response'
-import type {LinkSort} from '@/legal/law-open-api/constants/link-sorts'
-import type {RawFormat} from '@/legal/law-open-api/constants/raw-formats'
-import {withoutAuthKey} from '@/legal/law-open-api/utils/document-content'
+import type {LinkSort} from '@/law-open-api/constants/link-sorts'
+import type {RawFormat} from '@/law-open-api/constants/raw-formats'
+import {withoutAuthKey} from '@/law-open-api/utils/document-content'
 
 // lawId와 lawSerialNo 중 하나는 있어야 한다. DTO가 검증한다
 export interface DelegatedLawParams {

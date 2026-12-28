@@ -1,7 +1,7 @@
 import {ApiProperty, ApiPropertyOptional} from '@nestjs/swagger'
 import {Type} from 'class-transformer'
 import {IsIn, IsInt, IsOptional, IsString, Max, Min} from 'class-validator'
-import type {InterpretationSearchParams} from '@/legal/law-open-api/utils/interpretation'
+import type {InterpretationSearchParams} from '@/law-open-api/utils/interpretation'
 
 export const INTERPRETATION_SEARCH_SCOPES = ['LAW_NAME', 'BODY'] as const
 

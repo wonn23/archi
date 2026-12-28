@@ -1,9 +1,6 @@
 import {isProvided} from '@/common/utils/is-provided'
-import {
-  RAW_FORMATS,
-  type RawFormat,
-} from '@/legal/law-open-api/constants/raw-formats'
-import type {DelegatedLawParams} from '@/legal/law-open-api/utils/law-linkage'
+import {RAW_FORMATS, type RawFormat} from '@/law-open-api/constants/raw-formats'
+import type {DelegatedLawParams} from '@/law-open-api/utils/law-linkage'
 import {ApiPropertyOptional} from '@nestjs/swagger'
 import {IsIn, IsOptional, Matches, ValidateIf} from 'class-validator'
 

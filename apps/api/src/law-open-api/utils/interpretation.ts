@@ -8,7 +8,7 @@ import {interpretationSourceUrl} from '@/common/utils/law-source-url'
 import {toList} from '@/common/utils/legal-blocks'
 import {assertNotHtml, toDate} from '@/common/utils/open-law-response'
 import {parseOpenLawXml} from '@/common/utils/open-law-xml'
-import type {InterpretationSearchScope} from '@/legal/law-open-api/dto/interpretation-search-request.dto'
+import type {InterpretationSearchScope} from '@/law-open-api/dto/interpretation-search-request.dto'
 
 // 법제처 목록 조회 API의 search 코드
 const SEARCH_SCOPE_CODES: Record<InterpretationSearchScope, string> = {

@@ -6,7 +6,7 @@ import {
 } from '@/common/errors/law.error'
 import {LAW_FETCH_OPTIONS} from '@/common/constants/law-fetch-options'
 import {fetchJson} from '@/common/http/fetch-json'
-import type {OrdinanceVersionScope} from '@/legal/law-open-api/dto/ordinance-search-request.dto'
+import type {OrdinanceVersionScope} from '@/law-open-api/dto/ordinance-search-request.dto'
 import {
   ORDINANCE_SEARCH_MAX_PAGE_SIZE,
   type OrdinanceDetailParams,
@@ -20,13 +20,13 @@ import {
   toOrdinanceSearchPage,
   toOrdinanceSearchUrl,
   toOrdinanceVersion,
-} from '@/legal/law-open-api/utils/ordinance'
-import {toDocumentContent} from '@/legal/law-open-api/utils/document-content'
+} from '@/law-open-api/utils/ordinance'
+import {toDocumentContent} from '@/law-open-api/utils/document-content'
 import {
   parseOrdinance,
   toOrdinanceBody,
   toOrdinanceDocument,
-} from '@/legal/law-open-api/utils/ordinance-document'
+} from '@/law-open-api/utils/ordinance-document'
 import {Injectable} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
 import {uniqBy} from 'lodash'

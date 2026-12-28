@@ -14,8 +14,8 @@ import {LAW_SORTS, LawSort} from '@/common/constants/law-sorts'
 import {
   ORDINANCE_KINDS,
   OrdinanceKindCode,
-} from '@/legal/law-open-api/constants/ordinance-kinds'
-import type {OrdinanceSearchParams} from '@/legal/law-open-api/utils/ordinance'
+} from '@/law-open-api/constants/ordinance-kinds'
+import type {OrdinanceSearchParams} from '@/law-open-api/utils/ordinance'
 
 export const ORDINANCE_SEARCH_SCOPES = ['LAW_NAME', 'BODY'] as const
 export const ORDINANCE_VERSION_SCOPES = ['최신공포본', '전체버전'] as const

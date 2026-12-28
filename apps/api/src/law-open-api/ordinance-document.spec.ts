@@ -4,7 +4,7 @@ import {
   LawResponseError,
   LawResultError,
 } from '@/common/errors/law.error'
-import {toOrdinanceDocument} from '@/legal/law-open-api/utils/ordinance-document'
+import {toOrdinanceDocument} from '@/law-open-api/utils/ordinance-document'
 
 // 2026-12-23 법제처 ordin 본문 조회 XML(강남구 주차장 조례)을 줄인 것
 const XML = `<?xml version="1.0" encoding="UTF-8"?><LawService>

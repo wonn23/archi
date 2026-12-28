@@ -8,9 +8,9 @@ import type {
   DocumentContents,
   LegalDocumentService,
 } from '@/legal/document/legal-document.service'
-import type {LawService} from '@/legal/law-open-api/law.service'
-import type {OrdinanceService} from '@/legal/law-open-api/ordinance.service'
-import type {LawSearchItem} from '@/legal/law-open-api/utils/law'
+import type {LawService} from '@/law-open-api/law.service'
+import type {OrdinanceService} from '@/law-open-api/ordinance.service'
+import type {LawSearchItem} from '@/law-open-api/utils/law'
 import {Logger} from '@nestjs/common'
 import {orderBy, sortBy} from 'lodash'
 import type {Repository} from 'typeorm'

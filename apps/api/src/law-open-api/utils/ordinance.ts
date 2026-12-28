@@ -4,11 +4,11 @@ import {
 } from '@/common/constants/law-api-urls'
 import {toDateRange} from '@/common/utils/date-range'
 import type {LawSort} from '@/common/constants/law-sorts'
-import type {OrdinanceKindCode} from '@/legal/law-open-api/constants/ordinance-kinds'
+import type {OrdinanceKindCode} from '@/law-open-api/constants/ordinance-kinds'
 import type {
   OrdinanceSearchScope,
   OrdinanceVersionScope,
-} from '@/legal/law-open-api/dto/ordinance-search-request.dto'
+} from '@/law-open-api/dto/ordinance-search-request.dto'
 import {
   LawNotFoundError,
   LawResponseError,

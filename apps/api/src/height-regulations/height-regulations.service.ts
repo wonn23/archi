@@ -14,14 +14,14 @@ import {isAbolished} from '@/common/constants/revision-types'
 import {nullIfNotFound} from '@/common/utils/null-if-not-found'
 import {seoulToday, toSeoulDate} from '@/common/utils/seoul-today'
 import {createTtlCache} from '@/common/utils/ttl-cache'
-import {LawService} from '@/legal/law-open-api/law.service'
+import {LawService} from '@/law-open-api/law.service'
 import {versionInForce} from '@/legal/document/utils/provision-revision'
-import {OrdinanceService} from '@/legal/law-open-api/ordinance.service'
+import {OrdinanceService} from '@/law-open-api/ordinance.service'
 import {
   type OrdinanceSearchItem,
   type OrdinanceVersion,
   toOrdinanceVersion,
-} from '@/legal/law-open-api/utils/ordinance'
+} from '@/law-open-api/utils/ordinance'
 import {toFlatClause} from '@/regulation-limits/utils/flat-clause'
 import {BuildingOrdinanceClause} from '@/regulation-limits/entities/building-ordinance-clause.entity'
 import {

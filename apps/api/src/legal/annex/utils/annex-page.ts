@@ -3,7 +3,7 @@ import {toList} from '@/common/utils/legal-blocks'
 import type {
   OrdinanceAnnex,
   OrdinanceBody,
-} from '@/legal/law-open-api/utils/ordinance-document'
+} from '@/law-open-api/utils/ordinance-document'
 
 const LAW_ORIGIN = 'https://www.law.go.kr'
 

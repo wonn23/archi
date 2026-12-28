@@ -1,7 +1,7 @@
 import {plainToInstance} from 'class-transformer'
 import {validateSync} from 'class-validator'
 import {describe, expect, it} from 'vitest'
-import {OrdinanceDetailDto} from '@/legal/law-open-api/dto/ordinance-detail.dto'
+import {OrdinanceDetailDto} from '@/law-open-api/dto/ordinance-detail.dto'
 
 const errorFields = (query: Record<string, string>) =>
   validateSync(plainToInstance(OrdinanceDetailDto, query)).map(

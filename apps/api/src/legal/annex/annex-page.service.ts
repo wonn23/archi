@@ -5,7 +5,7 @@ import {
   ordinancePageUrl,
 } from '@/legal/annex/utils/annex-page'
 import {LegalDocument} from '@/legal/document/entities/legal-document.entity'
-import {OrdinanceService} from '@/legal/law-open-api/ordinance.service'
+import {OrdinanceService} from '@/law-open-api/ordinance.service'
 import {Injectable, Logger} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
 import {uniqBy} from 'lodash'

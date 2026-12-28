@@ -5,7 +5,7 @@ import {
   LawResponseError,
   LawResultError,
 } from '@/common/errors/law.error'
-import type {OrdinanceSearchItem} from '@/legal/law-open-api/utils/ordinance'
+import type {OrdinanceSearchItem} from '@/law-open-api/utils/ordinance'
 import {OrdinanceService} from './ordinance.service'
 
 const item = (

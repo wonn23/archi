@@ -14,7 +14,7 @@ import {
 import {Transform, Type} from 'class-transformer'
 import {LAW_SORTS, LawSort} from '@/common/constants/law-sorts'
 import {LAW_STATUSES, type LawStatus} from '@/common/constants/law-statuses'
-import type {LawSearchParams} from '@/legal/law-open-api/utils/law'
+import type {LawSearchParams} from '@/law-open-api/utils/law'
 
 export const LAW_SEARCH_SCOPES = ['LAW_NAME', 'BODY'] as const
 export const DEFAULT_LAW_STATUSES: LawStatus[] = ['시행예정', '현행']

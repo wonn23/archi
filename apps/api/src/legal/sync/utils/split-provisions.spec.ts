@@ -1,5 +1,5 @@
-import type {LawArticle} from '@/legal/law-open-api/utils/law-document'
-import type {OrdinanceBody} from '@/legal/law-open-api/utils/ordinance-document'
+import type {LawArticle} from '@/law-open-api/utils/law-document'
+import type {OrdinanceBody} from '@/law-open-api/utils/ordinance-document'
 import {describe, expect, it} from 'vitest'
 import type {Provision, ProvisionSplit} from '@/legal/document/utils/provision'
 import {toLawProvisions, toOrdinanceProvisions} from './split-provisions'

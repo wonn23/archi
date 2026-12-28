@@ -1,7 +1,8 @@
 ## api 규칙
 
 - 기능(도메인) 단위로 `src/<도메인>/` 폴더를 만들고, 그 안에 module·controller·service·DTO를 둔다.
-- 법령·자치법규·법령해석례는 `src/legal/`에 모은다. `law-open-api`(법제처 호출과 응답 변환), `document`(`legal_document`·`legal_provision` 저장과 조회), `annex`(자치법규 별표 본문 열기), `change`(개정 비교, 개정 화면 API, 슬랙), `sync`(수집, 매일 실행, 명령), `search`·`review`·`rules`·`history`(법규 DB 검색, 신축 근거 탐색, 규칙 상태, 검토 기록), `integrated`(법규 DB 접속과 모듈)로 나눈다.
+- 법제처 API 호출과 응답 변환은 `src/law-open-api/`에만 두고 DB를 쓰지 않는다. 새 법규 DB(`law` 등)에 저장하는 코드는 `src/law/`에 두고, 법제처를 직접 부르지 않고 `law-open-api`의 서비스를 주입받는다.
+- 옛 테이블을 쓰는 법령·자치법규 코드는 `src/legal/`에 있다. `document`(`legal_document`·`legal_provision` 저장과 조회), `annex`(자치법규 별표 본문 열기), `change`(개정 비교, 개정 화면 API, 슬랙), `sync`(수집, 매일 실행, 명령), `search`·`review`·`rules`·`history`(법규 DB 검색, 신축 근거 탐색, 규칙 상태, 검토 기록), `integrated`(법규 DB 접속과 모듈)로 나눈다.
 - 환경 파일은 `@/common/env-files`의 `envFilePath()`로만 고른다. 테이블은 모두 `public`에 엔티티로만 만든다. 엔티티에 `schema`를 적지 않고, DB 함수·트리거·뷰를 만들지 않는다(그 일은 서비스 코드로 한다).
 - 외부 API 응답 해석·변환 같은 순수 로직은 NestJS에 의존하지 않는 파일로 분리하고 vitest로 단위 테스트한다. 서비스는 HTTP 호출과 설정 조회만 맡는다.
 - 입력은 class-validator DTO로 검증한다. 컨트롤러에서 직접 검사하지 않는다.

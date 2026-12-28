@@ -7,7 +7,7 @@ import {
 import {
   DEFAULT_LAW_STATUSES,
   type LawSearchScope,
-} from '@/legal/law-open-api/dto/law-search-request.dto'
+} from '@/law-open-api/dto/law-search-request.dto'
 import {
   LAW_OPEN_DATA_SEARCH_URL,
   LAW_OPEN_DATA_SERVICE_URL,

@@ -4,14 +4,14 @@ import type {
   OrdinanceSummary,
 } from '@archi/types'
 import {LegalDocumentDto} from '@/common/dto/legal-document.dto'
-import {OrdinanceDocumentRequestDto} from '@/legal/law-open-api/dto/ordinance-document-request.dto'
-import {OrdinanceSearchResultDto} from '@/legal/law-open-api/dto/ordinance-search-result.dto'
-import {OrdinanceSearchRequestDto} from '@/legal/law-open-api/dto/ordinance-search-request.dto'
+import {OrdinanceDocumentRequestDto} from '@/law-open-api/dto/ordinance-document-request.dto'
+import {OrdinanceSearchResultDto} from '@/law-open-api/dto/ordinance-search-result.dto'
+import {OrdinanceSearchRequestDto} from '@/law-open-api/dto/ordinance-search-request.dto'
 import {Controller, Get, Query} from '@nestjs/common'
 import {ApiOkResponse, ApiOperation, ApiTags} from '@nestjs/swagger'
-import {toOrdinanceSummary} from '@/legal/law-open-api/utils/ordinance'
+import {toOrdinanceSummary} from '@/law-open-api/utils/ordinance'
 import {OrdinanceService} from './ordinance.service'
-import {OrdinanceDetailDto} from '@/legal/law-open-api/dto/ordinance-detail.dto'
+import {OrdinanceDetailDto} from '@/law-open-api/dto/ordinance-detail.dto'
 
 @ApiTags('자치법규')
 @Controller('ordinances')

@@ -13,16 +13,16 @@ import {
   lawSearchUrl,
   toLawDetail,
   toLawSearchPage,
-} from '@/legal/law-open-api/utils/law'
+} from '@/law-open-api/utils/law'
 import {
   type DocumentContent,
   toDocumentContent,
-} from '@/legal/law-open-api/utils/document-content'
+} from '@/law-open-api/utils/document-content'
 import {
   type LawBody,
   toLawBody,
   toLawDocument,
-} from '@/legal/law-open-api/utils/law-document'
+} from '@/law-open-api/utils/law-document'
 import {
   type DelegatedLawParams,
   type LinkedLawParams,
@@ -31,7 +31,7 @@ import {
   linkedLawUrl,
   ordinanceLinkUrl,
   toRawResponse,
-} from '@/legal/law-open-api/utils/law-linkage'
+} from '@/law-open-api/utils/law-linkage'
 import {Injectable} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
 

@@ -3,12 +3,12 @@ import type {
   InterpretationSummary,
   LegalSearchResult,
 } from '@archi/types'
-import {InterpretationDocumentRequestDto} from '@/legal/law-open-api/dto/interpretation-document-request.dto'
+import {InterpretationDocumentRequestDto} from '@/law-open-api/dto/interpretation-document-request.dto'
 import {
   InterpretationDocumentDto,
   InterpretationSearchResultDto,
-} from '@/legal/law-open-api/dto/interpretation-result.dto'
-import {InterpretationSearchRequestDto} from '@/legal/law-open-api/dto/interpretation-search-request.dto'
+} from '@/law-open-api/dto/interpretation-result.dto'
+import {InterpretationSearchRequestDto} from '@/law-open-api/dto/interpretation-search-request.dto'
 import {Controller, Get, Query} from '@nestjs/common'
 import {ApiOkResponse, ApiOperation, ApiTags} from '@nestjs/swagger'
 import {InterpretationService} from './interpretation.service'

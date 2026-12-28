@@ -12,7 +12,7 @@ import {
   toOrdinanceSearchPage,
   toOrdinanceSearchUrl,
   toOrdinanceSummary,
-} from '@/legal/law-open-api/utils/ordinance'
+} from '@/law-open-api/utils/ordinance'
 
 const item = (
   overrides: Partial<OrdinanceSearchItem> = {},

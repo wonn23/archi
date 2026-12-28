@@ -1,7 +1,7 @@
 import type {ConfigService} from '@nestjs/config'
 import {afterEach, describe, expect, it, vi} from 'vitest'
 import {LawConfigError} from '@/common/errors/law.error'
-import type {LawSearchItem} from '@/legal/law-open-api/utils/law'
+import type {LawSearchItem} from '@/law-open-api/utils/law'
 import {LawService} from './law.service'
 
 const item = (
