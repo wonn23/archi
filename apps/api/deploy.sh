@@ -10,15 +10,13 @@
 #   ALLOW_DIRTY=1 커밋하지 않은 변경이 있어도 배포한다
 #   DRY_RUN=1     서버에서 바뀔 파일만 보여 주고, 보내거나 재시작하지 않는다
 #   SKIP_MIGRATION=1  DB 마이그레이션을 건너뛴다. 마이그레이션이 없는 배포나 DB를 따로 손볼 때만 쓴다
-#   SKIP_SEED=1   규칙·조례 시드를 건너뛴다. 시드를 바꾸지 않은 배포나 DB를 따로 손볼 때만 쓴다
-#   REPLACE_DB=1  운영 DB의 데이터를 모두 지우고 시드 파일(db:seed:dump로 저장한 개발 DB)로 채운다.
-#                 DB_CAPACITY_MB(DB 요금제의 저장 용량)가 함께 필요하다. 지우기 전에 이 컴퓨터에 백업한다
 #
 # 서버에는 Node.js와 pm2만 있으면 된다. 환경 변수 파일(<DEPLOY_DIR>/.env.production)은
 # 서버에서 직접 만들어 두고, 이 스크립트는 그 파일을 보내지도 지우지도 않는다.
 # 서버가 수집한 법제처 파일(<DEPLOY_DIR>/storage)도 마찬가지다.
-# 파일을 보낸 뒤 pm2를 다시 띄우기 전에 서버에서 DB 마이그레이션과
-# 규칙·조례 시드를 차례로 실행한다(이미 실행한 마이그레이션과 이미 있는 규칙은 건너뛴다).
+# 파일을 보낸 뒤 pm2를 다시 띄우기 전에 서버에서 DB 마이그레이션을 실행한다(이미 실행한 것은 건너뛴다).
+#
+# 지금은 DRY_RUN=1만 된다. 새 법규 DB를 운영에 넣는 절차가 없어 아래에서 멈춘다.
 set -euo pipefail
 
 : "${DEPLOY_HOST:?DEPLOY_HOST를 정해 주세요. 예: DEPLOY_HOST=root@223.130.155.227 pnpm deploy:api}"
@@ -31,6 +29,11 @@ cd "$ROOT"
 
 step() { printf '\n\033[1;36m▶ %s\033[0m\n' "$1"; }
 fail() { printf '\n\033[1;31m✖ %s\033[0m\n' "$1" >&2; exit 1; }
+
+# 새 법규 DB의 운영 적용 절차가 정해질 때까지 실제 배포는 차단한다.
+if [[ -z "${DRY_RUN:-}" ]]; then
+  fail '새 법규 DB의 배포 절차가 아직 없어 멈췄습니다. 서버와 운영 DB는 바뀌지 않았습니다. 절차를 정한 뒤 apps/api/deploy.sh의 이 검사를 지워 주세요.'
+fi
 
 # 커밋하지 않은 코드가 운영에 섞여 들어가지 않게 한다. 무엇이 배포됐는지 커밋으로 추적하기 위함이다.
 if [[ -z "${ALLOW_DIRTY:-}" && -n "$(git status --porcelain)" ]]; then
@@ -87,18 +90,9 @@ ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "
 step '파일 보내기'
 "${RSYNC[@]}" "$OUT/" "$DEPLOY_HOST:$DEPLOY_DIR/"
 
-if [[ -n "${REPLACE_DB:-}" ]]; then
-  step '운영 DB를 시드로 채우기'
-  # Docker와 시드 파일이 있는 이 컴퓨터에서 실행한다. 접속 정보는 apps/api/.env.production에서 읽는다.
-  # 채우기 시작한 때부터 api가 다시 뜰 때까지 조회가 실패한다.
-  (cd apps/api && NODE_ENV=production node dist/database/db-seed/cli.js load) ||
-    fail '운영 DB를 채우지 못해 api를 다시 띄우지 않았습니다. 위 오류를 확인해 주세요.'
-fi
-
 step 'DB 확인'
-# 시드로 채우지 않은 DB에서는 새 코드가 돌지 않는다. 실행 중인 api를 멈추기 전에 확인한다.
-ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "cd '$DEPLOY_DIR' && NODE_ENV=production node dist/database/db-seed/cli.js ready" ||
-  fail 'DB나 서버 설정이 새 코드와 맞지 않아 api를 다시 띄우지 않았습니다. 처음 배포한다면 REPLACE_DB=1을 붙여 주세요.'
+ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "cd '$DEPLOY_DIR' && NODE_ENV=production node dist/database/verify-schema.cli.js" ||
+  fail '테이블과 조회 권한을 확인할 수 없어 api를 다시 띄우지 않았습니다.'
 
 step 'DB 마이그레이션'
 # 새 코드를 띄우기 전에 DB를 먼저 맞춘다. 실패하면 set -e로 여기서 멈춰 pm2를 다시 띄우지 않으므로,
@@ -114,24 +108,6 @@ else
     export NODE_ENV=production
     node node_modules/typeorm/cli.js -d dist/database/typeorm-cli.config.js migration:run
   " || fail '마이그레이션이 실패해 api를 다시 띄우지 않았습니다. 위 오류를 고친 뒤 다시 배포해 주세요. 이미 실행된 마이그레이션은 건너뜁니다.'
-fi
-
-step '규칙·조례 시드'
-# 시드는 여러 번 실행해도 결과가 같고, 사람이 대조·승인한 규칙은 바꾸지 않는다. 마이그레이션이 만든 테이블에 넣으므로 그다음에 실행한다.
-# 하나라도 실패하면 마이그레이션 때처럼 여기서 멈춰 실행 중인 api는 이전 코드로 남는다. 다시 배포하면 남은 것만 들어간다.
-if [[ -n "${SKIP_SEED:-}" ]]; then
-  echo 'SKIP_SEED라 시드를 건너뜁니다.'
-else
-  ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "
-    set -e
-    cd '$DEPLOY_DIR'
-    export NODE_ENV=production
-    node dist/database/seeds/seed-regulation-limits.js
-    node dist/database/seeds/seed-building-ordinance-clauses.js
-    node dist/database/seeds/seed-parking-requirements.js
-    node dist/database/seeds/seed-open-space.js
-    node dist/database/seeds/seed-setback.js
-  " || fail '시드가 실패해 api를 다시 띄우지 않았습니다. 위 오류를 고친 뒤 다시 배포해 주세요. 이미 들어간 규칙은 다시 넣지 않습니다.'
 fi
 
 step 'pm2로 다시 띄우기'

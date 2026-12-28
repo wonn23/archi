@@ -14,8 +14,6 @@
     "collect:links": "nest build && node dist/law/commands/collect-links.js",
     "slack:test": "nest build && node dist/change/slack-test.js",
     "db:check-entities": "nest build && NODE_ENV=development node dist/database/check-entities.cli.js",
-    "db:seed:dump": "nest build && node dist/database/db-seed/cli.js dump",
-    "db:seed:check": "nest build && NODE_ENV=production node dist/database/db-seed/cli.js check",
     "typeorm": "typeorm -d dist/database/typeorm-cli.config.js",
     "migration:create": "typeorm migration:create ./src/database/migrations/${NAME}",
     "migration:generate": "nest build && npm run typeorm -- migration:generate -p ./src/database/migrations/${NAME}",
