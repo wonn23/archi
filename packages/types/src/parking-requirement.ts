@@ -62,6 +62,8 @@ export interface ParkingRequirement {
   reasons: string[]
   /** 상태를 바꾸지 않는 참고 안내 */
   notices: string[]
+  /** 사람이 원문과 대조하지 않은 초안 규칙을 썼는지. 없으면 알 수 없다 */
+  usesDraftRules?: boolean
 }
 
 /** 규칙 테이블(시행령 별표 1·지자체 주차장 조례)의 한 행 */

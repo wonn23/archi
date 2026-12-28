@@ -87,7 +87,7 @@ const ClauseCard: FunctionComponent<{clause: HeightRegulationClause}> = ({
         <span className='secondary'>{effectiveFrom} 시행</span>
         {verificationStatus === '초안' && (
           <Tag color='warning' className='m-0'>
-            원문 대조 전
+            원문 확인 전
           </Tag>
         )}
       </div>

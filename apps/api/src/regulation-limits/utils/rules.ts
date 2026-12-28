@@ -87,7 +87,8 @@ export const applicableRules = (
     (rule) =>
       rule.metric === query.metric &&
       rule.zoningDistrict === query.zoningDistrict &&
-      USABLE_STATUSES.includes(rule.verificationStatus) &&
+      // 초안을 쓸지는 DB에서 읽을 때 usableRuleStatuses가 정하므로 여기서는 폐기만 뺀다
+      rule.verificationStatus !== '폐기' &&
       isEffectiveOn(rule, query.referenceDate),
   )
   const decrees = candidates.filter(

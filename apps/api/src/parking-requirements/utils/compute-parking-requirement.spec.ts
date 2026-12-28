@@ -226,12 +226,12 @@ describe('computeParkingRequirement', () => {
     })
   })
 
-  it('초안 규칙은 쓰지 않는다', () => {
-    const drafts = RULES.map((rule) => ({
+  it('폐기한 규칙은 쓰지 않는다', () => {
+    const discarded = RULES.map((rule) => ({
       ...rule,
-      verificationStatus: '초안' as const,
+      verificationStatus: '폐기' as const,
     }))
-    expect(run({}, drafts).minSpaces).toBeNull()
+    expect(run({}, discarded).minSpaces).toBeNull()
   })
 
   it.each(['오피스텔', '아파트', '골프연습장'])(

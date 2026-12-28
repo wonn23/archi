@@ -181,4 +181,11 @@ export class ReviewItemDto implements ReviewItem {
     example: ['주차장 면적을 포함한 연면적으로 계산함(10,000㎡).'],
   })
   notices: string[]
+
+  @ApiProperty({
+    description: '사람이 원문과 대조하지 않은 초안 규칙을 썼는지',
+    required: false,
+    example: true,
+  })
+  usesDraftRules?: boolean
 }

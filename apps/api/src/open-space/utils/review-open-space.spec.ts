@@ -180,9 +180,9 @@ describe('조례 수집 여부', () => {
     )
   })
 
-  it('초안 규칙과 기준일에 시행 전인 규칙은 쓰지 않는다', () => {
+  it('폐기한 규칙과 기준일에 시행 전인 규칙은 쓰지 않는다', () => {
     expect(
-      review({}, ordinance({verificationStatus: '초안'})).applicability,
+      review({}, ordinance({verificationStatus: '폐기'})).applicability,
     ).toBe('확인필요')
     expect(
       review({}, ordinance({effectiveFrom: '2027-01-01'})).applicability,

@@ -187,7 +187,8 @@ export class RegulationLimitBasisDto implements RegulationLimitBasis {
   provisos: RegulationLimitProvisoDto[]
 
   @ApiProperty({
-    description: '검증 상태(원문대조: 원문과 대조함, 승인: 실무자 승인)',
+    description:
+      '검증 상태(초안: 원문과 대조하기 전, 원문대조: 원문과 대조함, 승인: 실무자 승인)',
     enum: ['초안', '원문대조', '승인', '폐기'],
     example: '원문대조',
   })
@@ -628,6 +629,13 @@ export class RegulationLimitsDto implements RegulationLimits {
     type: [ZoningSliverDto],
   })
   slivers: ZoningSliverDto[]
+
+  @ApiProperty({
+    description:
+      '사람이 원문과 대조하기 전인 초안 규칙으로 계산했는지. true면 결과를 확정값으로 쓰지 않고 원문을 확인한다',
+    example: true,
+  })
+  usesDraftRules: boolean
 
   @ApiProperty({
     description: '산출 엔진 버전',

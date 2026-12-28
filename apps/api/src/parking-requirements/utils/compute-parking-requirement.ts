@@ -7,11 +7,7 @@ import {
   narrowerUses,
   type UsePath,
 } from '@/common/utils/building-uses'
-import {
-  governs,
-  NATIONAL_JURISDICTION,
-  USABLE_STATUSES,
-} from '@/regulation-limits/utils/rules'
+import {governs, NATIONAL_JURISDICTION} from '@/regulation-limits/utils/rules'
 import {neighborhoodReason} from './neighborhood-reason'
 import {appliesToRegion} from './parking-region'
 import {
@@ -125,8 +121,9 @@ const compute = (rule: ParkingRuleData, areaSqm: string): Computed => {
   }
 }
 
+// 초안을 쓸지는 규칙을 읽을 때(usableRuleStatuses) 정한다
 const isUsable = (rule: ParkingRuleData, date: string): boolean =>
-  USABLE_STATUSES.includes(rule.verificationStatus) &&
+  rule.verificationStatus !== '폐기' &&
   rule.effectiveFrom <= date &&
   (rule.effectiveTo === null || date <= rule.effectiveTo)
 
