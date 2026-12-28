@@ -5,9 +5,9 @@ import type {
   ClauseKind,
   ClauseObligation,
   ClauseScope,
-} from '@/regulation-limits/seed/building-ordinances/clause'
+} from '@/height-regulations/utils/clause'
 
-/** 계산에 넣는 건축조례 조문 하나. 항목의 뜻은 시드의 BuildingOrdinanceClauseSeed와 같다 */
+/** 계산에 넣는 건축조례 조문 하나. 항목의 뜻은 clause.ts에 있다 */
 export interface FlatClause {
   id: string
   jurisdiction: string

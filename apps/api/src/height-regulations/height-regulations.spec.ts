@@ -1,9 +1,6 @@
 import {describe, expect, it} from 'vitest'
 import {
   classifyHeightArticle,
-  lawArticleText,
-  lawArticleUnits,
-  ordinanceJurisdictionCandidates,
   toLawHeightArticle,
   toOrdinanceHeightArticles,
 } from './utils/height-articles'
@@ -96,20 +93,26 @@ describe('classifyHeightArticle', () => {
 
 describe('toOrdinanceHeightArticles', () => {
   const articles = [
-    {조문여부: 'N', 조내용: '제8장 건축물의 높이'},
     {
-      조문여부: 'Y',
-      조내용:
-        '제35조(일조 등의 확보를 위한 건축물의 높이제한) ① 법 제61조제1항에 따라 높이를 제한한다.',
+      path: '제35조',
+      title: '일조 등의 확보를 위한 건축물의 높이제한',
+      body: '제35조(일조 등의 확보를 위한 건축물의 높이제한) ① 법 제61조제1항에 따라 높이를 제한한다.',
     },
     {
-      조문여부: 'Y',
-      조내용:
-        '제33조(가로구역별 건축물 높이 제한) 시장이 도시관리를 위하여 법 제60조제2항에 따라 정하는 건축물의 최고높이는 다음과 같다.',
+      path: '제33조',
+      title: '가로구역별 건축물 높이 제한',
+      body: '제33조(가로구역별 건축물 높이 제한) 시장이 도시관리를 위하여 법 제60조제2항에 따라 정하는 건축물의 최고높이는 다음과 같다.',
     },
-    {조문여부: 'Y', 조내용: '제36조 (건축물의 높이 제한 완화) ① 심의한다.'},
-    {조문여부: 'Y', 조내용: '제2조(정의) 이 조례의 용어는 다음과 같다.'},
-    {조문여부: 'Y', 조내용: '머리말이 없는 조문'},
+    {
+      path: '제36조',
+      title: '건축물의 높이 제한 완화',
+      body: '제36조 (건축물의 높이 제한 완화) ① 심의한다.',
+    },
+    {
+      path: '제2조',
+      title: '정의',
+      body: '제2조(정의) 이 조례의 용어는 다음과 같다.',
+    },
   ]
 
   it('층수·높이 조문만 골라 내용별·조 번호순으로 돌려준다', () => {
@@ -121,9 +124,9 @@ describe('toOrdinanceHeightArticles', () => {
     ])
   })
 
-  it('조 번호와 제목 사이에 공백이 있어도 읽고, 본문에서 머리말을 뗀다', () => {
+  it('조 번호와 제목 사이에 공백이 있어도 본문에서 머리말을 뗀다', () => {
     const [relaxation] = toOrdinanceHeightArticles('서울특별시 건축 조례', [
-      articles[3],
+      articles[2]!,
     ])
     expect(relaxation).toMatchObject({
       source: 'ORDINANCE',
@@ -133,99 +136,35 @@ describe('toOrdinanceHeightArticles', () => {
     })
   })
 
-  it('장·절 제목(조문여부 N)은 건너뛴다', () => {
-    expect(toOrdinanceHeightArticles('조례', [articles[0]])).toEqual([])
+  it('별표와 부칙은 제목에 높이가 있어도 건너뛴다', () => {
+    const others = ['별표 3', '부칙'].map((path) => ({
+      path,
+      title: '건축물의 높이',
+      body: '높이',
+    }))
+    expect(toOrdinanceHeightArticles('조례', others)).toEqual([])
   })
 })
 
-describe('법령 조문', () => {
-  const units = [
-    {
-      조문번호: '60',
-      조문여부: '조문',
-      조문제목: '건축물의 높이 제한',
-      항: [
-        {항번호: '①', 항내용: '① 허가권자는 가로구역을 단위로 한다.'},
-        {
-          항번호: '②',
-          항내용: '② 다음 각 호와 같다.',
-          호: [{호내용: '1. 첫째'}, {호내용: '2. 둘째'}],
-        },
-      ],
-    },
-    {조문번호: '60', 조문가지번호: '2', 조문여부: '조문', 조문제목: '다른 조'},
-    {조문번호: '1', 조문여부: '전문', 조문내용: '제1장 총칙'},
-  ]
-
-  it('항·호를 이어 붙인 본문을 만든다', () => {
-    expect(lawArticleText(units[0])).toBe(
-      '① 허가권자는 가로구역을 단위로 한다.\n② 다음 각 호와 같다.\n1. 첫째\n2. 둘째',
-    )
-  })
-
-  it('호에 딸린 목도 본문에 넣는다', () => {
-    expect(
-      lawArticleText({
-        항: [
-          {
-            항내용: '① 다음과 같다.',
-            호: [
-              {
-                호내용: '1. 구역',
-                목: [{목내용: '가. 첫째 구역'}, {목내용: '나. 둘째 구역'}],
-              },
-              {호내용: '2. 그 밖'},
-            ],
-          },
-        ],
-      }),
-    ).toBe('① 다음과 같다.\n1. 구역\n가. 첫째 구역\n나. 둘째 구역\n2. 그 밖')
-  })
-
-  it('항이 없으면 조문내용에서 머리말을 뗀 본문을 쓴다', () => {
-    expect(lawArticleText({조문내용: '제82조(높이) 본문이다.'})).toBe(
-      '본문이다.',
-    )
-  })
-
-  it('조 번호가 같은 가지 조는 쓰지 않고 본조를 고른다', () => {
-    const article = toLawHeightArticle('LAW', '건축법', units, 60)
+describe('toLawHeightArticle', () => {
+  it('머리말을 뗀 본문과 내용 구분을 돌려준다', () => {
+    const article = toLawHeightArticle('LAW', '건축법', {
+      path: '제60조',
+      title: '건축물의 높이 제한',
+      body: '제60조(건축물의 높이 제한) ① 허가권자는 가로구역을 단위로 한다.\n1. 첫째',
+    })
     expect(article).toMatchObject({
       source: 'LAW',
       title: '건축법',
       article: '제60조',
       articleTitle: '건축물의 높이 제한',
       topic: 'HEIGHT_FLOOR',
+      text: '① 허가권자는 가로구역을 단위로 한다.\n1. 첫째',
     })
   })
 
-  it('조문이 없으면 null이다', () => {
-    expect(toLawHeightArticle('LAW', '건축법', units, 61)).toBeNull()
-  })
-
-  it('조문단위가 하나뿐이어서 객체로 와도 읽는다', () => {
-    expect(lawArticleUnits({법령: {조문: {조문단위: units[0]}}})).toHaveLength(
-      1,
-    )
-    expect(lawArticleUnits({})).toEqual([])
-  })
-})
-
-describe('ordinanceJurisdictionCandidates', () => {
-  it('시·군·구가 있으면 그것을 먼저, 시·도를 그 다음에 쓴다', () => {
-    expect(ordinanceJurisdictionCandidates('경상북도 김천시 평화동')).toEqual([
-      '경상북도 김천시',
-      '경상북도',
-    ])
-    expect(ordinanceJurisdictionCandidates('서울특별시 종로구 청운동')).toEqual(
-      ['서울특별시 종로구', '서울특별시'],
-    )
-  })
-
-  it('시·군·구가 없는 주소는 시·도만 쓴다', () => {
-    expect(ordinanceJurisdictionCandidates('세종특별자치시 한솔동')).toEqual([
-      '세종특별자치시',
-    ])
-    expect(ordinanceJurisdictionCandidates('')).toEqual([])
+  it('본문이 비면 null이다', () => {
+    const empty = {path: '제61조', title: '', body: ' '}
+    expect(toLawHeightArticle('LAW', '건축법', empty)).toBeNull()
   })
 })
