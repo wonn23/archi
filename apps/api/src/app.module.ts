@@ -10,7 +10,6 @@ import {DatabaseModule} from '@/database/database.module'
 import {GlobalExceptionFilter} from '@/common/errors/global-exception.filter'
 import {VworldModule} from '@/vworld/vworld.module'
 import {AppController} from './app.controller'
-import {AnnexModule} from '@/legal/annex/annex.module'
 import {LawOpenApiModule} from '@/law-open-api/law-open-api.module'
 import {RegulationLimitsModule} from '@/regulation-limits/regulation-limits.module'
 import {HeightRegulationsModule} from '@/height-regulations/height-regulations.module'
@@ -52,7 +51,6 @@ import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'
     OpenSpaceModule,
     BuildingUseModule,
     LawOpenApiModule,
-    AnnexModule,
     EumModule,
     LandUseLawsModule,
   ],

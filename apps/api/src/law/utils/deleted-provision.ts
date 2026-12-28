@@ -1,8 +1,16 @@
 import {findMarker, stripArticleHeader} from '@/common/utils/legal-blocks'
 import {sortBy} from 'lodash'
-import type {Provision} from '@/legal/document/utils/provision'
 
-type ProvisionText = Pick<Provision, 'kind' | 'path' | 'title' | 'text'>
+export type ProvisionKind =
+  '장' | '절' | '조' | '항' | '호' | '목' | '별표' | '서식' | '부칙'
+
+interface ProvisionText {
+  kind: ProvisionKind
+  /** 버전 안의 위치(예: 제84조제1항제4호, 별표 24) */
+  path: string
+  title: string | null
+  text: string
+}
 
 const OPEN = String.raw`<\[(〈〔＜［（`
 const CLOSE = String.raw`>\])〉〕＞］）`
@@ -75,20 +83,4 @@ export const isDeletedProvision = (provision: ProvisionText): boolean => {
   // 장·절·별표는 제목을 남긴 채 "<삭제 2014.12.31>"만 붙이기도 한다
   const isTitleOnly = kind === '장' || kind === '절' || kind === '별표'
   return (rest === '' || isTitleOnly) && isDeletedByMarks(body)
-}
-
-/**
- * 삭제한 것으로 보이지만 판정하지 못한 행. 사람이 확인하도록 알린다.
- * "영업표지물의 제거 또는 삭제" 같은 문장과, 목 아래 번호만 지운 "2) 삭제 <2019.8.6>"은 들지 않는다.
- */
-export const isUnclearDeletion = (provision: ProvisionText): boolean => {
-  const {kind} = provision
-  if (kind === '서식' || kind === '부칙' || isDeletedProvision(provision)) {
-    return false
-  }
-  const body = bodyOf(provision)
-  return (
-    /^\s*삭\s*제(?![가-힣])/.test(body) ||
-    /(?<![가-힣)]\s*)삭\s*제[^가-힣]*(?:19|20)\d{2}/.test(body)
-  )
 }

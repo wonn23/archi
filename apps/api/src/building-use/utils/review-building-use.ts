@@ -14,7 +14,7 @@ import {
   type UseNameOption,
 } from '@/building-use/constants/use-names'
 import {classOf, partsOf, USE_PARTS} from '@/building-use/constants/use-parts'
-import {toContentHash} from '@/legal/document/utils/content-hash'
+import {toContentHash} from '@/law/utils/content-hash'
 import {normalizeText, splitUseClasses, type UseClass} from './annex'
 import type {UseOutcome, UseVerdict} from './judge-use'
 import {judgeZone, type UseInputs, type ZoneJudgment} from './judge-zone'

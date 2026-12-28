@@ -1,8 +1,8 @@
 import {
   findOrdinanceAnnex,
   ordinancePageUrl,
-} from '@/legal/annex/utils/annex-page'
-import type {OrdinanceApiClient} from '@/law-open-api/ordinance-api.client'
+} from '@/law-open-api/utils/annex-page'
+import type {OrdinanceApiClient} from './ordinance-api.client'
 import {parseOrdinance} from '@/law-open-api/utils/ordinance-document'
 import {describe, expect, it, vi} from 'vitest'
 import {AnnexPageService} from './annex-page.service'

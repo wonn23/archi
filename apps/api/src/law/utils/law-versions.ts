@@ -1,7 +1,7 @@
 import {isAbolished} from '@/common/constants/revision-types'
 import {LawNotFoundError} from '@/common/errors/law.error'
 import {groupBy, maxBy, partition} from 'lodash'
-import {toContentHash} from '@/legal/document/utils/content-hash'
+import {toContentHash} from './content-hash'
 
 // 연혁 목록에서 찾는 법과 본문을 받을 버전과 '전체' 자리의 글을 정하는 순수 함수
 

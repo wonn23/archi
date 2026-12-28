@@ -1,4 +1,4 @@
-import {AnnexPageRequestDto} from '@/legal/annex/dto/annex-page-request.dto'
+import {AnnexPageRequestDto} from '@/law-open-api/dto/annex-page-request.dto'
 import {
   Controller,
   Get,
