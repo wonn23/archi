@@ -19,6 +19,8 @@ export const runCommand = async (
       ConfigModule.forRoot({
         isGlobal: true,
         envFilePath: envFilePath(),
+        // 수집 명령은 개발 서버의 자동 동기화 설정을 무시한다.
+        load: [() => ({DB_SYNC: 'false'})],
       }),
       ...imports,
     ],

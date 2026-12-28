@@ -1,4 +1,3 @@
-import {localOnly, localOrigin, localRequest} from '@/legal/integrated/settings'
 import {AppModule} from '@/app.module'
 import helmet from '@fastify/helmet'
 import multipart, {type MultipartFile} from '@fastify/multipart'
@@ -31,16 +30,8 @@ const bootstrap = async () => {
 
   const configService = app.get(ConfigService)
 
-  const local = localOnly()
-  app
-    .getHttpAdapter()
-    .getInstance()
-    .addHook('onRequest', async (request, reply) => {
-      if (local && !localRequest(request.headers))
-        return reply.code(403).send({})
-    })
   app.enableCors({
-    origin: local ? localOrigin : '*',
+    origin: '*',
   })
 
   // 필드와 파일을 @Body() DTO로 받을 수 있게하는 설정
@@ -110,7 +101,7 @@ const bootstrap = async () => {
   })
 
   const port = Number(configService.get('PORT')) || 8000
-  await app.listen(port, local ? '127.0.0.1' : '0.0.0.0')
+  await app.listen(port, '0.0.0.0')
   logger.log(`Swagger API 문서 주소: http://localhost:${port}/document`)
 }
 
