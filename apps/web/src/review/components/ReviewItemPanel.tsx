@@ -2,6 +2,7 @@ import type {ReviewItem, ReviewJudgment, ReviewSource} from '@archi/types'
 import {Card, Tag, Typography} from 'antd'
 import type {FunctionComponent, ReactNode} from 'react'
 import ArchiAlert from '@/components/ArchiAlert'
+import DraftRulesAlert from './DraftRulesAlert'
 import EvidenceDrawer from './EvidenceDrawer'
 import SourceLinks from './SourceLinks'
 import {spaceProvisions} from '@/regulation-limits/lawLink'
@@ -114,7 +115,11 @@ const SourceCard: FunctionComponent<{source: ReviewSource}> = ({source}) => {
           <div className='caption secondary mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1'>
             <Tag className='m-0'>{authorityLevel}</Tag>
             {verificationStatus !== '승인' && (
-              <Tag className='m-0'>실무자 승인 전</Tag>
+              <Tag className='m-0'>
+                {verificationStatus === '초안'
+                  ? '원문 확인 전'
+                  : '실무자 승인 전'}
+              </Tag>
             )}
             <span>시행 {effectiveFrom}</span>
           </div>
@@ -157,11 +162,13 @@ const ReviewItemPanel: FunctionComponent<{item: ReviewItem}> = ({item}) => {
     legalBasis,
     districtPlan,
     notices,
+    usesDraftRules,
   } = item
   const buildingUse = item.key === 'building-use'
   const Cases = buildingUse ? BuildingUseCases : JudgmentCard
   return (
     <div className='flex flex-col gap-5'>
+      {usesDraftRules && <DraftRulesAlert />}
       {conclusions.length > 0 && (
         <Section title='검토 내용'>
           <TextList items={conclusions} />

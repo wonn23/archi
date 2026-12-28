@@ -12,6 +12,7 @@ import {
   selectVersions,
   toVersionItem,
 } from '@/law/utils/law-versions'
+import {withoutPassedVersions} from '@/law/utils/passed-versions'
 import {toOrdinanceProvisions} from '@/law/utils/ordinance-provisions'
 import {VworldService} from '@/vworld/vworld.service'
 import {Injectable} from '@nestjs/common'
@@ -62,9 +63,10 @@ export class OrdinanceCollectorService {
         '최신공포본',
       )
       const regionCode = await this.vworldService.getRegionCode(organization)
+      const today = seoulToday()
       const versions = selectVersions(
-        history,
-        seoulToday(),
+        withoutPassedVersions({kind: '자치법규', officialId}, history, today),
+        today,
         latest.map((item) => item.자치법규일련번호),
       ).map(toVersionItem)
       return this.store.save(

@@ -1,0 +1,195 @@
+import {LawVersionProvision} from '@/law/entities/law-version-provision.entity'
+import {LawVersion} from '@/law/entities/law-version.entity'
+import {DELETED_HASH} from '@/law/utils/provision-draft'
+import type {DataSource} from 'typeorm'
+import {describe, expect, it, vi} from 'vitest'
+import {RuleSetBasis} from './entities/rule-set-basis.entity'
+import {Rule} from './entities/rule.entity'
+import {RuleQueryService} from './rule-query.service'
+
+const RULE = {
+  id: '1',
+  ruleSetId: '10',
+  ruleSet: {regionCode: '47150', status: '초안'},
+  provisionId: '100',
+  provision: {
+    id: '100',
+    path: '제59조',
+    lawId: '7',
+    law: {id: '7', kind: '자치법규'},
+  },
+  itemKey: '건폐율 제4호',
+  conditions: {all: [], otherwise: false},
+  result: {metric: '건폐율'},
+}
+
+const VERSION = {
+  id: '70',
+  lawId: '7',
+  law: {kind: '자치법규', officialId: '1'},
+  name: '김천시 도시계획 조례',
+  serialNo: '2112719',
+  effectiveDate: '2026-02-26',
+  promulgatedDate: '2026-02-26',
+  revisionType: '일부개정',
+  contentSavedAt: new Date(),
+}
+
+const CHECKED = {
+  id: '500',
+  provisionId: '100',
+  body: '옛 글',
+  provision: RULE.provision,
+}
+
+const setup = (
+  options: {current?: object; version?: object; others?: object[]} = {},
+) => {
+  const {current, version, others = []} = options
+  const text = {id: '500', body: '옛 글', contentHash: 'a', ...current}
+  const find = vi.fn(async () => [RULE])
+  const repositories = new Map<unknown, object>([
+    [Rule, {find}],
+    [LawVersion, {find: async () => [{...VERSION, ...version}, ...others]}],
+    [
+      LawVersionProvision,
+      {
+        find: async () => [{provisionId: '100', text}],
+        findBy: async () => [{textId: '500', lawVersionId: '71'}],
+      },
+    ],
+    [RuleSetBasis, {find: async () => [{ruleSetId: '10', text: CHECKED}]}],
+  ])
+  const db = {getRepository: (entity: unknown) => repositories.get(entity)}
+  const service = new RuleQueryService(db as unknown as DataSource)
+  const query = () =>
+    service.findCurrentRules({
+      type: '건폐율용적률',
+      pnu: '4715010500102980003',
+      referenceDate: '2026-12-28',
+    })
+  return {query, find}
+}
+
+describe('RuleQueryService', () => {
+  it('필지의 시도·시·시군구 코드와 전국 규칙을 찾고 원문 주소를 붙인다', async () => {
+    const {query, find} = setup()
+    const [found] = await query()
+    const [options] = find.mock.calls[0] as unknown as [
+      {where: {ruleSet: {regionCode: {value: string[]}}}},
+    ]
+    expect(options.where.ruleSet.regionCode.value).toEqual([
+      '',
+      '47',
+      '4715',
+      '47150',
+    ])
+    expect(found).toMatchObject({
+      path: '제59조',
+      sourceTitle: '김천시 도시계획 조례',
+      sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2112719',
+      revision: {result: '변경없음'},
+    })
+  })
+
+  it.each([
+    ['변경됨', {current: {id: '501', body: '새 글'}}],
+    ['삭제됨', {current: {id: '502', contentHash: DELETED_HASH}}],
+    ['폐지됨', {version: {revisionType: '폐지'}}],
+    ['연결안됨', {version: {contentSavedAt: null}}],
+  ])('근거 조문이 %s이면 그 결과를 알린다', async (result, options) => {
+    const [found] = await setup(options).query()
+    expect(found?.revision.result).toBe(result)
+  })
+
+  it('대조한 글이 나중에 공포되고 먼저 시행된 버전의 것이면 그 버전을 알린다', async () => {
+    const others = [
+      {
+        ...VERSION,
+        id: '71',
+        promulgationNo: '1692',
+        effectiveDate: '2025-12-26',
+        promulgatedDate: '2026-03-01',
+      },
+    ]
+    const current = {id: '501', body: '새 글'}
+    const [found] = await setup({others, current}).query()
+    expect(found?.overtakenBasis).toEqual({
+      promulgationNo: '1692',
+      effectiveFrom: '2025-12-26',
+    })
+    // 시행 중인 글도 대조한 글과 같으면 알릴 것이 없다
+    const [same] = await setup({others}).query()
+    expect(same?.overtakenBasis).toBeNull()
+  })
+
+  it('기준일까지 시행된 버전이 없으면 규칙을 쓰지 않는다', async () => {
+    const {query} = setup({version: {effectiveDate: '2027-01-01'}})
+    expect(await query()).toEqual([])
+  })
+
+  describe('조례가 시행령의 별표를 따르게 한 규칙', () => {
+    const DECREE_LAW = {id: '8', kind: '법령'}
+    const ANNEX = {id: '200', path: '별표 1', lawId: '8', law: DECREE_LAW}
+    const {provision: article} = RULE
+    const query = (articleText: string) => {
+      const toText = (id: string, provision: object) => ({
+        id,
+        body: id,
+        contentHash: id,
+        provisionId: (provision as {id: string}).id,
+        provision,
+      })
+      const texts = [toText('900', ANNEX), toText('500', article)]
+      const repositories = new Map<unknown, object>([
+        [
+          Rule,
+          {find: async () => [{...RULE, provisionId: '200', provision: ANNEX}]},
+        ],
+        [
+          LawVersion,
+          {
+            find: async () => [
+              VERSION,
+              {...VERSION, id: '80', lawId: '8', name: '주차장법 시행령'},
+            ],
+          },
+        ],
+        [
+          LawVersionProvision,
+          {
+            find: async () => [
+              {provisionId: '200', text: texts[0]},
+              {provisionId: '100', text: toText(articleText, article)},
+            ],
+          },
+        ],
+        [
+          RuleSetBasis,
+          {find: async () => texts.map((text) => ({ruleSetId: '10', text}))},
+        ],
+      ])
+      const db = {getRepository: (entity: unknown) => repositories.get(entity)}
+      return new RuleQueryService(db as unknown as DataSource).findCurrentRules(
+        {type: '부설주차장', referenceDate: '2026-12-28'},
+      )
+    }
+
+    it('근거로 조례의 조를 돌려준다', async () => {
+      const [found] = await query('500')
+      expect(found).toMatchObject({
+        path: '제59조',
+        sourceTitle: '김천시 도시계획 조례',
+        revision: {result: '변경없음'},
+      })
+    })
+
+    it('시행령은 그대로여도 조례의 조가 바뀌었으면 알린다', async () => {
+      const [found] = await query('501')
+      expect(found).toMatchObject({
+        revision: {result: '변경됨'},
+        revisionPlace: '김천시 도시계획 조례 제59조',
+      })
+    })
+  })
+})

@@ -85,6 +85,31 @@ describe('자치법규 본문을 자리와 글로 바꾸기', () => {
     ])
   })
 
+  it('조문이 가리키는 별표가 하나도 없으면 이름이 별지뿐인 파일을 별표 묶음으로 남긴다', () => {
+    const citing = {
+      ...article,
+      조내용: '제34조(대지 안의 공지) 띄어야 하는 거리는 별표 3과 같다.',
+    }
+    const pathsOf = (조: unknown, annexes: unknown[]) =>
+      provisionsOf(조, annexes)
+        .slice(1)
+        .map(({path}) => path)
+    expect(pathsOf(citing, [annexOf('별지별표')])).toEqual(['별표 (별지별표)'])
+    expect(pathsOf(article, [annexOf('별지별표')])).toEqual([])
+    expect(pathsOf(citing, [annexOf('별지 제1호서식')])).toEqual([])
+    expect(
+      pathsOf(citing, [annexOf('별지'), annexOf('[별표 3] 공지 기준')]),
+    ).toEqual(['별표 3'])
+  })
+
+  it('별지로 잘못 적은 별표 제목은 별표로 읽고 서식은 그대로 버린다', () => {
+    const drafts = provisionsOf(article, [
+      annexOf('[별지 19]생산관리지역 안에서 건축할 수 있는 건축물'),
+      annexOf('[별지 2] 감면 신청서'),
+    ])
+    expect(drafts.slice(1).map(({path}) => path)).toEqual(['별표 19'])
+  })
+
   it('삭제한 별표는 DELETED로 표시하고 파일을 받지 않는다', () => {
     const [, draft] = provisionsOf(article, [
       annexOf('[별표 23] 삭제 <2016.6.30.>'),

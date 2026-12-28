@@ -32,6 +32,8 @@ export interface ReviewRow {
   candidates: RegulationCandidate[]
   /** 근거 규칙 중 실무자 승인(승인) 전인 것이 있는지 */
   unapproved: boolean
+  /** 근거 규칙 중 사람이 원문과 대조하기 전(초안)인 것이 있는지 */
+  draft: boolean
   reasons: string[]
 }
 
@@ -110,6 +112,7 @@ const toRow = (
     status: zone.status === 'CONFIRMED' ? status : zone.status,
     isReferenceOnly,
     unapproved: basis.some((item) => item.verificationStatus !== '승인'),
+    draft: basis.some((item) => item.verificationStatus === '초안'),
     reasons,
   }
 }

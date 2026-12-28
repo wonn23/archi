@@ -246,6 +246,8 @@ export interface RegulationLimits {
   mixedZoning: MixedZoning | null
   /** 제외한 조각. 1㎡ 미만이면서 필지의 1% 미만인 부분이다. 없으면 빈 배열 */
   slivers: ZoningSliver[]
+  /** 사람이 원문과 대조하기 전인 초안 규칙으로 계산했는지. 구 응답에는 없다 */
+  usesDraftRules?: boolean
   engineVersion: string
 }
 

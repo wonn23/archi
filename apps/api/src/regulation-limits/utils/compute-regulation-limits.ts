@@ -566,6 +566,11 @@ export const computeRegulationLimits = (
         )
       : mixedZoning
   if (calculated?.areaLimits) compareMixedPlans(calculated, planAreas, held)
+  const usesDraftRules = metrics.some(({zones}) =>
+    zones.some(({basis}) =>
+      basis.some(({verificationStatus}) => verificationStatus === '초안'),
+    ),
+  )
   return {
     pnu,
     address,
@@ -579,6 +584,7 @@ export const computeRegulationLimits = (
     mixedBasis: multiple ? MIXED_ZONING_BASIS : [],
     mixedZoning: calculated,
     slivers: sliversOf(geometry),
+    usesDraftRules,
     engineVersion: ENGINE_VERSION,
   }
 }

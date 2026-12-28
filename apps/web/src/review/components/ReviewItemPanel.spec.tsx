@@ -55,6 +55,13 @@ describe('ReviewItemPanel', () => {
     expect(positions).toEqual([...positions].sort((a, b) => a - b))
   })
 
+  it('초안 규칙으로 낸 결과에만 원문 확인 전이라고 알린다', () => {
+    const toHtml = (usesDraftRules: boolean) =>
+      renderToStaticMarkup(<ReviewItemPanel item={{...ITEM, usesDraftRules}} />)
+    expect(toHtml(true)).toContain('원문 확인 전')
+    expect(toHtml(false)).not.toContain('원문 확인 전')
+  })
+
   it('경우별 결과를 모두 보여 주고 고르는 입력을 두지 않는다', () => {
     const html = renderToStaticMarkup(<ReviewItemPanel item={ITEM} />)
     expect(html).toContain('5㎡ 이상')

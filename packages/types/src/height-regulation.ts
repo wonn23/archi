@@ -97,4 +97,6 @@ export interface HeightRegulations {
   ordinanceReviewNote?: string
   /** 찾지 못한 것·확인이 필요한 것과 조문 검색 범위 */
   notes: string[]
+  /** 사람이 원문과 대조하지 않은 초안 규칙을 썼는지. 없으면 알 수 없다 */
+  usesDraftRules?: boolean
 }

@@ -77,6 +77,7 @@ export const toParkingReviewItem = (data: ParkingRequirement): ReviewItem => {
     evidence,
     reasons,
     notices,
+    usesDraftRules,
   } = data
   const isReference = basisLevel === '시행령'
   const spaces = spacesText(minSpaces)
@@ -101,5 +102,6 @@ export const toParkingReviewItem = (data: ParkingRequirement): ReviewItem => {
     judgments: [],
     reasons,
     notices: [...notices, ...CALCULATION_NOTES],
+    usesDraftRules,
   }
 }

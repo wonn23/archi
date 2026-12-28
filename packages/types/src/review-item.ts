@@ -74,4 +74,6 @@ export interface ReviewItem {
   reasons: string[]
   /** 상태를 바꾸지 않는 안내 */
   notices: string[]
+  /** 사람이 원문과 대조하지 않은 초안 규칙으로 판정했는지. 없으면 알 수 없다 */
+  usesDraftRules?: boolean
 }

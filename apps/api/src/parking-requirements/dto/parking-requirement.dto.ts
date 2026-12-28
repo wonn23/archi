@@ -188,4 +188,11 @@ export class ParkingRequirementDto implements ParkingRequirement {
     example: ['오피스텔에는 다른 기준이 적용됩니다.'],
   })
   notices: string[]
+
+  @ApiProperty({
+    description: '사람이 원문과 대조하지 않은 초안 규칙을 썼는지',
+    required: false,
+    example: true,
+  })
+  usesDraftRules?: boolean
 }

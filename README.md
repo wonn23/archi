@@ -158,11 +158,10 @@ api는 `apps/api/.env.development`에서 다음 값을 읽습니다. 각 키는 
 | `VWORLD_KR_KEY`, `VWORLD_KR_DOMAIN` | 브이월드 인증키와 키에 등록한 도메인 |
 | `DATA_GO_KR_KEY` | 공공데이터포털 인증키 |
 | `EUM_GO_KR_ID`, `EUM_GO_KR_KEY` | 토지이음 연계 ID와 key |
+| `RULE_DRAFTS_ENABLED` | 사람이 원문과 대조하기 전인 초안 규칙을 계산에 쓸지(`true`, `false`). 적지 않으면 개발에서는 쓰고 운영에서는 쓰지 않습니다 |
 | `DB_HOSTNAME`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` | PostgreSQL 18 접속 정보. 개발은 이 컴퓨터의 `archi-postgres`(127.0.0.1:5433)의 `archi` DB만 허용합니다 |
 | `PORT` | api 포트 |
 | `SLACK_WEBHOOK_URL` | 법령 개정을 알릴 슬랙 수신 웹훅 주소. 없으면 보내지 않습니다 |
-| `WEB_URL` | 슬랙 글에 넣을 web 주소. 없으면 링크를 뺍니다 |
-| `LEGAL_SYNC_ENABLED` | `true`인 서버만 매일 04:00(한국 시간)에 법령 개정을 확인합니다 |
 
 ### 개발 DB와 TypeORM 엔티티 대조
 

@@ -1,12 +1,32 @@
 /**
- * 미리 모아 둔 조례 조문(building_ordinance_clause)에서 대지의 지자체·용도지역·지구에 맞는 것을 고른다.
+ * 규칙으로 옮겨 둔 조례 조문에서 대지의 지자체·용도지역·지구에 맞는 것을 고른다.
  * 조문 대상과 대지 정보를 이름으로 맞춰 볼 뿐, 적용 여부와 적합 판정은 하지 않는다.
  */
 import type {HeightRegulationClause} from '@archi/types'
 import {groupBy, maxBy} from 'lodash'
 import type {FlatClause} from '@/regulation-limits/utils/flat-clause'
-import type {ClauseScope} from '@/regulation-limits/seed/building-ordinances/clause'
+import type {ClauseScope} from './clause'
 import {governs} from '@/regulation-limits/utils/rules'
+
+/** 고르는 데 쓰는 조문의 정보 */
+export type HeightClause = Pick<
+  FlatClause,
+  | 'id'
+  | 'jurisdiction'
+  | 'ordinanceTitle'
+  | 'article'
+  | 'promulgationNo'
+  | 'sourceUrl'
+  | 'sourceText'
+  | 'effectiveFrom'
+  | 'effectiveTo'
+  | 'verificationStatus'
+  | 'kind'
+  | 'metric'
+  | 'scope'
+  | 'effect'
+  | 'note'
+>
 
 export interface ClauseSite {
   /** 법정동명 */
@@ -28,14 +48,14 @@ export interface ShownArticle {
 const withoutSpaces = (text: string) => text.replace(/\s+/g, '')
 
 /** 건축 조례와 도시·군계획 조례는 관할이 다르다(인천 강화군은 건축 조례만 군의 것이고 도시계획 조례는 인천광역시 것이다). */
-const ordinanceKind = ({ordinanceTitle}: FlatClause) =>
+const ordinanceKind = ({ordinanceTitle}: HeightClause) =>
   /건축/.test(ordinanceTitle) ? '건축' : '계획'
 
 /** 조례 종류마다 대지를 관할하는 가장 좁은 지자체의 조문만 남긴다. */
 const governingClauses = (
-  clauses: readonly FlatClause[],
+  clauses: readonly HeightClause[],
   address: string,
-): FlatClause[] => {
+): HeightClause[] => {
   const governing = clauses.filter(({jurisdiction}) =>
     governs(jurisdiction, address),
   )
@@ -109,7 +129,7 @@ const articleOnly = (article: string): string | null =>
   /^제\d+조(?:의\d+)?/.exec(article)?.[0] ?? null
 
 export const selectCollectedClauses = (
-  clauses: readonly FlatClause[],
+  clauses: readonly HeightClause[],
   site: ClauseSite,
   shownArticles: readonly ShownArticle[],
 ): HeightRegulationClause[] => {

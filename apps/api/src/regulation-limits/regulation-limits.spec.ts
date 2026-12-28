@@ -256,14 +256,14 @@ describe('computeRegulationLimits', () => {
     )
   })
 
-  it('초안·폐기 규칙과 다른 지자체 조례는 쓰지 않는다', () => {
+  it('폐기 규칙과 다른 지자체 조례는 쓰지 않는다', () => {
     const rules = [
       rule({}),
       rule({
-        id: 'draft',
+        id: 'discarded',
         authorityLevel: '조례',
         jurisdiction: '경상북도 김천시',
-        verificationStatus: '초안',
+        verificationStatus: '폐기',
       }),
       rule({
         id: 'other',
@@ -274,6 +274,18 @@ describe('computeRegulationLimits', () => {
     expect(coverage(computeRegulationLimits(site(), rules)).status).toBe(
       'NEEDS_REVIEW',
     )
+  })
+
+  it('초안 규칙으로도 계산하고 초안을 썼다고 알린다', () => {
+    const rules = SEED_RULES.map((item) => ({
+      ...item,
+      verificationStatus: '초안' as const,
+    }))
+    const drafted = computeRegulationLimits(site(), rules)
+    const checked = computeRegulationLimits(site(), SEED_RULES)
+    expect(coverage(drafted).limitPercent).toBe(coverage(checked).limitPercent)
+    expect(drafted.usesDraftRules).toBe(true)
+    expect(checked.usesDraftRules).toBe(false)
   })
 
   it('기준일이 규칙 시행일보다 앞이면 규칙 없음으로 검토필요다', () => {

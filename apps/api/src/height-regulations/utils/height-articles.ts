@@ -1,5 +1,5 @@
 /**
- * 건축 조례·건축법령 본문에서 층수·높이를 제한하는 조문을 가려낸다. 조 제목의 낱말과 본문의 위임 조문 인용으로만 가리며,
+ * 저장해 둔 건축 조례·건축법령에서 층수·높이를 제한하는 조문을 가려낸다. 조 제목의 낱말과 본문의 위임 조문 인용으로만 가리며,
  * 조문의 뜻을 해석하거나 적용 여부를 판단하지 않는다.
  */
 import type {
@@ -7,7 +7,6 @@ import type {
   HeightArticleTopic,
   HeightRegulationArticle,
 } from '@archi/types'
-import type {OrdinanceArticle} from '@/regulation-limits/seed/building-ordinances/parse-sunlight-article'
 
 /** 조 제목에 이 낱말이 있으면 높이·층수 조문으로 본다 */
 const HEIGHT_TITLE = /높이|층수|가로구역|일조|채광|인동|고도/
@@ -88,103 +87,57 @@ const articleNumber = (article: string): number => {
   return Number(match[1]) + Number(match[2] ?? 0) / 100
 }
 
-/** 조례 본문의 '제33조(가로구역별 건축물 높이 제한) 시장이 …' 머리말을 조 번호·제목·본문으로 나눈다. */
-const ORDINANCE_HEAD = /^(제\d+조(?:의\d+)?)\s*\(([^)]*)\)\s*/
+/** '제33조(가로구역별 건축물 높이 제한) 시장이 …'의 머리말. 제목은 따로 보여 주므로 본문에서 뗀다. */
+const ARTICLE_HEAD = /^제\d+조(?:의\d+)?\s*\([^)]*\)\s*/
 
-/** 건축 조례 본문의 조문 목록에서 층수·높이 조문만 골라 돌려준다. 장·절 제목(조문여부 N)은 건너뛴다. */
+/** 저장해 둔 조 하나 */
+export interface StoredArticle {
+  path: string
+  title: string
+  body: string
+}
+
+const articleText = ({body}: StoredArticle): string =>
+  body.trim().replace(ARTICLE_HEAD, '').trim()
+
+/** 건축 조례의 조에서 층수·높이 조문만 골라 돌려준다. 별표와 부칙은 건너뛴다. */
 export const toOrdinanceHeightArticles = (
   ordinanceTitle: string,
-  articles: readonly OrdinanceArticle[],
+  articles: readonly StoredArticle[],
 ): HeightRegulationArticle[] => {
-  const found: HeightRegulationArticle[] = []
-  for (const item of articles) {
-    if (item.조문여부 !== 'Y') continue
-    const content = (item.조내용 ?? '').trim()
-    const head = ORDINANCE_HEAD.exec(content)
-    if (!head) continue
-    const [label, article, articleTitle] = head
-    const text = content.slice(label.length).trim()
+  const found = articles.flatMap((item) => {
+    const {path, title: articleTitle} = item
+    if (!/^제\d+조/.test(path)) return []
+    const text = articleText(item)
     const matched = classifyHeightArticle(articleTitle, text)
-    if (!matched) continue
-    found.push({
-      source: 'ORDINANCE',
+    if (!matched) return []
+    return {
+      source: 'ORDINANCE' as const,
       title: ordinanceTitle,
-      article,
+      article: path,
       articleTitle,
       text,
       ...matched,
       storedAt: null,
-    })
-  }
+    }
+  })
   return sortHeightArticles(found)
 }
 
-/** 법제처 법령 본문(조문단위)의 항·호 */
-interface LawParagraph {
-  항번호?: string
-  항내용?: string | string[]
-  호?: LawItem | LawItem[]
-}
-interface LawSubItem {
-  목내용?: string | string[]
-}
-interface LawItem {
-  호내용?: string | string[]
-  목?: LawSubItem | LawSubItem[]
-}
-export interface LawArticleUnit {
-  조문번호?: string
-  조문가지번호?: string
-  조문제목?: string
-  조문여부?: string
-  조문내용?: string
-  항?: LawParagraph | LawParagraph[]
-}
-
-const asArray = <T>(value: T | T[] | undefined): T[] =>
-  value === undefined ? [] : ([value].flat() as T[])
-
-const asText = (value: string | string[] | undefined): string =>
-  asArray(value).join('\n').trim()
-
-/** 법제처 법령 조문 하나를 항·호·목까지 이어 붙인 본문으로 바꾼다. 항이 없으면 조문내용(제목 머리말 제외)을 쓴다. */
-export const lawArticleText = (unit: LawArticleUnit): string => {
-  const lines = asArray(unit.항).flatMap((paragraph) => [
-    asText(paragraph.항내용),
-    ...asArray(paragraph.호).flatMap((item) => [
-      asText(item.호내용),
-      ...asArray(item.목).map((subItem) => asText(subItem.목내용)),
-    ]),
-  ])
-  const joined = lines.filter(Boolean).join('\n')
-  if (joined) return joined
-  return (unit.조문내용 ?? '')
-    .replace(/^제\d+조(?:의\d+)?\([^)]*\)\s*/, '')
-    .trim()
-}
-
-/** 법령 본문 응답(법령.조문.조문단위)에서 조 번호에 맞는 조문을 층수·높이 조문으로 바꾼다. 없거나 본문이 비면 null. */
+/** 상위 법령의 조 하나를 층수·높이 조문으로 바꾼다. 본문이 비면 null. */
 export const toLawHeightArticle = (
   source: Exclude<HeightArticleSource, 'ORDINANCE'>,
   lawTitle: string,
-  units: readonly LawArticleUnit[],
-  articleNo: number,
+  item: StoredArticle,
 ): HeightRegulationArticle | null => {
-  const unit = units.find(
-    (item) =>
-      item.조문여부 === '조문' &&
-      Number(item.조문번호) === articleNo &&
-      !item.조문가지번호,
-  )
-  if (!unit) return null
-  const articleTitle = (unit.조문제목 ?? '').trim()
-  const text = lawArticleText(unit)
+  const {path, title: articleTitle} = item
+  const text = articleText(item)
   if (!text) return null
   const matched = classifyHeightArticle(articleTitle, text)
   return {
     source,
     title: lawTitle,
-    article: `제${articleNo}조`,
+    article: path,
     articleTitle,
     text,
     // 제목에 낱말이 없어도 이 조문은 상위 법령에서 직접 정한 것이라 높이 조문으로 둔다
@@ -192,23 +145,4 @@ export const toLawHeightArticle = (
     matchedBy: matched?.matchedBy ?? ['상위 법령에서 높이 제한을 정한 조'],
     storedAt: null,
   }
-}
-
-/** 법령 본문 응답에서 조문단위 목록을 꺼낸다. 형식이 다르면 빈 목록. */
-export const lawArticleUnits = (detail: unknown): LawArticleUnit[] => {
-  const units = (detail as {법령?: {조문?: {조문단위?: unknown}}} | null)?.법령
-    ?.조문?.조문단위
-  return asArray(units as LawArticleUnit | LawArticleUnit[] | undefined)
-}
-
-/**
- * 법정동명(예: '경상북도 김천시 평화동')에서 건축 조례를 찾을 지자체 후보. 시·군·구가 있으면 그것을 먼저 쓰고, 없거나 조례가 없으면 시·도를 쓴다.
- * (서울특별시 종로구는 자체 건축 조례가 없어 '서울특별시 건축 조례'가 적용된다.)
- */
-export const ordinanceJurisdictionCandidates = (address: string): string[] => {
-  const [province, city] = address.split(/\s+/).filter(Boolean)
-  if (!province) return []
-  return city && /[시군구]$/.test(city)
-    ? [`${province} ${city}`, province]
-    : [province]
 }

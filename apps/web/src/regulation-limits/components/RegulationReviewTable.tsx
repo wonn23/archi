@@ -4,6 +4,7 @@ import {groupBy, isEqual} from 'lodash'
 import {memo} from 'react'
 import type {LimitResult} from '@/regulation-limits/regulationLimits.queries'
 import ArchiAlert from '@/components/ArchiAlert'
+import DraftRulesAlert from '@/review/components/DraftRulesAlert'
 import LawText from '@/land/components/LawText'
 import {roundNumber} from '@/lib/roundNumber'
 import {
@@ -230,8 +231,12 @@ const LegalBasis = memo(
     decree,
     ordinance,
     unapproved,
+    draft,
     conditional,
-  }: Pick<ReviewRow, 'law' | 'decree' | 'ordinance' | 'unapproved'> & {
+  }: Pick<
+    ReviewRow,
+    'law' | 'decree' | 'ordinance' | 'unapproved' | 'draft'
+  > & {
     conditional: boolean
   }) => (
     <>
@@ -257,7 +262,11 @@ const LegalBasis = memo(
       <div className='separated flex min-w-0 flex-col gap-1 pt-3'>
         <span className='secondary'>근거 법률</span>
         <LawArticleLink title={law.title} article={law.article} />
-        {unapproved && <span className='caption muted'>실무자 승인 전</span>}
+        {unapproved && (
+          <span className='caption muted'>
+            {draft ? '원문 확인 전' : '실무자 승인 전'}
+          </span>
+        )}
       </div>
     </>
   ),
@@ -273,7 +282,7 @@ const LimitColumn = ({
   row: ReviewRow
   mixed: boolean
 }) => {
-  const {metric, law, decree, ordinance, unapproved, candidates} = row
+  const {metric, law, decree, ordinance, unapproved, draft, candidates} = row
   return (
     <section className='limit-column grid min-w-0 gap-y-3'>
       <div>
@@ -300,6 +309,7 @@ const LimitColumn = ({
         decree={decree}
         ordinance={ordinance}
         unapproved={unapproved}
+        draft={draft}
         conditional={candidates.length > 0}
       />
     </section>
@@ -326,6 +336,7 @@ const RegulationReviewTable = ({
     siteNotes = [],
     mixedZoning,
     mixedBasis,
+    usesDraftRules,
     pending,
   } = data
   const mixed = isMixedSite(data)
@@ -442,6 +453,7 @@ const RegulationReviewTable = ({
           대지 {siteAreaText(data, characteristic)}
         </span>
       </div>
+      {usesDraftRules && <DraftRulesAlert />}
       {notices.length > 0 && (
         <ArchiAlert
           type={comparing && !held ? 'info' : 'warning'}
