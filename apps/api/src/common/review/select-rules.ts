@@ -3,7 +3,7 @@ import type {
   RegulationRuleVerificationStatus,
   ReviewAuthorityLevel,
 } from '@archi/types'
-import {governs, NATIONAL_JURISDICTION} from '@/regulation-limits/utils/rules'
+import {governs, NATIONAL_JURISDICTION} from '@/rule/regulation-limits/utils/rules'
 
 export interface JurisdictionRule {
   authorityLevel: ReviewAuthorityLevel

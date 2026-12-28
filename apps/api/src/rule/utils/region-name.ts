@@ -1,4 +1,4 @@
-import {NATIONAL_JURISDICTION} from '@/regulation-limits/utils/rules'
+import {NATIONAL_JURISDICTION} from '@/rule/regulation-limits/utils/rules'
 
 /** 법정동코드 앞 두 자리의 시도 이름 */
 const SIDO_NAMES: Record<string, string> = {

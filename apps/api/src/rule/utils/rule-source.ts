@@ -3,7 +3,7 @@ import type {
   RegulationRuleVerificationStatus,
   ReviewAuthorityLevel,
 } from '@archi/types'
-import {NATIONAL_JURISDICTION} from '@/regulation-limits/utils/rules'
+import {NATIONAL_JURISDICTION} from '@/rule/regulation-limits/utils/rules'
 import type {RuleSetStatus} from '@/rule/entities/rule-set.entity'
 import type {RuleCondition} from '@/rule/entities/rule.entity'
 import type {CurrentRule} from '@/rule/rule-query.service'

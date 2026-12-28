@@ -1,4 +1,4 @@
-import {governs} from '@/regulation-limits/utils/rules'
+import {governs} from '@/rule/regulation-limits/utils/rules'
 
 /**
  * 시행 전부터 현행으로 보고 판정에 쓰는 조례. 법제처가 다음 시행본을 이미 공포했고, 대지 안의 공지 조문과 별표가

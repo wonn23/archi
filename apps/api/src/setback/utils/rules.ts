@@ -4,7 +4,7 @@ import type {
   ReviewAuthorityLevel,
   SetbackBoundary,
 } from '@archi/types'
-import type {ZoningDistrict} from '@/regulation-limits/utils/zoning-districts'
+import type {ZoningDistrict} from '@/rule/regulation-limits/utils/zoning-districts'
 
 export type {SetbackBoundary}
 
