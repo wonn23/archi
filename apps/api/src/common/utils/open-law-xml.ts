@@ -23,6 +23,24 @@ interface OpenLawXml {
   [root: string]: unknown
 }
 
+// 검색어의 숫자가 공포번호·발령번호에 들어 있으면 법제처가 268<strong class="tbl_tx_type">5</strong>처럼 강조해서 준다
+const HIGHLIGHT_TAG = /<\/?strong\b[^>]*>/g
+
+/**
+ * 자치법규·행정규칙 목록 조회 XML을 JSON 응답과 같은 모양으로 바꾼다.
+ * JSON으로 받으면 강조된 번호가 {content: '268', strong: {content: '5'}}로 나뉘어 와서 원래 순서를 알 수 없다.
+ * XML이 아닌 응답(HTML 오류 페이지 등)은 그대로 돌려줘 부르는 쪽이 오류로 판단하게 한다.
+ */
+export const parseOpenLawList = (response: unknown): unknown => {
+  const isXml = isString(response) && response.trimStart().startsWith('<?xml')
+  if (!isXml) return response
+  const {Response: error, ...body} = parser.parse(
+    response.replace(HIGHLIGHT_TAG, ''),
+  ) as OpenLawXml
+  // 인증 실패는 JSON에서 result·msg만 온다
+  return error ?? body
+}
+
 /** 본문 조회 XML에서 root 태그의 내용을 꺼낸다. fetchJson은 JSON이 아닌 본문을 원문 문자열로 돌려준다. */
 export const parseOpenLawXml = <T extends object>(
   response: unknown,

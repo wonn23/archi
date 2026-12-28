@@ -19,6 +19,7 @@ import {
   toDate,
   toDetailPath,
 } from '@/common/utils/open-law-response'
+import {parseOpenLawList} from '@/common/utils/open-law-xml'
 import {ordinanceSourceUrl} from '@/common/utils/law-source-url'
 import type {OrdinanceSummary} from '@archi/types'
 import {isNil, isPlainObject, omitBy} from 'lodash'
@@ -120,7 +121,8 @@ export const toOrdinanceSearchUrl = (
     {
       OC: key,
       target: 'ordin',
-      type: 'JSON',
+      // JSON은 강조된 공포번호의 순서를 잃는다(parseOpenLawList)
+      type: 'XML',
       nw: toOrdinanceVersionScopeParam(versionScope),
       search: toOrdinanceSearchScopeParam(searchScope),
       query: keyword,
@@ -184,12 +186,13 @@ interface OrdinanceSearchResponse {
 export const toOrdinanceSearchPage = (
   response: unknown,
 ): OrdinanceSearchPage => {
-  assertNotHtml(response)
+  const parsed = parseOpenLawList(response)
+  assertNotHtml(parsed)
   const {
     OrdinSearch: search,
     result,
     msg,
-  } = (response ?? {}) as OrdinanceSearchResponse
+  } = (parsed ?? {}) as OrdinanceSearchResponse
   LawResultError.assert(result === undefined, `${result} ${msg ?? ''}`.trim())
   LawResponseError.assert(search)
   LawResultError.assert(
