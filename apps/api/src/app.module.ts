@@ -16,6 +16,7 @@ import {RegulationLimitsModule} from '@/regulation-limits/regulation-limits.modu
 import {HeightRegulationsModule} from '@/height-regulations/height-regulations.module'
 import {SetbackModule} from '@/setback/setback.module'
 import {ParkingRequirementsModule} from '@/parking-requirements/parking-requirements.module'
+import {OpenSpaceModule} from '@/open-space/open-space.module'
 import {EumModule} from '@/eum/eum.module'
 import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'
 import {IntegratedModule} from '@/legal/integrated/integrated.module'
@@ -48,6 +49,7 @@ import {IntegratedModule} from '@/legal/integrated/integrated.module'
     HeightRegulationsModule,
     SetbackModule,
     ParkingRequirementsModule,
+    OpenSpaceModule,
     LawOpenApiModule,
     AnnexModule,
     EumModule,
