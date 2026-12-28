@@ -12,6 +12,7 @@ import {VworldModule} from '@/vworld/vworld.module'
 import {AppController} from './app.controller'
 import {AnnexModule} from '@/legal/annex/annex.module'
 import {LawOpenApiModule} from '@/law-open-api/law-open-api.module'
+import {RegulationLimitsModule} from '@/regulation-limits/regulation-limits.module'
 import {EumModule} from '@/eum/eum.module'
 import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'
 import {IntegratedModule} from '@/legal/integrated/integrated.module'
@@ -40,6 +41,7 @@ import {IntegratedModule} from '@/legal/integrated/integrated.module'
     JusoModule,
     VworldModule,
     DataGoModule,
+    RegulationLimitsModule,
     LawOpenApiModule,
     AnnexModule,
     EumModule,
