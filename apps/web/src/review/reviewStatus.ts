@@ -4,7 +4,7 @@ import type {RegulationComparison, ReviewApplicability} from '@archi/types'
 export const statusTone = {
   '조회 대기': 'neutral',
   '조회 중': 'neutral',
-  '조회 성공': 'neutral',
+  '조회 성공': 'complete',
   '입력 필요': 'neutral',
   '해당 없음': 'neutral',
   '한도 산출': 'neutral',

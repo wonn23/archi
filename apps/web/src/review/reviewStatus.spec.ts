@@ -25,6 +25,8 @@ describe('검토 상태 표시', () => {
     expect(queryStatus(idle, ['건물 높이'])).toBe('입력 필요')
     expect(queryStatus({...idle, isLoading: true})).toBe('조회 중')
     expect(queryStatus({...idle, data: []})).toBe('조회 성공')
+    expect(statusTone['조회 성공']).toBe('complete')
+    expect(needsAttention('조회 성공')).toBe(false)
     expect(applicabilityStatus.해당없음).toBe('해당 없음')
   })
   it('이전 응답이 남아 있어도 실패 상태가 우선한다', () => {
