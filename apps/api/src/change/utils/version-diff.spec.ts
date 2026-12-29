@@ -1,121 +1,98 @@
-import {toContentHash} from '@/law/utils/content-hash'
+import {DELETED_HASH} from '@/law/utils/provision-draft'
 import {describe, expect, it} from 'vitest'
-import {
-  adjacentVersions,
-  diffVersions,
-  type DiffableProvision,
-} from './version-diff'
+import {adjacentVersions, diffVersions, type PlacedText} from './version-diff'
 
-const rows = (prefix: string, items: [string, string][]): DiffableProvision[] =>
-  items.map(([path, text], sortOrder) => ({
-    id: `${prefix}${sortOrder}`,
+/** [자리, 글]. 글이 같으면 같은 행을 쓴다 */
+const texts = (prefix: number, items: [string, string][]): PlacedText[] =>
+  items.map(([path, text], index) => ({
+    id: String(prefix + index),
+    provisionId: `자리-${path}`,
     path,
-    contentHash: toContentHash(text),
-    isDeleted: text.includes('삭제'),
-    sortOrder,
+    textId: `${path}-${text}`,
+    contentHash: text === '삭제' ? DELETED_HASH : text,
   }))
 
+const kinds = (previous: PlacedText[], next: PlacedText[]) =>
+  diffVersions(previous, next).map(({path, kind}) => [path, kind])
+
 describe('diffVersions', () => {
-  it('추가·수정·삭제된 조문을 새 버전의 원문 순서로 준다', () => {
-    const previous = rows('p', [
-      ['제1조', '제1조(목적)'],
-      ['제2조', '제2조(정의)'],
-      ['제3조', '제3조(범위)'],
-      ['제4조', '제4조(그 밖)'],
+  it('신설·변경·삭제된 자리를 새 버전의 원문 순서로 준다', () => {
+    const previous = texts(9, [
+      ['제1조', '가'],
+      ['제2조', '나'],
+      ['제3조', '다'],
+      ['제4조', '라'],
     ])
-    const next = rows('n', [
-      ['제1조', '제1조(목적) <개정 2027.1.1.>'],
-      ['제1조의2', '제1조의2(신설)'],
-      ['제2조', '제2조(용어의 정의)'],
-      ['제3조', '제3조 삭제 <2027.1.1.>'],
+    const next = texts(98, [
+      ['제1조', '가'],
+      ['제1조의2', '새 글'],
+      ['제2조', '바뀐 글'],
+      ['제3조', '삭제'],
     ])
-    expect(diffVersions(previous, next)).toEqual([
-      {
-        path: '제1조의2',
-        kind: '추가',
-        previousProvisionId: null,
-        provisionId: 'n1',
-      },
-      {
-        path: '제2조',
-        kind: '수정',
-        previousProvisionId: 'p1',
-        provisionId: 'n2',
-      },
-      {
-        path: '제3조',
-        kind: '삭제',
-        previousProvisionId: 'p2',
-        provisionId: 'n3',
-      },
-      {
-        path: '제4조',
-        kind: '삭제',
-        previousProvisionId: 'p3',
-        provisionId: null,
-      },
+    const changes = diffVersions(previous, next)
+    expect(changes.map(({path, kind}) => [path, kind])).toEqual([
+      ['제1조의2', '추가'],
+      ['제2조', '수정'],
+      ['제3조', '삭제'],
+      ['제4조', '삭제'],
     ])
+    expect(changes[1]?.previous?.id).toBe('10')
+    expect(changes[1]?.next?.id).toBe('100')
+    expect(changes[3]?.next).toBeNull()
   })
 
-  it('글이 비어 해시가 같은 별표도 삭제하거나 되살린 것을 알린다', () => {
-    const annex = (id: string, isDeleted: boolean): DiffableProvision => ({
-      id,
-      path: '별표 7',
-      contentHash: toContentHash(''),
-      isDeleted,
-      sortOrder: 0,
-    })
-    const change = {
-      path: '별표 7',
-      previousProvisionId: 'p',
-      provisionId: 'n',
-    }
-    expect(diffVersions([annex('p', false)], [annex('n', true)])).toEqual([
-      {...change, kind: '삭제'},
+  it('이미 삭제된 자리는 다시 알리지 않고, 되살아나면 신설로 본다', () => {
+    const deleted = texts(1, [['제5조', '삭제']])
+    expect(kinds(deleted, [])).toEqual([])
+    expect(kinds([], deleted)).toEqual([])
+    expect(kinds(deleted, texts(9, [['제5조', '가']]))).toEqual([
+      ['제5조', '추가'],
     ])
-    expect(diffVersions([annex('p', true)], [annex('n', false)])).toEqual([
-      {...change, kind: '수정'},
-    ])
-    expect(diffVersions([annex('p', true)], [annex('n', true)])).toEqual([])
-  })
-
-  it('개정 표시만 달라졌으면 바뀐 조문이 없다', () => {
-    expect(
-      diffVersions(
-        rows('p', [['제1조', '제1조(목적)']]),
-        rows('n', [['제1조', '제1조(목적) (개정 2027.1.1)']]),
-      ),
-    ).toEqual([])
   })
 })
 
 describe('adjacentVersions', () => {
   const version = (
-    id: string,
-    documentKey: string,
+    promulgationNo: string,
+    promulgatedDate: string,
     effectiveDate: string,
-    promulgationDate = effectiveDate,
-  ) => ({id, documentKey, effectiveDate, promulgationDate})
+    officialId = '1',
+  ) => ({
+    lawId: officialId,
+    law: {kind: '자치법규' as const, officialId},
+    serialNo: promulgationNo,
+    promulgationNo,
+    promulgatedDate,
+    effectiveDate,
+  })
+  const numbers = (versions: ReturnType<typeof version>[], today: string) =>
+    adjacentVersions(versions, today).map(({previous, next}) => [
+      previous.promulgationNo,
+      next.promulgationNo,
+    ])
 
-  it('일련번호가 아니라 시행일 순서로, 같은 법령끼리만 짝을 짓는다', () => {
+  it('법마다 시행 순서로 이웃한 버전을 짝짓고 첫 버전은 짝이 없다', () => {
     const versions = [
-      version('288857', '시행령', '2026-09-18'),
-      version('289497', '시행령', '2026-09-08'),
-      version('1', '조례', '2026-09-10'),
+      version('30', '2026-03-01', '2026-06-01'),
+      version('10', '2025-01-01', '2025-01-01'),
+      version('20', '2025-06-01', '2025-06-01'),
+      version('99', '2025-06-01', '2025-06-01', '2'),
     ]
-    expect(
-      adjacentVersions(versions).map(({previous, next}) => [
-        previous.id,
-        next.id,
-      ]),
-    ).toEqual([['289497', '288857']])
+    expect(numbers(versions, '2026-12-28')).toEqual([
+      ['10', '20'],
+      ['20', '30'],
+    ])
   })
 
-  it('시행일이 같으면 먼저 공포된 버전이 앞이다', () => {
+  it('지난 것으로 정한 김천시 건축 조례 제1673호는 제1692호의 개정으로 보지 않는다', () => {
     const versions = [
-      version('b', '조례', '2027-01-01', '2026-12-20'),
-      version('a', '조례', '2027-01-01', '2026-12-10'),
+      version('1673', '2025-11-13', '2026-01-01', '2041406'),
+      version('1692', '2025-12-26', '2025-12-26', '2041406'),
     ]
-    expect(adjacentVersions(versions)[0]!.next.id).toBe('b')
+    expect(numbers(versions, '2026-12-28')).toEqual([])
+    const upcoming = version('1800', '2027-01-05', '2027-02-01', '2041406')
+    expect(numbers([...versions, upcoming], '2026-12-28')).toEqual([
+      ['1692', '1800'],
+    ])
   })
 })

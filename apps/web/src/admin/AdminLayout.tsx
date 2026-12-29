@@ -59,12 +59,12 @@ const AdminNav = ({onSelect}: {onSelect?: () => void}) => {
             {label}
             {changes && !!count && (
               <span className='ml-auto'>
-                <span className='sr-only'>재확인 규칙 {count}개</span>
+                <span className='sr-only'>재확인 규칙 묶음 {count}개</span>
                 <span aria-hidden='true'>
                   <Badge
                     count={count}
                     color='var(--ant-color-primary)'
-                    title={`재확인 규칙 ${count}개`}
+                    title={`재확인 규칙 묶음 ${count}개`}
                   />
                 </span>
               </span>

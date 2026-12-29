@@ -1,6 +1,6 @@
 import {isAbolished} from '@/common/constants/revision-types'
 import {LawNotFoundError} from '@/common/errors/law.error'
-import {groupBy, maxBy, partition} from 'lodash'
+import {groupBy, maxBy, partition, uniqBy} from 'lodash'
 import {toContentHash} from './content-hash'
 
 // 연혁 목록에서 찾는 법과 본문을 받을 버전과 '전체' 자리의 글을 정하는 순수 함수
@@ -17,6 +17,14 @@ export interface VersionItem {
 
 // 시행일을 모르는 옛 버전은 시행일자가 99991231로 온다
 const UNKNOWN_DATE = '9999-12-31'
+
+/** 한 법 안에서 버전을 구분하는 값 */
+export const versionKey = (
+  version: Pick<VersionItem, 'serialNo' | 'effectiveDate'>,
+): string => {
+  const {serialNo, effectiveDate} = version
+  return `${serialNo}|${effectiveDate}`
+}
 
 const promulgationOrder = (version: VersionItem): string =>
   `${version.promulgatedDate}|${version.effectiveDate}`
@@ -126,4 +134,60 @@ export const toWholeTextHash = (
     promulgationOrder,
   )
   return toContentHash(`${version.name}\n${base?.serialNo ?? ''}`)
+}
+
+/** 기준일에 쓰는 이름. 시행 예정인 버전에서 이름이 바뀌어도 시행 전에는 지금 이름이다 */
+export const nameInForce = (
+  versions: readonly VersionItem[],
+  today: string,
+): string | undefined => {
+  const inForce = maxBy(
+    versions.filter(({effectiveDate}) => effectiveDate <= today),
+    ({effectiveDate, promulgatedDate}) => `${effectiveDate}|${promulgatedDate}`,
+  )
+  return (inForce ?? versions[0])?.name
+}
+
+/** 연혁에서 마지막으로 공포된 것이 폐지면 그 버전. 시행일을 모르는 옛 버전이 있어 공포일로 찾는다 */
+export const findAbolition = <T extends VersionItem>(
+  history: readonly T[],
+): T | undefined => {
+  const last = maxBy(history, promulgationOrder)
+  return last && isAbolished(last.revisionType) ? last : undefined
+}
+
+/**
+ * 저장해 둔 시행 예정 버전 가운데 법제처 목록에 더는 없는 것. 같은 공포본의 시행일만 바뀐 것이 분명하면 moved에 새 시행일을,
+ * 어느 것이 바뀐 것인지 알 수 없으면 unresolved에 담는다. 한 공포본의 시행일이 여럿일 수 있어, 이미 시행된 버전까지 모두 받는다.
+ */
+export const findMovedVersions = <
+  T extends Pick<VersionItem, 'serialNo' | 'effectiveDate'> & {id: string},
+>(
+  saved: readonly T[],
+  listed: readonly VersionItem[],
+  today: string,
+): {moved: {id: string; effectiveDate: string}[]; unresolved: T[]} => {
+  const listedKeys = new Set(listed.map(versionKey))
+  const savedKeys = new Set(saved.map(versionKey))
+  const missing = saved.filter((version) => {
+    const isUpcoming = version.effectiveDate > today
+    return isUpcoming && !listedKeys.has(versionKey(version))
+  })
+  const added = uniqBy(listed, versionKey).filter(
+    (version) => !savedKeys.has(versionKey(version)),
+  )
+  const [moved, unresolved] = partition(missing, ({serialNo}) => {
+    const isOnlyMissing =
+      missing.filter((item) => item.serialNo === serialNo).length === 1
+    const isOnlyAdded =
+      added.filter((item) => item.serialNo === serialNo).length === 1
+    return isOnlyMissing && isOnlyAdded
+  })
+  return {
+    moved: moved.map(({id, serialNo}) => {
+      const {effectiveDate} = added.find((item) => item.serialNo === serialNo)!
+      return {id, effectiveDate}
+    }),
+    unresolved,
+  }
 }

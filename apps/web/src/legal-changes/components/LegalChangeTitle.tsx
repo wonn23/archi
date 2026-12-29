@@ -9,7 +9,6 @@ const LegalChangeTitle = ({change}: {change: LegalChange}) => {
     isUpcoming,
     isAbolished,
     rules,
-    unlinkedRuleCount,
   } = change
   return (
     <div className='rule-evidence flex flex-wrap items-center justify-between gap-2'>
@@ -32,11 +31,8 @@ const LegalChangeTitle = ({change}: {change: LegalChange}) => {
           <ChangeChip tone='error'>폐지됨</ChangeChip>
         )}
         {rules.length > 0 && (
-          <ChangeChip tone='warning'>재확인 규칙 {rules.length}개</ChangeChip>
-        )}
-        {unlinkedRuleCount > 0 && (
           <ChangeChip tone='warning'>
-            자동 확인 불가 {unlinkedRuleCount}개
+            재확인 규칙 묶음 {rules.length}개
           </ChangeChip>
         )}
       </div>

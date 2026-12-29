@@ -11,6 +11,9 @@ import {toContentHash} from './content-hash'
 /** 없어진 조문의 contentHash */
 export const DELETED_HASH = 'DELETED'
 
+/** 법 이름만 가리키는 연결이 붙는 자리 */
+export const WHOLE_LAW_PATH = '전체'
+
 /** 내려받아 보관할 파일. kind가 그림이면 글의 [그림 1] 자리에 순서대로 들어간다 */
 export interface ProvisionAttachment {
   kind: '별표' | '그림'

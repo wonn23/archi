@@ -4,14 +4,19 @@ import {seoulToday} from '@/common/utils/seoul-today'
 import {AdministrativeRuleApiClient} from '@/law-open-api/administrative-rule-api.client'
 import type {AdministrativeRuleSearchItem} from '@/law-open-api/utils/administrative-rule'
 import type {LawVersion} from '@/law/entities/law-version.entity'
+import type {Law} from '@/law/entities/law.entity'
 import {toAdministrativeRuleProvisions} from '@/law/utils/administrative-rule-provisions'
 import {
+  findAbolition,
   type HistoryItem,
+  nameInForce,
   pickHistory,
   selectVersions,
   toVersionItem,
+  versionKey,
 } from '@/law/utils/law-versions'
 import {Injectable} from '@nestjs/common'
+import {uniqBy} from 'lodash'
 import {
   type CollectResult,
   LawStoreService,
@@ -47,12 +52,51 @@ export class AdministrativeRuleCollectorService {
       const items = await this.ruleApiClient.searchAll(name, '전체버전')
       const history = pickHistory(items.map(toHistoryItem), name, ruleId)
       const {officialId} = history[0]!
-      const versions = selectVersions(history, seoulToday()).map(toVersionItem)
-      return this.store.save(
-        {kind: '행정규칙', officialId, name, history, versions},
-        (version) => this.fetchContent(officialId, version),
-      )
+      return this.saveHistory({officialId, name}, history)
     })
+  }
+
+  /** 이미 저장한 행정규칙의 새 버전을 저장한다. 목록은 이름으로만 찾을 수 있어 지금 이름을 행정규칙ID로 확인한다. */
+  async update(law: Law): Promise<CollectResult> {
+    const {officialId, name} = law
+    return this.store.track({kind: '행정규칙', officialId}, async () => {
+      const history = await this.findVersions(name, officialId)
+      if (findAbolition(history)) return this.saveHistory(law, history)
+      const {기본정보: info} = await this.ruleApiClient.getLatest(officialId)
+      const newName = info.행정규칙명
+      const renamed =
+        newName === name ? [] : await this.findVersions(newName, officialId)
+      return this.saveHistory(law, uniqBy([...renamed, ...history], versionKey))
+    })
+  }
+
+  private async findVersions(
+    name: string,
+    officialId: string,
+  ): Promise<HistoryItem[]> {
+    const items = await this.ruleApiClient.searchAll(name, '전체버전')
+    return items
+      .map(toHistoryItem)
+      .filter((item) => item.officialId === officialId)
+  }
+
+  private saveHistory(
+    law: Pick<Law, 'officialId' | 'name'>,
+    history: HistoryItem[],
+  ): Promise<CollectResult> {
+    const {officialId, name} = law
+    const today = seoulToday()
+    const versions = selectVersions(history, today).map(toVersionItem)
+    return this.store.save(
+      {
+        kind: '행정규칙',
+        officialId,
+        name: nameInForce(versions, today) ?? name,
+        history,
+        versions,
+      },
+      (version) => this.fetchContent(officialId, version),
+    )
   }
 
   private async fetchContent(

@@ -1,76 +1,90 @@
+import type {LawVersion} from '@/law/entities/law-version.entity'
+import type {Law} from '@/law/entities/law.entity'
+import {orderKey} from '@/law/utils/current-version'
+import {withoutPassedVersions} from '@/law/utils/passed-versions'
+import {DELETED_HASH} from '@/law/utils/provision-draft'
 import type {LegalChangeKind} from '@archi/types'
-import {sortBy} from 'lodash'
+import {groupBy, sortBy} from 'lodash'
 
 // 저장된 두 버전의 조문을 비교한다. NestJS에 의존하지 않는 순수 함수다
 
-export interface DiffableProvision {
+/** 한 버전의 한 자리에 있는 글 */
+export interface PlacedText {
+  /** law_version_provision.id. 원문 순서대로 커진다 */
   id: string
+  provisionId: string
   path: string
+  textId: string
   contentHash: string
-  isDeleted: boolean
-  sortOrder: number
 }
 
-/** 바뀐 조문 하나. legal_change.changes에 저장한다. */
-export interface VersionChange {
+/** 앞 버전과 달라진 자리 하나 */
+export interface PlaceChange {
   path: string
+  provisionId: string
   kind: LegalChangeKind
-  previousProvisionId: string | null
-  provisionId: string | null
+  previous: PlacedText | null
+  /** 새 버전의 글. 삭제됐으면 'DELETED' 글이거나 null(자리 자체가 없음)이다 */
+  next: PlacedText | null
 }
 
-export interface OrderedVersion {
-  id: string
-  /** 같은 법령·조례의 모든 버전이 공유하는 값 */
-  documentKey: string
-  effectiveDate: string // YYYY-MM-DD
-  promulgationDate: string // YYYY-MM-DD
+export interface VersionPair<T> {
+  previous: T
+  next: T
 }
+
+type OrderedVersion = Pick<
+  LawVersion,
+  'lawId' | 'serialNo' | 'promulgationNo' | 'effectiveDate' | 'promulgatedDate'
+> & {law: Pick<Law, 'kind' | 'officialId'>}
+
+const isLive = (text: PlacedText | undefined): text is PlacedText =>
+  text !== undefined && text.contentHash !== DELETED_HASH
 
 /**
- * path가 같은 조문을 contentHash로 비교한다. 새 버전의 원문 순서로 두고, 없어진 조문은 뒤에 둔다.
- * "제8조 삭제"처럼 글만 남기고 삭제된 조문도 삭제로 본다. 조례 별표는 글이 비어 해시가 늘 같으므로 삭제했는지를 따로 견준다.
+ * 자리마다 글의 행 번호를 견준다. 글이 같으면 두 버전이 같은 행을 쓰므로 번호가 다르면 바뀐 것이다.
+ * 새 버전의 원문 순서로 두고, 자리가 없어진 조문은 뒤에 둔다. "삭제"라고만 적힌 자리는 없는 것으로 본다.
  */
 export const diffVersions = (
-  previous: readonly DiffableProvision[],
-  next: readonly DiffableProvision[],
-): VersionChange[] => {
-  const previousByPath = new Map(previous.map((item) => [item.path, item]))
-  const nextPaths = new Set(next.map(({path}) => path))
+  previous: readonly PlacedText[],
+  next: readonly PlacedText[],
+): PlaceChange[] => {
+  const previousByPlace = new Map(
+    previous.map((item) => [item.provisionId, item]),
+  )
+  const nextPlaces = new Set(next.map(({provisionId}) => provisionId))
+  const inOrder = (items: readonly PlacedText[]) =>
+    sortBy(items, ({id}) => Number(id))
   return [
-    ...sortBy(next, 'sortOrder').flatMap((item): VersionChange[] => {
-      const {id, path, contentHash, isDeleted} = item
-      const old = previousByPath.get(path)
-      if (old?.contentHash === contentHash && old.isDeleted === isDeleted) {
-        return []
-      }
-      const kind = !old ? '추가' : isDeleted && !old.isDeleted ? '삭제' : '수정'
-      return [
-        {path, kind, previousProvisionId: old?.id ?? null, provisionId: id},
-      ]
+    ...inOrder(next).flatMap((item): PlaceChange[] => {
+      const {provisionId, path, textId} = item
+      const old = previousByPlace.get(provisionId)
+      const isUnchanged = old?.textId === textId
+      const isStillAbsent = !isLive(old) && !isLive(item)
+      if (isUnchanged || isStillAbsent) return []
+      const kind = !isLive(old) ? '추가' : isLive(item) ? '수정' : '삭제'
+      return [{path, provisionId, kind, previous: old ?? null, next: item}]
     }),
-    ...sortBy(previous, 'sortOrder')
-      .filter(({path}) => !nextPaths.has(path))
-      .map(({id, path}): VersionChange => ({
-        path,
-        kind: '삭제',
-        previousProvisionId: id,
-        provisionId: null,
-      })),
+    ...inOrder(previous)
+      .filter((item) => isLive(item) && !nextPlaces.has(item.provisionId))
+      .map((item): PlaceChange => {
+        const {path, provisionId} = item
+        return {path, provisionId, kind: '삭제', previous: item, next: null}
+      }),
   ]
 }
 
-/** 같은 법령·조례에서 시행일 순서로 이웃한 두 버전. 시행일이 같으면 먼저 공포된 것이 앞이다. */
+/** 같은 법에서 시행 순서로 이웃한 두 버전. 지난 것으로 보기로 한 버전은 사이에 두지 않는다. */
 export const adjacentVersions = <T extends OrderedVersion>(
   versions: readonly T[],
-): {previous: T; next: T}[] => {
-  const ordered = sortBy(versions, [
-    'documentKey',
-    'effectiveDate',
-    'promulgationDate',
-  ])
-  return ordered.flatMap((next, index) => {
-    const previous = ordered[index - 1]
-    return previous?.documentKey === next.documentKey ? [{previous, next}] : []
+  today: string,
+): VersionPair<T>[] =>
+  Object.values(groupBy(versions, 'lawId')).flatMap((items) => {
+    const ordered = sortBy(
+      withoutPassedVersions(items[0]!.law, items, today),
+      orderKey,
+    )
+    return ordered
+      .slice(1)
+      .map((next, index) => ({previous: ordered[index]!, next}))
   })
-}

@@ -1,21 +1,27 @@
 import {LawResponseError} from '@/common/errors/law.error'
 import {seoulToday} from '@/common/utils/seoul-today'
+import type {OrdinanceVersionScope} from '@/law-open-api/dto/ordinance-search-request.dto'
 import {OrdinanceApiClient} from '@/law-open-api/ordinance-api.client'
 import {
   type OrdinanceSearchItem,
   toOrdinanceVersion,
 } from '@/law-open-api/utils/ordinance'
 import type {LawVersion} from '@/law/entities/law-version.entity'
+import type {Law} from '@/law/entities/law.entity'
 import {
+  findAbolition,
   type HistoryItem,
+  nameInForce,
   pickHistory,
   selectVersions,
   toVersionItem,
+  versionKey,
 } from '@/law/utils/law-versions'
 import {withoutPassedVersions} from '@/law/utils/passed-versions'
 import {toOrdinanceProvisions} from '@/law/utils/ordinance-provisions'
 import {VworldService} from '@/vworld/vworld.service'
 import {Injectable} from '@nestjs/common'
+import {uniqBy} from 'lodash'
 import {
   type CollectResult,
   LawStoreService,
@@ -58,22 +64,79 @@ export class OrdinanceCollectorService {
       )
       const history = pickHistory(items.map(toHistoryItem), name, ordinanceId)
       const {officialId, organization} = history[0]!
-      const latest = await this.ordinanceApiClient.searchAll(
-        {keyword: name},
-        '최신공포본',
-      )
+      const latest = await this.findVersions(name, officialId, '최신공포본')
       const regionCode = await this.vworldService.getRegionCode(organization)
-      const today = seoulToday()
-      const versions = selectVersions(
-        withoutPassedVersions({kind: '자치법규', officialId}, history, today),
-        today,
-        latest.map((item) => item.자치법규일련번호),
-      ).map(toVersionItem)
-      return this.store.save(
-        {kind: '자치법규', officialId, name, regionCode, history, versions},
-        (version) => this.fetchContent(officialId, version),
+      return this.saveHistory({officialId, name, regionCode}, history, latest)
+    })
+  }
+
+  /**
+   * 이미 저장한 자치법규의 새 버전을 저장한다. 최신공포본이 그대로면 목록 한 번으로 끝낸다.
+   * 자치법규는 번호로 목록을 찾을 수 없어, 최신공포본에 없으면 폐지됐는지와 이름이 바뀌었는지를 차례로 본다.
+   */
+  async update(law: Law): Promise<CollectResult> {
+    const {id, officialId, name} = law
+    return this.store.track({kind: '자치법규', officialId}, async () => {
+      const latest = await this.findVersions(name, officialId, '최신공포본')
+      const isUnchanged =
+        latest.length > 0 && (await this.store.hasAllContents(id, latest))
+      if (isUnchanged) {
+        return {lawId: id, versionCount: latest.length, savedDates: []}
+      }
+      const history = await this.findVersions(name, officialId, '전체버전')
+      const isRenamed = latest.length === 0 && !findAbolition(history)
+      if (!isRenamed) return this.saveHistory(law, history, latest)
+      const {자치법규기본정보: info} =
+        await this.ordinanceApiClient.getLatestBody(officialId)
+      const newName = info.자치법규명
+      const renamed = await this.findVersions(newName, officialId, '전체버전')
+      const all = uniqBy([...renamed, ...history], versionKey)
+      return this.saveHistory(
+        law,
+        all,
+        await this.findVersions(newName, officialId, '최신공포본'),
       )
     })
+  }
+
+  // 이름에 검색어가 든 것이 모두 오므로 자치법규ID로 고른다
+  private async findVersions(
+    name: string,
+    officialId: string,
+    versionScope: OrdinanceVersionScope,
+  ): Promise<HistoryItem[]> {
+    const items = await this.ordinanceApiClient.searchAll(
+      {keyword: name},
+      versionScope,
+    )
+    return items
+      .map(toHistoryItem)
+      .filter((item) => item.officialId === officialId)
+  }
+
+  private saveHistory(
+    law: Pick<Law, 'officialId' | 'name' | 'regionCode'>,
+    history: HistoryItem[],
+    latest: HistoryItem[],
+  ): Promise<CollectResult> {
+    const {officialId, name, regionCode} = law
+    const today = seoulToday()
+    const versions = selectVersions(
+      withoutPassedVersions({kind: '자치법규', officialId}, history, today),
+      today,
+      latest.map(({serialNo}) => serialNo),
+    ).map(toVersionItem)
+    return this.store.save(
+      {
+        kind: '자치법규',
+        officialId,
+        name: nameInForce(versions, today) ?? name,
+        regionCode,
+        history,
+        versions,
+      },
+      (version) => this.fetchContent(officialId, version),
+    )
   }
 
   private async fetchContent(

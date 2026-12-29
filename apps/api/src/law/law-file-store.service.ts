@@ -5,7 +5,7 @@ import {toLawFileUrl} from '@/common/utils/legal-blocks'
 import {Injectable} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
 import {createHash} from 'node:crypto'
-import {mkdir, writeFile} from 'node:fs/promises'
+import {mkdir, readFile, rename, writeFile} from 'node:fs/promises'
 import {dirname, resolve} from 'node:path'
 
 // 빌드한 뒤의 위치(dist/law)에서도 apps/api/storage를 가리킨다
@@ -48,9 +48,29 @@ export class LawFileStoreService {
     return files
   }
 
+  /** 없는 파일이면 null */
+  async readText(path: string): Promise<string | null> {
+    return readFile(this.toFullPath(path), 'utf8').catch(
+      (error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') return null
+        throw error
+      },
+    )
+  }
+
+  /** 쓰는 중에 멈춰도 옛 파일이 남도록 새 파일을 다 쓴 뒤에 바꾼다. */
+  async replaceText(path: string, content: string): Promise<void> {
+    const temporary = `${path}.tmp`
+    await this.write(temporary, content)
+    await rename(this.toFullPath(temporary), this.toFullPath(path))
+  }
+
+  private toFullPath(path: string): string {
+    return resolve(this.config.get<string>('LAW_FILE_DIR') ?? DEFAULT_DIR, path)
+  }
+
   private async write(path: string, content: string | Buffer): Promise<void> {
-    const root = this.config.get<string>('LAW_FILE_DIR') ?? DEFAULT_DIR
-    const target = resolve(root, path)
+    const target = this.toFullPath(path)
     await mkdir(dirname(target), {recursive: true})
     await writeFile(target, content)
   }
