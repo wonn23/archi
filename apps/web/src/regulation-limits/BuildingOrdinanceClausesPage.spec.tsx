@@ -30,7 +30,6 @@ const clause: BuildingOrdinanceClauseRow = {
   sourceText: '① 이격 기준을 적용한다. 1. 첫 번째 기준 2. 두 번째 기준',
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=123',
   verificationStatus: '원문대조',
-  extractedBy: 'AI',
   note: '이전 조문과 비교 필요',
 }
 const draft: BuildingOrdinanceClauseRow = {
@@ -41,7 +40,6 @@ const draft: BuildingOrdinanceClauseRow = {
   metric: '높이완화',
   verificationStatus: '초안',
   obligation: '재량',
-  extractedBy: '수동',
   scope: null,
   condition: null,
   effect: null,
@@ -84,7 +82,7 @@ describe('일조·높이 조례 목록', () => {
     ).toEqual([])
     expect(filterClauses(clauses, {kind: ['미구조화']})).toEqual([draft])
     expect(
-      filterClauses(clauses, {obligation: ['필수'], extractedBy: ['수동']}),
+      filterClauses(clauses, {obligation: ['필수'], kind: ['미구조화']}),
     ).toEqual([])
     expect(
       filterClauses(clauses, {jurisdiction: ['예시시'], metric: ['높이완화']}),

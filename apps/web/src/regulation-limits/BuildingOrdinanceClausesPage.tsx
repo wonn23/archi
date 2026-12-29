@@ -104,7 +104,7 @@ const ClauseList = ({clauses}: {clauses: BuildingOrdinanceClauseRow[]}) => {
       </div>
       <div id='clause-more' hidden={!expanded}>
         {expanded && (
-          <div className='grid grid-cols-1 gap-3 min-[601px]:grid-cols-3 min-[1021px]:gap-4'>
+          <div className='grid grid-cols-1 gap-3 min-[601px]:grid-cols-2 min-[1021px]:gap-4'>
             {extra.map(field)}
           </div>
         )}

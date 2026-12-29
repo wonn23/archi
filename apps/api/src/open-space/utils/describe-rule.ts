@@ -34,7 +34,7 @@ const describeBand = (
     .filter((text) => text !== null)
     .join(' ')
 
-const describeRatio = (ratio: OpenSpaceRatio | null): string[] => {
+export const describeRatio = (ratio: OpenSpaceRatio | null): string[] => {
   if (ratio === null) return []
   switch (ratio.kind) {
     case '단일':
@@ -94,7 +94,7 @@ export const describeRelaxation = (
   return `${metrics.join('·')} 완화: ${terms.join(', ')}`
 }
 
-const LANDSCAPING: Record<OpenSpaceLandscaping, string | null> = {
+export const LANDSCAPING: Record<OpenSpaceLandscaping, string | null> = {
   가능: '조경면적을 공개공지등의 면적으로 할 수 있음',
   불가: '조경면적은 공개공지등의 면적에 넣지 않음',
   조건부: '조경면적은 조건에 따라 공개공지등의 면적에 넣을 수 있음',

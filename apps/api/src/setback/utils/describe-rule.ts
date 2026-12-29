@@ -2,7 +2,7 @@
 import type {ReviewSource} from '@archi/types'
 import Decimal from 'decimal.js'
 import {isEqual, partition, uniq} from 'lodash'
-import {sqm} from '@/common/review/format-area'
+import {areaLimitText} from '@/common/review/format-area'
 import {classifyUse, type UsePath} from '@/common/utils/building-uses'
 import {withTopic} from '@/common/utils/korean-particle'
 import type {Distance, Outcome} from './decide-distance'
@@ -20,7 +20,7 @@ export const BOUNDARY_NAMES: Record<SetbackBoundary, string> = {
   인접대지경계선: '인접 대지경계선',
 }
 
-const PARTS: Record<SetbackMeasuredFrom, string> = {
+export const MEASURED_PARTS: Record<SetbackMeasuredFrom, string> = {
   건축물각부분: '건축물의 각 부분',
   외벽선: '외벽선',
   처마선: '처마선',
@@ -39,7 +39,7 @@ export const shortDistances = (distances: Distance[]): string =>
     .map((item) =>
       isWhole(item)
         ? metersText(item.meters!)
-        : `${PARTS[item.measuredFrom]} ${metersText(item.meters!)}`,
+        : `${MEASURED_PARTS[item.measuredFrom]} ${metersText(item.meters!)}`,
     )
     .join('·')} 이상`
 
@@ -49,7 +49,7 @@ export const distancesText = (distances: Distance[]): string =>
     .map((item) =>
       isWhole(item)
         ? `${metersText(item.meters!)} 이상`
-        : `${PARTS[item.measuredFrom]}까지 ${metersText(item.meters!)} 이상`,
+        : `${MEASURED_PARTS[item.measuredFrom]}까지 ${metersText(item.meters!)} 이상`,
     )
     .join(', ')
 
@@ -61,7 +61,7 @@ export const distanceConclusion = (
   `${BOUNDARY_NAMES[boundary]}에서 ${distances
     .map(
       ({measuredFrom, meters}) =>
-        `${PARTS[measuredFrom]}까지 ${metersText(meters!)} 이상`,
+        `${MEASURED_PARTS[measuredFrom]}까지 ${metersText(meters!)} 이상`,
     )
     .join(', ')} 띄움`
 
@@ -73,21 +73,13 @@ const facilityName = (rule: SetbackRuleData, uses: UsePath): string =>
   uses.find((use) => rule.uses.includes(use)) ??
   (rule.isFallback ? '그 밖의 건축물' : '건축물')
 
-/** 규칙은 '초과'와 '이하'를 0.01㎡ 큰 값으로 적으므로 원문의 말로 되돌린다. */
-const limitText = (area: string, whole: string, stepped: string): string => {
-  const limit = new Decimal(area)
-  return limit.isInteger()
-    ? `${sqm(limit.toFixed())} ${whole}`
-    : `${sqm(limit.floor().toFixed())} ${stepped}`
-}
-
 const areaText = ({
   minFloorAreaSqm,
   maxFloorAreaSqm,
 }: SetbackRuleData): string => {
   const limits = [
-    minFloorAreaSqm && limitText(minFloorAreaSqm, '이상', '초과'),
-    maxFloorAreaSqm && limitText(maxFloorAreaSqm, '미만', '이하'),
+    minFloorAreaSqm && areaLimitText(minFloorAreaSqm, '이상', '초과'),
+    maxFloorAreaSqm && areaLimitText(maxFloorAreaSqm, '미만', '이하'),
   ].filter(Boolean)
   return limits.length > 0 ? `바닥면적 합계 ${limits.join(' ')}인 ` : ''
 }

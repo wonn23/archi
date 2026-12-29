@@ -6,7 +6,6 @@ export const clauseFields = [
   {key: 'verificationStatus', label: '검증 상태'},
   {key: 'kind', label: '종류'},
   {key: 'obligation', label: '의무'},
-  {key: 'extractedBy', label: '추출 방식'},
 ] as const
 
 type ClauseField = (typeof clauseFields)[number]['key']

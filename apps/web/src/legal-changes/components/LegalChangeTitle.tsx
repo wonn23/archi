@@ -9,6 +9,7 @@ const LegalChangeTitle = ({change}: {change: LegalChange}) => {
     isUpcoming,
     isAbolished,
     rules,
+    handledRules = [],
   } = change
   return (
     <div className='rule-evidence flex flex-wrap items-center justify-between gap-2'>
@@ -34,6 +35,9 @@ const LegalChangeTitle = ({change}: {change: LegalChange}) => {
           <ChangeChip tone='warning'>
             재확인 규칙 묶음 {rules.length}개
           </ChangeChip>
+        )}
+        {handledRules.length > 0 && (
+          <ChangeChip tone='info'>처리 {handledRules.length}개</ChangeChip>
         )}
       </div>
     </div>

@@ -4,7 +4,9 @@ import ArchiAlert from '@/components/ArchiAlert'
 import {useMobile} from '@/components/useMobile'
 import {toSeoulDateTime} from '@/legal-changes/legalCheckStatus'
 import ChangeChip from './ChangeChip'
+import HandledRules from './HandledRules'
 import LegalChangeArticles from './LegalChangeArticles'
+import RuleDecisionButton from './RuleDecisionButton'
 
 const tones = {
   변경됨: 'warning',
@@ -94,7 +96,10 @@ const compact: TableColumnsType<LegalChangeRule> = [
 const LegalChangeBody = ({change}: {change: LegalChange}) => {
   const mobile = useMobile()
   const {
+    id: changeId,
     rules,
+    // 이 값을 주지 않는 옛 api와 함께 배포돼 있는 동안에도 화면이 열려야 한다
+    handledRules = [],
     previousEffectiveFrom,
     sourceUrl,
     isAbolished,
@@ -104,6 +109,9 @@ const LegalChangeBody = ({change}: {change: LegalChange}) => {
     promulgatedDate,
     previousName,
   } = change
+  const action = (rule: LegalChangeRule) => (
+    <RuleDecisionButton changeId={changeId} rule={rule} />
+  )
   const wide: TableColumnsType<LegalChangeRule> = isAbolished
     ? columns
     : [
@@ -144,16 +152,40 @@ const LegalChangeBody = ({change}: {change: LegalChange}) => {
             size='small'
             rowKey='ruleSetId'
             tableLayout='fixed'
-            scroll={mobile ? undefined : {x: 740}}
+            scroll={mobile ? undefined : {x: 824}}
             classNames={{
               header: {cell: 'rule-heading'},
               body: {cell: 'rule-cell'},
             }}
-            columns={mobile ? compact : wide}
+            columns={
+              mobile
+                ? [
+                    ...compact,
+                    {
+                      title: '처리',
+                      key: 'decision',
+                      width: 76,
+                      render: (_, rule) => action(rule),
+                    },
+                  ]
+                : [
+                    ...wide,
+                    {
+                      title: '처리',
+                      key: 'decision',
+                      width: 84,
+                      align: 'center',
+                      render: (_, rule) => action(rule),
+                    },
+                  ]
+            }
             dataSource={rules}
             pagination={false}
           />
         </section>
+      )}
+      {handledRules.length > 0 && (
+        <HandledRules changeId={changeId} rules={handledRules} />
       )}
       <div className='secondary'>
         적용 시점과 경과조치는 원문 부칙에서 확인하세요.

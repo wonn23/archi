@@ -1,3 +1,7 @@
+import {
+  ChangeCheck,
+  ChangeCheckStatus,
+} from '@/change/entities/change-check.entity'
 import {isAbolished} from '@/common/constants/revision-types'
 import {LawVersionProvision} from '@/law/entities/law-version-provision.entity'
 import {LawVersion} from '@/law/entities/law-version.entity'
@@ -11,7 +15,7 @@ import type {ProvisionRevision} from '@archi/types'
 import {Injectable} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
 import {groupBy, uniq, uniqBy} from 'lodash'
-import {In, type Repository} from 'typeorm'
+import {In, LessThanOrEqual, type Repository} from 'typeorm'
 import {RuleSetBasis} from './entities/rule-set-basis.entity'
 import type {RuleSetStatus, RuleSetType} from './entities/rule-set.entity'
 import {Rule} from './entities/rule.entity'
@@ -56,6 +60,10 @@ export interface RuleQueryParams {
   /** 필지고유번호. 전국 규칙과 이 필지를 관할하는 지역의 규칙을 고른다. 없으면 모든 지역 */
   pnu?: string
   referenceDate: string
+  /** 한 묶음만 읽는다. 이미 교체한 묶음도 볼 수 있다 */
+  ruleSetId?: string
+  /** 계산이 아니라 운영 화면에 보일 때만 켠다. 환경 변수에 상관없이 초안도 읽는다 */
+  includesDrafts?: boolean
 }
 
 /** 새 법규 DB의 규칙을 기준일에 시행 중인 조문과 함께 읽는다. 검토 종류마다 따로 만들지 않고 함께 쓴다. */
@@ -70,27 +78,33 @@ export class RuleQueryService {
     private readonly lawVersionProvisionRepository: Repository<LawVersionProvision>,
     @InjectRepository(RuleSetBasis)
     private readonly ruleSetBasisRepository: Repository<RuleSetBasis>,
+    @InjectRepository(ChangeCheck)
+    private readonly changeCheckRepository: Repository<ChangeCheck>,
   ) {}
 
   /**
    * 쓸 수 있는 규칙과, 근거 조문이 기준일에도 대조한 글 그대로인지를 돌려준다.
    * 조례가 법령의 별표를 따르게 한 규칙은 그 조례의 조를 근거로 돌려주고, 조례와 별표 가운데 하나라도 바뀌면 알린다.
-   * 기준일까지 시행된 버전이 저장돼 있지 않은 법의 규칙은 뺀다.
+   * 기준일까지 시행된 버전이 저장돼 있지 않은 법의 규칙과, 그날 전에 시행된 개정 때문에 교체한 묶음은 뺀다.
    */
   async findCurrentRules(params: RuleQueryParams): Promise<CurrentRule[]> {
-    const {type, pnu, referenceDate} = params
+    const {type, pnu, referenceDate, ruleSetId, includesDrafts} = params
     const regionCodes = pnu && regionCodesOf(pnu)
-    const rules = await this.ruleRepository.find({
+    const saved = await this.ruleRepository.find({
       relations: {ruleSet: true, provision: {law: true}},
       where: {
+        ...(ruleSetId && {ruleSetId}),
         ruleSet: {
           type,
-          status: In(usableRuleStatuses()),
+          status: In(includesDrafts ? ['확인', '초안'] : usableRuleStatuses()),
           ...(regionCodes && {regionCode: In(regionCodes)}),
         },
       },
       order: {id: 'ASC'},
     })
+    const rules = ruleSetId
+      ? saved
+      : await this.dropReplaced(saved, referenceDate)
     if (rules.length === 0) return []
     const basis = await this.findBasis(rules)
     const provisions = uniqBy(
@@ -186,6 +200,24 @@ export class RuleQueryService {
       }
     })
     return dropSuperseded(current)
+  }
+
+  // 사람이 '교체함'으로 처리한 묶음은 원인이 된 개정의 시행일부터 쓰지 않는다
+  private async dropReplaced(
+    rules: Rule[],
+    referenceDate: string,
+  ): Promise<Rule[]> {
+    if (rules.length === 0) return rules
+    const checks = await this.changeCheckRepository.find({
+      select: {id: true, targetRuleSetId: true},
+      where: {
+        status: ChangeCheckStatus.교체함,
+        targetRuleSetId: In(uniq(rules.map(({ruleSetId}) => ruleSetId))),
+        cause: {lawVersion: {effectiveDate: LessThanOrEqual(referenceDate)}},
+      },
+    })
+    const replaced = new Set(checks.map(({targetRuleSetId}) => targetRuleSetId))
+    return rules.filter(({ruleSetId}) => !replaced.has(ruleSetId))
   }
 
   // 시행 중인 버전에서 규칙의 근거 자리에 있는 글

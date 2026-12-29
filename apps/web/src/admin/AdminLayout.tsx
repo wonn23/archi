@@ -3,6 +3,7 @@ import {
   ArrowLeftOutlined,
   BookOutlined,
   CalendarOutlined,
+  CheckSquareOutlined,
 } from '@ant-design/icons'
 import {Badge} from 'antd'
 import {useLayoutEffect} from 'react'
@@ -22,6 +23,11 @@ import {ADMIN_HOME, ADMIN_TOOLS} from './adminRoutes'
 const container =
   'mx-auto w-[94%] max-w-[1440px] [@media(max-width:460px)]:w-[92%]'
 const tools = Object.values(ADMIN_TOOLS)
+// 적지 않은 화면은 조례 목록이라 책 아이콘을 쓴다
+const ICONS: Record<string, typeof BookOutlined> = {
+  [ADMIN_TOOLS.changes.to]: CalendarOutlined,
+  [ADMIN_TOOLS.ruleSets.to]: CheckSquareOutlined,
+}
 
 const UserLink = ({onClick}: {onClick?: () => void}) => (
   <Link
@@ -46,7 +52,7 @@ const AdminNav = ({onSelect}: {onSelect?: () => void}) => {
       </NavLink>
       {tools.map(({to, label}) => {
         const changes = to === ADMIN_TOOLS.changes.to
-        const Icon = changes ? CalendarOutlined : BookOutlined
+        const Icon = ICONS[to] ?? BookOutlined
         return (
           <NavLink
             key={to}

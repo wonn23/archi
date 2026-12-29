@@ -1,3 +1,4 @@
+import {ChangeCheck} from '@/change/entities/change-check.entity'
 import {LawVersionProvision} from '@/law/entities/law-version-provision.entity'
 import {LawVersion} from '@/law/entities/law-version.entity'
 import {Module} from '@nestjs/common'
@@ -13,6 +14,7 @@ import {RuleQueryService} from './rule-query.service'
       RuleSetBasis,
       LawVersion,
       LawVersionProvision,
+      ChangeCheck,
     ]),
   ],
   providers: [RuleQueryService],

@@ -3,6 +3,7 @@ import type {
   BuildingOrdinanceClauseRow,
   ParkingRequirementRuleRow,
   RegulationLimitRuleRow,
+  RuleRow,
 } from '@archi/types'
 import {Button, Empty, Table} from 'antd'
 import type {ColumnsType, ColumnType} from 'antd/es/table'
@@ -18,6 +19,7 @@ type Row =
   | RegulationLimitRuleRow
   | BuildingOrdinanceClauseRow
   | ParkingRequirementRuleRow
+  | RuleRow
 
 interface OrdinanceTableProps<T extends Row> {
   rows: T[]
@@ -60,6 +62,10 @@ const articleLink = (row: Row) => {
 }
 
 const subjectOf = (row: Row) => {
+  if ('ruleSetId' in row) {
+    const {sourceTitle, category, uses} = row
+    return `${sourceTitle} ${category} ${uses[0] ?? ''}`
+  }
   if ('uses' in row) {
     const {region, uses, sourceTitle} = row
     return `${sourceTitle} ${region} ${uses[0] ?? ''}`

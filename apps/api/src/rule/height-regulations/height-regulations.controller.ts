@@ -1,6 +1,7 @@
-import type {HeightRegulations} from '@archi/types'
+import type {BuildingOrdinanceClauseRow, HeightRegulations} from '@archi/types'
 import {Controller, Get, Query} from '@nestjs/common'
 import {ApiOkResponse, ApiOperation, ApiTags} from '@nestjs/swagger'
+import {BuildingOrdinanceClauseRowDto} from './dto/building-ordinance-clause-row.dto'
 import {HeightRegulationsDto} from './dto/height-regulations.dto'
 import {HeightRegulationsQueryDto} from './dto/height-regulations-query.dto'
 import {HeightRegulationsService} from './height-regulations.service'
@@ -23,5 +24,16 @@ export class HeightRegulationsController {
     @Query() dto: HeightRegulationsQueryDto,
   ): Promise<HeightRegulations> {
     return this.heightRegulationsService.getHeightRegulations(dto)
+  }
+
+  @Get('/building-ordinance-clauses')
+  @ApiOperation({
+    summary: '일조·높이 조례 조문 목록 조회',
+    description:
+      '규칙으로 옮겨 둔 전국 조례의 일조·높이·층수 조문을 모두 돌려준다. 초안을 쓰는 환경이면 초안도 들어 있다. 근거 조문이 규칙을 만들 때와 달라졌으면 비고에 적는다.',
+  })
+  @ApiOkResponse({type: BuildingOrdinanceClauseRowDto, isArray: true})
+  async getBuildingOrdinanceClauses(): Promise<BuildingOrdinanceClauseRow[]> {
+    return this.heightRegulationsService.getBuildingOrdinanceClauses()
   }
 }

@@ -1,19 +1,27 @@
 import type {LegalChangeDetail, LegalChanges} from '@archi/types'
-import {Controller, Get, Param} from '@nestjs/common'
+import {Body, Controller, Get, Param, Patch} from '@nestjs/common'
 import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger'
-import {LegalChangeParamDto} from './dto/legal-change-param.dto'
+import {ChangeDecisionService} from './change-decision.service'
+import {
+  LegalChangeDecisionDto,
+  LegalChangeParamDto,
+  LegalChangeRuleParamDto,
+} from './dto/legal-change-param.dto'
 import {LegalChangeDetailDto, LegalChangesDto} from './dto/legal-changes.dto'
 import {LegalChangesService} from './legal-changes.service'
 
 @ApiTags('법령 개정')
 @Controller('/legal-changes')
 export class LegalChangesController {
-  constructor(private readonly legalChangesService: LegalChangesService) {}
+  constructor(
+    private readonly legalChangesService: LegalChangesService,
+    private readonly decisionService: ChangeDecisionService,
+  ) {}
 
   @Get()
   @ApiOperation({
@@ -38,5 +46,19 @@ export class LegalChangesController {
   ): Promise<LegalChangeDetail> {
     const {id} = dto
     return this.legalChangesService.getDetail(id)
+  }
+
+  @Patch('/:id/rule-sets/:ruleSetId')
+  @ApiOperation({
+    summary: '재확인할 규칙 묶음을 처리하거나 되돌림',
+    description:
+      '영향없음은 바뀐 조문을 규칙의 근거에 더해 규칙을 계속 쓰고, 교체함은 개정 시행일부터 그 묶음을 쓰지 않는다. 대기는 처리를 되돌린다. 규칙의 값은 바꾸지 않는다.',
+  })
+  async decide(
+    @Param() param: LegalChangeRuleParamDto,
+    @Body() dto: LegalChangeDecisionDto,
+  ): Promise<void> {
+    const {id, ruleSetId} = param
+    await this.decisionService.decide(id, ruleSetId, dto)
   }
 }

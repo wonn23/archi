@@ -1,4 +1,5 @@
 import {RightOutlined} from '@ant-design/icons'
+import type {LegalChangeRuleType, RuleSetSummary} from '@archi/types'
 import type {UseQueryResult} from '@tanstack/react-query'
 import {Button} from 'antd'
 import {Link} from 'react-router'
@@ -15,9 +16,21 @@ import {
   useBuildingOrdinanceClausesQuery,
   useRegulationLimitRulesQuery,
 } from '@/regulation-limits/regulationLimits.queries'
+import {useRuleSetsQuery} from '@/rule-sets/ruleSets.queries'
 import {ADMIN_TOOLS} from './adminRoutes'
 
 const count = (value: number) => value.toLocaleString('ko-KR')
+
+const reviewSummary = (ruleSets: RuleSetSummary[]): string => {
+  const drafts = ruleSets.filter(({status}) => status === '초안')
+  const checked = ruleSets.filter(({status}) => status === '확인')
+  return `초안 묶음 ${count(drafts.length)}개 · 확인 ${count(checked.length)}개`
+}
+
+/** 규칙이 많은 목록은 운영 홈에서 받지 않고 묶음 목록으로 확인 현황만 보여 준다. */
+const ruleSummary =
+  (type: LegalChangeRuleType) => (ruleSets: RuleSetSummary[]) =>
+    reviewSummary(ruleSets.filter((ruleSet) => ruleSet.type === type))
 
 interface TaskProps<T> {
   tool: {to: string; label: string}
@@ -70,7 +83,8 @@ const AdminHomePage = () => {
   const parking = useParkingRequirementRulesQuery()
   const building = useBuildingOrdinanceClausesQuery()
   const limits = useRegulationLimitRulesQuery()
-  const tasks = [changes, parking, building, limits]
+  const ruleSets = useRuleSetsQuery()
+  const tasks = [changes, ruleSets, parking, building, limits]
   const failures = tasks.filter(({isError}) => isError).length
   const data = changes.isError ? undefined : changes.data
   const warnings = data ? legalCheckWarnings(data, changes.dataUpdatedAt) : []
@@ -135,6 +149,11 @@ const AdminHomePage = () => {
             }}
           />
           <Task
+            tool={ADMIN_TOOLS.ruleSets}
+            query={ruleSets}
+            summary={reviewSummary}
+          />
+          <Task
             tool={ADMIN_TOOLS.parking}
             query={parking}
             summary={({uncollected}) =>
@@ -163,6 +182,21 @@ const AdminHomePage = () => {
               )
               return `단서가 있는 규칙 ${count(withProvisos.length)}건`
             }}
+          />
+          <Task
+            tool={ADMIN_TOOLS.setback}
+            query={ruleSets}
+            summary={ruleSummary('대지안의공지')}
+          />
+          <Task
+            tool={ADMIN_TOOLS.openSpace}
+            query={ruleSets}
+            summary={ruleSummary('공개공지')}
+          />
+          <Task
+            tool={ADMIN_TOOLS.buildingUse}
+            query={ruleSets}
+            summary={ruleSummary('건물용도')}
           />
         </ul>
       </section>

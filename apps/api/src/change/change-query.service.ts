@@ -8,13 +8,15 @@ import {Rule} from '@/rule/entities/rule.entity'
 import {regionName} from '@/rule/utils/region-name'
 import type {
   LegalChange,
+  LegalChangeDecisionResult,
   LegalChangeDetail,
+  LegalChangeHandledRule,
   LegalChangeRule,
 } from '@archi/types'
 import {Injectable} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
 import {NotFound} from 'fejl'
-import {groupBy, orderBy, uniq} from 'lodash'
+import {groupBy, orderBy, uniq, uniqBy} from 'lodash'
 import {In, IsNull, Not, type Repository} from 'typeorm'
 import {ChangeDiffService, type VersionDiff} from './change-diff.service'
 import {ChangeCheck, ChangeCheckStatus} from './entities/change-check.entity'
@@ -47,6 +49,7 @@ export class ChangeQueryService {
   ): Promise<LegalChange[]> {
     const diffs = await this.diffService.findDiffs(pairs)
     const rules = await this.findRules(diffs)
+    const handledRules = await this.findHandledRules(diffs)
     const changes = diffs.map((diff): LegalChange => {
       const {previous, next, changes: places} = diff
       const {id, law, name, effectiveDate, revisionType} = next
@@ -68,6 +71,7 @@ export class ChangeQueryService {
           ? []
           : places.map(({path, kind}) => ({article: path, kind})),
         rules: rules.get(id) ?? [],
+        handledRules: handledRules.get(id) ?? [],
       }
     })
     return orderBy(
@@ -182,6 +186,49 @@ export class ChangeQueryService {
               changedArticles: uniq(
                 group.map(({cause}) => cause.provision.path),
               ),
+            }
+          }),
+        ],
+      ),
+    )
+  }
+
+  // 새 버전(law_version.id)마다 사람이 처리한 규칙 묶음. 최근에 처리한 것이 먼저다
+  private async findHandledRules(
+    diffs: readonly VersionDiff[],
+  ): Promise<Map<string, LegalChangeHandledRule[]>> {
+    const checks = await this.changeCheckRepository.find({
+      relations: {cause: true, targetRuleSet: true},
+      where: {
+        status: Not(ChangeCheckStatus.대기),
+        targetRuleSetId: Not(IsNull()),
+        cause: {lawVersionId: In(diffs.map(({next}) => next.id))},
+      },
+      order: {doneAt: 'DESC', id: 'ASC'},
+    })
+    if (checks.length === 0) return new Map()
+    const basis = groupBy(
+      await this.findBasis(uniq(checks.map((check) => check.targetRuleSetId!))),
+      'ruleSetId',
+    )
+    return new Map(
+      Object.entries(groupBy(checks, 'cause.lawVersionId')).map(
+        ([versionId, items]) => [
+          versionId,
+          uniqBy(items, 'targetRuleSetId').map((check) => {
+            const {targetRuleSet, status, doneBy, doneAt, note} = check
+            const {id, type, regionCode} = targetRuleSet!
+            const ordinance = basis[id]?.find(
+              ({law}) => law.kind === '자치법규',
+            )
+            return {
+              ruleSetId: id,
+              type,
+              jurisdiction: regionName(regionCode, ordinance?.law.name ?? ''),
+              status: status as LegalChangeDecisionResult,
+              doneBy: doneBy ?? '',
+              doneAt: doneAt?.toISOString() ?? '',
+              note,
             }
           }),
         ],

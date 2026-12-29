@@ -158,6 +158,9 @@ export type {
   LegalChanges,
   LegalCheck,
   LegalCheckFailure,
+  LegalChangeDecision,
+  LegalChangeDecisionResult,
+  LegalChangeHandledRule,
 } from './legal-change.ts'
 export type {
   LegalSearchRequest,
@@ -192,3 +195,12 @@ export type {
   UpdateScope,
   ReviewSupplement,
 } from './legal-review.ts'
+export type {
+  RuleRow,
+  RuleSetBasisText,
+  RuleSetDetail,
+  RuleSetReviewStatus,
+  RuleSetStatusChange,
+  RuleSetSummary,
+  RulesQuery,
+} from './rule-set.ts'

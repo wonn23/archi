@@ -296,6 +296,5 @@ export interface BuildingOrdinanceClauseRow {
   sourceText: string
   sourceUrl: string
   verificationStatus: RegulationRuleVerificationStatus
-  extractedBy: string
   note: string | null
 }

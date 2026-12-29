@@ -7,6 +7,7 @@ import {Rule} from '@/rule/entities/rule.entity'
 import {Module} from '@nestjs/common'
 import {ScheduleModule} from '@nestjs/schedule'
 import {TypeOrmModule} from '@nestjs/typeorm'
+import {ChangeDecisionService} from './change-decision.service'
 import {ChangeDiffService} from './change-diff.service'
 import {ChangeJobService} from './change-job.service'
 import {ChangeNotifierService} from './change-notifier.service'
@@ -49,6 +50,6 @@ export class ChangeModule {}
 @Module({
   imports: [ScheduleModule.forRoot(), ChangeModule],
   controllers: [LegalChangesController],
-  providers: [LegalChangesService, ChangeScheduler],
+  providers: [LegalChangesService, ChangeDecisionService, ChangeScheduler],
 })
 export class ChangeServerModule {}

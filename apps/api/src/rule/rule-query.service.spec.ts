@@ -1,3 +1,4 @@
+import {ChangeCheck} from '@/change/entities/change-check.entity'
 import {LawVersionProvision} from '@/law/entities/law-version-provision.entity'
 import {LawVersion} from '@/law/entities/law-version.entity'
 import {DELETED_HASH} from '@/law/utils/provision-draft'
@@ -48,12 +49,20 @@ const createService = (repositories: Map<unknown, object>) =>
     repositories.get(LawVersion) as Repository<LawVersion>,
     repositories.get(LawVersionProvision) as Repository<LawVersionProvision>,
     repositories.get(RuleSetBasis) as Repository<RuleSetBasis>,
+    (repositories.get(ChangeCheck) ?? {
+      find: async () => [],
+    }) as Repository<ChangeCheck>,
   )
 
 const setup = (
-  options: {current?: object; version?: object; others?: object[]} = {},
+  options: {
+    current?: object
+    version?: object
+    others?: object[]
+    replaced?: object[]
+  } = {},
 ) => {
-  const {current, version, others = []} = options
+  const {current, version, others = [], replaced = []} = options
   const text = {id: '500', body: '옛 글', contentHash: 'a', ...current}
   const find = vi.fn(async () => [RULE])
   const repositories = new Map<unknown, object>([
@@ -67,13 +76,15 @@ const setup = (
       },
     ],
     [RuleSetBasis, {find: async () => [{ruleSetId: '10', text: CHECKED}]}],
+    [ChangeCheck, {find: async () => replaced}],
   ])
   const service = createService(repositories)
-  const query = () =>
+  const query = (params: object = {}) =>
     service.findCurrentRules({
       type: '건폐율용적률',
       pnu: '4715010500102980003',
       referenceDate: '2026-12-28',
+      ...params,
     })
   return {query, find}
 }
@@ -133,6 +144,12 @@ describe('RuleQueryService', () => {
   it('기준일까지 시행된 버전이 없으면 규칙을 쓰지 않는다', async () => {
     const {query} = setup({version: {effectiveDate: '2027-01-01'}})
     expect(await query()).toEqual([])
+  })
+
+  it('교체한 묶음은 쓰지 않고, 그 묶음을 지정해 볼 때만 돌려준다', async () => {
+    const {query} = setup({replaced: [{targetRuleSetId: '10'}]})
+    expect(await query()).toEqual([])
+    expect(await query({ruleSetId: '10'})).toHaveLength(1)
   })
 
   describe('조례가 시행령의 별표를 따르게 한 규칙', () => {

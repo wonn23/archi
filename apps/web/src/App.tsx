@@ -10,6 +10,8 @@ import BuildingOrdinanceClausesPage from '@/regulation-limits/BuildingOrdinanceC
 import RegulationLimitRulesPage from '@/regulation-limits/RegulationLimitRulesPage'
 import ParkingRequirementRulesPage from '@/parking-requirements/ParkingRequirementRulesPage'
 import LegalChangesPage from '@/legal-changes/LegalChangesPage'
+import RuleListPage from '@/rule-list/RuleListPage'
+import RuleSetsPage from '@/rule-sets/RuleSetsPage'
 import LegalSearchPage from '@/legal-search/LegalSearchPage'
 
 /** 기존 북마크와 알림에 담긴 검색 조건과 위치를 보존한다. */
@@ -17,6 +19,14 @@ const LegacyAdminRedirect = ({to}: {to: string}) => {
   const {search, hash} = useLocation()
   return <Navigate replace to={{pathname: to, search, hash}} />
 }
+
+// 운영 화면을 /admin으로 옮기기 전의 주소가 있던 화면만 넘긴다
+const LEGACY_TOOLS = [
+  ADMIN_TOOLS.limits,
+  ADMIN_TOOLS.building,
+  ADMIN_TOOLS.parking,
+  ADMIN_TOOLS.changes,
+]
 
 const App = () => (
   <Routes>
@@ -42,10 +52,23 @@ const App = () => (
         path={ADMIN_TOOLS.parking.path}
         element={<ParkingRequirementRulesPage />}
       />
+      <Route
+        path={ADMIN_TOOLS.setback.path}
+        element={<RuleListPage key='setback' kind='setback' />}
+      />
+      <Route
+        path={ADMIN_TOOLS.openSpace.path}
+        element={<RuleListPage key='openSpace' kind='openSpace' />}
+      />
+      <Route
+        path={ADMIN_TOOLS.buildingUse.path}
+        element={<RuleListPage key='buildingUse' kind='buildingUse' />}
+      />
+      <Route path={ADMIN_TOOLS.ruleSets.path} element={<RuleSetsPage />} />
       <Route path={ADMIN_TOOLS.changes.path} element={<LegalChangesPage />} />
       <Route path='*' element={<Navigate replace to={ADMIN_HOME} />} />
     </Route>
-    {Object.values(ADMIN_TOOLS).map(({path, to}) => (
+    {LEGACY_TOOLS.map(({path, to}) => (
       <Route key={path} path={path} element={<LegacyAdminRedirect to={to} />} />
     ))}
     <Route path='*' element={<NotFoundPage />} />

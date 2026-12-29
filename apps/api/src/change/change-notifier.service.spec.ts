@@ -59,6 +59,7 @@ const setUp = (
       effectiveFrom: next.effectiveDate,
       isUpcoming: next.effectiveDate > TODAY,
       isAbolished: false,
+      handledRules: [],
       sourceUrl: 'https://www.law.go.kr/',
       detectedAt: '2026-12-28T00:00:00.000Z',
       articles: [{article: '제1조', kind: '수정'}],

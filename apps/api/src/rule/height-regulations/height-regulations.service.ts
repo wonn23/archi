@@ -1,11 +1,12 @@
 import type {
+  BuildingOrdinanceClauseRow,
   HeightRegulationArticle,
   HeightRegulations,
   HeightRegulationsQuery,
 } from '@archi/types'
 import {Injectable, Logger} from '@nestjs/common'
 import {BaseError} from 'fejl'
-import {isEmpty, omit, partition} from 'lodash'
+import {isEmpty, omit, orderBy, partition} from 'lodash'
 import {In, Like} from 'typeorm'
 import {isAbolished} from '@/common/constants/revision-types'
 import {nullIfNotFound} from '@/common/utils/null-if-not-found'
@@ -26,6 +27,7 @@ import {
   toLawHeightArticle,
   toOrdinanceHeightArticles,
 } from './utils/height-articles'
+import {toClauseRow} from './utils/to-clause-row'
 import {toHeightClause} from './utils/to-height-clause'
 
 /** 층수·높이를 정한 상위 법령 조문 */
@@ -139,6 +141,19 @@ export class HeightRegulationsService {
       notes: [...notes, STREET_BLOCK_NOTE, SCOPE_NOTE, PLAN_NOTE],
       usesDraftRules: usesDraftRules(usedRules),
     }
+  }
+
+  /** 규칙으로 옮겨 둔 일조·높이 조례 조문 전체. 지자체·조례·제한 항목 순으로 정렬한다. */
+  async getBuildingOrdinanceClauses(): Promise<BuildingOrdinanceClauseRow[]> {
+    const rules = await this.ruleQueryService.findCurrentRules({
+      type: '높이제한',
+      referenceDate: seoulToday(),
+    })
+    return orderBy(rules.map(toClauseRow), [
+      'jurisdiction',
+      'ordinanceTitle',
+      'metric',
+    ])
   }
 
   /** 토지특성·토지이용계획에서 읽은 법정동명과 용도지역·지구. 한쪽을 받지 못하면 받은 쪽만 쓴다. */

@@ -17,6 +17,7 @@ import {SetbackModule} from '@/setback/setback.module'
 import {ParkingRequirementsModule} from '@/rule/parking-requirements/parking-requirements.module'
 import {OpenSpaceModule} from '@/open-space/open-space.module'
 import {BuildingUseModule} from '@/rule/building-use/building-use.module'
+import {RuleSetsModule} from '@/rule/rule-sets/rule-sets.module'
 import {EumModule} from '@/eum/eum.module'
 import {ChangeServerModule} from '@/change/change.module'
 import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'
@@ -51,6 +52,7 @@ import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'
     ParkingRequirementsModule,
     OpenSpaceModule,
     BuildingUseModule,
+    RuleSetsModule,
     LawOpenApiModule,
     EumModule,
     LandUseLawsModule,

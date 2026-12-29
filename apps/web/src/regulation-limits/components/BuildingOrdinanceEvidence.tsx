@@ -17,7 +17,6 @@ export const BuildingOrdinanceEvidence = ({
     kind,
     obligation,
     verificationStatus,
-    extractedBy,
     citesRepealedProvision,
     ordinanceTitle,
     article,
@@ -39,7 +38,7 @@ export const BuildingOrdinanceEvidence = ({
         </div>
         <h2 className='section-title strong m-0'>{clauseLabel(metric)}</h2>
         <div className='secondary mt-1'>
-          {clauseLabel(kind)} · {obligation} · {extractedBy} 추출
+          {clauseLabel(kind)} · {obligation}
         </div>
       </section>
       {citesRepealedProvision && (

@@ -28,6 +28,10 @@ describe('운영 화면', () => {
     ['/admin/regulation-limit-rules', '건폐율·용적률 조례'],
     ['/admin/building-ordinance-clauses', '일조·높이 조례'],
     ['/admin/parking-requirement-rules', '주차장 조례'],
+    ['/admin/setback-rules', '대지 안의 공지 조례'],
+    ['/admin/open-space-rules', '공개공지 조례'],
+    ['/admin/building-use-rules', '건물 용도 기준'],
+    ['/admin/rule-sets', '규칙 확인'],
     ['/admin/legal-changes', '법령 개정'],
   ])('%s에서 전용 헤더와 현재 메뉴, 제목을 표시한다', (path, title) => {
     const html = renderRoute(path)
@@ -63,7 +67,17 @@ describe('운영 화면', () => {
         {verificationStatus: '승인'},
       ],
     )
+    client.setQueryData(
+      ['rule-sets'],
+      [
+        {type: '대지안의공지', status: '초안', ruleCount: 30},
+        {type: '대지안의공지', status: '확인', ruleCount: 12},
+        {type: '공개공지', status: '초안', ruleCount: 1},
+      ],
+    )
     const html = renderRoute('/admin', client)
+    expect(html).toContain('초안 묶음 2개 · 확인 1개')
+    expect(html).toContain('초안 묶음 1개 · 확인 1개')
     expect(html).toContain('120개')
     expect(html).toContain('3건</dd>')
     expect(html).toContain('재확인할 개정 2건 · 규칙 묶음 4개')

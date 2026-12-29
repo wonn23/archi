@@ -47,6 +47,27 @@ export interface LegalChangeRule {
   changedArticles: string[]
 }
 
+/** 개정을 보고 규칙 묶음을 처리한 결과. 영향없음: 계속 씀, 교체함: 개정 시행일부터 쓰지 않음 */
+export type LegalChangeDecisionResult = '영향없음' | '교체함'
+
+/** 이미 처리한 규칙 묶음 */
+export interface LegalChangeHandledRule {
+  ruleSetId: string
+  type: LegalChangeRuleType
+  jurisdiction: string
+  status: LegalChangeDecisionResult
+  doneBy: string
+  doneAt: string // ISO 8601
+  note: string | null
+}
+
+/** 재확인할 규칙 묶음을 처리하거나 '대기'로 되돌린다. */
+export interface LegalChangeDecision {
+  status: LegalChangeDecisionResult | '대기'
+  doneBy: string
+  note?: string
+}
+
 /** 법령·조례의 새 버전 하나와 그 때문에 다시 확인할 규칙. */
 export interface LegalChange {
   id: string
@@ -68,6 +89,7 @@ export interface LegalChange {
   articles: LegalChangedArticle[]
   /** 아직 처리하지 않은 것만 */
   rules: LegalChangeRule[]
+  handledRules: LegalChangeHandledRule[]
 }
 
 export interface LegalChanges {

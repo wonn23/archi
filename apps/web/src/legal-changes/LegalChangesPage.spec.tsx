@@ -42,6 +42,7 @@ const change: LegalChange = {
   effectiveFrom: '2026-01-01',
   isUpcoming: false,
   isAbolished: false,
+  handledRules: [],
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=123',
   detectedAt: checkedAt,
   articles: [{article: '제10조', kind: '수정'}],

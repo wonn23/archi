@@ -31,6 +31,7 @@ const change = (overrides: Partial<LegalChange> = {}): LegalChange => ({
     {article: '제40조의2', kind: '추가'},
   ],
   rules: [rule()],
+  handledRules: [],
   ...overrides,
 })
 

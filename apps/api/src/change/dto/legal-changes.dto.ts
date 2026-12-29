@@ -2,7 +2,9 @@ import type {
   LegalChange,
   LegalChangeArticleText,
   LegalChangedArticle,
+  LegalChangeDecisionResult,
   LegalChangeDetail,
+  LegalChangeHandledRule,
   LegalChangeKind,
   LegalChangeRule,
   LegalChangeRuleType,
@@ -122,6 +124,43 @@ export class LegalChangeRuleDto implements LegalChangeRule {
   changedArticles: string[]
 }
 
+/** 이미 처리한 규칙 묶음. */
+export class LegalChangeHandledRuleDto implements LegalChangeHandledRule {
+  @ApiProperty({description: '규칙 묶음 id', example: '1234'})
+  ruleSetId: string
+
+  @ApiProperty({
+    description: '규칙 종류',
+    enum: RULE_TYPES,
+    example: '대지안의공지',
+  })
+  type: LegalChangeRuleType
+
+  @ApiProperty({description: '적용 지역', example: '경상북도 김천시'})
+  jurisdiction: string
+
+  @ApiProperty({
+    description: '처리 결과',
+    enum: ['영향없음', '교체함'],
+    example: '영향없음',
+  })
+  status: LegalChangeDecisionResult
+
+  @ApiProperty({description: '처리한 사람', example: '홍길동'})
+  doneBy: string
+
+  @ApiProperty({description: '처리 일시', example: '2026-12-29T02:10:00.000Z'})
+  doneAt: string
+
+  @ApiProperty({
+    description: '메모',
+    example: '문구만 바뀜',
+    nullable: true,
+    type: String,
+  })
+  note: string | null
+}
+
 /** 법령·조례의 새 버전 하나. */
 export class LegalChangeDto implements LegalChange {
   @ApiProperty({description: '개정 기록 id', example: '10'})
@@ -188,6 +227,12 @@ export class LegalChangeDto implements LegalChange {
     type: [LegalChangeRuleDto],
   })
   rules: LegalChangeRuleDto[]
+
+  @ApiProperty({
+    description: '사람이 이미 처리한 규칙 묶음',
+    type: [LegalChangeHandledRuleDto],
+  })
+  handledRules: LegalChangeHandledRuleDto[]
 }
 
 export class LegalChangesDto implements LegalChanges {
