@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제32조',
   sourceTitle: '강릉시 건축 조례',
   sourceArticle: '제32조제1항부터 제4항까지',
-  officialId: '2071113',
+  serialNo: '2071113',
   promulgationNo: '1897',
   effectiveFrom: '2025-10-22',
   effectiveTo: null,

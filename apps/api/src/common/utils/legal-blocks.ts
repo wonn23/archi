@@ -25,6 +25,8 @@ export const toLawFileUrl = (path: string | undefined): string | null => {
   if (!path?.trim()) return null
   const url = new URL(path.trim(), LAW_ORIGIN)
   url.protocol = 'https:'
+  // 행정규칙 첨부파일은 www 없는 주소로 온다
+  if (url.hostname === 'law.go.kr') url.hostname = 'www.law.go.kr'
   return url.origin === LAW_ORIGIN ? url.href : null
 }
 

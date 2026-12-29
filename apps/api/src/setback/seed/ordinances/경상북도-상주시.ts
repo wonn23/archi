@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '경상북도 상주시',
   sourceTitle: '상주시 건축조례',
   sourceArticle: '제28조, 별표 3',
-  officialId: '2103425',
+  serialNo: '2103425',
   promulgationNo: '1762',
   effectiveFrom: '2025-12-31',
   effectiveTo: null,

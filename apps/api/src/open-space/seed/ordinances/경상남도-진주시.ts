@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제32조',
   sourceTitle: '진주시 건축조례',
   sourceArticle: '제32조제1항부터 제5항까지, 별표 3',
-  officialId: '2164223',
+  serialNo: '2164223',
   promulgationNo: '2214',
   effectiveFrom: '2026-08-20',
   effectiveTo: null,

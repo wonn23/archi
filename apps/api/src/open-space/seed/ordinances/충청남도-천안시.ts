@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제29조',
   sourceTitle: '천안시 건축 조례',
   sourceArticle: '제29조제1항부터 제4항까지',
-  officialId: '2084345',
+  serialNo: '2084345',
   promulgationNo: '2873',
   effectiveFrom: '2025-11-11',
   effectiveTo: null,

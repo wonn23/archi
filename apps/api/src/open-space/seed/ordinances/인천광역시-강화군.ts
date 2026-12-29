@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제36조',
   sourceTitle: '강화군 건축 조례',
   sourceArticle: '제36조제1항부터 제4항까지',
-  officialId: '2169411',
+  serialNo: '2169411',
   promulgationNo: '2987',
   effectiveFrom: '2026-09-21',
   effectiveTo: null,

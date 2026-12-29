@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제32조',
   sourceTitle: '밀양시 건축 조례',
   sourceArticle: '제32조제1항부터 제4항까지',
-  officialId: '1909271',
+  serialNo: '1909271',
   promulgationNo: '1702',
   effectiveFrom: '2024-02-23',
   effectiveTo: null,

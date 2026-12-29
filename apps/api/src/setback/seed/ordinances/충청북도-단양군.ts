@@ -17,7 +17,7 @@ export default defineSetbackRules({
   jurisdiction: '충청북도 단양군',
   sourceTitle: '단양군 건축 조례',
   sourceArticle: '제33조, 별표 4',
-  officialId: '2005845',
+  serialNo: '2005845',
   promulgationNo: '2895',
   effectiveFrom: '2025-07-11',
   effectiveTo: null,

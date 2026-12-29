@@ -1,7 +1,7 @@
-import {resolve} from 'node:path'
 import type {INestApplicationContext, ModuleMetadata} from '@nestjs/common'
 import {ConfigModule} from '@nestjs/config'
 import {NestFactory} from '@nestjs/core'
+import {envFilePath} from '@/common/env-files'
 
 class CommandModule {}
 
@@ -18,13 +18,9 @@ export const runCommand = async (
     imports: [
       ConfigModule.forRoot({
         isGlobal: true,
-        // 빌드한 뒤의 위치(dist/common)에서 apps/api를 가리킨다
-        envFilePath: resolve(
-          __dirname,
-          '..',
-          '..',
-          `.env.${process.env.NODE_ENV || 'development'}`,
-        ),
+        envFilePath: envFilePath(),
+        // 수집 명령은 개발 서버의 자동 동기화 설정을 무시한다.
+        load: [() => ({DB_SYNC: 'false'})],
       }),
       ...imports,
     ],

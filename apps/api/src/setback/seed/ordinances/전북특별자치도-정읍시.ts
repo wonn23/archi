@@ -17,7 +17,7 @@ export default defineSetbackRules({
   jurisdiction: '전북특별자치도 정읍시',
   sourceTitle: '정읍시 건축 조례',
   sourceArticle: '제31조, 별표 4',
-  officialId: '2148201',
+  serialNo: '2148201',
   promulgationNo: '2352',
   effectiveFrom: '2026-07-10',
   effectiveTo: null,

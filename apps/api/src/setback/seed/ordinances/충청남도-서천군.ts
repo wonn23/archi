@@ -14,7 +14,7 @@ export default defineSetbackRules({
   jurisdiction: '충청남도 서천군',
   sourceTitle: '서천군 건축 조례',
   sourceArticle: '제35조, 별표 3',
-  officialId: '2159513',
+  serialNo: '2159513',
   promulgationNo: '3079',
   effectiveFrom: '2026-08-11',
   effectiveTo: null,

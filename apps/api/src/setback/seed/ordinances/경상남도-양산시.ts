@@ -17,7 +17,7 @@ export default defineSetbackRules({
   jurisdiction: '경상남도 양산시',
   sourceTitle: '양산시 건축조례',
   sourceArticle: '제30조, 제31조, 별표 6, 별표 7',
-  officialId: '2196353',
+  serialNo: '2196353',
   promulgationNo: '2404',
   effectiveFrom: '2026-12-17',
   effectiveTo: null,

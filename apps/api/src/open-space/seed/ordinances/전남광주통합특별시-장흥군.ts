@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제34조',
   sourceTitle: '장흥군 건축 조례',
   sourceArticle: '제34조제1항부터 제3항까지',
-  officialId: '2159333',
+  serialNo: '2159333',
   promulgationNo: '2853',
   effectiveFrom: '2026-08-10',
   effectiveTo: null,

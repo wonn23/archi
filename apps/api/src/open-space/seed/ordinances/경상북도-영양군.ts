@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제29조',
   sourceTitle: '영양군 건축 조례',
   sourceArticle: '제29조제1항부터 제4항까지',
-  officialId: '1886975',
+  serialNo: '1886975',
   promulgationNo: '2398',
   effectiveFrom: '2023-12-22',
   effectiveTo: null,

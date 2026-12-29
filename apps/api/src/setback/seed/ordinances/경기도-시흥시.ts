@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 시흥시',
   sourceTitle: '시흥시 건축 조례',
   sourceArticle: '제28조의2, 별표 4',
-  officialId: '2196147',
+  serialNo: '2196147',
   promulgationNo: '2661',
   effectiveFrom: '2026-12-17',
   effectiveTo: null,

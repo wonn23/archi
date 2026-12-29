@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제32조',
   sourceTitle: '대구광역시 건축 조례',
   sourceArticle: '제32조제1항부터 제5항까지',
-  officialId: '2181437',
+  serialNo: '2181437',
   promulgationNo: '6551',
   effectiveFrom: '2026-11-12',
   effectiveTo: null,

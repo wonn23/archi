@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제36조',
   sourceTitle: '나주시 건축 조례',
   sourceArticle: '제36조제1항부터 제4항까지',
-  officialId: '2113941',
+  serialNo: '2113941',
   promulgationNo: '2430',
   effectiveFrom: '2026-03-03',
   effectiveTo: null,

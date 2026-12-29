@@ -5,7 +5,7 @@ export type OpenSpaceRuleSeed = OpenSpaceRuleData & {
   /** 조 번호(예: '제29조') */
   itemKey: string
   /** 법제처 일련번호(MST) */
-  officialId: string
+  serialNo: string
   promulgationNo: string
 }
 

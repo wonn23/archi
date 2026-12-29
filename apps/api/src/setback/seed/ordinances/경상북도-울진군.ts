@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '경상북도 울진군',
   sourceTitle: '울진군 건축조례',
   sourceArticle: '제23조, 별표 2',
-  officialId: '2188599',
+  serialNo: '2188599',
   promulgationNo: '2808',
   effectiveFrom: '2026-11-19',
   effectiveTo: null,

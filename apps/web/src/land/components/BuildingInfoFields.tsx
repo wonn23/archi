@@ -1,3 +1,5 @@
+import type {MixedZoning} from '@archi/types'
+import ZonePlanFields from './ZonePlanFields'
 import {QuestionCircleOutlined} from '@ant-design/icons'
 import {Button, Form, Tooltip} from 'antd'
 import NumberInput from '@/components/NumberInput'
@@ -6,6 +8,8 @@ import type {AreaErrors, DesignValues} from '@/land/designValues'
 import {roundNumber} from '@/lib/roundNumber'
 
 interface BuildingInfoFieldsProps {
+  regional?: MixedZoning
+  exceeds?: boolean
   registeredArea: number | null
   values?: DesignValues
   errors?: AreaErrors
@@ -19,14 +23,14 @@ const areaFields = [
     '기본값은 토지대장 면적입니다. 건축선과 도로 사이 등 법정 제외 면적을 확인하고 산정 대지면적을 입력하세요.',
   ],
   [
-    'buildingArea',
-    '건축면적',
-    '외벽 중심선 등을 기준으로 법정 예외를 반영한 건축면적입니다. 같은 대지의 존치 건물까지 합산하세요.',
-  ],
-  [
     'grossFloorArea',
     '연면적',
     '같은 대지의 모든 건축물에 대해 각 층의 바닥면적을 합산하세요.',
+  ],
+  [
+    'buildingArea',
+    '건축면적',
+    '외벽 중심선 등을 기준으로 법정 예외를 반영한 건축면적입니다. 같은 대지의 존치 건물까지 합산하세요.',
   ],
   [
     'floorAreaForFar',
@@ -40,11 +44,30 @@ const areaFields = [
   ],
 ] as const
 
+const FLOORS_HELP =
+  '건물 용도, 공개공지, 대지 안의 공지 검토에서 층수로 갈리는 기준을 판단할 때 쓰입니다. 규모 시뮬레이션의 시작 층수로도 씁니다. 건폐율, 용적률, 부설주차장 계산에는 쓰이지 않습니다. 지하층은 빼고 입력하세요.'
+
+// 좌우 칸이 라벨 줄과 입력 줄의 높이를 함께 써서, 라벨이 두 줄이 되어도 입력란이 나란하다.
+const FIELD = 'row-span-2 grid min-w-0 grid-rows-subgrid gap-y-1'
+
 const FieldLabel = ({children}: {children: string}) => (
   <span className='strong body-copy'>{children}</span>
 )
 
+const FieldHelp = ({label, help}: {label: string; help: string}) => (
+  <Tooltip title={help} trigger={['focus', 'hover', 'click']}>
+    <Button
+      size='small'
+      type='text'
+      aria-label={`${label} 도움말`}
+      icon={<QuestionCircleOutlined aria-hidden='true' />}
+    />
+  </Tooltip>
+)
+
 const BuildingInfoFields = ({
+  regional,
+  exceeds = false,
   registeredArea,
   values,
   errors = {},
@@ -64,7 +87,7 @@ const BuildingInfoFields = ({
         ? undefined
         : `토지대장 ${roundNumber(String(registeredArea), 4)}`,
     buildingArea: '선택 입력',
-    grossFloorArea: '예: 1,000',
+    grossFloorArea: '선택 입력',
     floorAreaForFar: '선택 입력',
     parkingFloorArea: undefined,
   }
@@ -78,29 +101,20 @@ const BuildingInfoFields = ({
         <LandUseActivitySelect />
       </Form.Item>
       {areaFields.map(([name, label, help]) => {
+        if (regional && name === 'buildingArea')
+          return (
+            <ZonePlanFields key='zones' mixed={regional} exceeds={exceeds} />
+          )
+        if (regional && name === 'floorAreaForFar') return null
         const error = errors[name]
         const note = name === 'buildingArea' ? warning : undefined
         return (
-          <div
-            key={name}
-            className={
-              name === 'buildingArea' || name === 'grossFloorArea'
-                ? 'min-w-0'
-                : 'col-span-2'
-            }
-          >
-            <div className='mb-1 flex items-center gap-1'>
-              <label htmlFor={name}>
+          <div key={name} className={FIELD}>
+            <div className='flex items-center gap-1 self-end'>
+              <label htmlFor={name} className='break-keep'>
                 <FieldLabel>{label}</FieldLabel>
               </label>
-              <Tooltip title={help} trigger={['focus', 'hover', 'click']}>
-                <Button
-                  size='small'
-                  type='text'
-                  aria-label={`${label} 도움말`}
-                  icon={<QuestionCircleOutlined aria-hidden='true' />}
-                />
-              </Tooltip>
+              <FieldHelp label={label} help={help} />
             </div>
             <Form.Item
               name={name}
@@ -130,15 +144,21 @@ const BuildingInfoFields = ({
           </div>
         )
       })}
-      <Form.Item name='groundFloors' label={<FieldLabel>지상 층수</FieldLabel>}>
-        <NumberInput suffix='층' precision={0} />
-      </Form.Item>
-      <Form.Item
-        name='basementFloors'
-        label={<FieldLabel>지하 층수</FieldLabel>}
-      >
-        <NumberInput suffix='층' precision={0} />
-      </Form.Item>
+      <div className={FIELD}>
+        <div className='flex items-center gap-1 self-end'>
+          <label htmlFor='groundFloors' className='break-keep'>
+            <FieldLabel>지상 층수</FieldLabel>
+          </label>
+          <FieldHelp label='지상 층수' help={FLOORS_HELP} />
+        </div>
+        <Form.Item name='groundFloors'>
+          <NumberInput
+            suffix='층'
+            precision={0}
+            aria-description={FLOORS_HELP}
+          />
+        </Form.Item>
+      </div>
     </div>
   )
 }

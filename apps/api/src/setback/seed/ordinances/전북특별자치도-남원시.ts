@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '전북특별자치도 남원시',
   sourceTitle: '남원시 건축 조례',
   sourceArticle: '제31조, 별표 4',
-  officialId: '2198267',
+  serialNo: '2198267',
   promulgationNo: '2333',
   effectiveFrom: '2026-12-18',
   effectiveTo: null,

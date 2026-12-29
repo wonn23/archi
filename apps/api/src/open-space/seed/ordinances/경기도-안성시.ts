@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제31조',
   sourceTitle: '안성시 건축 조례',
   sourceArticle: '제31조제1항부터 제4항까지',
-  officialId: '2170075',
+  serialNo: '2170075',
   promulgationNo: '2266',
   effectiveFrom: '2026-09-23',
   effectiveTo: null,

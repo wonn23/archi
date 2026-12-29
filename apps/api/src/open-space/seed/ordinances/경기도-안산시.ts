@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제26조',
   sourceTitle: '안산시 건축 조례',
   sourceArticle: '제26조제1항부터 제5항까지',
-  officialId: '2187687',
+  serialNo: '2187687',
   promulgationNo: '3112',
   effectiveFrom: '2026-11-18',
   effectiveTo: null,

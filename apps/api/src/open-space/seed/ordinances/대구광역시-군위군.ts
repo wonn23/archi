@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제27조',
   sourceTitle: '대구광역시 군위군 건축 조례',
   sourceArticle: '제27조제1항부터 제4항까지',
-  officialId: '2117707',
+  serialNo: '2117707',
   promulgationNo: '2349',
   effectiveFrom: '2026-03-30',
   effectiveTo: null,

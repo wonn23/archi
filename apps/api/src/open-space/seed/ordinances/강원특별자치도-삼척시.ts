@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제31조',
   sourceTitle: '삼척시 건축 조례',
   sourceArticle: '제31조제1항부터 제4항까지',
-  officialId: '1964129',
+  serialNo: '1964129',
   promulgationNo: '1638',
   effectiveFrom: '2024-08-23',
   effectiveTo: null,

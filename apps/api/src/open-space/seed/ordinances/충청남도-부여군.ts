@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제35조',
   sourceTitle: '부여군 건축 조례',
   sourceArticle: '제35조제1항부터 제3항까지',
-  officialId: '2182449',
+  serialNo: '2182449',
   promulgationNo: '3164',
   effectiveFrom: '2026-11-04',
   effectiveTo: null,

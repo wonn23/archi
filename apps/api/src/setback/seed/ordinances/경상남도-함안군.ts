@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경상남도 함안군',
   sourceTitle: '함안군 건축 조례',
   sourceArticle: '제30조, 별표 2',
-  officialId: '2034609',
+  serialNo: '2034609',
   promulgationNo: '2946',
   effectiveFrom: '2025-05-07',
   effectiveTo: null,

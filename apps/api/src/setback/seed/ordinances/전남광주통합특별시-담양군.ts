@@ -14,7 +14,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시 담양군',
   sourceTitle: '담양군 건축 조례',
   sourceArticle: '제34조, 별표 2',
-  officialId: '2159643',
+  serialNo: '2159643',
   promulgationNo: '3094',
   effectiveFrom: '2026-08-10',
   effectiveTo: null,

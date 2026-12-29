@@ -14,7 +14,7 @@ export default defineSetbackRules({
   jurisdiction: '경상북도 구미시',
   sourceTitle: '구미시 건축 조례',
   sourceArticle: '제35조, 별표 3',
-  officialId: '2034569',
+  serialNo: '2034569',
   promulgationNo: '1981',
   effectiveFrom: '2025-05-07',
   effectiveTo: null,

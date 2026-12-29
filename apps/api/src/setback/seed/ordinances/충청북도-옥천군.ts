@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '충청북도 옥천군',
   sourceTitle: '옥천군 건축 조례',
   sourceArticle: '제38조, 별표 3',
-  officialId: '2088227',
+  serialNo: '2088227',
   promulgationNo: '3396',
   effectiveFrom: '2025-11-20',
   effectiveTo: null,

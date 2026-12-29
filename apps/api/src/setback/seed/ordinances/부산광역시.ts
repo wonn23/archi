@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '부산광역시',
   sourceTitle: '부산광역시 건축 조례',
   sourceArticle: '제39조의2, 별표 4',
-  officialId: '2112259',
+  serialNo: '2112259',
   promulgationNo: '7894',
   effectiveFrom: '2026-02-25',
   effectiveTo: null,

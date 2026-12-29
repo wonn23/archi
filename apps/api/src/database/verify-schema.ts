@@ -1,0 +1,19 @@
+import type {DataSource} from 'typeorm'
+import {DatabaseConfigError} from '@/common/errors/database.error'
+
+/** 모든 엔티티의 테이블이 기본 연결의 스키마에 있고 읽을 수 있는지 확인한다. */
+export const verifySchema = async (db: DataSource) => {
+  const names = db.entityMetadatas.map(({tableName}) => `public.${tableName}`)
+  const [guard] = await db.query<{ok: boolean}[]>(
+    `SELECT current_schema()='public'
+    AND NOT EXISTS (
+      SELECT FROM unnest($1::text[]) AS t(name)
+      WHERE has_table_privilege(current_user,to_regclass(t.name),'SELECT') IS NOT TRUE
+    ) AS ok`,
+    [names],
+  )
+  DatabaseConfigError.assert(
+    names.length && guard?.ok,
+    'public 스키마에 엔티티의 테이블이 모두 있는지와 조회 권한을 확인하세요',
+  )
+}

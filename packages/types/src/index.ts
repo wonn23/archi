@@ -7,6 +7,9 @@ export type {
 } from './address.ts'
 export type {
   MixedZoning,
+  MixedZoningAreaLimit,
+  MixedPlanResult,
+  ZonePlanInput,
   MixedZoningBasis,
   MixedZoningLimit,
   RegulationComparison,
@@ -108,6 +111,7 @@ export type {
   UncollectedParkingOrdinance,
 } from './parking-requirement.ts'
 export type {
+  AdministrativeRuleSummary,
   InterpretationDocument,
   InterpretationSummary,
   LawSummary,
@@ -131,8 +135,18 @@ export type {
   ReviewSource,
 } from './review-item.ts'
 export type {BuildingUseReviewQuery} from './building-use.ts'
-export type {OpenSpaceReviewQuery} from './open-space.ts'
-export type {SetbackReviewQuery} from './setback.ts'
+export type {
+  OpenSpaceAreaCase,
+  OpenSpaceReview,
+  OpenSpaceReviewQuery,
+} from './open-space.ts'
+export type {
+  SetbackBoundary,
+  SetbackBoundaryDistance,
+  SetbackDistanceCase,
+  SetbackReview,
+  SetbackReviewQuery,
+} from './setback.ts'
 export type {
   LegalChange,
   LegalChangeArticleText,
@@ -140,7 +154,41 @@ export type {
   LegalChangeDetail,
   LegalChangeKind,
   LegalChangeRule,
+  LegalChangeRuleType,
   LegalChanges,
   LegalCheck,
   LegalCheckFailure,
 } from './legal-change.ts'
+export type {
+  LegalSearchRequest,
+  LegalSearchItem,
+  LegalSearchResponse,
+  LegalSearchFailure,
+} from './legal-search.ts'
+export type {
+  LegalReviewRequest,
+  LegalReviewResponse,
+  ReviewRole,
+  ReviewEvidence,
+  ReviewRelation,
+  ReviewBranch,
+  ReviewTopic,
+} from './legal-review.ts'
+export type {
+  LegalRuleStatus,
+  RuleCandidate,
+  RuleChange,
+} from './legal-rule-status.ts'
+export type {
+  HistoryRequest,
+  HistorySnapshot,
+  HistoryExport,
+} from './legal-review.ts'
+export type {
+  ReviewConditions,
+  ReviewCheck,
+  ReviewLink,
+  ReviewFreshness,
+  UpdateScope,
+  ReviewSupplement,
+} from './legal-review.ts'

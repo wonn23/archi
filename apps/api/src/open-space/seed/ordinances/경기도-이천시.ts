@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제57조',
   sourceTitle: '이천시 건축 조례',
   sourceArticle: '제57조제1항부터 제5항까지',
-  officialId: '2182859',
+  serialNo: '2182859',
   promulgationNo: '2421',
   effectiveFrom: '2026-11-06',
   effectiveTo: null,

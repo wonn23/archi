@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제17조',
   sourceTitle: '평창군 건축 조례',
   sourceArticle: '제17조제1항부터 제5항까지',
-  officialId: '1983083',
+  serialNo: '1983083',
   promulgationNo: '2992',
   effectiveFrom: '2024-11-08',
   effectiveTo: null,

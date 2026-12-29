@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '대구광역시 달성군',
   sourceTitle: '대구광역시 달성군 건축 조례',
   sourceArticle: '제39조, 별표 3',
-  officialId: '2183817',
+  serialNo: '2183817',
   promulgationNo: '3277',
   effectiveFrom: '2026-11-10',
   effectiveTo: null,

@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제30조',
   sourceTitle: '오산시 건축 조례',
   sourceArticle: '제30조제1항부터 제4항까지',
-  officialId: '2189109',
+  serialNo: '2189109',
   promulgationNo: '2398',
   effectiveFrom: '2026-11-19',
   effectiveTo: null,

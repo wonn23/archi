@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '전북특별자치도 임실군',
   sourceTitle: '임실군 건축 조례',
   sourceArticle: '제27조, 별표 3',
-  officialId: '2006069',
+  serialNo: '2006069',
   promulgationNo: '2814',
   effectiveFrom: '2024-12-31',
   effectiveTo: null,

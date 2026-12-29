@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '경상북도 예천군',
   sourceTitle: '예천군 건축 조례',
   sourceArticle: '제23조, 별표 2',
-  officialId: '2096263',
+  serialNo: '2096263',
   promulgationNo: '2725',
   effectiveFrom: '2025-12-24',
   effectiveTo: null,

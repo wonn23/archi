@@ -1,3 +1,5 @@
+import {features} from '@/lib/features'
+import {useReviewSession} from '@/land/reviewSession'
 import {SearchOutlined} from '@ant-design/icons'
 import {Button, Collapse, Segmented} from 'antd'
 import {castArray} from 'lodash'
@@ -17,8 +19,8 @@ interface ReviewGroupsProps {
 }
 
 const ReviewGroups = ({groups, sources, onSearch}: ReviewGroupsProps) => {
-  const [view, setView] = useState('검토 결과')
-  const [expanded, setExpanded] = useState<string[]>([])
+  const view = useReviewSession((state) => state.view)
+  const expanded = useReviewSession((state) => state.expanded)
   const [target, setTarget] = useState<{key: string} | null>(null)
   const visible =
     view === '검토 결과' ? groups : [{title: '원자료', entries: sources}]
@@ -36,13 +38,12 @@ const ReviewGroups = ({groups, sources, onSearch}: ReviewGroupsProps) => {
 
   // 한 묶음을 조작해도 다른 묶음과 다른 탭의 펼침 상태는 보존한다.
   const update = (range: string[], next: string[]) => {
-    setExpanded((previous) => [
-      ...previous.filter((key) => !range.includes(key)),
-      ...next,
-    ])
+    useReviewSession.setState(({expanded: previous}) => ({
+      expanded: [...previous.filter((key) => !range.includes(key)), ...next],
+    }))
   }
   const jumpTo = (key: string) => {
-    setView('검토 결과')
+    useReviewSession.setState({view: '검토 결과'})
     update([key], [key])
     setTarget({key})
   }
@@ -90,7 +91,11 @@ const ReviewGroups = ({groups, sources, onSearch}: ReviewGroupsProps) => {
             classNames={{item: 'review-view-option'}}
             options={['검토 결과', '원자료']}
             value={view}
-            onChange={setView}
+            onChange={(value) =>
+              useReviewSession.setState({
+                view: value === '원자료' ? value : '검토 결과',
+              })
+            }
           />
           <Button
             type='text'
@@ -128,25 +133,27 @@ const ReviewGroups = ({groups, sources, onSearch}: ReviewGroupsProps) => {
                   children: (
                     <>
                       {entry.children}
-                      <div className='mt-2 flex flex-wrap gap-x-4'>
-                        {castArray(entry.searchKeyword ?? entry.title).map(
-                          (keyword) => (
-                            <Button
-                              key={keyword}
-                              type='link'
-                              className='px-0 max-[481px]:min-h-11'
-                              icon={<SearchOutlined aria-hidden='true' />}
-                              aria-label={`${Array.isArray(entry.searchKeyword) ? keyword : entry.title} 관련 법규 검색`}
-                              aria-haspopup='dialog'
-                              onClick={() => onSearch(keyword)}
-                            >
-                              {Array.isArray(entry.searchKeyword)
-                                ? `${keyword} 법규 검색`
-                                : '관련 법규 검색'}
-                            </Button>
-                          ),
-                        )}
-                      </div>
+                      {features.legalSearch && (
+                        <div className='mt-2 flex flex-wrap gap-x-4'>
+                          {castArray(entry.searchKeyword ?? entry.title).map(
+                            (keyword) => (
+                              <Button
+                                key={keyword}
+                                type='link'
+                                className='px-0 max-[481px]:min-h-11'
+                                icon={<SearchOutlined aria-hidden='true' />}
+                                aria-label={`${Array.isArray(entry.searchKeyword) ? keyword : entry.title} 관련 법규 검색`}
+                                aria-haspopup='dialog'
+                                onClick={() => onSearch(keyword)}
+                              >
+                                {Array.isArray(entry.searchKeyword)
+                                  ? `${keyword} 법규 검색`
+                                  : '관련 법규 검색'}
+                              </Button>
+                            ),
+                          )}
+                        </div>
+                      )}
                     </>
                   ),
                 }))}

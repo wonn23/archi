@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '강원특별자치도 화천군',
   sourceTitle: '화천군 건축 조례',
   sourceArticle: '제33조, 별표 3',
-  officialId: '2178147',
+  serialNo: '2178147',
   promulgationNo: '2964',
   effectiveFrom: '2026-10-12',
   effectiveTo: null,

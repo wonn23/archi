@@ -2,7 +2,6 @@
 import type {
   BuildingUseReviewQuery,
   LandRegister,
-  NorthSunlightReviewQuery,
   OpenSpaceReviewQuery,
   ParkingRequirementQuery,
   RegulationLimitsQuery,
@@ -14,15 +13,12 @@ export interface DesignValues {
   /** 토지이용행위명이자 건축물 용도 */
   landUseNm: string
   groundFloors?: number | null
-  basementFloors?: number | null
   buildingArea?: number | null
   grossFloorArea?: number | null
   floorAreaForFar?: number | null
   /** 연면적 가운데 주차를 위한 시설의 바닥면적. 비우면 0으로 본다. */
   parkingFloorArea?: number | null
   siteArea?: number | null
-  buildingHeight?: number | null
-  northBoundaryDistance?: number | null
 }
 
 /** 토지대장 면적(㎡). 대장에 면적이 없거나 0이면 모르는 것으로 보고 null */
@@ -213,35 +209,8 @@ export const toSetbackQuery = (
   }
 }
 
-/** 정북 일조를 판정하려면 더 필요한 입력값 */
-export const northSunlightMissing = (values: DesignValues): string[] => {
-  const {buildingHeight, northBoundaryDistance} = values
-  return [
-    buildingHeight ? null : '건물 높이',
-    // 0m(경계에 붙임)도 유효한 값이다.
-    northBoundaryDistance == null ? '정북 경계까지 거리' : null,
-  ].filter((name) => name !== null)
-}
-
 /** 더 필요한 입력값을 알리는 문장. 모두 있으면 undefined */
 export const missingText = (missing: string[]): string | undefined =>
   missing.length > 0
     ? `건축 계획에 다음 값을 입력하세요: ${missing.join(', ')}`
     : undefined
-
-export const toNorthSunlightQuery = (
-  pnu: string | null,
-  values: DesignValues,
-): NorthSunlightReviewQuery | null => {
-  if (!pnu || northSunlightMissing(values).length > 0) return null
-  const {buildingHeight, northBoundaryDistance, groundFloors, landUseNm} =
-    values
-  return {
-    pnu,
-    buildingHeightM: String(buildingHeight),
-    northBoundaryDistanceM: String(northBoundaryDistance),
-    ...(groundFloors ? {floors: String(groundFloors)} : {}),
-    // '공동주택'만으로는 아파트인지 알 수 없어 용도 단서를 따지지 않게 넘기지 않는다.
-    ...(landUseNm && landUseNm !== '공동주택' ? {buildingUse: landUseNm} : {}),
-  }
-}

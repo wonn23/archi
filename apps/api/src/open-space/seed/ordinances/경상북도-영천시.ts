@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제30조',
   sourceTitle: '영천시 건축 조례',
   sourceArticle: '제30조제1항부터 제3항까지',
-  officialId: '2184413',
+  serialNo: '2184413',
   promulgationNo: '1444',
   effectiveFrom: '2026-11-11',
   effectiveTo: null,

@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제33조',
   sourceTitle: '순천시 건축 조례',
   sourceArticle: '제33조제1항부터 제3항까지',
-  officialId: '2139759',
+  serialNo: '2139759',
   promulgationNo: '2903',
   effectiveFrom: '2026-07-01',
   effectiveTo: null,

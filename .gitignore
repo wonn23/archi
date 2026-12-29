@@ -2,12 +2,18 @@
 .env.*
 !.env.example
 node_modules/
+.pnpm-store/
 dist/
 .turbo/
 *.log
 *.tsbuildinfo
 .DS_Store
 .vscode/
+
+# 이 컴퓨터에서만 쓰는 문서와 작업 도구. 앱과 배포는 이 폴더를 읽지 않는다.
+/docs/
+/scripts/
+/apps/api/scripts/
 
 # impeccable-ignore-start
 # Ephemeral output, runtime state, and per-dev overrides.

@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제37조',
   sourceTitle: '익산시 건축조례',
   sourceArticle: '제37조제1항부터 제3항까지',
-  officialId: '2037215',
+  serialNo: '2037215',
   promulgationNo: '2646',
   effectiveFrom: '2025-05-14',
   effectiveTo: null,

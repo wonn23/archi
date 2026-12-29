@@ -123,6 +123,11 @@ describe('최소 면적', () => {
     const item = review({siteArea: site('1234.567')}, ordinance({ratio: BANDS}))
     expect(item.calculation).toBe('1,234.567㎡ × 7% = 86.41969㎡')
     expect(item.headline).toBe('86.42㎡ 이상')
+    expect(item.minimumAreas).toEqual([{label: null, minimumAreaSqm: '86.42'}])
+  })
+
+  it('설치 대상이 아니면 최소 면적의 숫자를 주지 않는다', () => {
+    expect(review({grossFloorArea: '4999'}).minimumAreas).toEqual([])
   })
 
   it('면적구간의 경계는 이상으로 본다', () => {
@@ -175,9 +180,9 @@ describe('조례 수집 여부', () => {
     )
   })
 
-  it('초안 규칙과 기준일에 시행 전인 규칙은 쓰지 않는다', () => {
+  it('폐기한 규칙과 기준일에 시행 전인 규칙은 쓰지 않는다', () => {
     expect(
-      review({}, ordinance({verificationStatus: '초안'})).applicability,
+      review({}, ordinance({verificationStatus: '폐기'})).applicability,
     ).toBe('확인필요')
     expect(
       review({}, ordinance({effectiveFrom: '2027-01-01'})).applicability,

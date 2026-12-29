@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경상북도 영덕군',
   sourceTitle: '영덕군 건축 조례',
   sourceArticle: '제23조, 별표 2',
-  officialId: '2183551',
+  serialNo: '2183551',
   promulgationNo: '2472',
   effectiveFrom: '2027-01-01',
   effectiveTo: null,

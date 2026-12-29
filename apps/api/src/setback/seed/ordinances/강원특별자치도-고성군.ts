@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '강원특별자치도 고성군',
   sourceTitle: '고성군 건축 조례',
   sourceArticle: '제33조, 별표 4',
-  officialId: '1920959',
+  serialNo: '1920959',
   promulgationNo: '2723',
   effectiveFrom: '2024-04-12',
   effectiveTo: null,

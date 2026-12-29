@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제36조',
   sourceTitle: '속초시 건축 조례',
   sourceArticle: '제36조제1항부터 제4항까지',
-  officialId: '2079369',
+  serialNo: '2079369',
   promulgationNo: '3199',
   effectiveFrom: '2025-10-15',
   effectiveTo: null,

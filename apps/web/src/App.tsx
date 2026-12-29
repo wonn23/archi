@@ -1,7 +1,10 @@
+import {features} from '@/lib/features'
 import {Navigate, Route, Routes, useLocation} from 'react-router'
 import AdminHomePage from '@/admin/AdminHomePage'
 import AdminLayout from '@/admin/AdminLayout'
 import {ADMIN_HOME, ADMIN_TOOLS} from '@/admin/adminRoutes'
+import NotFoundPage from '@/components/NotFoundPage'
+import HomePage from '@/home/HomePage'
 import LandReviewPage from '@/land/LandReviewPage'
 import BuildingOrdinanceClausesPage from '@/regulation-limits/BuildingOrdinanceClausesPage'
 import RegulationLimitRulesPage from '@/regulation-limits/RegulationLimitRulesPage'
@@ -17,8 +20,14 @@ const LegacyAdminRedirect = ({to}: {to: string}) => {
 
 const App = () => (
   <Routes>
-    <Route path='/' element={<LandReviewPage />} />
-    <Route path='/legal-search' element={<LegalSearchPage />} />
+    <Route path='/' element={<HomePage />} />
+    <Route path='/land-review' element={<LandReviewPage />} />
+    <Route
+      path='/legal-search'
+      element={
+        features.legalSearch ? <LegalSearchPage /> : <Navigate to='/' replace />
+      }
+    />
     <Route path={ADMIN_HOME} element={<AdminLayout />}>
       <Route index element={<AdminHomePage />} />
       <Route
@@ -39,6 +48,7 @@ const App = () => (
     {Object.values(ADMIN_TOOLS).map(({path, to}) => (
       <Route key={path} path={path} element={<LegacyAdminRedirect to={to} />} />
     ))}
+    <Route path='*' element={<NotFoundPage />} />
   </Routes>
 )
 

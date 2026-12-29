@@ -156,13 +156,6 @@
     border-radius: 9px;
   }
 
-  .page-title {
-    color: var(--ant-color-text-secondary);
-    font-size: var(--ant-font-size);
-    font-weight: normal;
-    word-break: keep-all;
-  }
-
   .nav-link {
     color: var(--ant-color-text);
     font-weight: var(--ant-font-weight-strong);
@@ -319,6 +312,7 @@
   }
 
   .area-warning,
+  .area-difference[data-tone='warning'],
   .archi-alert-warning {
     --alert-accent: color-mix(
       in srgb,
@@ -328,6 +322,7 @@
   }
 
   .area-error,
+  .area-difference[data-tone='error'],
   .archi-alert-error {
     --alert-accent: color-mix(
       in srgb,
@@ -343,6 +338,7 @@
     overflow-wrap: anywhere;
   }
 
+  .area-difference[data-tone='success'],
   .archi-alert-success {
     --alert-accent: color-mix(
       in srgb,
@@ -455,11 +451,8 @@
     --metric-size: 20cqi;
   }
 
-  /* 좁은 입력칸은 증감 버튼이 값을 가리지 않게 하고 키보드 증감은 유지한다. */
+  /* 좁은 입력칸은 단위 옆 여백을 없애 값이 보일 자리를 넓힌다. */
   @container (max-width: 130px) {
-    .number-actions {
-      display: none;
-    }
     .number-unit {
       margin-inline-end: 0;
     }
@@ -596,6 +589,37 @@
     overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
   }
+  .limit-number,
+  .area-difference-value {
+    font-size: var(--ant-font-size-heading-4);
+    font-weight: var(--ant-font-weight-strong);
+    line-height: var(--ant-line-height-heading-4);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .limit-number {
+    color: var(--ant-color-primary);
+  }
+  .area-difference {
+    padding: var(--ant-padding-xs) var(--ant-padding-sm);
+    background: var(--ant-color-fill-quaternary);
+    border-radius: var(--ant-border-radius);
+  }
+  .area-difference[data-tone='error'] {
+    background: var(--ant-color-error-bg);
+  }
+  .area-difference[data-tone='success'] {
+    background: var(--ant-color-success-bg);
+  }
+  .area-difference[data-tone='warning'] {
+    background: var(--ant-color-warning-bg);
+  }
+  .area-difference-value {
+    color: var(--alert-accent, var(--ant-color-text));
+  }
+  .limit-summary .area-difference-value {
+    font-size: var(--ant-font-size-lg);
+  }
   .limit-column {
     border-top: var(--ant-line-width) solid var(--ant-color-border-secondary);
     padding: var(--ant-padding-sm);
@@ -622,12 +646,86 @@
         var(--ant-color-border-secondary);
     }
   }
+  .massing {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .massing-row {
+    word-break: keep-all;
+  }
+  .metric-row {
+    border-top: var(--ant-line-width) solid var(--ant-color-border-secondary);
+  }
+  /* 시작 화면의 건축 선화와 같은 선 색과 글꼴을 쓰되 장식 격자는 넣지 않는다. */
+  .massing-drawing {
+    color: var(--ant-color-primary);
+    background: var(--ant-color-bg-layout);
+    border-top: var(--ant-line-width) solid var(--ant-color-border-secondary);
+    font-family: var(--ant-font-family-code);
+    font-size: var(--ant-font-size-sm);
+  }
+  /* 선과 겹쳐도 글자를 읽을 수 있게 바탕색 테두리를 두른다. */
+  .massing-drawing text {
+    fill: currentColor;
+    stroke: var(--ant-color-bg-layout);
+    stroke-width: 4px;
+    paint-order: stroke;
+  }
+  .massing-side {
+    stroke: transparent;
+  }
+  .massing-side:hover {
+    stroke: var(--ant-color-primary);
+    stroke-opacity: 0.18;
+  }
+  .review-evidence {
+    container-type: inline-size;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .use-case {
+    border-top: var(--ant-line-width) solid var(--ant-color-border-secondary);
+  }
+  .use-case > .review-chip {
+    justify-self: start;
+  }
+  .source-link {
+    max-width: 100%;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    text-underline-offset: 3px;
+    border-radius: var(--ant-border-radius-sm);
+  }
+  .source-link:focus-visible {
+    outline: var(--ant-line-width-focus) solid var(--ant-color-primary);
+    outline-offset: 2px;
+  }
+  .source-open {
+    min-height: 44px;
+  }
+  @container (min-width: 440px) {
+    .use-case {
+      grid-template-columns: 7em minmax(0, 1fr);
+    }
+    .source-layout {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .source-open {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: center;
+    }
+    .source-layout > div:nth-child(2) {
+      grid-column: 1 / -1;
+    }
+  }
   .review-heading,
   .review-body {
     background: var(--ant-color-bg-layout);
     border-radius: var(--ant-border-radius-sm);
   }
   .review-heading,
+  .evidence-title,
   .change-article-title {
     font-size: var(--ant-font-size);
     line-height: var(--ant-line-height);

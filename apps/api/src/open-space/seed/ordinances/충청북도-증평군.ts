@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제36조',
   sourceTitle: '증평군 건축 조례',
   sourceArticle: '제36조제1항부터 제3항까지',
-  officialId: '2152453',
+  serialNo: '2152453',
   promulgationNo: '1267',
   effectiveFrom: '2026-05-08',
   effectiveTo: null,

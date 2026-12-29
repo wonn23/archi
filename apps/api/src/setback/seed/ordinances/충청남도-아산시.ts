@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '충청남도 아산시',
   sourceTitle: '아산시 건축 조례',
   sourceArticle: '제37조, 별표 4',
-  officialId: '2187195',
+  serialNo: '2187195',
   promulgationNo: '2771',
   effectiveFrom: '2026-11-16',
   effectiveTo: null,

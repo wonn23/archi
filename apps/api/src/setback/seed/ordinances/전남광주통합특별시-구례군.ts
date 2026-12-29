@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시 구례군',
   sourceTitle: '구례군 건축 조례',
   sourceArticle: '제28조, 별표 2',
-  officialId: '1901619',
+  serialNo: '1901619',
   promulgationNo: '2572',
   effectiveFrom: '2023-12-28',
   effectiveTo: null,

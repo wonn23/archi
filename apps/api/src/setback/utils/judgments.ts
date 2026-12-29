@@ -146,7 +146,8 @@ const referenceText = (
   category: string,
 ): string => {
   const {sourceTitle, sourceArticle} = ordinance
-  const table = /별표 ?\d+(의\d+)?/.exec(sourceArticle)?.[0] ?? sourceArticle
+  const table =
+    /별표 ?\d+(의\d+)?(~\d+)?/.exec(sourceArticle)?.[0] ?? sourceArticle
   const items = boundaries.map((boundary) => ITEM_NUMBERS[boundary]).join(', ')
   const has = (kind: Dimension['kind']) =>
     dimensions.some((dimension) => dimension.kind === kind)

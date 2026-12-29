@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '강원특별자치도 태백시',
   sourceTitle: '태백시 건축 조례',
   sourceArticle: '제28조, 별표 3',
-  officialId: '2056769',
+  serialNo: '2056769',
   promulgationNo: '2256',
   effectiveFrom: '2025-07-14',
   effectiveTo: null,

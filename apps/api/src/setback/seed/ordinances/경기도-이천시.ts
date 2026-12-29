@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 이천시',
   sourceTitle: '이천시 건축 조례',
   sourceArticle: '제52조의2, 별표 5',
-  officialId: '2182859',
+  serialNo: '2182859',
   promulgationNo: '2421',
   effectiveFrom: '2026-11-06',
   effectiveTo: null,

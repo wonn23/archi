@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제28조',
   sourceTitle: '진도군 건축 조례',
   sourceArticle: '제28조제1항부터 제4항까지',
-  officialId: '1884879',
+  serialNo: '1884879',
   promulgationNo: '2670',
   effectiveFrom: '2023-12-20',
   effectiveTo: null,

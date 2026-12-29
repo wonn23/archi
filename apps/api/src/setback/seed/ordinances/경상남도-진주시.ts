@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경상남도 진주시',
   sourceTitle: '진주시 건축조례',
   sourceArticle: '제38조, 별표 4, 별표 5',
-  officialId: '2164223',
+  serialNo: '2164223',
   promulgationNo: '2214',
   effectiveFrom: '2026-08-20',
   effectiveTo: null,

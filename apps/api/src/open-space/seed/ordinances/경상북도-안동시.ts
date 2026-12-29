@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제31조',
   sourceTitle: '안동시 건축 조례',
   sourceArticle: '제31조제1항부터 제4항까지',
-  officialId: '2121729',
+  serialNo: '2121729',
   promulgationNo: '2314',
   effectiveFrom: '2026-04-10',
   effectiveTo: null,

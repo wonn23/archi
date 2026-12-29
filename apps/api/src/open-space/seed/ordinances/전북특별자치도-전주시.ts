@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제33조',
   sourceTitle: '전주시 건축 조례',
   sourceArticle: '제33조제1항부터 제4항까지',
-  officialId: '2098561',
+  serialNo: '2098561',
   promulgationNo: '4354',
   effectiveFrom: '2025-12-26',
   effectiveTo: null,

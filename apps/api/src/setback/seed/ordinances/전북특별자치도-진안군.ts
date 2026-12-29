@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '전북특별자치도 진안군',
   sourceTitle: '진안군 건축 조례',
   sourceArticle: '제39조, 별표 4',
-  officialId: '1927813',
+  serialNo: '1927813',
   promulgationNo: '2740',
   effectiveFrom: '2024-05-14',
   effectiveTo: null,

@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제32조',
   sourceTitle: '연천군 건축조례',
   sourceArticle: '제32조제1항부터 제4항까지',
-  officialId: '2179801',
+  serialNo: '2179801',
   promulgationNo: '4150',
   effectiveFrom: '2026-10-26',
   effectiveTo: null,

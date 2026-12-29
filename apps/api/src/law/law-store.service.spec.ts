@@ -1,0 +1,70 @@
+import {LawResponseError} from '@/common/errors/law.error'
+import type {DataSource} from 'typeorm'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import type {LawFileStoreService} from './law-file-store.service'
+import {LawStoreService} from './law-store.service'
+
+const toVersion = (
+  promulgationNo: string,
+  promulgatedDate: string,
+  effectiveDate: string,
+) => ({
+  serialNo: promulgationNo,
+  name: '예산군 군계획 조례',
+  promulgationNo,
+  promulgatedDate,
+  effectiveDate,
+  revisionType: '일부개정',
+})
+
+const NO_3168 = toVersion('3168', '2026-11-12', '2026-12-31')
+const NO_3188 = toVersion('3188', '2026-12-15', '2026-12-15')
+
+/** 두 버전의 본문을 이미 저장한 법에서, 목록에 제3188호만 넘겨 저장한다 */
+const saveOnly3188 = (officialId: string) => {
+  const saved = [NO_3168, NO_3188].map((version, index) => ({
+    ...version,
+    id: String(index),
+    contentSavedAt: new Date(),
+  }))
+  const manager = {
+    upsert: async () => undefined,
+    findOneByOrFail: async () => ({id: '5'}),
+    findBy: async () => saved,
+    find: async () => saved.map(({id}) => ({lawVersionId: id})),
+  }
+  const db = {
+    transaction: (run: (value: typeof manager) => unknown) => run(manager),
+    getRepository: () => ({find: async () => []}),
+  }
+  const service = new LawStoreService(
+    {} as LawFileStoreService,
+    db as unknown as DataSource,
+  )
+  const {name} = NO_3188
+  const versions = [NO_3188]
+  return service.save(
+    {kind: '자치법규', officialId, name, versions, history: versions},
+    vi.fn(),
+  )
+}
+
+describe('LawStoreService.save', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({now: new Date('2026-12-29T03:00:00Z')})
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('시행 예정이던 버전이 목록에서 빠지면 알린다', async () => {
+    await expect(saveOnly3188('100')).rejects.toThrow(LawResponseError)
+  })
+
+  it('지난 것으로 정한 버전은 시행 전에 목록에 없어도 알리지 않는다', async () => {
+    await expect(saveOnly3188('2096657')).resolves.toMatchObject({
+      lawId: '5',
+      versionCount: 1,
+    })
+  })
+})

@@ -17,7 +17,7 @@ export default defineSetbackRules({
   jurisdiction: '경상북도 성주군',
   sourceTitle: '성주군 건축조례',
   sourceArticle: '제30조, 별표 2',
-  officialId: '2077865',
+  serialNo: '2077865',
   promulgationNo: '2599',
   effectiveFrom: '2025-10-02',
   effectiveTo: null,

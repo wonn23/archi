@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제41조',
   sourceTitle: '장성군 건축 조례',
   sourceArticle: '제41조제1항부터 제3항까지',
-  officialId: '2179557',
+  serialNo: '2179557',
   promulgationNo: '2851',
   effectiveFrom: '2026-10-23',
   effectiveTo: null,

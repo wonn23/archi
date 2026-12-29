@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제30조',
   sourceTitle: '부안군 건축 조례',
   sourceArticle: '제30조제1항부터 제4항까지',
-  officialId: '2014971',
+  serialNo: '2014971',
   promulgationNo: '2928',
   effectiveFrom: '2025-02-10',
   effectiveTo: null,

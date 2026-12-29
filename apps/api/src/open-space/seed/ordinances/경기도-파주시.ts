@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제33조',
   sourceTitle: '파주시 건축 조례',
   sourceArticle: '제33조제1항부터 제4항까지',
-  officialId: '2022817',
+  serialNo: '2022817',
   promulgationNo: '2205',
   effectiveFrom: '2025-03-20',
   effectiveTo: null,

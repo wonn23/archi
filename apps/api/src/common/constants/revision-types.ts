@@ -12,8 +12,6 @@ export const REVISION_TYPES = {
   '300214': '기타',
 } as const
 
-export type RevisionTypeCode = keyof typeof REVISION_TYPES
-
 /** 폐지를 뜻하는 제개정구분명. '폐지제정'은 옛것을 없애고 새로 제정한 것이라 넣지 않는다 */
 export const ABOLITION_TYPES: string[] = [
   REVISION_TYPES['300204'],

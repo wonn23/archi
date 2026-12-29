@@ -38,11 +38,12 @@ const isRetryable = (error: unknown): boolean => {
 }
 
 /** 한 번 호출해 본문을 읽는다. 제한 시간은 본문을 읽는 동안에도 적용된다. */
-const requestOnce = async (
+const requestOnce = async <T>(
   url: string,
   Connection: ConnectionError,
   timeoutMs: number,
-): Promise<string> => {
+  read: (response: Response) => Promise<T>,
+): Promise<T> => {
   const response = await fetch(url, {
     signal: AbortSignal.timeout(timeoutMs),
   }).catch((error) => {
@@ -50,25 +51,27 @@ const requestOnce = async (
   })
   const {ok, status} = response
   Connection.assert(ok, undefined, {status})
-  return readText(response).catch((error) => {
+  return read(response).catch((error) => {
     throw new Connection(undefined, {status, ...failureKind(error)})
   })
 }
 
-const requestText = (
+const request = async <T>(
   url: string,
   Connection: ConnectionError,
-  timeoutMs: number,
-  retries: number,
-): Promise<string> =>
-  requestOnce(url, Connection, timeoutMs).catch(async (error) => {
+  options: FetchJsonOptions,
+  read: (response: Response) => Promise<T>,
+): Promise<T> => {
+  const {timeoutMs = TIMEOUT_MS, retries = 0} = options
+  return requestOnce(url, Connection, timeoutMs, read).catch(async (error) => {
     if (retries === 0 || !isRetryable(error)) throw error
     await setTimeout(RETRY_DELAY_MS)
-    return requestText(url, Connection, timeoutMs, retries - 1)
+    return request(url, Connection, {timeoutMs, retries: retries - 1}, read)
   })
+}
 
 /**
- * 외부 API를 호출해 JSON 본문을 돌려준다. 외부 호출의 원본 예외를 잡는 곳은 프로젝트에서 여기뿐이다.
+ * 외부 API를 호출해 JSON 본문을 돌려준다. 외부 호출의 원본 예외를 잡는 곳은 프로젝트에서 이 파일뿐이다.
  * 본문이 JSON이 아니면(status 200인 HTML 오류 페이지 등) 원문 문자열을 돌려주므로,
  * 호출하는 쪽이 응답 형식 오류로 판단하거나 원문에서 오류 내용을 뽑는다.
  */
@@ -77,12 +80,22 @@ export const fetchJson = async (
   Connection: ConnectionError,
   options: FetchJsonOptions = {},
 ): Promise<unknown> => {
-  const {timeoutMs = TIMEOUT_MS, retries = 0} = options
   // 응답 오류를 HTML로 돌려주는 경우가 있어 문자열로 먼저 받는다
-  const text = await requestText(url, Connection, timeoutMs, retries)
+  const text = await request(url, Connection, options, readText)
   const parsed = attempt(() => JSON.parse(text) as unknown)
   return isError(parsed) ? text : parsed
 }
+
+/** 파일을 내려받는다. 파일 이름은 응답 헤더(Content-Disposition)에 있다. */
+export const fetchFile = (
+  url: string,
+  Connection: ConnectionError,
+  options: FetchJsonOptions = {},
+): Promise<{bytes: Buffer; disposition: string}> =>
+  request(url, Connection, options, async (response) => ({
+    bytes: Buffer.from(await response.arrayBuffer()),
+    disposition: response.headers.get('content-disposition') ?? '',
+  }))
 
 /**
  * 실패 원인의 분류만 뽑는다(TimeoutError, ECONNREFUSED 등).

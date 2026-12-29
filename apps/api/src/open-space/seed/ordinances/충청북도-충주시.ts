@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제28조',
   sourceTitle: '충주시 건축 조례',
   sourceArticle: '제28조제1항과 제2항',
-  officialId: '2126689',
+  serialNo: '2126689',
   promulgationNo: '2527',
   effectiveFrom: '2026-04-30',
   effectiveTo: null,

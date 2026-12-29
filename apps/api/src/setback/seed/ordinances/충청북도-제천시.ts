@@ -17,7 +17,7 @@ export default defineSetbackRules({
   jurisdiction: '충청북도 제천시',
   sourceTitle: '제천시 건축 조례',
   sourceArticle: '제31조, 별표 4',
-  officialId: '2190453',
+  serialNo: '2190453',
   promulgationNo: '2237',
   effectiveFrom: '2026-11-27',
   effectiveTo: null,

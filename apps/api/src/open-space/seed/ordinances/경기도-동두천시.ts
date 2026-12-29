@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제33조',
   sourceTitle: '동두천시 건축 조례',
   sourceArticle: '제33조제1항, 제33조의2제1항과 제2항',
-  officialId: '2127711',
+  serialNo: '2127711',
   promulgationNo: '2635',
   effectiveFrom: '2026-05-06',
   effectiveTo: null,

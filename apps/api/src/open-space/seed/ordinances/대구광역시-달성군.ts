@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제35조',
   sourceTitle: '대구광역시 달성군 건축 조례',
   sourceArticle: '제35조제1항부터 제5항까지',
-  officialId: '2183817',
+  serialNo: '2183817',
   promulgationNo: '3277',
   effectiveFrom: '2026-11-10',
   effectiveTo: null,

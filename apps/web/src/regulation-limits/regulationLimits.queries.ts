@@ -35,10 +35,11 @@ export const unchangedLimits = (
   const metrics = data.metrics.map((item) => {
     const {metric} = item
     const changed =
-      metric === '건폐율'
+      previous.zonePlans !== current.zonePlans ||
+      (metric === '건폐율'
         ? previous.buildingArea !== current.buildingArea
         : previous.floorAreaForFar !== current.floorAreaForFar ||
-          previous.grossFloorArea !== current.grossFloorArea
+          previous.grossFloorArea !== current.grossFloorArea)
     if (!siteArea && !changed) return item
     pending.push(metric)
     return {
@@ -51,6 +52,16 @@ export const unchangedLimits = (
     ...data,
     metrics,
     pending: {siteArea, metrics: pending},
+    ...(data.mixedZoning?.areaLimits && {
+      mixedZoning: {
+        ...data.mixedZoning,
+        areaLimits: data.mixedZoning.areaLimits.map((limit) =>
+          pending.includes(limit.metric)
+            ? {...limit, review: undefined}
+            : limit,
+        ),
+      },
+    }),
     ...(siteArea && {siteAreaSqm: null, siteAreaSource: null, siteNotes: []}),
   }
 }
@@ -73,11 +84,12 @@ export const useRegulationLimitsQuery = (
 }
 
 /** 규칙 테이블 전체. 화면에서 걸러 보므로 한 번에 받는다. */
-export const useRegulationLimitRulesQuery = () => {
+export const useRegulationLimitRulesQuery = (enabled = true) => {
   return useQuery({
     queryKey: ['regulation-limit-rules'],
     queryFn: () =>
       getApi<RegulationLimitRuleRow[]>('/api/regulation-limit-rules'),
+    enabled,
     staleTime: 5 * 60 * 1000,
     retry: false,
   })

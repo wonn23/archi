@@ -17,7 +17,7 @@ export default defineSetbackRules({
   jurisdiction: '경상남도 밀양시',
   sourceTitle: '밀양시 건축 조례',
   sourceArticle: '제29조, 별표 2',
-  officialId: '1909271',
+  serialNo: '1909271',
   promulgationNo: '1702',
   effectiveFrom: '2024-02-23',
   effectiveTo: null,

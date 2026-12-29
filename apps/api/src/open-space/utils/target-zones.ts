@@ -1,4 +1,4 @@
-import type {ZoningDistrict} from '@/regulation-limits/utils/zoning-districts'
+import type {ZoningDistrict} from '@/rule/regulation-limits/utils/zoning-districts'
 
 /** 건축법 제43조제1항제1호부터 제3호까지의 대상 지역. 제4호의 지정·공고 지역은 대지 정보로 알 수 없다. */
 const TARGET_ZONES = new Set<string>([

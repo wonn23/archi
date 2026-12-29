@@ -22,6 +22,7 @@ const summary = (roadAddress: string) =>
         onChangeAddress={() => {}}
         onSearch={() => {}}
         onExport={() => {}}
+        onSimulate={() => {}}
       />
     </QueryClientProvider>,
   )
@@ -91,15 +92,15 @@ describe('대지 검토', () => {
     )
     const fields = [
       'siteArea',
-      'buildingArea',
       'grossFloorArea',
+      'buildingArea',
       'floorAreaForFar',
       'parkingFloorArea',
     ]
     const labels = [
       '대지면적',
-      '건축면적',
       '연면적',
+      '건축면적',
       '용적률 산정용 연면적',
       '주차장 면적',
     ]
@@ -122,6 +123,7 @@ describe('대지 검토', () => {
       </Form>,
     )
     expect(html).toContain('지상 층수')
+    expect(html).not.toContain('지하 층수')
     expect(html).not.toContain('건물 높이')
     expect(html).not.toContain('정북 경계')
   })

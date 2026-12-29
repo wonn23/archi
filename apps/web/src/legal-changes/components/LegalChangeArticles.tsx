@@ -58,8 +58,7 @@ const LegalChangeArticles = ({change}: {change: LegalChange}) => {
         개정 전후 대조
         {query.isSuccess && query.data.articles.length > 0 && (
           <span className='secondary regular'>
-            하위 조문 포함 {query.data.articles.length.toLocaleString('ko-KR')}
-            개
+            {query.data.articles.length.toLocaleString('ko-KR')}개
           </span>
         )}
       </h4>

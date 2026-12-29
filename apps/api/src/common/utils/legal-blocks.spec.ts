@@ -17,6 +17,9 @@ const text = (value: string, depth = 0) => ({
 
 describe('toLawFileUrl', () => {
   it('상대 주소와 http 주소를 법제처 https 주소로 바꾼다', () => {
+    expect(toLawFileUrl('http://law.go.kr/flDownload.do?flSeq=1')).toBe(
+      'https://www.law.go.kr/flDownload.do?flSeq=1',
+    )
     expect(toLawFileUrl('/LSW/flDownload.do?flSeq=1')).toBe(
       'https://www.law.go.kr/LSW/flDownload.do?flSeq=1',
     )

@@ -14,7 +14,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 군포시',
   sourceTitle: '군포시 건축 조례',
   sourceArticle: '제36조, 별표 4',
-  officialId: '2021999',
+  serialNo: '2021999',
   promulgationNo: '2266',
   effectiveFrom: '2025-03-17',
   effectiveTo: null,

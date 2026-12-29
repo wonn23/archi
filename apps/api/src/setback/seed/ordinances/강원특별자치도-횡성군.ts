@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '강원특별자치도 횡성군',
   sourceTitle: '횡성군 건축 조례',
   sourceArticle: '제30조, 별표 3',
-  officialId: '2010591',
+  serialNo: '2010591',
   promulgationNo: '2807',
   effectiveFrom: '2024-12-18',
   effectiveTo: null,

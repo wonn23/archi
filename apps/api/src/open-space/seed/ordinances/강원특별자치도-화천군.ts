@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제29조',
   sourceTitle: '화천군 건축 조례',
   sourceArticle: '제29조제1항부터 제4항까지',
-  officialId: '2178147',
+  serialNo: '2178147',
   promulgationNo: '2964',
   effectiveFrom: '2026-10-12',
   effectiveTo: null,

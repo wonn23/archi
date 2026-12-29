@@ -30,10 +30,10 @@ const Task = <T,>({tool, query, summary}: TaskProps<T>) => {
   const {to, label} = tool
   const {data, isError, isFetching, isPaused, refetch} = query
   return (
-    <li className='separated'>
+    <li className='separated flex items-center gap-2'>
       <Link
         to={to}
-        className='admin-task grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-3 min-[601px]:grid-cols-[minmax(150px,32%)_1fr_auto]'
+        className='admin-task grid min-h-14 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-3 min-[601px]:grid-cols-[minmax(150px,32%)_1fr_auto]'
       >
         <span className='strong'>{label}</span>
         <span className='secondary' aria-live='polite'>
@@ -53,20 +53,13 @@ const Task = <T,>({tool, query, summary}: TaskProps<T>) => {
         />
       </Link>
       {isError && (
-        <ArchiAlert
-          className='mb-3'
-          type='error'
-          title={`${label} 현황을 불러오지 못했습니다.`}
-          action={
-            <Button
-              aria-label={`${label} 다시 조회`}
-              loading={isFetching}
-              onClick={() => void refetch()}
-            >
-              다시 조회
-            </Button>
-          }
-        />
+        <Button
+          aria-label={`${label} 다시 조회`}
+          loading={isFetching}
+          onClick={() => void refetch()}
+        >
+          다시 조회
+        </Button>
       )}
     </li>
   )
@@ -77,6 +70,8 @@ const AdminHomePage = () => {
   const parking = useParkingRequirementRulesQuery()
   const building = useBuildingOrdinanceClausesQuery()
   const limits = useRegulationLimitRulesQuery()
+  const tasks = [changes, parking, building, limits]
+  const failures = tasks.filter(({isError}) => isError).length
   const data = changes.isError ? undefined : changes.data
   const warnings = data ? legalCheckWarnings(data, changes.dataUpdatedAt) : []
   const checkedAt = data?.lastFinishedAt
@@ -84,16 +79,27 @@ const AdminHomePage = () => {
     <>
       <div className='flex flex-wrap items-center justify-between gap-2'>
         <h1 className='address-title strong m-0'>운영 홈</h1>
-        <span className='secondary'>
-          {checkedAt
-            ? `마지막 확인 ${toSeoulDateTime(checkedAt)}`
-            : data
-              ? '마지막 확인 없음'
-              : changes.isError
-                ? '법령 개정 조회 실패'
+        {!changes.isError && (
+          <span className='secondary'>
+            {checkedAt
+              ? `마지막 확인 ${toSeoulDateTime(checkedAt)}`
+              : data
+                ? '마지막 확인 없음'
                 : '확인 이력 조회 중'}
-        </span>
+          </span>
+        )}
       </div>
+      {failures > 0 && (
+        <ArchiAlert
+          type='error'
+          title={
+            failures === tasks.length
+              ? '전체 업무 현황을 불러오지 못했습니다'
+              : `업무 ${tasks.length}개 중 ${failures}개를 불러오지 못했습니다`
+          }
+          description='검증 대기 목록에서 실패한 항목을 다시 조회하세요.'
+        />
+      )}
       <LegalChangeMetrics
         data={data}
         busy={changes.isFetching}
@@ -125,7 +131,7 @@ const AdminHomePage = () => {
             summary={({changes, lastCheck, reviewRuleCount}) => {
               if (!lastCheck && !changes.length) return '확인 이력 없음'
               const reviews = changes.filter(needsRuleReview)
-              return `재확인할 개정 ${count(reviews.length)}건 · 규칙 ${count(reviewRuleCount)}개`
+              return `재확인할 개정 ${count(reviews.length)}건 · 규칙 묶음 ${count(reviewRuleCount)}개`
             }}
           />
           <Task

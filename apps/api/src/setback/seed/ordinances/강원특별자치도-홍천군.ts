@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '강원특별자치도 홍천군',
   sourceTitle: '홍천군 건축 조례',
   sourceArticle: '제23조의2, 별표 3',
-  officialId: '1911125',
+  serialNo: '1911125',
   promulgationNo: '2976',
   effectiveFrom: '2024-03-08',
   effectiveTo: null,

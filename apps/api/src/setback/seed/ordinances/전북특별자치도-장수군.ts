@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '전북특별자치도 장수군',
   sourceTitle: '장수군 건축 조례',
   sourceArticle: '제35조, 별표 4',
-  officialId: '1956407',
+  serialNo: '1956407',
   promulgationNo: '2769',
   effectiveFrom: '2024-07-15',
   effectiveTo: null,

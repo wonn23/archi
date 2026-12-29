@@ -14,7 +14,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시 장흥군',
   sourceTitle: '장흥군 건축 조례',
   sourceArticle: '제41조, 별표 3',
-  officialId: '2159333',
+  serialNo: '2159333',
   promulgationNo: '2853',
   effectiveFrom: '2026-08-10',
   effectiveTo: null,

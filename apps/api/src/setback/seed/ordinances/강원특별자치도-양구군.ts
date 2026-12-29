@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '강원특별자치도 양구군',
   sourceTitle: '양구군 건축조례',
   sourceArticle: '제36조, 별표 2',
-  officialId: '2094589',
+  serialNo: '2094589',
   promulgationNo: '2852',
   effectiveFrom: '2025-12-19',
   effectiveTo: null,

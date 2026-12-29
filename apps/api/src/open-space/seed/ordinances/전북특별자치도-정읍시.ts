@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제34조',
   sourceTitle: '정읍시 건축 조례',
   sourceArticle: '제34조제1항부터 제3항까지',
-  officialId: '2148201',
+  serialNo: '2148201',
   promulgationNo: '2352',
   effectiveFrom: '2026-07-10',
   effectiveTo: null,

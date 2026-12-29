@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제36조',
   sourceTitle: '인천광역시 건축 조례',
   sourceArticle: '제36조제1항부터 제4항까지',
-  officialId: '2150259',
+  serialNo: '2150259',
   promulgationNo: '7764',
   effectiveFrom: '2026-07-13',
   effectiveTo: null,

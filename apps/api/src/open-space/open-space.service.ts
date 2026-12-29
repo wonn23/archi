@@ -1,43 +1,35 @@
-import type {OpenSpaceReviewQuery, ReviewItem} from '@archi/types'
+import type {OpenSpaceReview, OpenSpaceReviewQuery} from '@archi/types'
 import {Injectable} from '@nestjs/common'
-import {InjectRepository} from '@nestjs/typeorm'
-import {In, Repository} from 'typeorm'
 import {isInDistrictPlanArea} from '@/common/review/land-use-plans'
 import {ReviewSiteService} from '@/common/review/review-site.service'
 import {seoulToday} from '@/common/utils/seoul-today'
-import {
-  jurisdictionCandidates,
-  NATIONAL_JURISDICTION,
-  USABLE_STATUSES,
-} from '@/regulation-limits/utils/rules'
-import {OpenSpaceRule} from './entities/open-space-rule.entity'
+import {RuleQueryService} from '@/rule/rule-query.service'
+import {applyRuleState} from '@/rule/utils/apply-rule-state'
+import {rulesInBasis} from '@/rule/utils/rules-in-basis'
 import {reviewOpenSpace, type OpenSpaceInput} from './utils/review-open-space'
+import {toOpenSpaceRules} from './utils/to-open-space-rules'
 
 @Injectable()
 export class OpenSpaceService {
   constructor(
     private readonly reviewSiteService: ReviewSiteService,
-    @InjectRepository(OpenSpaceRule)
-    private readonly rules: Repository<OpenSpaceRule>,
+    private readonly ruleQueryService: RuleQueryService,
   ) {}
 
-  /** 브이월드로 대지의 법정동·용도지역·면적을 읽고, 규칙 테이블로 공개공지 설치 대상인지와 최소 면적을 판정한다. */
-  async getOpenSpaceReview(query: OpenSpaceReviewQuery): Promise<ReviewItem> {
+  /** 브이월드로 대지의 법정동·용도지역·면적을 읽고, 규칙으로 공개공지 설치 대상인지와 최소 면적을 판정한다. */
+  async getOpenSpaceReview(
+    query: OpenSpaceReviewQuery,
+  ): Promise<OpenSpaceReview> {
     const {pnu, buildingUse, grossFloorArea, groundFloors, siteArea} = query
     const referenceDate = query.referenceDate ?? seoulToday()
     const {address, zones, unknownZones, plans, siteAreaSqm} =
       await this.reviewSiteService.getReviewSite(pnu, referenceDate)
-    const rules = await this.rules.find({
-      where: {
-        jurisdiction: In([
-          NATIONAL_JURISDICTION,
-          ...(address ? jurisdictionCandidates(address) : []),
-        ]),
-        verificationStatus: In(USABLE_STATUSES),
-      },
-      order: {id: 'ASC'},
+    const rules = await this.ruleQueryService.findCurrentRules({
+      type: '공개공지',
+      pnu,
+      referenceDate,
     })
-    return reviewOpenSpace(
+    const review = reviewOpenSpace(
       {
         address,
         zones,
@@ -49,8 +41,9 @@ export class OpenSpaceService {
         siteArea: this.toSiteArea(siteArea, siteAreaSqm),
         referenceDate,
       },
-      rules,
+      toOpenSpaceRules(rules, address),
     )
+    return applyRuleState(review, rulesInBasis(review, rules))
   }
 
   private toSiteArea(

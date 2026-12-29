@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제21조',
   sourceTitle: '신안군 건축 조례',
   sourceArticle: '제21조제1항부터 제3항까지',
-  officialId: '2106005',
+  serialNo: '2106005',
   promulgationNo: '2855',
   effectiveFrom: '2025-12-30',
   effectiveTo: null,

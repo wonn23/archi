@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제31조',
   sourceTitle: '양구군 건축조례',
   sourceArticle: '제31조제1항부터 제4항까지',
-  officialId: '2094589',
+  serialNo: '2094589',
   promulgationNo: '2852',
   effectiveFrom: '2025-12-19',
   effectiveTo: null,

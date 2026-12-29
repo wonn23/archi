@@ -1,8 +1,4 @@
-import type {
-  NorthSunlightVerdict,
-  RegulationComparison,
-  ReviewApplicability,
-} from '@archi/types'
+import type {RegulationComparison, ReviewApplicability} from '@archi/types'
 
 // 조회나 산출이 끝났다는 사실과 설계값의 적합 판정을 구분한다.
 export const statusTone = {
@@ -33,12 +29,6 @@ export const applicabilityStatus: Record<ReviewApplicability, ReviewStatus> = {
   부적합: '부적합',
   직접판단: '직접 판단',
   확인필요: '확인 필요',
-}
-export const verdictStatus: Record<NorthSunlightVerdict, ReviewStatus> = {
-  COMPLIANT: '적합',
-  NON_COMPLIANT: '부적합',
-  NEEDS_REVIEW: '검토 필요',
-  NOT_APPLICABLE: '해당 없음',
 }
 export const limitStatus: Record<RegulationComparison['status'], ReviewStatus> =
   {

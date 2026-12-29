@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제19조',
   sourceTitle: '경산시 건축 조례',
   sourceArticle: '제19조제1항부터 제5항까지',
-  officialId: '2146311',
+  serialNo: '2146311',
   promulgationNo: '1671',
   effectiveFrom: '2026-07-08',
   effectiveTo: null,

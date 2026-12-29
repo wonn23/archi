@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경상북도 고령군',
   sourceTitle: '고령군 건축 조례',
   sourceArticle: '제24조의2, 별표 2',
-  officialId: '1901341',
+  serialNo: '1901341',
   promulgationNo: '2487',
   effectiveFrom: '2023-12-31',
   effectiveTo: null,

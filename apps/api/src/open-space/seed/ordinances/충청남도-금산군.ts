@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제28조의2',
   sourceTitle: '금산군 건축 조례',
   sourceArticle: '제28조의2제1항부터 제3항까지',
-  officialId: '1885273',
+  serialNo: '1885273',
   promulgationNo: '2493',
   effectiveFrom: '2023-12-20',
   effectiveTo: null,

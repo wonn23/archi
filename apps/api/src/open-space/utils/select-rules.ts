@@ -4,7 +4,7 @@ import {
   type MissingOrdinance,
 } from '@/common/review/select-rules'
 import {UNCOLLECTED_OPEN_SPACE_ORDINANCES} from '@/open-space/seed/ordinances/uncollected'
-import {governs} from '@/regulation-limits/utils/rules'
+import {governs} from '@/rule/regulation-limits/utils/rules'
 import type {OpenSpaceRuleData} from './rules'
 
 export interface SelectedRules {

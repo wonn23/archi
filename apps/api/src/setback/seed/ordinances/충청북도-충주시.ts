@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '충청북도 충주시',
   sourceTitle: '충주시 건축 조례',
   sourceArticle: '제31조, 별표 2',
-  officialId: '2126689',
+  serialNo: '2126689',
   promulgationNo: '2527',
   effectiveFrom: '2026-04-30',
   effectiveTo: null,

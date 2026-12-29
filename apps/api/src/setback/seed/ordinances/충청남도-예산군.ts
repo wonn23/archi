@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '충청남도 예산군',
   sourceTitle: '예산군 건축 조례',
   sourceArticle: '제41조, 별표 4',
-  officialId: '2121635',
+  serialNo: '2121635',
   promulgationNo: '3156',
   effectiveFrom: '2026-04-09',
   effectiveTo: null,

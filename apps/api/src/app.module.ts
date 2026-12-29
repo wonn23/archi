@@ -1,36 +1,31 @@
 import type {IncomingMessage} from 'node:http'
-import {resolve} from 'node:path'
 import {Module} from '@nestjs/common'
 import {ConfigModule} from '@nestjs/config'
 import {APP_FILTER} from '@nestjs/core'
+import {envFilePath} from '@/common/env-files'
 import {LoggerModule} from 'nestjs-pino'
 import {JusoModule} from '@/juso/juso.module'
 import {DataGoModule} from '@/data-go/data-go.module'
 import {DatabaseModule} from '@/database/database.module'
 import {GlobalExceptionFilter} from '@/common/errors/global-exception.filter'
-import {HeightRegulationsModule} from '@/height-regulations/height-regulations.module'
-import {RegulationLimitsModule} from '@/regulation-limits/regulation-limits.module'
-import {BuildingUseModule} from '@/building-use/building-use.module'
-import {OpenSpaceModule} from '@/open-space/open-space.module'
-import {SetbackModule} from '@/setback/setback.module'
-import {ParkingRequirementsModule} from '@/parking-requirements/parking-requirements.module'
 import {VworldModule} from '@/vworld/vworld.module'
 import {AppController} from './app.controller'
-import {LawOpenApiModule} from '@/legal/law-open-api/law-open-api.module'
-import {NorthSunlightReviewModule} from '@/north-sunlight-review/north-sunlight-review.module'
+import {LawOpenApiModule} from '@/law-open-api/law-open-api.module'
+import {RegulationLimitsModule} from '@/rule/regulation-limits/regulation-limits.module'
+import {HeightRegulationsModule} from '@/rule/height-regulations/height-regulations.module'
+import {SetbackModule} from '@/setback/setback.module'
+import {ParkingRequirementsModule} from '@/rule/parking-requirements/parking-requirements.module'
+import {OpenSpaceModule} from '@/open-space/open-space.module'
+import {BuildingUseModule} from '@/rule/building-use/building-use.module'
 import {EumModule} from '@/eum/eum.module'
+import {ChangeServerModule} from '@/change/change.module'
 import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'
-import {LegalScheduleModule} from '@/legal/sync/legal-schedule.module'
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: resolve(
-        __dirname,
-        '..',
-        `.env.${process.env.NODE_ENV || 'development'}`,
-      ),
+      envFilePath: envFilePath(),
     }),
     LoggerModule.forRoot({
       pinoHttp: {
@@ -52,15 +47,14 @@ import {LegalScheduleModule} from '@/legal/sync/legal-schedule.module'
     DataGoModule,
     RegulationLimitsModule,
     HeightRegulationsModule,
-    NorthSunlightReviewModule,
-    ParkingRequirementsModule,
-    BuildingUseModule,
-    OpenSpaceModule,
     SetbackModule,
+    ParkingRequirementsModule,
+    OpenSpaceModule,
+    BuildingUseModule,
     LawOpenApiModule,
     EumModule,
     LandUseLawsModule,
-    LegalScheduleModule,
+    ChangeServerModule,
   ],
   controllers: [AppController],
   providers: [{provide: APP_FILTER, useClass: GlobalExceptionFilter}],

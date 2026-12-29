@@ -17,7 +17,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 광명시',
   sourceTitle: '광명시 건축 조례',
   sourceArticle: '제34조, 별표 4',
-  officialId: '2200043',
+  serialNo: '2200043',
   promulgationNo: '3473',
   effectiveFrom: '2026-12-22',
   effectiveTo: null,

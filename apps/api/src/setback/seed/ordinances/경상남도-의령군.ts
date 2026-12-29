@@ -17,7 +17,7 @@ export default defineSetbackRules({
   jurisdiction: '경상남도 의령군',
   sourceTitle: '의령군 건축 조례',
   sourceArticle: '제31조, 별표 3',
-  officialId: '1885041',
+  serialNo: '1885041',
   promulgationNo: '2639',
   effectiveFrom: '2023-12-20',
   effectiveTo: null,

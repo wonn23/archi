@@ -3,11 +3,7 @@ import type {
   RegulationRuleVerificationStatus,
   ReviewAuthorityLevel,
 } from '@archi/types'
-import {
-  governs,
-  NATIONAL_JURISDICTION,
-  USABLE_STATUSES,
-} from '@/regulation-limits/utils/rules'
+import {governs, NATIONAL_JURISDICTION} from '@/rule/regulation-limits/utils/rules'
 
 export interface JurisdictionRule {
   authorityLevel: ReviewAuthorityLevel
@@ -34,8 +30,9 @@ export interface RulesByLevel<T> {
   missing: MissingOrdinance | null
 }
 
+// 초안을 쓸지는 규칙을 읽을 때(usableRuleStatuses) 정한다
 const isUsable = (rule: JurisdictionRule, date: string): boolean =>
-  USABLE_STATUSES.includes(rule.verificationStatus) &&
+  rule.verificationStatus !== '폐기' &&
   rule.effectiveFrom <= date &&
   (rule.effectiveTo === null || date <= rule.effectiveTo)
 

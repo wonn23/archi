@@ -1,4 +1,11 @@
-import {FileExcelOutlined, SearchOutlined} from '@ant-design/icons'
+import {features} from '@/lib/features'
+import ReviewExplorer from '@/legal-review/ReviewExplorer'
+import type {ReviewDraft} from '@/legal-review/reviewRequest'
+import {
+  BuildOutlined,
+  FileExcelOutlined,
+  SearchOutlined,
+} from '@ant-design/icons'
 import type {Address, RegulationLimits} from '@archi/types'
 import {Button, Modal} from 'antd'
 import {useState} from 'react'
@@ -9,6 +16,7 @@ import {siteAreaText} from '@/regulation-limits/limitPresentation'
 import {zoneNames} from '@/regulation-limits/regulationReview'
 
 interface LandSummaryProps {
+  reviewDraft?: ReviewDraft
   address: Address
   landUseNm: string
   limits?: RegulationLimits
@@ -16,9 +24,11 @@ interface LandSummaryProps {
   onChangeAddress: (address: Address) => void
   onSearch: () => void
   onExport: () => void
+  onSimulate: () => void
 }
 
 const LandSummary = ({
+  reviewDraft,
   address,
   landUseNm,
   limits,
@@ -26,6 +36,7 @@ const LandSummary = ({
   onChangeAddress,
   onSearch,
   onExport,
+  onSimulate,
 }: LandSummaryProps) => {
   const [changing, setChanging] = useState(false)
   const {data: land} = useLandCharacteristicQuery(address.pnu)
@@ -61,15 +72,34 @@ const LandSummary = ({
         >
           주소 변경
         </Button>
+        {features.legalSearch && (
+          <>
+            <Button
+              className='max-[481px]:px-1.5'
+              icon={
+                <SearchOutlined
+                  aria-hidden='true'
+                  className='max-[481px]:hidden'
+                />
+              }
+              aria-haspopup='dialog'
+              onClick={onSearch}
+            >
+              법규 검색
+            </Button>
+            <ReviewExplorer initial={reviewDraft} />
+          </>
+        )}
         <Button
+          id='massing-button'
           className='max-[481px]:px-1.5'
           icon={
-            <SearchOutlined aria-hidden='true' className='max-[481px]:hidden' />
+            <BuildOutlined aria-hidden='true' className='max-[481px]:hidden' />
           }
           aria-haspopup='dialog'
-          onClick={onSearch}
+          onClick={onSimulate}
         >
-          법규 검색
+          규모 시뮬레이션
         </Button>
         <Button
           id='land-excel-button'
@@ -93,10 +123,7 @@ const LandSummary = ({
         footer={null}
         onCancel={() => setChanging(false)}
       >
-        <p>
-          대지를 변경하면 대지면적, 건축면적, 용적률 산정용 연면적을
-          초기화합니다.
-        </p>
+        <p>다른 필지를 선택하면 건축계획 입력값이 바로 초기화됩니다.</p>
         <AddressSearch
           landing={false}
           onSelect={(selected) => {

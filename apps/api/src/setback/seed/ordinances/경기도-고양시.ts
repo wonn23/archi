@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 고양시',
   sourceTitle: '고양시 건축 조례',
   sourceArticle: '제39조, 별표 4',
-  officialId: '2011341',
+  serialNo: '2011341',
   promulgationNo: '2885',
   effectiveFrom: '2025-01-10',
   effectiveTo: null,

@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제20조',
   sourceTitle: '울진군 건축조례',
   sourceArticle: '제20조제1항부터 제4항까지',
-  officialId: '2188599',
+  serialNo: '2188599',
   promulgationNo: '2808',
   effectiveFrom: '2026-11-19',
   effectiveTo: null,

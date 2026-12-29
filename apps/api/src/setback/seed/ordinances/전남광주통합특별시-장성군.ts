@@ -14,7 +14,7 @@ export default defineSetbackRules({
   jurisdiction: '전남광주통합특별시 장성군',
   sourceTitle: '장성군 건축 조례',
   sourceArticle: '제46조, 별표 3',
-  officialId: '2179557',
+  serialNo: '2179557',
   promulgationNo: '2851',
   effectiveFrom: '2026-10-23',
   effectiveTo: null,

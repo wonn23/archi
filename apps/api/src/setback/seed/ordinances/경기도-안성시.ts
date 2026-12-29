@@ -16,7 +16,7 @@ export default defineSetbackRules({
   jurisdiction: '경기도 안성시',
   sourceTitle: '안성시 건축 조례',
   sourceArticle: '제34조, 별표 4',
-  officialId: '2170075',
+  serialNo: '2170075',
   promulgationNo: '2266',
   effectiveFrom: '2026-09-23',
   effectiveTo: null,

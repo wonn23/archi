@@ -17,9 +17,12 @@ const LandUseActivitySelect: FunctionComponent<LandUseActivitySelectProps> = ({
   disabled,
 }) => {
   // 같은 이름이 여러 분류에 있어(휴게음식점 등) 고른 위치를 따로 기억한다.
-  const [path, setPath] = useState<string[] | undefined>(
-    () => findLandUsePath(value ?? '') ?? undefined,
-  )
+  const [picked, setPath] = useState<string[]>()
+  // 시뮬레이션 값을 건축계획에 반영하는 것처럼 밖에서 값이 바뀌면 그 값의 위치를 다시 찾는다.
+  const path =
+    picked && picked.at(-1) === value
+      ? picked
+      : (findLandUsePath(value ?? '') ?? undefined)
 
   return (
     <Cascader

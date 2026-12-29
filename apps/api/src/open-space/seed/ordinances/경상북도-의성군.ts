@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제26조',
   sourceTitle: '의성군 건축 조례',
   sourceArticle: '제26조제1항부터 제4항까지',
-  officialId: '2103555',
+  serialNo: '2103555',
   promulgationNo: '2995',
   effectiveFrom: '2026-01-01',
   effectiveTo: null,

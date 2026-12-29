@@ -15,7 +15,7 @@ export default defineSetbackRules({
   jurisdiction: '충청남도 부여군',
   sourceTitle: '부여군 건축 조례',
   sourceArticle: '제30조, 별표 3',
-  officialId: '2182449',
+  serialNo: '2182449',
   promulgationNo: '3164',
   effectiveFrom: '2026-11-04',
   effectiveTo: null,

@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제29조',
   sourceTitle: '단양군 건축 조례',
   sourceArticle: '제29조제1항부터 제4항까지',
-  officialId: '2005845',
+  serialNo: '2005845',
   promulgationNo: '2895',
   effectiveFrom: '2025-07-11',
   effectiveTo: null,

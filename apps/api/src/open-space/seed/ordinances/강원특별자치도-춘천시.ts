@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제35조',
   sourceTitle: '춘천시 건축 조례',
   sourceArticle: '제35조제1항부터 제4항까지',
-  officialId: '2175005',
+  serialNo: '2175005',
   promulgationNo: '2077',
   effectiveFrom: '2026-10-01',
   effectiveTo: null,

@@ -1,6 +1,6 @@
 ## 프로젝트 개요
 
-ARCHI는 건축사가 클라이언트로부터 건축 의뢰를 받았을 때 대지(토지) 정보·주소·건축물 용도·사업유형·규모를 입력하면, 해당 대지와 건축계획에 관련된 법률·시행령·시행규칙·행정규칙·자치법규·지구단위계획·개별 고시를 공식 출처에서 탐색·수집하고, 검증된 규칙과 계산식으로 적용 여부와 적합 여부를 자동 판정하여 Excel 체크리스트와 종합 설계 가이드로 출력하는 독립 프로그램이다.
+ARCHI는 건축사가 클라이언트로부터 건축 의뢰를 받았을 때 대지(토지) 정보·주소·건축물 용도·규모를 입력하면, 해당 대지와 건축계획에 관련된 법률·시행령·시행규칙·행정규칙·자치법규를 공식 출처에서 탐색·수집하고, 추가된 지구단위계획·개별 고시를 기준으로 검증된 규칙과 계산식으로 적용 여부와 적합 여부를 사용자가 판단하기 편하도록 자료를 정리하여 제공한다. Excel 체크리스트와 종합 설계 가이드로 출력하는 독립 프로그램이다.
 
 - ARCHI는 "법규를 찾아주는 도구"가 아니라 건축계획의 법적 제한과 검토 결과를 근거와 함께 관리하는 실무 자동화 시스템이다.
 - 여러 프로젝트에서 반복 사용하는 범용 도구를 목표로 한다.
@@ -17,7 +17,7 @@ ARCHI는 건축사가 클라이언트로부터 건축 의뢰를 받았을 때 �
 - 공통: TypeScript, pnpm + Turborepo
 - api: NestJS(Fastify), class-validator, fejl, Swagger, lodash, fast-xml-parser(공공데이터포털·법제처 XML 응답), decimal.js(건폐율·용적률 등 법규 수치 10진 계산), dayjs(한국 시간 날짜), @nestjs/schedule(매일 법령 개정 확인), polygon-clipping(필지·용도지역 도형 교차 면적)
   - DB: PostgreSQL 18, TypeORM(`@nestjs/typeorm`, 드라이버 `pg`)
-- web: React, React Router, Vite, antd, lodash, write-excel-file(Excel 내려받기)
+- web: React, React Router, Vite, antd, lodash, write-excel-file(Excel 내려받기), polygon-clipping(규모 시뮬레이션에서 대지 안의 공지를 뺀 범위)
   - 스타일: 컴포넌트는 antd, 레이아웃·간격은 tailwindcss
   - 상태: 서버 데이터는 tanstack query, 클라이언트 UI 상태만 zustand
   - lint: ESLint(typescript-eslint, react-hooks, react-refresh, tanstack query).
@@ -32,6 +32,12 @@ ARCHI는 건축사가 클라이언트로부터 건축 의뢰를 받았을 때 �
 - 앱 안의 다른 폴더 파일은 `@/`(각 앱의 `src/`)로 가져온다. 같은 폴더 파일만 `./`로 가져오고 `../`는 쓰지 않는다. 별칭은 각 앱 `tsconfig.json`의 `paths`에만 정의한다(Vite·vitest는 `resolve.tsconfigPaths`로, `nest build`는 Nest CLI가 읽는다).
 - 함수는 화살표 함수로 작성한다. `function` 선언문·표현식은 쓰지 않는다. 클래스 메서드는 메서드 문법 그대로 둔다.
 - 객체 인자(`params`·`dto`)의 속성은 한 번만 써도 `params.keyword`처럼 접근하지 않고 맨 위에서 `const {keyword, statuses, pageSize} = params`로 구조 분해해서 쓴다.
+- 비교식이나 계산식이 들어가거나 여러 조건을 묶는 조건문은 식을 그대로 쓰지 않고, 각 조건을 뜻이 드러나는 변수(`is`·`has` 등으로 시작)에 담아 쓴다. 앞 조건이 참일 때만 뒤 식을 안전하게 계산할 수 있으면(null 검사 등) 그 순서를 지킨다.
+  ```ts
+  const isEmptyPage = result.items.length === 0
+  const isLastPage = page * LAW_SEARCH_MAX_PAGE_SIZE >= result.totalCount
+  if (isEmptyPage || isLastPage) {
+  ```
 
 ## 명령어
 

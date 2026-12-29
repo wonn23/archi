@@ -5,11 +5,11 @@ import {nullIfNotFound} from '@/common/utils/null-if-not-found'
 import {
   toSiteContext,
   type SiteContext,
-} from '@/regulation-limits/utils/site-context'
+} from '@/rule/regulation-limits/utils/site-context'
 import {
   zoningParts,
   type ParcelZoningParts,
-} from '@/regulation-limits/utils/zoning-parts'
+} from '@/rule/regulation-limits/utils/zoning-parts'
 import {VworldService} from '@/vworld/vworld.service'
 import {toSiteZones, type SiteZone} from './site-zones'
 

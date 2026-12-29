@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제30조',
   sourceTitle: '평택시 건축 조례',
   sourceArticle: '제30조제1항부터 제5항까지',
-  officialId: '2186997',
+  serialNo: '2186997',
   promulgationNo: '2689',
   effectiveFrom: '2026-11-16',
   effectiveTo: null,

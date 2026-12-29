@@ -7,7 +7,7 @@ export default defineOpenSpaceRule({
   itemKey: '제34조',
   sourceTitle: '함안군 건축 조례',
   sourceArticle: '제34조제1항부터 제3항까지',
-  officialId: '2034609',
+  serialNo: '2034609',
   promulgationNo: '2946',
   effectiveFrom: '2025-05-07',
   effectiveTo: null,

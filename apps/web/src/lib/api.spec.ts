@@ -1,6 +1,6 @@
 import axios from 'axios'
 import {afterEach, describe, expect, it, vi} from 'vitest'
-import {getApi, postApi} from './api'
+import {getApi} from './api'
 
 describe('조회 실패 안내', () => {
   afterEach(() => {
@@ -16,7 +16,7 @@ describe('조회 실패 안내', () => {
   })
 
   it('서버가 안내한 검증 오류와 오류 코드는 그대로 전달한다', async () => {
-    vi.spyOn(axios, 'post').mockRejectedValueOnce({
+    vi.spyOn(axios, 'get').mockRejectedValueOnce({
       isAxiosError: true,
       response: {
         status: 400,
@@ -26,7 +26,7 @@ describe('조회 실패 안내', () => {
         },
       },
     })
-    await expect(postApi('/api/example', {})).rejects.toMatchObject({
+    await expect(getApi('/api/example')).rejects.toMatchObject({
       message: '주소를 입력하세요, 면적을 확인하세요',
       code: 'ValidationError',
     })
