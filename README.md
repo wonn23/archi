@@ -10,6 +10,14 @@ ARCHI는 여러 기관에 흩어진 대지 자료를 한곳에 모으고, 건축
 
 [ARCHI 열기](https://archirule.com)
 
+## 시스템 구성도
+
+[![ARCHI 시스템 구성도. 브라우저에서 Vercel과 Nginx를 거쳐 API 서버에 연결하고 PostgreSQL, 파일 저장소, 공공 API, 법제처 및 Slack과 연동합니다.](.github/assets/archi-system.svg)](.github/assets/archi-system.svg)
+
+브라우저는 Vercel에서 웹 앱을 불러옵니다. 웹 앱이 `/api/*`로 요청을 보내면 Vercel이 네이버 클라우드의 Nginx로 전달하고, Nginx가 같은 서버에서 PM2로 실행 중인 API에 연결합니다.
+
+API는 공공기관에서 조회한 대지 정보와 PostgreSQL에 저장한 법규·규칙을 함께 사용합니다. 법제처 원본 응답과 별표 파일은 서버에 보관하고, DB에는 파일 경로를 기록합니다. 예약 작업을 켜면 매일 오전 4시(한국 시간)에 법령 개정을 확인하고, Slack 웹훅이 설정된 경우 변경 사항을 알립니다.
+
 ## 어떤 내용을 검토할 수 있나요?
 
 | 설계할 때 궁금한 점 | ARCHI에서 확인할 내용 |

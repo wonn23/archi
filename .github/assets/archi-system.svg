@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="660" viewBox="0 0 1280 660" role="img" aria-labelledby="title desc">
+  <title id="title">ARCHI 시스템 구성도</title>
+  <desc id="desc">브라우저가 Vercel을 통해 네이버 클라우드의 Nginx와 NestJS에 요청한다. API는 Aiven PostgreSQL과 서버 파일 저장소를 사용하며 공공 데이터와 법제처를 조회한다. 설정에 따라 매일 개정을 확인하고 Slack에 알린다.</desc>
+  <defs>
+    <style>
+      text{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;fill:#f4f6fc;font-weight:650;font-size:22px}
+      .sub{font-size:17px;fill:#c1c9d8;font-weight:400}
+      .mono{font:16px "SFMono-Regular",Consolas,monospace;fill:#b9c6db}
+      .small{font-size:16px;fill:#c7cfde;font-weight:500}
+      .wire,.icon{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.5}
+      .wire{stroke-width:3.2}
+      .blue{stroke:#75baff}.green{stroke:#4ed6b2}.gold{stroke:#ffbf57}.purple{stroke:#be9aff}
+      .panel{fill:#20232d;stroke:#454a59;stroke-width:1.6}
+    </style>
+    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#9eb2d3" opacity=".12"/>
+    </pattern>
+    <g id="rack">
+      <rect width="109" height="31" rx="6" fill="#191f29" stroke="#d5e2f4" stroke-width="2"/>
+      <circle cx="14" cy="15.5" r="3.5" fill="#50deb1"/>
+      <circle cx="26" cy="15.5" r="3" fill="#75baff"/>
+      <path d="M47 15.5H69M82 10V21M89 10V21M96 10V21" class="icon" stroke="#8796af"/>
+    </g>
+    <g id="port"><circle r="5" fill="#14171e" stroke-width="3"/></g>
+    <g id="arrow"><path d="M-6 -5L0 0L-6 5" class="icon" stroke-width="3"/></g>
+  </defs>
+  <rect width="1280" height="660" rx="22" fill="#15171c"/>
+  <rect x="18" y="18" width="1244" height="624" fill="url(#dots)"/>
+  <!-- 요청 경로와 서버 경계 -->
+  <g transform="translate(40 49)">
+    <path class="icon blue" d="M0 29V10L17 0L34 10V29L17 19L0 29ZM17 0V19M8 24V14L17 9L26 14V24"/>
+    <text x="48" y="26" style="font:700 30px Arial,sans-serif;letter-spacing:2px">ARCHI</text>
+    <text x="0" y="60" class="mono" style="letter-spacing:2px">SYSTEM ARCHITECTURE</text>
+  </g>
+  <rect x="474" y="36" width="436" height="588" rx="25" fill="#1c1e27" stroke="#585770" stroke-width="1.7" stroke-dasharray="7 6"/>
+  <text x="500" y="73" style="fill:#d3c3ff;font-size:19px">NAVER Cloud</text>
+  <text x="500" y="99" class="sub">API 서버</text>
+  <g class="wire">
+    <path class="blue" d="M208 321H732"/>
+    <path class="green" d="M864 301C950 301 927 102 1000 102M798 386V486"/>
+    <path class="gold" d="M864 320C928 320 935 252 1000 252M864 339C928 339 935 402 1000 402"/>
+    <path class="purple" stroke-dasharray="7 8" d="M798 188V256M864 358C956 358 925 552 1000 552"/>
+  </g>
+  <g class="blue">
+    <use href="#arrow" x="251" y="321"/><use href="#arrow" x="454" y="321"/><use href="#arrow" x="700" y="321"/>
+  </g>
+  <use href="#arrow" class="purple" transform="translate(798 246) rotate(90)"/>
+  <use href="#arrow" class="purple" x="991" y="552"/>
+  <text x="244" y="298" class="mono" text-anchor="middle">HTTPS</text>
+  <text x="452" y="298" class="mono" text-anchor="middle">/api/*</text>
+  <text x="682" y="298" class="mono" text-anchor="middle">:8000</text>
+  <!-- 클라이언트 -->
+  <g transform="translate(34 252)">
+    <rect class="panel" width="174" height="138" rx="15"/>
+    <g class="icon blue">
+      <rect x="12" y="12" width="150" height="114" rx="8"/>
+      <path d="M12 34H162"/>
+      <path stroke="#a8d7ff" d="M25 23h1m8 0h1m8 0h1" stroke-width="4"/>
+      <path d="M32 94L87 66L142 94L87 121Z" fill="#253f55" stroke-width="1.5"/>
+      <path d="M51 91V59L88 42L123 59V91L88 109Z" fill="#244265"/>
+      <path d="M51 59L88 76L123 59M88 76V109M51 70L88 87L123 70M51 81L88 98L123 81" stroke="#cbe7ff" stroke-width="1.8"/>
+    </g>
+    <use href="#port" x="174" y="69" class="blue"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="121" y="424">사용자 브라우저</text>
+    <text x="121" y="451" class="sub">React 웹 앱</text>
+    <text x="121" y="476" class="sub">3D 모형 · Excel 생성</text>
+    <rect x="281" y="264" width="114" height="114" rx="18" class="panel"/>
+    <path d="M303 348L338 288L373 348Z" fill="#f5f6fa"/>
+    <use href="#port" x="281" y="321" class="blue"/><use href="#port" x="395" y="321" class="blue"/>
+    <text x="338" y="414">Vercel</text>
+    <text x="338" y="441" class="sub">웹 호스팅</text>
+    <text x="338" y="467" class="mono">archirule.com</text>
+    <!-- 프록시와 앱 프로세스 -->
+    <path d="M573 259L628 290V352L573 383L518 352V290Z" fill="#1b3235" stroke="#69d7b9" stroke-width="2.3"/>
+    <path class="icon" stroke="#a8f3da" stroke-width="8" d="M553 345V297L593 345V297" style="stroke-width:8"/>
+    <use href="#port" x="518" y="321" class="blue"/><use href="#port" x="628" y="321" class="blue"/>
+    <text x="573" y="415">Nginx</text>
+    <text x="573" y="442" class="sub">리버스 프록시</text>
+    <text x="573" y="469" class="mono">api.archirule.com</text>
+    <text x="573" y="494" class="mono">HTTPS :443</text>
+    <rect x="732" y="256" width="132" height="130" rx="15" fill="#292f3e" stroke="#819abe" stroke-width="2"/>
+    <use href="#rack" x="744" y="268"/><use href="#rack" x="744" y="305"/><use href="#rack" x="744" y="342"/>
+    <use href="#port" x="732" y="321" class="blue"/>
+    <use href="#port" x="864" y="301" class="green"/><use href="#port" x="864" y="320" class="gold"/>
+    <use href="#port" x="864" y="339" class="gold"/><use href="#port" x="864" y="358" class="purple"/>
+    <rect x="701" y="397" width="195" height="57" fill="#1c1e27"/>
+    <text x="798" y="418">NestJS · Fastify</text>
+    <text x="798" y="443" class="mono">Node.js / PM2</text>
+  </g>
+  <!-- 서버 내부의 예약 작업과 파일 -->
+  <g class="icon purple">
+    <circle cx="798" cy="151" r="37" fill="#292338"/>
+    <path d="M798 126V130M823 151H819M798 176V172M773 151H777M798 136V151L812 160"/>
+    <path d="M771 125Q781 113 796 114M770 115L771 125L781 124"/>
+  </g>
+  <text x="735" y="148" text-anchor="end">개정 확인</text>
+  <text x="735" y="174" class="sub" text-anchor="end">매일 04:00 KST</text>
+  <g class="icon green" transform="translate(755 509)">
+    <path d="M0 51V0Q0 -6 6 -6H34L44 4H80Q86 4 86 10V51Z" fill="#173638"/>
+    <path d="M13 22V8H66V22M22 14H74V26" stroke="#bcece4"/>
+    <path d="M0 51L6 21H92L86 51Q85 58 78 58H8Q0 58 0 51Z" fill="#23504d"/>
+  </g>
+  <path class="wire green" d="M798 486V513"/>
+  <text x="729" y="529" text-anchor="end">파일 저장소</text>
+  <text x="729" y="556" text-anchor="end" class="sub">법령 원본 · 별표 · 알림 이력</text>
+  <!-- 데이터베이스와 외부 서비스 -->
+  <g transform="translate(1044 102)" class="icon green">
+    <path d="M-39 -29V29A39 13 0 0 0 39 29V-29" fill="#193330"/>
+    <ellipse cy="-29" rx="39" ry="13" fill="#224440"/>
+    <path d="M-39 -10A39 13 0 0 0 39 -10M-39 10A39 13 0 0 0 39 10"/>
+    <path d="M-27 -13v1M-27 7v1M-27 27v1" style="stroke-width:5"/>
+  </g>
+  <text x="1106" y="86">PostgreSQL</text>
+  <text x="1106" y="111" class="sub">Aiven</text>
+  <text x="1106" y="137" class="mono">TypeORM · TLS</text>
+  <g transform="translate(1000 213)" class="icon gold">
+    <path d="M3 13L28 3L57 14L84 4V64L57 74L28 63L3 73Z" fill="#312b22"/>
+    <path d="M28 3V63M57 14V74" opacity=".6"/>
+    <path d="M12 53L35 29L64 49L77 33" stroke-dasharray="3 6"/>
+    <path d="M46 49Q29 30 29 22A17 17 0 1 1 63 22Q63 30 46 49Z" fill="#4e391a"/>
+    <circle cx="46" cy="22" r="6"/>
+  </g>
+  <text x="1106" y="220">공공 API</text>
+  <text x="1106" y="246" class="sub">도로명주소 · 브이월드</text>
+  <text x="1106" y="271" class="sub">토지이음</text>
+  <text x="1106" y="296" class="sub">공공데이터포털</text>
+  <g transform="translate(1000 361)" class="icon gold">
+    <path d="M2 25L44 2L86 25ZM8 32H80M9 71H79M2 79H86" fill="#372d20"/>
+    <path d="M14 39V64M34 39V64M54 39V64M74 39V64" style="stroke-width:6"/>
+    <circle cx="44" cy="16" r="3"/>
+  </g>
+  <text x="1106" y="386">법제처 API</text>
+  <text x="1106" y="414" class="sub">법령 · 자치법규</text>
+  <text x="1106" y="439" class="sub">행정규칙</text>
+  <g transform="translate(1000 512)" class="icon purple">
+    <path d="M12 2H76Q86 2 86 12V52Q86 62 76 62H42L20 78V62H12Q2 62 2 52V12Q2 2 12 2Z" fill="#30263e"/>
+    <path d="M24 23H65M24 38H52"/>
+  </g>
+  <text x="1106" y="546">Slack</text>
+  <text x="1106" y="574" class="sub">개정 알림 웹훅</text>
+  <!-- 범례 -->
+  <g transform="translate(42 557)">
+    <path class="wire blue" d="M0 0H35"/><path class="wire green" d="M187 0H222"/>
+    <path class="wire gold" d="M0 36H35"/><path class="wire purple" stroke-dasharray="6 7" d="M187 36H222"/>
+    <text x="48" y="6" class="small">웹 요청</text><text x="235" y="6" class="small">데이터 저장·조회</text>
+    <text x="48" y="42" class="small">외부 자료 조회</text><text x="235" y="42" class="small">예약 작업·알림</text>
+  </g>
+</svg>
