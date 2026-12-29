@@ -1,7 +1,7 @@
 import {LawVersionProvision} from '@/law/entities/law-version-provision.entity'
 import {LawVersion} from '@/law/entities/law-version.entity'
 import {DELETED_HASH} from '@/law/utils/provision-draft'
-import type {DataSource} from 'typeorm'
+import type {Repository} from 'typeorm'
 import {describe, expect, it, vi} from 'vitest'
 import {RuleSetBasis} from './entities/rule-set-basis.entity'
 import {Rule} from './entities/rule.entity'
@@ -42,6 +42,14 @@ const CHECKED = {
   provision: RULE.provision,
 }
 
+const createService = (repositories: Map<unknown, object>) =>
+  new RuleQueryService(
+    repositories.get(Rule) as Repository<Rule>,
+    repositories.get(LawVersion) as Repository<LawVersion>,
+    repositories.get(LawVersionProvision) as Repository<LawVersionProvision>,
+    repositories.get(RuleSetBasis) as Repository<RuleSetBasis>,
+  )
+
 const setup = (
   options: {current?: object; version?: object; others?: object[]} = {},
 ) => {
@@ -60,8 +68,7 @@ const setup = (
     ],
     [RuleSetBasis, {find: async () => [{ruleSetId: '10', text: CHECKED}]}],
   ])
-  const db = {getRepository: (entity: unknown) => repositories.get(entity)}
-  const service = new RuleQueryService(db as unknown as DataSource)
+  const service = createService(repositories)
   const query = () =>
     service.findCurrentRules({
       type: '건폐율용적률',
@@ -169,10 +176,10 @@ describe('RuleQueryService', () => {
           {find: async () => texts.map((text) => ({ruleSetId: '10', text}))},
         ],
       ])
-      const db = {getRepository: (entity: unknown) => repositories.get(entity)}
-      return new RuleQueryService(db as unknown as DataSource).findCurrentRules(
-        {type: '부설주차장', referenceDate: '2026-12-28'},
-      )
+      return createService(repositories).findCurrentRules({
+        type: '부설주차장',
+        referenceDate: '2026-12-28',
+      })
     }
 
     it('근거로 조례의 조를 돌려준다', async () => {

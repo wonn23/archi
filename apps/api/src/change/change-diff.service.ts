@@ -3,9 +3,9 @@ import {LawVersionProvision} from '@/law/entities/law-version-provision.entity'
 import {LawVersion} from '@/law/entities/law-version.entity'
 import {WHOLE_LAW_PATH} from '@/law/utils/provision-draft'
 import {Injectable} from '@nestjs/common'
-import {InjectDataSource} from '@nestjs/typeorm'
+import {InjectRepository} from '@nestjs/typeorm'
 import {groupBy} from 'lodash'
-import {type DataSource, IsNull, Not} from 'typeorm'
+import {IsNull, Not, type Repository} from 'typeorm'
 import {
   adjacentVersions,
   diffVersions,
@@ -24,11 +24,16 @@ const SUPPLEMENT_PATH = '부칙'
 /** 저장된 버전을 시행 순서로 바로 앞 버전과 비교한다. */
 @Injectable()
 export class ChangeDiffService {
-  constructor(@InjectDataSource() private readonly db: DataSource) {}
+  constructor(
+    @InjectRepository(LawVersion)
+    private readonly lawVersionRepository: Repository<LawVersion>,
+    @InjectRepository(LawVersionProvision)
+    private readonly lawVersionProvisionRepository: Repository<LawVersionProvision>,
+  ) {}
 
   /** 본문이 있는 이웃한 두 버전. 앞 버전이 없는 첫 버전은 견줄 것이 없어 빠진다. */
   async findPairs(today: string): Promise<VersionPair<LawVersion>[]> {
-    const versions = await this.db.getRepository(LawVersion).find({
+    const versions = await this.lawVersionRepository.find({
       relations: {law: true},
       where: {contentSavedAt: Not(IsNull())},
     })
@@ -66,8 +71,7 @@ export class ChangeDiffService {
     versionIds: string[],
   ): Promise<Record<string, (PlacedText & {lawVersionId: string})[]>> {
     if (versionIds.length === 0) return {}
-    const rows = await this.db
-      .getRepository(LawVersionProvision)
+    const rows = await this.lawVersionProvisionRepository
       .createQueryBuilder('placed')
       .innerJoin('placed.provision', 'provision')
       .innerJoin('placed.text', 'text')

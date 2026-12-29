@@ -2,7 +2,7 @@ import type {LawVersion} from '@/law/entities/law-version.entity'
 import type {LegalChange} from '@archi/types'
 import {Logger} from '@nestjs/common'
 import type {ConfigService} from '@nestjs/config'
-import type {DataSource} from 'typeorm'
+import type {Repository} from 'typeorm'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 import type {ChangeDiffService} from './change-diff.service'
 import {ChangeNotifierService} from './change-notifier.service'
@@ -84,7 +84,7 @@ const setUp = (
     slack as unknown as SlackService,
     {findPairs: async () => pairs} as unknown as ChangeDiffService,
     {toChanges} as unknown as ChangeQueryService,
-    {getRepository: () => ({find})} as unknown as DataSource,
+    {find} as unknown as Repository<LawVersion>,
   )
   return {notifier, slack}
 }

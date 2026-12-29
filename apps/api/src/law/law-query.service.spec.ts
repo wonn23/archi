@@ -1,7 +1,8 @@
-import type {DataSource} from 'typeorm'
+import type {Repository} from 'typeorm'
 import {describe, expect, it} from 'vitest'
-import {LawVersion} from './entities/law-version.entity'
-import {Law} from './entities/law.entity'
+import type {LawVersionProvision} from './entities/law-version-provision.entity'
+import type {LawVersion} from './entities/law-version.entity'
+import type {Law} from './entities/law.entity'
 import {LawQueryService} from './law-query.service'
 import {DELETED_HASH} from './utils/provision-draft'
 
@@ -17,17 +18,28 @@ const VERSION = {
   contentSavedAt: new Date(),
 }
 
+const createService = (repositories: {
+  laws?: object
+  versions?: object
+  provisions?: object
+}) => {
+  const {laws, versions, provisions} = repositories
+  return new LawQueryService(
+    laws as Repository<Law>,
+    versions as Repository<LawVersion>,
+    provisions as Repository<LawVersionProvision>,
+  )
+}
+
 const findCurrent = async (
   versions: object[],
   referenceDate = '2026-12-28',
   law = {kind: '자치법규', officialId: '1'},
 ) => {
-  const repositories = new Map<unknown, object>([
-    [Law, {findBy: async () => [{id: '7', ...law}]}],
-    [LawVersion, {find: async () => versions}],
-  ])
-  const db = {getRepository: (entity: unknown) => repositories.get(entity)}
-  const service = new LawQueryService(db as unknown as DataSource)
+  const service = createService({
+    laws: {findBy: async () => [{id: '7', ...law}]},
+    versions: {find: async () => versions},
+  })
   const [found] = await service.findCurrentLaws({}, referenceDate)
   return found
 }
@@ -93,8 +105,7 @@ describe('LawQueryService', () => {
       {provision: {path: '제1조'}, text: {...text, contentHash: 'a'}},
       {provision: {path: '제2조'}, text: {...text, contentHash: DELETED_HASH}},
     ]
-    const db = {getRepository: () => ({find: async () => rows})}
-    const service = new LawQueryService(db as unknown as DataSource)
+    const service = createService({provisions: {find: async () => rows}})
     const provisions = await service.findProvisions('70')
     expect(provisions.map(({path}) => path)).toEqual(['제1조'])
   })
