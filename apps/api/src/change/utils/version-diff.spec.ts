@@ -95,4 +95,13 @@ describe('adjacentVersions', () => {
       ['1692', '1800'],
     ])
   })
+
+  it('지난 것으로 정한 버전은 시행 전이어도 앞 버전의 개정으로 보지 않는다', () => {
+    const versions = [
+      version('3188', '2026-12-15', '2026-12-15', '2096657'),
+      version('3168', '2026-11-12', '2026-12-31', '2096657'),
+    ]
+    expect(numbers(versions, '2026-12-29')).toEqual([])
+    expect(numbers(versions, '2026-12-31')).toEqual([])
+  })
 })
