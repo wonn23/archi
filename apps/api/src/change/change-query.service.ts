@@ -12,10 +12,10 @@ import type {
   LegalChangeRule,
 } from '@archi/types'
 import {Injectable} from '@nestjs/common'
-import {InjectDataSource} from '@nestjs/typeorm'
+import {InjectRepository} from '@nestjs/typeorm'
 import {NotFound} from 'fejl'
 import {groupBy, orderBy, uniq} from 'lodash'
-import {type DataSource, In, IsNull, Not} from 'typeorm'
+import {In, IsNull, Not, type Repository} from 'typeorm'
 import {ChangeDiffService, type VersionDiff} from './change-diff.service'
 import {ChangeCheck, ChangeCheckStatus} from './entities/change-check.entity'
 import type {VersionPair} from './utils/version-diff'
@@ -25,7 +25,14 @@ import type {VersionPair} from './utils/version-diff'
 export class ChangeQueryService {
   constructor(
     private readonly diffService: ChangeDiffService,
-    @InjectDataSource() private readonly db: DataSource,
+    @InjectRepository(ProvisionText)
+    private readonly provisionTextRepository: Repository<ProvisionText>,
+    @InjectRepository(ChangeCheck)
+    private readonly changeCheckRepository: Repository<ChangeCheck>,
+    @InjectRepository(RuleSetBasis)
+    private readonly ruleSetBasisRepository: Repository<RuleSetBasis>,
+    @InjectRepository(Rule)
+    private readonly ruleRepository: Repository<Rule>,
   ) {}
 
   /** 앞 버전이 저장돼 있는 모든 개정. 재확인할 규칙이 있는 것이 먼저, 그 안에서는 시행일이 늦은 것이 먼저다. */
@@ -77,7 +84,7 @@ export class ChangeQueryService {
     NotFound.assert(pair, '개정 기록을 찾을 수 없습니다')
     const [diff] = await this.diffService.findDiffs([pair])
     const {changes} = diff!
-    const texts = await this.db.getRepository(ProvisionText).find({
+    const texts = await this.provisionTextRepository.find({
       select: {id: true, title: true, body: true, contentHash: true},
       where: {
         id: In(
@@ -114,7 +121,7 @@ export class ChangeQueryService {
   private async findRules(
     diffs: readonly VersionDiff[],
   ): Promise<Map<string, LegalChangeRule[]>> {
-    const checks = await this.db.getRepository(ChangeCheck).find({
+    const checks = await this.changeCheckRepository.find({
       relations: {
         cause: {provision: true, lawVersion: true, text: true},
         targetRuleSet: true,
@@ -183,7 +190,7 @@ export class ChangeQueryService {
   }
 
   private async findBasis(ruleSetIds: string[]) {
-    const rows = await this.db.getRepository(RuleSetBasis).find({
+    const rows = await this.ruleSetBasisRepository.find({
       select: {
         id: true,
         ruleSetId: true,
@@ -207,8 +214,7 @@ export class ChangeQueryService {
   }
 
   private async countRules(ruleSetIds: string[]): Promise<Map<string, number>> {
-    const rows = await this.db
-      .getRepository(Rule)
+    const rows = await this.ruleRepository
       .createQueryBuilder('rule')
       .select('rule.ruleSetId', 'ruleSetId')
       .addSelect('COUNT(*)', 'count')

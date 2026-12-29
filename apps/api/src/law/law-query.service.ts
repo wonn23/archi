@@ -11,9 +11,9 @@ import {lawVersionUrl} from '@/law/utils/law-version-url'
 import {withoutPassedVersions} from '@/law/utils/passed-versions'
 import {DELETED_HASH} from '@/law/utils/provision-draft'
 import {Injectable} from '@nestjs/common'
-import {InjectDataSource} from '@nestjs/typeorm'
+import {InjectRepository} from '@nestjs/typeorm'
 import {groupBy, sortBy} from 'lodash'
-import {type DataSource, type FindOptionsWhere, In} from 'typeorm'
+import {type FindOptionsWhere, In, type Repository} from 'typeorm'
 
 /** 기준일에 시행 중인 법과 그 앞뒤 버전 */
 export interface CurrentLaw {
@@ -37,16 +37,23 @@ export interface LawProvision {
 /** 새 법규 DB에 저장한 법의 본문을 기준일에 맞춰 읽는다. 법제처는 부르지 않는다. */
 @Injectable()
 export class LawQueryService {
-  constructor(@InjectDataSource() private readonly db: DataSource) {}
+  constructor(
+    @InjectRepository(Law)
+    private readonly lawRepository: Repository<Law>,
+    @InjectRepository(LawVersion)
+    private readonly lawVersionRepository: Repository<LawVersion>,
+    @InjectRepository(LawVersionProvision)
+    private readonly lawVersionProvisionRepository: Repository<LawVersionProvision>,
+  ) {}
 
   /** 조건에 맞는 법 가운데 기준일에 시행 중인 것. 폐지됐거나 본문을 저장하지 않은 버전이 시행 중이면 빠진다. */
   async findCurrentLaws(
     where: FindOptionsWhere<Law>,
     referenceDate: string,
   ): Promise<CurrentLaw[]> {
-    const laws = await this.db.getRepository(Law).findBy(where)
+    const laws = await this.lawRepository.findBy(where)
     if (laws.length === 0) return []
-    const versions = await this.db.getRepository(LawVersion).find({
+    const versions = await this.lawVersionRepository.find({
       relations: {law: true},
       where: {lawId: In(laws.map(({id}) => id))},
     })
@@ -85,7 +92,7 @@ export class LawQueryService {
     lawVersionId: string,
     paths?: readonly string[],
   ): Promise<LawProvision[]> {
-    const rows = await this.db.getRepository(LawVersionProvision).find({
+    const rows = await this.lawVersionProvisionRepository.find({
       relations: {provision: true, text: true},
       where: {
         lawVersionId,

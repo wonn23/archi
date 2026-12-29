@@ -3,9 +3,9 @@ import {LawVersion} from '@/law/entities/law-version.entity'
 import type {LegalCheckFailure} from '@archi/types'
 import {Injectable, Logger} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
-import {InjectDataSource} from '@nestjs/typeorm'
+import {InjectRepository} from '@nestjs/typeorm'
 import {groupBy, keyBy, sumBy, uniqBy} from 'lodash'
-import type {DataSource} from 'typeorm'
+import type {Repository} from 'typeorm'
 import {ChangeDiffService} from './change-diff.service'
 import {ChangeQueryService} from './change-query.service'
 import type {ChangeState} from './change-state.service'
@@ -26,21 +26,24 @@ export class ChangeNotifierService {
     private readonly slack: SlackService,
     private readonly diffService: ChangeDiffService,
     private readonly queryService: ChangeQueryService,
-    @InjectDataSource() private readonly db: DataSource,
+    @InjectRepository(LawVersion)
+    private readonly lawVersionRepository: Repository<LawVersion>,
   ) {}
 
   /** 저장된 버전 가운데 가장 큰 번호. 하나도 없으면 0 */
   async findLastVersionId(): Promise<string> {
-    const [last] = await this.db
-      .getRepository(LawVersion)
-      .find({select: {id: true}, order: {id: 'DESC'}, take: 1})
+    const [last] = await this.lawVersionRepository.find({
+      select: {id: true},
+      order: {id: 'DESC'},
+      take: 1,
+    })
     return last?.id ?? '0'
   }
 
   /** 새로 찾은 버전과, 오늘까지 시행됐는데 규칙을 아직 재확인하지 않은 버전을 알릴 목록에 더한다. */
   async addWaiting(state: ChangeState, today: string): Promise<ChangeState> {
     const {lastVersionId, remindedThrough, waiting} = state
-    const versions = await this.db.getRepository(LawVersion).find()
+    const versions = await this.lawVersionRepository.find()
     // 처음 수집한 법은 시행 예정 버전이 함께 들어와도 새 개정이 아니다
     const added = Object.values(groupBy(versions, 'lawId')).flatMap((items) => {
       const isKnownLaw = items.some(({id}) => !isAfter(id, lastVersionId))
@@ -84,7 +87,7 @@ export class ChangeNotifierService {
     isPrintOnly = false,
   ): Promise<{message: string | null; state: ChangeState}> {
     const {waiting, baselineVersionId} = state
-    const versions = keyBy(await this.db.getRepository(LawVersion).find(), 'id')
+    const versions = keyBy(await this.lawVersionRepository.find(), 'id')
     const pending = waiting.filter(
       ({versionId}) => versions[versionId]?.contentSavedAt === null,
     )

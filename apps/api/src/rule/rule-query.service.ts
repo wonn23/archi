@@ -9,9 +9,9 @@ import {DELETED_HASH} from '@/law/utils/provision-draft'
 import {NOT_LINKED} from '@/law/utils/provision-revision'
 import type {ProvisionRevision} from '@archi/types'
 import {Injectable} from '@nestjs/common'
-import {InjectDataSource} from '@nestjs/typeorm'
+import {InjectRepository} from '@nestjs/typeorm'
 import {groupBy, uniq, uniqBy} from 'lodash'
-import {type DataSource, In} from 'typeorm'
+import {In, type Repository} from 'typeorm'
 import {RuleSetBasis} from './entities/rule-set-basis.entity'
 import type {RuleSetStatus, RuleSetType} from './entities/rule-set.entity'
 import {Rule} from './entities/rule.entity'
@@ -61,7 +61,16 @@ export interface RuleQueryParams {
 /** 새 법규 DB의 규칙을 기준일에 시행 중인 조문과 함께 읽는다. 검토 종류마다 따로 만들지 않고 함께 쓴다. */
 @Injectable()
 export class RuleQueryService {
-  constructor(@InjectDataSource() private readonly db: DataSource) {}
+  constructor(
+    @InjectRepository(Rule)
+    private readonly ruleRepository: Repository<Rule>,
+    @InjectRepository(LawVersion)
+    private readonly lawVersionRepository: Repository<LawVersion>,
+    @InjectRepository(LawVersionProvision)
+    private readonly lawVersionProvisionRepository: Repository<LawVersionProvision>,
+    @InjectRepository(RuleSetBasis)
+    private readonly ruleSetBasisRepository: Repository<RuleSetBasis>,
+  ) {}
 
   /**
    * 쓸 수 있는 규칙과, 근거 조문이 기준일에도 대조한 글 그대로인지를 돌려준다.
@@ -71,7 +80,7 @@ export class RuleQueryService {
   async findCurrentRules(params: RuleQueryParams): Promise<CurrentRule[]> {
     const {type, pnu, referenceDate} = params
     const regionCodes = pnu && regionCodesOf(pnu)
-    const rules = await this.db.getRepository(Rule).find({
+    const rules = await this.ruleRepository.find({
       relations: {ruleSet: true, provision: {law: true}},
       where: {
         ruleSet: {
@@ -91,7 +100,7 @@ export class RuleQueryService {
       ],
       'id',
     )
-    const lawVersions = await this.db.getRepository(LawVersion).find({
+    const lawVersions = await this.lawVersionRepository.find({
       relations: {law: true},
       where: {lawId: In(uniq(provisions.map(({lawId}) => lawId)))},
     })
@@ -184,7 +193,7 @@ export class RuleQueryService {
     versions: LawVersion[],
     provisions: Provision[],
   ): Promise<Map<string, ProvisionText>> {
-    const rows = await this.db.getRepository(LawVersionProvision).find({
+    const rows = await this.lawVersionProvisionRepository.find({
       relations: {text: true},
       where: {
         lawVersionId: In(versions.map(({id}) => id)),
@@ -196,7 +205,7 @@ export class RuleQueryService {
 
   // 규칙을 만들 때 대조한 글. 묶음과 자리마다 여럿일 수 있다
   private async findBasis(rules: Rule[]): Promise<RuleSetBasis[]> {
-    return this.db.getRepository(RuleSetBasis).find({
+    return this.ruleSetBasisRepository.find({
       relations: {text: {provision: {law: true}}},
       where: {ruleSetId: In(uniq(rules.map(({ruleSetId}) => ruleSetId)))},
     })
@@ -208,7 +217,7 @@ export class RuleQueryService {
     texts: ProvisionText[],
   ): Promise<Map<string, LawVersion>> {
     if (versions.length === 0) return new Map()
-    const rows = await this.db.getRepository(LawVersionProvision).findBy({
+    const rows = await this.lawVersionProvisionRepository.findBy({
       lawVersionId: In(versions.map(({id}) => id)),
       textId: In(uniq(texts.map(({id}) => id))),
     })
