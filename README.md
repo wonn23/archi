@@ -189,6 +189,16 @@ pnpm --filter @archi/api check:law-changes --print 건축법   # 적은 법만 �
 
 ### 운영 배포
 
-새 법규 DB의 운영 적용 절차가 정해질 때까지 API 배포는 `DRY_RUN=1`로 변경 예정 파일만 확인할 수 있습니다.
+프로젝트 루트에서 실행합니다. api 코드만 바꿀 때는 `REPLACE_DB` 없이 `DEPLOY_HOST=archi pnpm deploy:api`로 배포합니다.
+
+```sh
+REPLACE_DB=1 DRY_RUN=1 DEPLOY_HOST=archi pnpm deploy:api   # 확인만 하고 아무것도 바꾸지 않는다
+REPLACE_DB=1 DEPLOY_HOST=archi pnpm deploy:api             # 운영 DB를 비우고 개발 DB와 별표 파일로 채운 뒤 배포한다
+```
+
+- `REPLACE_DB=1`은 운영 DB의 `public`을 모두 지우고 개발 DB(`archi`)와 `apps/api/storage`로 채웁니다. 운영 DB 이름을 입력해야 시작합니다.
+- 지우기 전에 운영 DB를 저장소 옆 `archi-db-backup/운영-교체전-<시각>`에, 앱 폴더를 서버의 `<DEPLOY_DIR>.before-<시각>`에 남깁니다. `ROLLBACK_DB=<백업 폴더>`로 되돌립니다.
+- 비우기와 채우기는 한 트랜잭션입니다. 중간에 실패하면 이전 데이터가 남고 이전 api를 다시 켭니다.
+- 규칙이 모두 초안이면 서버의 `.env.production`에 `RULE_DRAFTS_ENABLED=true`가 있어야 검토 결과가 나옵니다.
 
 개발 중에는 Vite가 web의 `/api` 요청을 api(`127.0.0.1:8000`)로 넘기고, Swagger 문서는 api 서버의 `/document`에서 볼 수 있습니다.
