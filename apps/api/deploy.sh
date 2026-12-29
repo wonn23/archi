@@ -9,14 +9,17 @@
 #   DEPLOY_PORT   서버에서 api가 듣는 포트. 배포 뒤 상태 확인에 쓴다. 기본값 8000
 #   ALLOW_DIRTY=1 커밋하지 않은 변경이 있어도 배포한다
 #   DRY_RUN=1     서버에서 바뀔 파일만 보여 주고, 보내거나 재시작하지 않는다
-#   SKIP_MIGRATION=1  DB 마이그레이션을 건너뛴다. 마이그레이션이 없는 배포나 DB를 따로 손볼 때만 쓴다
+#   SKIP_MIGRATION=1  DB 마이그레이션을 건너뛴다. DB를 따로 손볼 때만 쓴다
+#   REPLACE_DB=1  운영 DB의 데이터를 모두 지우고 이 컴퓨터의 개발 DB(archi)와 별표 파일(apps/api/storage)로 채운다.
+#                 운영 DB 이름을 입력해야 진행하고, 지우기 전에 백업한다. DRY_RUN=1과 함께 쓰면 확인만 한다
+#   DB_CAPACITY_MB  REPLACE_DB=1일 때 견줄 운영 DB의 저장 용량. 기본값 1024
+#   ROLLBACK_DB=<백업 폴더>  REPLACE_DB=1이 남긴 백업으로 운영 DB와 앱을 되돌린다
 #
 # 서버에는 Node.js와 pm2만 있으면 된다. 환경 변수 파일(<DEPLOY_DIR>/.env.production)은
 # 서버에서 직접 만들어 두고, 이 스크립트는 그 파일을 보내지도 지우지도 않는다.
 # 서버가 수집한 법제처 파일(<DEPLOY_DIR>/storage)도 마찬가지다.
+# storage는 REPLACE_DB=1일 때만 이 컴퓨터의 것과 똑같이 맞춘다.
 # 파일을 보낸 뒤 pm2를 다시 띄우기 전에 서버에서 DB 마이그레이션을 실행한다(이미 실행한 것은 건너뛴다).
-#
-# 지금은 DRY_RUN=1만 된다. 새 법규 DB를 운영에 넣는 절차가 없어 아래에서 멈춘다.
 set -euo pipefail
 
 : "${DEPLOY_HOST:?DEPLOY_HOST를 정해 주세요. 예: DEPLOY_HOST=root@223.130.155.227 pnpm deploy:api}"
@@ -30,13 +33,14 @@ cd "$ROOT"
 step() { printf '\n\033[1;36m▶ %s\033[0m\n' "$1"; }
 fail() { printf '\n\033[1;31m✖ %s\033[0m\n' "$1" >&2; exit 1; }
 
-# 새 법규 DB의 운영 적용 절차가 정해질 때까지 실제 배포는 차단한다.
-if [[ -z "${DRY_RUN:-}" ]]; then
-  fail '새 법규 DB의 배포 절차가 아직 없어 멈췄습니다. 서버와 운영 DB는 바뀌지 않았습니다. 절차를 정한 뒤 apps/api/deploy.sh의 이 검사를 지워 주세요.'
-fi
+HINT=''
+DEPLOYED=''
+[[ -z "${REPLACE_DB:-}" || -z "${ROLLBACK_DB:-}" ]] || fail 'REPLACE_DB와 ROLLBACK_DB는 함께 쓸 수 없습니다.'
+# shellcheck source=deploy-db.sh
+source apps/api/deploy-db.sh
 
 # 커밋하지 않은 코드가 운영에 섞여 들어가지 않게 한다. 무엇이 배포됐는지 커밋으로 추적하기 위함이다.
-if [[ -z "${ALLOW_DIRTY:-}" && -n "$(git status --porcelain)" ]]; then
+if [[ -z "${ROLLBACK_DB:-}" && -z "${ALLOW_DIRTY:-}" && -n "$(git status --porcelain)" ]]; then
   git status --short
   fail '커밋하지 않은 변경이 있습니다. 커밋한 뒤 배포하거나 ALLOW_DIRTY=1을 붙여 주세요.'
 fi
@@ -50,10 +54,59 @@ OUT="$WORK/archi-api"
 SOCK_DIR="$(mktemp -d /tmp/archi-ssh.XXXXXX)"
 SSH_OPTS=(-o ControlMaster=auto -o "ControlPath=$SOCK_DIR/%C" -o ControlPersist=120)
 cleanup() {
+  # DB를 바꾼 뒤 앱을 띄우기 전에 멈췄으면 지금 상태와 다음에 할 일을 알린다.
+  if [[ -n "$HINT" && -z "$DEPLOYED" ]]; then
+    printf '\n운영 DB는 이미 새 데이터로 바뀌었고 api는 떠 있지 않습니다.\n이어서 하려면: 원인을 고친 뒤 REPLACE_DB=1로 다시 배포합니다.\n%s\n' "$HINT" >&2
+  fi
   ssh "${SSH_OPTS[@]}" -O exit "$DEPLOY_HOST" >/dev/null 2>&1 || true
   rm -rf "$WORK" "$SOCK_DIR"
 }
 trap cleanup EXIT
+
+restart_app() {
+  step 'pm2로 다시 띄우기'
+  # NODE_ENV=production이어야 .env.production을 읽는다. 처음이면 start, 이미 있으면 새 환경 변수로 restart 한다.
+  ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "
+    set -e
+    cd '$DEPLOY_DIR'
+    export NODE_ENV=production
+    if pm2 describe '$APP_NAME' >/dev/null 2>&1; then
+      pm2 restart '$APP_NAME' --update-env
+    else
+      pm2 start dist/main.js --name '$APP_NAME'
+    fi
+    pm2 save >/dev/null
+  "
+}
+
+check_app() {
+  step '상태 확인'
+  # DB 접속(실패 시 최대 5번 재시도)까지 끝나야 포트가 열리므로 90초까지 기다린다.
+  if ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "
+    for i in \$(seq 1 90); do
+      curl -fs -o /dev/null http://127.0.0.1:$DEPLOY_PORT/ && exit 0
+      sleep 1
+    done
+    exit 1
+  "; then
+    DEPLOYED=1
+    printf '\n\033[1;32m✔ 배포 완료 (%s)\033[0m\n' "$COMMIT"
+    [[ -z "$HINT" ]] || echo "$HINT"
+  else
+    ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "pm2 logs '$APP_NAME' --lines 40 --nostream" || true
+    fail "90초 안에 http://127.0.0.1:$DEPLOY_PORT/ 가 응답하지 않습니다. 위 로그를 확인해 주세요."
+  fi
+}
+
+if [[ -n "${ROLLBACK_DB:-}" ]]; then
+  [[ -z "${DRY_RUN:-}" ]] || fail 'ROLLBACK_DB는 DRY_RUN을 지원하지 않습니다.'
+  connect_target
+  rollback_target "$ROLLBACK_DB"
+  COMMIT="$(ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "cat '$DEPLOY_DIR/REVISION'")"
+  restart_app
+  check_app
+  exit 0
+fi
 
 step "빌드 ($COMMIT)"
 pnpm --filter @archi/api build
@@ -69,6 +122,12 @@ echo "$COMMIT" >"$OUT/REVISION"
 # --delete: 로컬에서 지운 파일은 서버에서도 지운다. --exclude: 서버의 .env.* 와
 # 맨 위 storage 폴더(법제처 원본 응답과 별표 파일)는 보내지도 지우지도 않는다.
 RSYNC=(rsync -az --delete --exclude '.env.*' --exclude '/storage/' -e "ssh ${SSH_OPTS[*]}")
+RSYNC_STORAGE=(rsync -az --exclude .DS_Store -e "ssh ${SSH_OPTS[*]}")
+
+if [[ -n "${REPLACE_DB:-}" ]]; then
+  connect_target
+  check_replace
+fi
 
 if [[ -n "${DRY_RUN:-}" ]]; then
   step "서버에서 바뀔 파일 ($DEPLOY_HOST:$DEPLOY_DIR)"
@@ -87,6 +146,10 @@ ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "
   [ -f '$DEPLOY_DIR/.env.production' ] || { echo '$DEPLOY_DIR/.env.production 이 없습니다. 서버에서 먼저 만들어 주세요.' >&2; exit 1; }
 "
 
+if [[ -n "${REPLACE_DB:-}" ]]; then
+  replace_target
+fi
+
 step '파일 보내기'
 "${RSYNC[@]}" "$OUT/" "$DEPLOY_HOST:$DEPLOY_DIR/"
 
@@ -101,6 +164,9 @@ step 'DB 마이그레이션'
 # 서버에는 빌드 도구가 없으므로 운영 의존성에 든 typeorm을 node로 직접 실행하고, 빌드된 dist의 설정과 마이그레이션을 쓴다.
 if [[ -n "${SKIP_MIGRATION:-}" ]]; then
   echo 'SKIP_MIGRATION이라 마이그레이션을 건너뜁니다.'
+elif ! ls "$OUT"/dist/database/migrations/*.js >/dev/null 2>&1; then
+  # 실행할 것이 없어도 typeorm이 migrations 테이블을 만들므로 부르지 않는다.
+  echo '마이그레이션이 없습니다.'
 else
   ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "
     set -e
@@ -110,31 +176,5 @@ else
   " || fail '마이그레이션이 실패해 api를 다시 띄우지 않았습니다. 위 오류를 고친 뒤 다시 배포해 주세요. 이미 실행된 마이그레이션은 건너뜁니다.'
 fi
 
-step 'pm2로 다시 띄우기'
-# NODE_ENV=production이어야 .env.production을 읽는다. 처음이면 start, 이미 있으면 새 환경 변수로 restart 한다.
-ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "
-  set -e
-  cd '$DEPLOY_DIR'
-  export NODE_ENV=production
-  if pm2 describe '$APP_NAME' >/dev/null 2>&1; then
-    pm2 restart '$APP_NAME' --update-env
-  else
-    pm2 start dist/main.js --name '$APP_NAME'
-  fi
-  pm2 save >/dev/null
-"
-
-step '상태 확인'
-# DB 접속(실패 시 최대 5번 재시도)까지 끝나야 포트가 열리므로 90초까지 기다린다.
-if ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "
-  for i in \$(seq 1 90); do
-    curl -fs -o /dev/null http://127.0.0.1:$DEPLOY_PORT/ && exit 0
-    sleep 1
-  done
-  exit 1
-"; then
-  printf '\n\033[1;32m✔ 배포 완료 (%s)\033[0m\n' "$COMMIT"
-else
-  ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "pm2 logs '$APP_NAME' --lines 40 --nostream" || true
-  fail "90초 안에 http://127.0.0.1:$DEPLOY_PORT/ 가 응답하지 않습니다. 위 로그를 확인해 주세요."
-fi
+restart_app
+check_app
