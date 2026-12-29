@@ -88,8 +88,8 @@ check_replace() {
   local source_mb target_mb needed_mb limit_mb storage_mb free_mb
   source_mb="$(source_sql 'select pg_database_size(current_database()) / 1048576')"
   target_mb="$(target_sql 'select pg_database_size(current_database()) / 1048576')"
-  # 한 트랜잭션으로 바꾸므로 끝날 때까지 이전 데이터, 새 데이터, 새 데이터의 WAL이 함께 있다.
-  needed_mb=$((target_mb + source_mb * 2))
+  # 한 트랜잭션으로 바꾸므로 끝날 때까지 이전 데이터, 새 데이터, 새 데이터의 WAL(예행에서 데이터의 약 1.7배)이 함께 있을 수 있다.
+  needed_mb=$((target_mb + source_mb * 3))
   limit_mb=$((DB_CAPACITY_MB * 9 / 10))
   echo "DB: 교체 중 최대 약 ${needed_mb}MB (용량 ${DB_CAPACITY_MB}MB로 계산)"
   ((needed_mb <= limit_mb)) ||
@@ -158,7 +158,7 @@ load_target() {
 
   {
     cat <<'SQL'
-set lock_timeout = '2s';
+set lock_timeout = '30s';
 set client_min_messages = warning;
 do $$
 declare item record;
