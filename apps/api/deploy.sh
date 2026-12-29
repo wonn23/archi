@@ -121,7 +121,8 @@ echo "$COMMIT" >"$OUT/REVISION"
 
 # --delete: 로컬에서 지운 파일은 서버에서도 지운다. --exclude: 서버의 .env.* 와
 # 맨 위 storage 폴더(법제처 원본 응답과 별표 파일)는 보내지도 지우지도 않는다.
-RSYNC=(rsync -az --delete --exclude '.env.*' --exclude '/storage/' -e "ssh ${SSH_OPTS[*]}")
+# 서버에서 환경 파일을 편집하는 중에 생기는 .swp 파일도 지우지 않는다.
+RSYNC=(rsync -az --delete --exclude '.env.*' --exclude '.*.swp' --exclude '/storage/' -e "ssh ${SSH_OPTS[*]}")
 RSYNC_STORAGE=(rsync -az --exclude .DS_Store -e "ssh ${SSH_OPTS[*]}")
 
 if [[ -n "${REPLACE_DB:-}" ]]; then
