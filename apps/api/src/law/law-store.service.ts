@@ -19,6 +19,7 @@ import {
   toProvisionContent,
   WHOLE_LAW_PATH,
 } from '@/law/utils/provision-draft'
+import {withoutPassedVersions} from '@/law/utils/passed-versions'
 import {Injectable} from '@nestjs/common'
 import {InjectDataSource} from '@nestjs/typeorm'
 import {uniqBy} from 'lodash'
@@ -171,12 +172,15 @@ export class LawStoreService {
       'officialId',
     ])
     const {id: lawId} = await manager.findOneByOrFail(Law, key)
-    // 시행 전에 시행일이 바뀌면 새 행을 넣지 않고 있던 행의 시행일을 고친다
-    const {moved, unresolved} = findMovedVersions(
+    const today = seoulToday()
+    // 지난 것으로 보기로 한 버전은 versions에 없으므로, 시행 전이라도 목록에서 빠진 것으로 보지 않는다
+    const saved = withoutPassedVersions(
+      key,
       await manager.findBy(LawVersion, {lawId}),
-      versions,
-      seoulToday(),
+      today,
     )
+    // 시행 전에 시행일이 바뀌면 새 행을 넣지 않고 있던 행의 시행일을 고친다
+    const {moved, unresolved} = findMovedVersions(saved, versions, today)
     for (const {id, effectiveDate} of moved) {
       await manager.update(LawVersion, id, {effectiveDate})
     }
