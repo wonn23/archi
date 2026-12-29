@@ -18,6 +18,6 @@ const COLLECTORS = [
 @Module({
   imports: [LawOpenApiModule, VworldModule],
   providers: [...COLLECTORS, LawStoreService, LawFileStoreService],
-  exports: COLLECTORS,
+  exports: [...COLLECTORS, LawFileStoreService],
 })
 export class LawModule {}

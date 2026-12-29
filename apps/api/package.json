@@ -12,6 +12,7 @@
     "collect:ordinances": "nest build && node dist/law/commands/collect-ordinances.js",
     "collect:admin-rules": "nest build && node dist/law/commands/collect-admin-rules.js",
     "collect:links": "nest build && node dist/law/commands/collect-links.js",
+    "check:law-changes": "nest build && node dist/change/commands/check-law-changes.js",
     "slack:test": "nest build && node dist/change/slack-test.js",
     "db:check-entities": "nest build && NODE_ENV=development node dist/database/check-entities.cli.js",
     "typeorm": "typeorm -d dist/database/typeorm-cli.config.js",

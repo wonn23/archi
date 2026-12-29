@@ -1,6 +1,9 @@
 import {describe, expect, it} from 'vitest'
 import {
+  findAbolition,
+  findMovedVersions,
   type HistoryItem,
+  nameInForce,
   pickHistory,
   selectVersions,
   toWholeTextHash,
@@ -98,5 +101,59 @@ describe('이름으로 법 하나 고르기', () => {
     const name = '고성군 건축 조례'
     expect(pickHistory([abolished, gyeongnam], name)).toEqual([gyeongnam])
     expect(pickHistory([abolished], name)).toEqual([abolished])
+  })
+})
+
+describe('시행일이 바뀐 버전 찾기', () => {
+  const TODAY = '2026-12-29'
+  const saved = (serialNo: string, effectiveDate: string) => ({
+    id: `${serialNo}-${effectiveDate}`,
+    serialNo,
+    effectiveDate,
+  })
+
+  it('한 공포본의 시행일이 여럿이어도 바뀐 것 하나를 찾는다', () => {
+    const found = findMovedVersions(
+      [saved('1', '2026-09-08'), saved('1', '2027-03-15')],
+      [
+        versionOf('1', '2026-09-08', '2026-09-08'),
+        versionOf('1', '2026-09-08', '2027-03-09'),
+      ],
+      TODAY,
+    )
+    expect(found).toEqual({
+      moved: [{id: '1-2027-03-15', effectiveDate: '2027-03-09'}],
+      unresolved: [],
+    })
+  })
+
+  it('목록에서 그냥 빠진 시행 예정 버전은 따로 알리고, 이미 시행된 지난 버전은 두고 본다', () => {
+    const gone = saved('2', '2027-05-01')
+    const listed = [versionOf('3', '2026-10-01', '2026-10-01')]
+    expect(
+      findMovedVersions([saved('1', '2025-01-01'), gone], listed, TODAY),
+    ).toEqual({moved: [], unresolved: [gone]})
+  })
+})
+
+describe('지금 이름과 폐지', () => {
+  it('시행 예정인 버전에서 이름이 바뀌면 시행 전에는 지금 이름을 쓴다', () => {
+    const versions = [
+      {...versionOf('2', '2026-12-01', '2027-06-01'), name: '새 이름'},
+      versionOf('1', '2025-01-01', '2025-01-01'),
+    ]
+    expect(nameInForce(versions, '2026-12-29')).toBe('김천시 건축 조례')
+    expect(nameInForce(versions, '2027-06-01')).toBe('새 이름')
+    expect(nameInForce([], '2027-06-01')).toBeUndefined()
+  })
+
+  it('마지막으로 공포된 버전이 폐지일 때만 폐지로 본다', () => {
+    const abolition = versionOf('2', '2026-12-24', '2026-12-24', '폐지')
+    const first = versionOf('1', '2025-01-01', '9999-12-31')
+    expect(findAbolition([abolition, first])).toBe(abolition)
+    expect(
+      findAbolition([abolition, versionOf('3', '2026-12-28', '2027-01-01')]),
+    ).toBeUndefined()
+    expect(findAbolition([])).toBeUndefined()
   })
 })

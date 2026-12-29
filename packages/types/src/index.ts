@@ -154,6 +154,7 @@ export type {
   LegalChangeDetail,
   LegalChangeKind,
   LegalChangeRule,
+  LegalChangeRuleType,
   LegalChanges,
   LegalCheck,
   LegalCheckFailure,

@@ -3,33 +3,46 @@ import {Table, type TableColumnsType, Typography} from 'antd'
 import ArchiAlert from '@/components/ArchiAlert'
 import {useMobile} from '@/components/useMobile'
 import {toSeoulDateTime} from '@/legal-changes/legalCheckStatus'
-import {formatArticle} from '@/regulation-limits/lawLink'
 import ChangeChip from './ChangeChip'
 import LegalChangeArticles from './LegalChangeArticles'
 
+const tones = {
+  변경됨: 'warning',
+  삭제됨: 'error',
+  폐지됨: 'error',
+  연계변경: 'info',
+} as const
+
 const revision = ({result}: LegalChangeRule) => (
-  <ChangeChip tone={result === '변경됨' ? 'warning' : 'error'}>
-    {result}
-  </ChangeChip>
+  <ChangeChip tone={tones[result]}>{result}</ChangeChip>
 )
 
 const changed = ({changedArticles}: LegalChangeRule) =>
-  changedArticles.map(formatArticle).join(', ') || '—'
+  changedArticles.join(', ') || '—'
+
+// 건물용도 묶음은 근거 별표가 스무 개가 넘는다
+const MAX_SOURCES = 3
+
+const sources = ({sourceArticles}: LegalChangeRule) => {
+  const shown = sourceArticles.slice(0, MAX_SOURCES).join(', ') || '—'
+  const restCount = sourceArticles.length - MAX_SOURCES
+  return restCount > 0 ? `${shown} 외 ${restCount}개` : shown
+}
 
 const columns: TableColumnsType<LegalChangeRule> = [
-  {title: '용도지역', dataIndex: 'zoningDistrict', width: 135},
-  {title: '항목', dataIndex: 'metric', width: 78},
+  {title: '지역', dataIndex: 'jurisdiction', width: 150},
+  {title: '규칙 종류', dataIndex: 'type', width: 120},
   {
-    title: '저장값',
-    dataIndex: 'maxPercent',
+    title: '규칙 수',
+    dataIndex: 'ruleCount',
     align: 'right',
-    width: 90,
-    render: (value: string) => <span className='accent strong'>{value}%</span>,
+    width: 80,
+    render: (value: number) => value.toLocaleString('ko-KR'),
   },
   {
     title: '근거 조문',
-    dataIndex: 'sourceArticle',
-    render: (value: string) => formatArticle(value),
+    dataIndex: 'sourceArticles',
+    render: (_, rule) => sources(rule),
   },
   {
     title: '변경 유형',
@@ -41,16 +54,16 @@ const columns: TableColumnsType<LegalChangeRule> = [
 
 const compact: TableColumnsType<LegalChangeRule> = [
   {
-    title: '규칙 · 저장값',
+    title: '규칙 묶음',
     key: 'rule',
     width: '44%',
     render: (_, rule) => {
-      const {zoningDistrict, metric, maxPercent} = rule
+      const {jurisdiction, type, ruleCount} = rule
       return (
         <div className='flex flex-col items-start gap-1'>
-          <span className='strong'>{zoningDistrict}</span>
+          <span className='strong'>{jurisdiction}</span>
           <span>
-            {metric} <span className='accent strong'>{maxPercent}%</span>
+            {type} {ruleCount.toLocaleString('ko-KR')}개
           </span>
           {revision(rule)}
         </div>
@@ -61,11 +74,11 @@ const compact: TableColumnsType<LegalChangeRule> = [
     title: '조문 대조',
     key: 'articles',
     render: (_, rule) => {
-      const {sourceArticle, changedArticles} = rule
+      const {changedArticles} = rule
       return (
         <div className='flex flex-col gap-0.5'>
           <span className='secondary caption'>근거 조문</span>
-          {formatArticle(sourceArticle)}
+          {sources(rule)}
           {changedArticles.length > 0 && (
             <>
               <span className='secondary caption mt-1'>바뀐 조문</span>
@@ -82,13 +95,14 @@ const LegalChangeBody = ({change}: {change: LegalChange}) => {
   const mobile = useMobile()
   const {
     rules,
-    unlinkedRuleCount,
     previousEffectiveFrom,
     sourceUrl,
     isAbolished,
     isUpcoming,
     effectiveFrom,
     detectedAt,
+    promulgatedDate,
+    previousName,
   } = change
   const wide: TableColumnsType<LegalChangeRule> = isAbolished
     ? columns
@@ -107,6 +121,8 @@ const LegalChangeBody = ({change}: {change: LegalChange}) => {
           {isAbolished ? '폐지 전 마지막 시행일' : '이전 시행일'}{' '}
           {previousEffectiveFrom}
         </span>
+        <span>공포일 {promulgatedDate}</span>
+        {previousName && <span>옛 이름 {previousName}</span>}
         <span>개정 확인 {toSeoulDateTime(detectedAt)}</span>
         {sourceUrl && (
           <Typography.Link href={sourceUrl} target='_blank' rel='noreferrer'>
@@ -121,19 +137,12 @@ const LegalChangeBody = ({change}: {change: LegalChange}) => {
           description='대신 적용할 규정을 확인하세요. 규칙의 수치와 종료일은 자동으로 바뀌지 않습니다.'
         />
       )}
-      {unlinkedRuleCount > 0 && (
-        <ArchiAlert
-          type='warning'
-          title={`근거 조문 미연결 ${unlinkedRuleCount}개`}
-          description='개정의 영향을 자동으로 확인하지 못했습니다. 원문에서 직접 확인하세요.'
-        />
-      )}
       {rules.length > 0 && (
         <section className='min-w-0'>
-          <h4 className='strong m-0 mb-2'>재확인할 규칙</h4>
+          <h4 className='strong m-0 mb-2'>재확인할 규칙 묶음</h4>
           <Table<LegalChangeRule>
             size='small'
-            rowKey='ruleId'
+            rowKey='ruleSetId'
             tableLayout='fixed'
             scroll={mobile ? undefined : {x: 740}}
             classNames={{

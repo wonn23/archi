@@ -1,25 +1,29 @@
-import {LawNotFoundError} from '@/common/errors/law.error'
+import {LawNotFoundError, LawResponseError} from '@/common/errors/law.error'
 import {isAbolished} from '@/common/constants/revision-types'
+import {seoulToday} from '@/common/utils/seoul-today'
 import {LawVersionProvision} from '@/law/entities/law-version-provision.entity'
 import {LawVersion} from '@/law/entities/law-version.entity'
 import {Law, type LawKind} from '@/law/entities/law.entity'
 import {ProvisionText} from '@/law/entities/provision-text.entity'
 import {Provision} from '@/law/entities/provision.entity'
-import {toWholeTextHash, type VersionItem} from '@/law/utils/law-versions'
+import {
+  findMovedVersions,
+  toWholeTextHash,
+  type VersionItem,
+  versionKey,
+} from '@/law/utils/law-versions'
 import {
   DELETED_HASH,
   type ProvisionContent,
   type ProvisionDraft,
   toProvisionContent,
+  WHOLE_LAW_PATH,
 } from '@/law/utils/provision-draft'
 import {Injectable} from '@nestjs/common'
 import {InjectDataSource} from '@nestjs/typeorm'
 import {uniqBy} from 'lodash'
 import {type DataSource, type EntityManager, In, IsNull, Not} from 'typeorm'
 import {LawFileStoreService} from './law-file-store.service'
-
-/** 법 이름만 가리키는 연결이 붙는 자리 */
-export const WHOLE_LAW_PATH = '전체'
 
 export interface CollectResult {
   lawId: string
@@ -101,14 +105,10 @@ export class LawStoreService {
       versions.length > 0,
       `시행 중이거나 시행 예정인 버전이 없습니다: ${name}`,
     )
-    const lawId = await this.db.transaction((manager) =>
+    const {lawId, unresolved} = await this.db.transaction((manager) =>
       this.saveVersions(manager, law),
     )
-    const wantedKeys = new Set(
-      versions.map(
-        ({serialNo, effectiveDate}) => `${serialNo}|${effectiveDate}`,
-      ),
-    )
+    const wantedKeys = new Set(versions.map(versionKey))
     const pending = await this.db.getRepository(LawVersion).find({
       where: {lawId, contentSavedAt: IsNull()},
       order: {effectiveDate: 'ASC', promulgatedDate: 'ASC'},
@@ -116,7 +116,7 @@ export class LawStoreService {
     const savedDates: string[] = []
     for (const version of pending) {
       const {id, serialNo, effectiveDate, revisionType} = version
-      if (!wantedKeys.has(`${serialNo}|${effectiveDate}`)) continue
+      if (!wantedKeys.has(versionKey(version))) continue
       if (isAbolished(revisionType)) {
         await this.saveAbolished(lawId, id)
       } else {
@@ -133,6 +133,12 @@ export class LawStoreService {
     await this.db.transaction((manager) =>
       this.saveWholeTexts(manager, lawId, history),
     )
+    // 받은 것은 모두 저장한 뒤에 알린다. 옛 행을 두면 적힌 시행일부터 시행 중으로 보므로 사람이 봐야 한다
+    const dates = unresolved.map(({effectiveDate}) => effectiveDate).join(', ')
+    LawResponseError.assert(
+      unresolved.length === 0,
+      `시행 예정이던 버전이 법제처 목록에서 빠졌습니다(시행일 ${dates})`,
+    )
     return {
       lawId,
       versionCount: versions.length,
@@ -140,10 +146,24 @@ export class LawStoreService {
     }
   }
 
+  /** 받은 버전이 모두 본문까지 저장돼 있는지. 새 버전이 없는 법의 전체 연혁을 매일 받지 않으려고 본다 */
+  async hasAllContents(
+    lawId: string,
+    versions: readonly Pick<VersionItem, 'serialNo' | 'effectiveDate'>[],
+  ): Promise<boolean> {
+    const saved = await this.db.getRepository(LawVersion).findBy({lawId})
+    const savedKeys = new Set(
+      saved
+        .filter(({contentSavedAt}) => contentSavedAt !== null)
+        .map(versionKey),
+    )
+    return versions.every((version) => savedKeys.has(versionKey(version)))
+  }
+
   private async saveVersions(
     manager: EntityManager,
     law: LawHistory,
-  ): Promise<string> {
+  ): Promise<{lawId: string; unresolved: LawVersion[]}> {
     const {kind, officialId, name, regionCode = '', versions} = law
     const key = {kind, officialId}
     await manager.upsert(Law, {...key, name, regionCode, isTracked: true}, [
@@ -151,15 +171,21 @@ export class LawStoreService {
       'officialId',
     ])
     const {id: lawId} = await manager.findOneByOrFail(Law, key)
+    // 시행 전에 시행일이 바뀌면 새 행을 넣지 않고 있던 행의 시행일을 고친다
+    const {moved, unresolved} = findMovedVersions(
+      await manager.findBy(LawVersion, {lawId}),
+      versions,
+      seoulToday(),
+    )
+    for (const {id, effectiveDate} of moved) {
+      await manager.update(LawVersion, id, {effectiveDate})
+    }
     await manager.upsert(
       LawVersion,
-      uniqBy(
-        versions,
-        ({serialNo, effectiveDate}) => `${serialNo}|${effectiveDate}`,
-      ).map((version) => ({...version, lawId})),
+      uniqBy(versions, versionKey).map((version) => ({...version, lawId})),
       ['lawId', 'serialNo', 'effectiveDate'],
     )
-    return lawId
+    return {lawId, unresolved}
   }
 
   // 폐지 버전은 본문이 와도 쓰지 않고, 지금까지 저장한 모든 자리를 없어진 것으로 잇는다

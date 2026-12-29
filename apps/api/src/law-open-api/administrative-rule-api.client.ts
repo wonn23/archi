@@ -92,6 +92,15 @@ export class AdministrativeRuleApiClient {
     )
   }
 
+  // 행정규칙ID만으로 받는 현행 버전의 본문. 이름이 바뀐 행정규칙을 찾을 때 쓴다
+  async getLatest(
+    administrativeRuleId: string,
+  ): Promise<AdministrativeRuleBody> {
+    return toAdministrativeRuleBody(
+      await this.fetchDetail({administrativeRuleId}),
+    )
+  }
+
   private async fetchDetail(
     params: AdministrativeRuleDetailParams,
   ): Promise<object> {

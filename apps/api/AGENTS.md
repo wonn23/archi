@@ -5,6 +5,7 @@
 - 법규 저장은 `collect:laws`, `collect:ordinances`, `collect:admin-rules`, `collect:links` 순서로 실행한다. 연결은 의존하는 쪽의 글에 붙으므로 `collect:links`가 마지막이다. 종류마다의 수집 서비스는 본문을 `ProvisionDraft`로 바꾸기만 하고, DB 저장은 `LawStoreService`로만 한다.
 - 엔티티는 새 법규 DB의 10개(`src/law`, `src/rule`, `src/change`)뿐이다.
 - 검토 서비스(건폐율·용적률, 높이, 공지, 주차, 용도)는 DB를 직접 조회하지 않고, 규칙은 `RuleQueryService`(`src/rule`), 법령·조례 본문은 `LawQueryService`(`src/law`)로 읽는다. 기준일에 시행 중인 버전을 고르고 근거 조문의 개정을 확인하는 일을 이 두 곳에서만 한다. 판정은 각 폴더의 `utils`에 있는 순수 함수가 하고, 개정·초안 상태는 `@/rule/utils/apply-rule-state`로 결과에 붙인다. 초안 규칙을 계산에 쓸지는 `usableRuleStatuses`(환경 변수 `RULE_DRAFTS_ENABLED`)에서만 정한다.
+- 법령 개정 확인은 `src/change/`에 둔다. 순서는 `ChangeJobService` 하나에만 두고 예약과 `check:law-changes`가 함께 쓴다. 수집기의 `update`가 새 버전을 저장하고, `ChangeRecorderService`가 바뀐 조문과 영향받는 규칙 묶음을 `change_check`에 적은 뒤에만 슬랙으로 보낸다. 규칙의 값과 상태는 고치지 않는다. 실행 결과와 보내지 못한 알림은 DB가 아니라 `ChangeStateService`의 파일에 남긴다. 새 법령의 연결을 찾지 않고, 있던 연결만 바뀐 글로 옮긴다.
 - 환경 파일은 `@/common/env-files`의 `envFilePath()`로만 고른다. 테이블은 모두 `public`에 엔티티로만 만든다. 엔티티에 `schema`를 적지 않고, DB 함수·트리거·뷰를 만들지 않는다(그 일은 서비스 코드로 한다).
 - 외부 API 응답 해석·변환 같은 순수 로직은 NestJS에 의존하지 않는 파일로 분리하고 vitest로 단위 테스트한다. 서비스는 HTTP 호출과 설정 조회만 맡는다.
 - 입력은 class-validator DTO로 검증한다. 컨트롤러에서 직접 검사하지 않는다.

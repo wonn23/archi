@@ -18,6 +18,7 @@ import {ParkingRequirementsModule} from '@/rule/parking-requirements/parking-req
 import {OpenSpaceModule} from '@/open-space/open-space.module'
 import {BuildingUseModule} from '@/rule/building-use/building-use.module'
 import {EumModule} from '@/eum/eum.module'
+import {ChangeServerModule} from '@/change/change.module'
 import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'
 
 @Module({
@@ -53,6 +54,7 @@ import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'
     LawOpenApiModule,
     EumModule,
     LandUseLawsModule,
+    ChangeServerModule,
   ],
   controllers: [AppController],
   providers: [{provide: APP_FILTER, useClass: GlobalExceptionFilter}],

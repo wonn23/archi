@@ -131,7 +131,7 @@ const AdminHomePage = () => {
             summary={({changes, lastCheck, reviewRuleCount}) => {
               if (!lastCheck && !changes.length) return '확인 이력 없음'
               const reviews = changes.filter(needsRuleReview)
-              return `재확인할 개정 ${count(reviews.length)}건 · 규칙 ${count(reviewRuleCount)}개`
+              return `재확인할 개정 ${count(reviews.length)}건 · 규칙 묶음 ${count(reviewRuleCount)}개`
             }}
           />
           <Task

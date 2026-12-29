@@ -41,18 +41,14 @@ describe('운영 화면', () => {
     expect(html).toContain(`>${title}</h1>`)
   })
 
-  it('전체 개정과 근거 미연결을 포함한 재확인 대상, 조례별 현황을 구분한다', () => {
+  it('전체 개정과 재확인 대상, 조례별 현황을 구분한다', () => {
     const client = new QueryClient()
     const finishedAt = new Date().toISOString()
     client.setQueryData(['legal-changes'], {
       lastCheck: {checkedCount: 120, finishedAt, failures: []},
       lastFinishedAt: finishedAt,
       reviewRuleCount: 4,
-      changes: [
-        {rules: [{}], unlinkedRuleCount: 0},
-        {rules: [], unlinkedRuleCount: 3},
-        {rules: [], unlinkedRuleCount: 0},
-      ],
+      changes: [{rules: [{}]}, {rules: [{}, {}]}, {rules: []}],
     })
     client.setQueryData(['parking-requirement-rules'], {uncollected: [{}, {}]})
     client.setQueryData(
@@ -70,7 +66,7 @@ describe('운영 화면', () => {
     const html = renderRoute('/admin', client)
     expect(html).toContain('120개')
     expect(html).toContain('3건</dd>')
-    expect(html).toContain('재확인할 개정 2건 · 규칙 4개')
+    expect(html).toContain('재확인할 개정 2건 · 규칙 묶음 4개')
     expect(html).toContain('미수집 지역 2곳')
     expect(html).toContain('초안 1건 · 원문 대조 1건')
     expect(html).toContain('단서가 있는 규칙 1건')

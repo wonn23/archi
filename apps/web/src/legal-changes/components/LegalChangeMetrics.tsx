@@ -12,7 +12,7 @@ const metrics = (data?: LegalChanges) => {
     ['확인한 법령·조례', checked == null ? '—' : `${count(checked)}개`],
     ['개정 문서', history ? `${count(changes.length)}건` : '—'],
     [
-      '재확인 규칙',
+      '재확인 규칙 묶음',
       history && reviewRuleCount != null ? `${count(reviewRuleCount)}개` : '—',
     ],
   ]

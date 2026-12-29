@@ -20,12 +20,11 @@ import {
   toLawLinks,
   toRangePaths,
 } from '@/law/utils/law-links'
-import {DELETED_HASH} from '@/law/utils/provision-draft'
+import {DELETED_HASH, WHOLE_LAW_PATH} from '@/law/utils/provision-draft'
 import {Injectable} from '@nestjs/common'
 import {InjectDataSource} from '@nestjs/typeorm'
 import {chunk, groupBy, mapValues, uniq, uniqBy} from 'lodash'
 import {type DataSource, type EntityManager, In, Not} from 'typeorm'
-import {WHOLE_LAW_PATH} from './law-store.service'
 
 export interface LinkResult {
   /** 이번에 새로 저장한 연결 */

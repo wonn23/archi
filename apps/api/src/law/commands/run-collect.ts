@@ -1,7 +1,7 @@
 import {type INestApplicationContext, Logger} from '@nestjs/common'
 import {runCommand} from '@/common/run-command'
 import {waitCollectInterval} from '@/common/utils/collect-interval'
-import {toErrorReason} from '@/common/utils/error-reason'
+import {toFailureReason} from '@/common/utils/error-reason'
 import {DatabaseModule} from '@/database/database.module'
 import type {CollectResult} from '@/law/law-store.service'
 import {LawModule} from '@/law/law.module'
@@ -32,11 +32,7 @@ export const runCollect = (context: string, collect: CollectOne) =>
       await collect(app, name, id)
         .then((result) => logger.log(`${target}: ${result}`))
         .catch((error: unknown) => {
-          // 못 찾은 이유는 고를 번호를 알려 주므로 함께 적는다. 그 밖의 message에는 인증키가 든 주소가 있을 수 있다
-          const isNotFound =
-            error instanceof Error && /NotFound/.test(error.constructor.name)
-          const reason = isNotFound ? error.message : toErrorReason(error)
-          logger.error(`${target}: ${reason}`)
+          logger.error(`${target}: ${toFailureReason(error)}`)
           // 일부가 실패했음을 셸에서도 알 수 있게 한다
           process.exitCode = 1
         })

@@ -9,7 +9,7 @@ type VersionDates = Pick<
 > & {law: Pick<Law, 'kind' | 'officialId'>}
 
 /** 시행일, 공포일, 일련번호 순으로 늦은 것이 뒤에 오는 값 */
-const orderKey = (version: VersionDates): string => {
+export const orderKey = (version: VersionDates): string => {
   const {effectiveDate, promulgatedDate, serialNo} = version
   return `${effectiveDate}|${promulgatedDate}|${serialNo.padStart(16, '0')}`
 }

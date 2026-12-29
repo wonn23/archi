@@ -1,11 +1,17 @@
 import {LAW_STATUSES, type LawStatus} from '@/common/constants/law-statuses'
 import {LawNotFoundError, LawResponseError} from '@/common/errors/law.error'
 import {toDate} from '@/common/utils/open-law-response'
+import {seoulToday} from '@/common/utils/seoul-today'
 import {LawApiClient} from '@/law-open-api/law-api.client'
 import {type LawSearchItem, toLawVersion} from '@/law-open-api/utils/law'
 import type {LawVersion} from '@/law/entities/law-version.entity'
 import {toLawProvisions} from '@/law/utils/law-provisions'
-import type {VersionItem} from '@/law/utils/law-versions'
+import type {Law} from '@/law/entities/law.entity'
+import {
+  findAbolition,
+  nameInForce,
+  type VersionItem,
+} from '@/law/utils/law-versions'
 import {Injectable} from '@nestjs/common'
 import {
   type CollectResult,
@@ -41,21 +47,37 @@ export class LawCollectorService {
   async collect(name: string): Promise<CollectResult> {
     return this.store.track({kind: '법령', name}, async () => {
       const officialId = await this.findOfficialId(name)
-      const items = await this.fetchHistory(name, officialId)
-      const current = items.filter(({현행연혁코드}) =>
+      return this.saveHistory(officialId, name)
+    })
+  }
+
+  /** 이미 저장한 법령의 새 버전을 저장한다. 법령ID로 찾으므로 이름이 바뀌었거나 폐지된 것도 안다. */
+  async update(law: Law): Promise<CollectResult> {
+    const {officialId, name} = law
+    return this.store.track({kind: '법령', officialId}, () =>
+      this.saveHistory(officialId, name),
+    )
+  }
+
+  private async saveHistory(
+    officialId: string,
+    savedName: string,
+  ): Promise<CollectResult> {
+    const items = await this.fetchHistory(officialId)
+    const history = items.map(toVersionItem)
+    const current = items
+      .filter(({현행연혁코드}) =>
         CONTENT_STATUSES.some((status) => status === 현행연혁코드),
       )
-      return this.store.save(
-        {
-          kind: '법령',
-          officialId,
-          name,
-          history: items.map(toVersionItem),
-          versions: current.map(toVersionItem),
-        },
-        (version) => this.fetchContent(officialId, version),
-      )
-    })
+      .map(toVersionItem)
+    // 폐지되면 현행·시행예정에서 빠지고 연혁의 마지막에 폐지로 남는다
+    const abolition = current.length === 0 ? findAbolition(history) : undefined
+    const versions = abolition ? [abolition] : current
+    const name = nameInForce(versions, seoulToday()) ?? savedName
+    return this.store.save(
+      {kind: '법령', officialId, name, history, versions},
+      (version) => this.fetchContent(officialId, version),
+    )
   }
 
   private async findOfficialId(name: string): Promise<string> {
@@ -65,13 +87,11 @@ export class LawCollectorService {
     return found.법령ID
   }
 
+  // 이름을 비우고 법령ID만 주면 옛 이름의 버전까지 온다.
   // 일부만 받은 목록으로는 어느 버전이 시행 중인지 판단할 수 없어 실패시킨다
-  private async fetchHistory(
-    name: string,
-    officialId: string,
-  ): Promise<LawSearchItem[]> {
+  private async fetchHistory(officialId: string): Promise<LawSearchItem[]> {
     const {items, isComplete} = await this.lawApiClient.searchAll(
-      name,
+      '',
       [...LAW_STATUSES],
       officialId,
     )

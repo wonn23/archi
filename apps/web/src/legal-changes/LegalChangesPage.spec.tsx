@@ -24,28 +24,28 @@ const check: LegalChanges = {
   changes: [],
 }
 const rule: LegalChangeRule = {
-  ruleId: '17',
+  ruleSetId: '17',
+  type: '건폐율용적률',
   jurisdiction: '예시시',
-  zoningDistrict: '생산관리지역',
-  metric: '건폐율',
-  maxPercent: '12.5',
-  sourceArticle: '제10조제1항',
+  ruleCount: 42,
+  sourceArticles: ['예시시 도시계획 조례 제10조'],
   result: '변경됨',
-  changedArticles: ['제10조제1항'],
+  changedArticles: ['제10조'],
 }
 const change: LegalChange = {
   id: '1',
   documentName: '예시시 도시계획 조례',
+  previousName: null,
   localGovernmentName: '예시시',
   previousEffectiveFrom: '2025-01-01',
+  promulgatedDate: '2025-12-20',
   effectiveFrom: '2026-01-01',
   isUpcoming: false,
   isAbolished: false,
   sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=123',
   detectedAt: checkedAt,
-  articles: [{article: '제10조제1항', kind: '수정'}],
+  articles: [{article: '제10조', kind: '수정'}],
   rules: [rule],
-  unlinkedRuleCount: 0,
 }
 const renderPage = (client: QueryClient) =>
   renderToStaticMarkup(
@@ -71,7 +71,7 @@ describe('운영 화면 법령 개정 이력', () => {
     expect(page(check)).toContain('저장된 개정 이력이 없습니다.')
   })
 
-  it('근거가 있는 개정을 먼저 펼치고 저장값과 전후 조문을 구분한다', () => {
+  it('근거가 있는 개정을 먼저 펼치고 규칙 묶음과 전후 조문을 구분한다', () => {
     const html = page(
       {
         ...check,
@@ -89,7 +89,7 @@ describe('운영 화면 법령 개정 이력', () => {
           currentText: '별도 참고 조문',
         },
         {
-          article: '제10조제1항',
+          article: '제10조',
           kind: '수정',
           previousText: '이전 규정 전문',
           currentText: '새 규정 전문',
@@ -98,13 +98,15 @@ describe('운영 화면 법령 개정 이력', () => {
     )
     for (const text of [
       '재확인이 필요한 개정',
-      '제10조 제1항',
-      '12.5%',
+      '예시시 도시계획 조례 제10조',
+      '건폐율용적률',
+      '42',
       '변경됨',
       '이전 시행일 2025-01-01',
+      '공포일 2025-12-20',
       change.sourceUrl,
       '개정 전후 대조',
-      '하위 조문 포함 2개',
+      '재확인할 규칙 묶음',
       '이전 규정 전문',
       '새 규정 전문',
       '그 밖의 변경 조문 1개',
@@ -121,12 +123,24 @@ describe('운영 화면 법령 개정 이력', () => {
     expect(html).not.toContain('적합')
   })
 
-  it('미연결 규칙도 재확인 대상으로 분류하고 등록된 별표를 키보드로 읽게 한다', () => {
+  it('연계 조문만 바뀐 규칙과 바뀐 이름을 알리고 등록된 별표를 키보드로 읽게 한다', () => {
     const html = page(
       {
         ...check,
-        changes: [{...change, rules: [], unlinkedRuleCount: 2}],
-        reviewRuleCount: 2,
+        changes: [
+          {
+            ...change,
+            previousName: '옛 예시시 조례',
+            rules: [
+              {
+                ...rule,
+                result: '연계변경',
+                sourceArticles: ['별표 2', '별표 3', '별표 4', '별표 5'],
+              },
+            ],
+          },
+        ],
+        reviewRuleCount: 1,
       },
       [
         {
@@ -144,8 +158,9 @@ describe('운영 화면 법령 개정 이력', () => {
       ],
     )
     for (const text of [
-      '자동 확인 불가 2개',
-      '근거 조문 미연결 2개',
+      '연계변경',
+      '별표 2, 별표 3, 별표 4 외 1개',
+      '옛 이름 옛 예시시 조례',
       '신설 조문입니다.',
       '삭제된 조문입니다.',
       '법령 별표',

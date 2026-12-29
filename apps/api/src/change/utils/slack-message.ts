@@ -1,10 +1,14 @@
-import type {LegalChange, LegalCheckFailure} from '@archi/types'
-import {partition, sortBy, uniq} from 'lodash'
+import type {
+  LegalChange,
+  LegalChangeRule,
+  LegalCheckFailure,
+} from '@archi/types'
+import {groupBy, partition, sortBy, uniq} from 'lodash'
 
 // 하루치 개정을 슬랙 메시지 하나로 만든다. NestJS에 의존하지 않는 순수 함수다
 
 const MAX_CHANGES = 10
-const MAX_RULES = 10
+const MAX_REGIONS = 5
 const MAX_ARTICLES = 10
 const MAX_FAILURES = 10
 
@@ -14,11 +18,19 @@ export interface LegalChangeNotice {
   isReminder: boolean
 }
 
+/** 처음 확인할 때 이미 저장돼 있던 개정. 하나씩 알리면 한꺼번에 쏟아져 건수와 규칙에 걸린 것만 적는다 */
+export interface BaselineSummary {
+  changeCount: number
+  articleCount: number
+  /** 재확인할 규칙이 있는 개정 */
+  changes: readonly LegalChange[]
+}
+
 export interface SlackMessageInput {
   notices: readonly LegalChangeNotice[]
+  /** 처음 확인한 날에만 있다 */
+  baseline?: BaselineSummary | null
   failures: readonly LegalCheckFailure[]
-  /** 확인한 법령·조례 수. 변경사항이 없는 날에 적는다 */
-  checkedCount: number
   /** web 주소. 없으면 화면 링크를 넣지 않는다 */
   webUrl: string | null
 }
@@ -35,83 +47,99 @@ const limited = (items: readonly string[], max: number, unit: string) => ({
   rest: items.length > max ? [`외 ${items.length - max}${unit}`] : [],
 })
 
-/** 제7조제1항제2호 → 제7조. 규칙과 관계없는 변경은 조·별표까지만 적는다. 전부개정이면 바뀐 항·호가 수백 개다. */
-const topArticle = (article: string): string =>
-  /^제\d+조(?:의\d+)?/.exec(article)?.[0] ?? article
-
-const articleNames = (articles: readonly string[]): string => {
-  const {shown, rest} = limited(articles, MAX_ARTICLES, '개')
+const listed = (
+  items: readonly string[],
+  max: number,
+  unit: string,
+): string => {
+  const {shown, rest} = limited(items, max, unit)
   return [...shown, ...rest].map(escapeSlack).join(', ')
 }
 
 const effectiveLabel = ({change, isReminder}: LegalChangeNotice): string => {
   const {effectiveFrom, isUpcoming, isAbolished} = change
   const event = isAbolished ? '폐지' : '시행'
-  if (isReminder) {
-    return `${effectiveFrom} ${event}됨, 아직 재확인하지 않음`
-  }
+  if (isReminder) return `${effectiveFrom} ${event}됨, 아직 재확인하지 않음`
   if (isUpcoming) return `${effectiveFrom} ${event} 예정`
   return `${effectiveFrom} ${isAbolished ? '폐지됨' : '시행'}`
 }
 
-const needsReview = ({rules, unlinkedRuleCount}: LegalChange): boolean =>
-  rules.length > 0 || unlinkedRuleCount > 0
+/** 법령 하나에 전국의 규칙 묶음이 걸릴 수 있어 종류마다 지역을 모아 적는다. */
+const toRuleLines = (rules: readonly LegalChangeRule[]): string[] =>
+  Object.values(
+    groupBy(rules, ({type, changedArticles}) =>
+      [type, ...changedArticles].join('|'),
+    ),
+  ).map((group) => {
+    const {type, changedArticles} = group[0]!
+    const isIndirect = group.every(({result}) => result === '연계변경')
+    const regions = listed(
+      group.map(({jurisdiction}) => jurisdiction),
+      MAX_REGIONS,
+      '곳',
+    )
+    const articles = listed(changedArticles, MAX_ARTICLES, '개')
+    return `• 재확인할 규칙: ${type}(${regions}) ← ${articles}${isIndirect ? ' (연계 조문)' : ''}`
+  })
 
 const toSection = (notice: LegalChangeNotice): string => {
   const {change} = notice
-  const {documentName, localGovernmentName, articles, rules, sourceUrl} = change
-  const {isAbolished} = change
+  const {documentName, previousName, localGovernmentName} = change
+  const {promulgatedDate, articles, rules, isAbolished, sourceUrl} = change
   // 강원과 경남의 고성군처럼 이름이 같은 조례가 있어 시·도를 함께 적는다
   const region = localGovernmentName?.split(' ')[0]
-  const title = `*${escapeSlack(documentName)}* (${[region, effectiveLabel(notice)].filter(Boolean).join(', ')})`
-  // 조례 하나에 규칙이 수십 개라 폐지는 규칙을 하나씩 적지 않고 수만 적는다
-  if (isAbolished) {
-    const summary =
-      rules.length > 0
-        ? `연결된 규칙 ${rules.length}개를 확인해야 합니다`
-        : '연결된 규칙 없음'
-    return `${title}\n${summary} · ${link(sourceUrl, '원문 보기')}`
-  }
-  if (!needsReview(change)) {
-    const names = articles.map(({article}) => article)
-    return `${title}\n규칙과 관계없는 변경: ${names.length > 0 ? articleNames(uniq(names.map(topArticle))) : '조문 변경 없음(부칙 등)'} · ${link(sourceUrl, '원문 보기')}`
-  }
-
-  const ruleLines = rules.map(
-    ({changedArticles, result, zoningDistrict, metric, maxPercent}) =>
-      `• ${articleNames(changedArticles)} ${result === '삭제됨' ? '삭제' : '수정'} → ${zoningDistrict} ${metric}, 현재 규칙 ${maxPercent}%`,
-  )
-  const {shown, rest} = limited(ruleLines, MAX_RULES, '개 규칙')
-  const related = new Set(rules.flatMap((rule) => rule.changedArticles))
-  const others = articles
-    .map(({article}) => article)
-    .filter((article) => !related.has(article))
+  const details = [
+    region,
+    `${promulgatedDate} 공포`,
+    effectiveLabel(notice),
+  ].filter(Boolean)
+  const kinds = groupBy(articles, 'kind')
+  const articleLines = (['추가', '수정', '삭제'] as const).flatMap((kind) => {
+    const names = (kinds[kind] ?? []).map(({article}) => article)
+    const label = {추가: '신설', 수정: '변경', 삭제: '삭제'}[kind]
+    return names.length > 0
+      ? [`• ${label}: ${listed(names, MAX_ARTICLES, '개')}`]
+      : []
+  })
+  const emptyLine = isAbolished
+    ? '• 대신 적용할 규정이 있는지 확인하세요'
+    : '• 조문 변경 없음(부칙 등)'
   return [
-    title,
-    ...shown,
-    ...rest,
-    ...(change.unlinkedRuleCount > 0
-      ? [
-          `• 조문과 연결되지 않아 자동으로 확인하지 못한 규칙 ${change.unlinkedRuleCount}개`,
-        ]
-      : []),
-    ...(others.length > 0
-      ? [`규칙과 관계없는 변경: ${articleNames(uniq(others.map(topArticle)))}`]
-      : []),
+    `*${escapeSlack(documentName)}* (${details.join(', ')})`,
+    ...(previousName ? [`• 이름 변경: ${escapeSlack(previousName)}에서`] : []),
+    ...(articleLines.length > 0 ? articleLines : [emptyLine]),
+    ...toRuleLines(rules),
     link(sourceUrl, '원문 보기'),
   ].join('\n')
 }
 
+const toBaselineSection = (baseline: BaselineSummary): string => {
+  const {changeCount, articleCount, changes} = baseline
+  const lines = sortBy(changes, 'effectiveFrom').map((change) => {
+    const {documentName, effectiveFrom, rules, sourceUrl} = change
+    const types = Object.entries(groupBy(rules, 'type')).map(
+      ([type, group]) => `${type} ${group.length}개`,
+    )
+    const articles = uniq(rules.flatMap((rule) => rule.changedArticles))
+    return `• ${link(sourceUrl, escapeSlack(documentName))} ${effectiveFrom}: ${listed(articles, MAX_ARTICLES, '개')} → ${types.join(', ')}`
+  })
+  const {shown, rest} = limited(lines, MAX_CHANGES, '건')
+  return [
+    `*처음 확인* 이미 저장돼 있던 개정 ${changeCount}건(바뀐 조문 ${articleCount}개)을 기록했습니다. 앞으로 새로 나온 개정부터 하나씩 알립니다.`,
+    ...(lines.length > 0
+      ? [`규칙에 걸린 개정 ${lines.length}건:`, ...shown, ...rest]
+      : ['규칙에 걸린 개정은 없습니다.']),
+  ].join('\n')
+}
+
 const toHeader = (input: SlackMessageInput): string => {
-  const {notices, failures, checkedCount} = input
-  if (notices.length === 0 && failures.length === 0) {
-    return `[ARCHI] 법령 변경사항 없음 (법령·조례 ${checkedCount}개 확인)`
-  }
+  const {notices, failures, baseline} = input
+  if (notices.length === 0 && baseline) return '[ARCHI] 법령 개정 확인 시작'
   if (notices.length === 0) {
     return `[ARCHI] 법령 개정 확인 실패 ${failures.length}건`
   }
-  const ruleCount = uniq(
-    notices.flatMap(({change}) => change.rules.map(({ruleId}) => ruleId)),
+  const ruleSetCount = uniq(
+    notices.flatMap(({change}) => change.rules.map((rule) => rule.ruleSetId)),
   ).length
   const [abolitions, revisions] = partition(
     notices,
@@ -121,14 +149,16 @@ const toHeader = (input: SlackMessageInput): string => {
     ...(revisions.length > 0 ? [`개정 ${revisions.length}건`] : []),
     ...(abolitions.length > 0 ? [`폐지 ${abolitions.length}건`] : []),
   ].join(', ')
-  return `[ARCHI] 법령 ${counts}${ruleCount > 0 ? `, 재확인할 규칙 ${ruleCount}개` : ''}`
+  return `[ARCHI] 법령 ${counts}${ruleSetCount > 0 ? `, 재확인할 규칙 묶음 ${ruleSetCount}개` : ''}`
 }
 
-/** 알릴 것이 없는 날에도 확인이 정상으로 끝났음을 알 수 있게 변경사항 없음을 적는다. */
-export const toSlackMessage = (input: SlackMessageInput): string => {
-  const {notices, failures, webUrl} = input
+/** 알릴 개정도 실패도 없으면 null. 그런 날에는 보내지 않는다. */
+export const toSlackMessage = (input: SlackMessageInput): string | null => {
+  const {notices, baseline, failures, webUrl} = input
+  const isEmpty = notices.length === 0 && failures.length === 0 && !baseline
+  if (isEmpty) return null
   const ordered = sortBy(notices, [
-    ({change}) => (change.rules.length > 0 ? 0 : needsReview(change) ? 1 : 2),
+    ({change}) => (change.rules.length > 0 ? 0 : 1),
     ({change}) => change.effectiveFrom,
   ])
   const sections = limited(ordered.map(toSection), MAX_CHANGES, '건')
@@ -143,6 +173,7 @@ export const toSlackMessage = (input: SlackMessageInput): string => {
     toHeader(input),
     ...sections.shown,
     ...sections.rest,
+    ...(baseline ? [toBaselineSection(baseline)] : []),
     ...(failures.length > 0
       ? [
           [
