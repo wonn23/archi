@@ -8,6 +8,7 @@ import type {
 import {renderToStaticMarkup} from 'react-dom/server'
 import {describe, expect, it} from 'vitest'
 import ReviewGroups from '@/review/components/ReviewGroups'
+import LimitSummary from './components/LimitSummary'
 import RegulationReviewTable from './components/RegulationReviewTable'
 import {limitViews, planRateText, siteAreaText} from './limitPresentation'
 import {limitsKey, unchangedLimits} from './regulationLimits.queries'
@@ -69,6 +70,14 @@ const sample: RegulationLimits = {
   slivers: [],
   engineVersion: 'test',
 }
+const summary = (data: RegulationLimits) =>
+  renderToStaticMarkup(
+    <LimitSummary
+      metrics={limitViews(data)}
+      parkingValue='3대'
+      parkingNote='최소 대수'
+    />,
+  )
 const detail = (data: RegulationLimits) =>
   renderToStaticMarkup(<RegulationReviewTable data={data} />)
 const attention = (data: RegulationLimits) =>
@@ -93,6 +102,12 @@ const attention = (data: RegulationLimits) =>
   )
 
 describe('일반 상한 비교', () => {
+  it('요약은 각 상한 비율 아래에 상한 면적을 표시하고 주차대수를 유지한다', () => {
+    const html = summary(sample)
+    expect(html).toMatch(/건폐율 일반 상한.*60%.*용적률 일반 상한.*200%/)
+    expect(html).toContain('3대')
+    expect(html).toMatch(/60%.*600㎡.*200%.*2,000㎡/)
+  })
   it('두 결과의 수치와 판정은 독립적이고 추가 확인은 초과한 지표만 가리킨다', () => {
     const html = detail(sample)
     expect(html.match(/건폐율·용적률 법적 근거/g)).toHaveLength(1)
@@ -459,6 +474,11 @@ describe('복수 용도지역 참고 정보', () => {
     data.siteNotes = ['별도 공제 확인', '결정도 확인']
     const html = detail(data)
     expect(html).toContain('1,233㎡')
+    expect(summary(data)).toMatch(
+      /건폐율 가중평균 상한.*61.65%.*용적률 가중평균 상한.*한도 확인 필요/,
+    )
+    expect(summary(data)).toMatch(/61.65%.*1,233㎡/)
+    expect(summary(data)).not.toMatch(/1,002㎡|231㎡/)
     expect(html).toContain('(1,670㎡ × 60% + 330㎡ × 70%) ÷ 2,000㎡ ≈ 61.65%')
     expect(html).toContain('2,000㎡ × 61.65%')
     expect(html).toContain('aria-expanded="false"')
@@ -468,11 +488,11 @@ describe('복수 용도지역 참고 정보', () => {
     expect(html).toContain('별도 공제 확인')
     expect(limitViews(data)[0]).toMatchObject({
       weightedRate: '61.65',
-      referenceTotal: '1233',
+      zoneRates: undefined,
       margin: null,
     })
   })
-  it('각각 적용할 때의 부분별 상한 면적과 합계를 참고로 보여 준다', () => {
+  it('개별 적용은 요약에 지역별 비율을, 상세에 지역별 면적만 표시한다', () => {
     const data = mixed('660')
     data.mixedZoning!.areaLimits = [
       {
@@ -500,13 +520,11 @@ describe('복수 용도지역 참고 정보', () => {
       expect(html).toContain(text)
     expect(html).not.toContain('제94조')
     expect(limitViews(data)[0]).toMatchObject({
-      referenceTotal: '1266',
       maximum: null,
       margin: null,
     })
     data.metrics[0].comparison = comparison('확인필요')
     expect(limitViews(data)[0]).toMatchObject({
-      referenceTotal: '1266',
       status: '확인 필요',
       rate: null,
       margin: null,
@@ -516,10 +534,17 @@ describe('복수 용도지역 참고 정보', () => {
       {pnu: data.pnu},
       {pnu: data.pnu, siteArea: '900'},
     )
-    expect(limitViews(pending)[0].referenceTotal).toBeUndefined()
+    expect(limitViews(pending)[0].zoneRates).toBeUndefined()
     expect(detail(pending!)).not.toContain('1,266㎡')
-    for (const text of ['1,266㎡', '부분마다 상한을 따로', '결정도 확인'])
-      expect(html).toContain(text)
+    expect(html).not.toMatch(/1,266㎡|상한 합계/)
+    expect(html).toContain('결정도 확인')
+    const top = summary(data)
+    expect(top).toMatch(
+      /건폐율 용도지역별 상한.*제2종일반주거지역.*60%.*준주거지역.*70%/,
+    )
+    expect(top).toMatch(/용적률 용도지역별 상한.*확인 필요/)
+    expect(top).toMatch(/60%.*804㎡.*70%.*462㎡/)
+    expect(top).not.toMatch(/1,266㎡|합계/)
   })
   it('지역별 비교에서 보류 중에도 차이를 남기고 입력이 바뀌면 이전 차이를 지운다', () => {
     const data = mixed('660')

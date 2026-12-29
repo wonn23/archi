@@ -143,7 +143,8 @@ export interface LimitView {
   rate: string | null
   maximum: string | null
   weightedRate?: string | null
-  referenceTotal?: string | null
+  weightedMaximum?: string | null
+  zoneRates?: {name: string; rate: string | null; maximum: string | null}[]
   planArea: string | null
   planRate: string | null
   margin: string | null
@@ -185,10 +186,12 @@ export const limitViews = (
     const {comparison, limitPercent, maxAreaSqm} = metric
     const state = statusFor(metric, zones, mixed, data)
     const held = state === '확인 필요' || state === '직접 판단'
+    const areaLimit = data.mixedZoning?.areaLimits?.find(
+      (limit) => limit.metric === title,
+    )
     const review =
       mixed && !data.pending?.metrics.includes(title) && !issue
-        ? data.mixedZoning?.areaLimits?.find((limit) => limit.metric === title)
-            ?.review
+        ? areaLimit?.review
         : undefined
     const status: ReviewStatus = review
       ? (
@@ -206,10 +209,20 @@ export const limitViews = (
           : state
     const rate = held ? null : limitPercent
     const maximum = !held && data.siteAreaSqm != null ? maxAreaSqm : null
-    const referenceTotal = mixed
-      ? (data.mixedZoning?.areaLimits?.find((item) => item.metric === title)
-          ?.totalSqm ?? null)
-      : null
+    const {averageLimits, parts} = data.mixedZoning ?? {}
+    const weighted = mixed && !!averageLimits?.length
+    const zoneRates =
+      mixed && !weighted && parts?.length
+        ? parts.map(({zoningDistrictName, limits}) => ({
+            name: zoningDistrictName,
+            maximum:
+              areaLimit?.parts.find(
+                (part) => part.zoningDistrictName === zoningDistrictName,
+              )?.maxAreaSqm ?? null,
+            rate:
+              limits.find(({metric}) => metric === title)?.limitPercent ?? null,
+          }))
+        : undefined
     const planArea = review
       ? review.planSqm
       : issue
@@ -247,13 +260,12 @@ export const limitViews = (
       rate,
       maximum,
       review,
-      weightedRate:
-        mixed && data.mixedZoning?.averageLimits?.length
-          ? (data.mixedZoning.averageLimits.find(
-              (item) => item.metric === title,
-            )?.limitPercent ?? null)
-          : undefined,
-      referenceTotal,
+      weightedMaximum: weighted ? areaLimit?.totalSqm : undefined,
+      weightedRate: weighted
+        ? (averageLimits.find((item) => item.metric === title)?.limitPercent ??
+          null)
+        : undefined,
+      zoneRates,
       planArea,
       planRate,
       margin,

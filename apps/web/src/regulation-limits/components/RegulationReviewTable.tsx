@@ -469,7 +469,7 @@ const RegulationReviewTable = ({
       )}
       {mixed && (
         <MixedZoningSection
-          key={data.pnu}
+          key={`zones-${data.pnu}`}
           siteArea={siteAreaSqm}
           zones={mixedZoning?.parts ?? []}
           missingArea={!pending?.siteArea && mixedZoning?.siteAreaSqm == null}

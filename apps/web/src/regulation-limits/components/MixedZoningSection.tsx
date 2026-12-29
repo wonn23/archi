@@ -63,20 +63,6 @@ const AreaLimits = ({
     <div className='grid gap-3 p-4'>
       <h4 className='strong m-0'>용도지역별 상한 면적 · 참고</h4>
       <div className='limit-pair grid min-w-0 gap-4'>
-        {limits.map(({metric, totalSqm}) => (
-          <div key={metric} className='min-w-0'>
-            <h5 className='strong m-0'>{METRIC[metric].area} 합계</h5>
-            <div className='limit-number mt-1'>{areaText(totalSqm)}</div>
-          </div>
-        ))}
-      </div>
-      <div className='secondary'>
-        용도지역별로 적용할 경우 부분마다 상한을 따로 확인하세요. 이 합계로
-        충족·초과를 판정하지 않습니다.
-      </div>
-    </div>
-    <div className='separated p-4'>
-      <div className='limit-pair grid min-w-0 gap-4'>
         {limits.map(({metric, parts}) => (
           <div key={metric} className='min-w-0'>
             <h5 className='strong m-0'>{METRIC[metric].area}</h5>
