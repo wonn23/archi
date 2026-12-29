@@ -754,6 +754,12 @@
     --status-icon: var(--ant-color-text-secondary);
   }
 
+  .review-chip[data-tone='complete'] {
+    color: var(--ant-color-primary-active);
+    background: var(--ant-color-info-bg);
+    --status-icon: var(--ant-color-primary);
+  }
+
   .review-chip[data-tone='info'] {
     background: var(--ant-color-info-bg);
     --status-icon: var(--ant-color-info-text-active);
