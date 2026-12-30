@@ -12,6 +12,8 @@ import {TypeOrmModule} from '@nestjs/typeorm'
 import {ProvisionText} from '@/law/entities/provision-text.entity'
 import {ProvisionChunk} from '@/law/entities/provision-chunk.entity'
 import {LawQueryModule} from './law-query.module'
+import {LawController} from './law.controller'
+import {Law} from '@/law/entities/law.entity'
 
 const COLLECTORS = [
   LawCollectorService,
@@ -25,8 +27,9 @@ const COLLECTORS = [
     LawOpenApiModule,
     VworldModule,
     LawQueryModule,
-    TypeOrmModule.forFeature([ProvisionText, ProvisionChunk]),
+    TypeOrmModule.forFeature([Law, ProvisionText, ProvisionChunk]),
   ],
+  controllers: [LawController],
   providers: [
     ...COLLECTORS,
     LawStoreService,

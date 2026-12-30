@@ -7,11 +7,3 @@ export interface EmbedTarget extends Pick<
 > {
   provisions: LawProvision[]
 }
-
-/** 글이 없고 파일만 있어 파일에서 글을 뽑아야 하는 별표 */
-export const needsFileParsing = (provision: LawProvision): boolean => {
-  const {body, files} = provision
-  const hasText = body.trim() !== ''
-  const hasFile = files.length > 0
-  return !hasText && hasFile
-}
