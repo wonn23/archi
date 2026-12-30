@@ -67,7 +67,13 @@ const bootstrap = async () => {
   app.setGlobalPrefix('api', {
     exclude: [{path: '/', method: RequestMethod.GET}],
   })
-  app.useGlobalPipes(new ValidationPipe({transform: true, whitelist: true}))
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  )
   app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)))
 
   const swaggerConfig = new DocumentBuilder()
