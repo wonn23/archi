@@ -34,7 +34,7 @@ const reviewSummary = (ruleSets: RuleSetSummary[]): string => {
   }
   const drafts = ruleSets.filter(({status}) => status === '초안')
   const checked = ruleSets.filter(({status}) => status === '확인')
-  return `종전 기록 · 초안 묶음 ${count(drafts.length)}개 · 확인 ${count(checked.length)}개`
+  return `초안 묶음 ${count(drafts.length)}개 · 확인 ${count(checked.length)}개`
 }
 
 /** 규칙이 많은 목록은 운영 홈에서 받지 않고 묶음 목록으로 확인 현황만 보여 준다. */

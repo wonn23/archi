@@ -2,6 +2,7 @@ import type {
   RuleSetDetail,
   IndividualReviewEvent,
   IndividualReviewChange,
+  RuleSetStatusChange,
   RuleSetSummary,
 } from '@archi/types'
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query'
@@ -22,6 +23,16 @@ export const useRuleSetQuery = (id: string) => {
     queryFn: () => getApi<RuleSetDetail>(`/api/rule-sets/${id}`),
     staleTime: 0,
     retry: false,
+  })
+}
+
+/** 규칙의 상태는 조례 목록과 검토 결과에도 나오므로, 바꾸거나 이미 바뀌어 거절되면 받아 둔 자료를 모두 다시 확인하게 한다. */
+export const useChangeRuleSetStatusMutation = (id: string) => {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (change: RuleSetStatusChange) =>
+      patchApi(`/api/rule-sets/${id}/status`, change),
+    onSettled: () => client.invalidateQueries(),
   })
 }
 

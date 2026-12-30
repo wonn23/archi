@@ -1,10 +1,12 @@
 import type {RuleRow, RuleSetDetail} from '@archi/types'
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
-import {MemoryRouter} from 'react-router'
+import {MemoryRouter, Route, Routes} from 'react-router'
 import {App} from 'antd'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {describe, expect, it} from 'vitest'
+import RuleSetBundleReview from './components/RuleSetBundleReview'
 import RuleSetReview from './components/RuleSetReview'
+import RuleSetDetailPage from './RuleSetDetailPage'
 import RuleSetsPage from './RuleSetsPage'
 import {
   progressText,
@@ -95,7 +97,7 @@ describe('규칙 확인', () => {
     )
   })
 
-  it('목록에 확인한 사람과 시각, 종전 확인 이력을 보여 준다', () => {
+  it('개별 검수가 꺼지면 목록에 확인한 묶음 수와 사람, 시각을 보여 준다', () => {
     const client = new QueryClient()
     client.setQueryData(['rule-sets'], [draft, checked])
     const html = wrap(
@@ -106,12 +108,44 @@ describe('규칙 확인', () => {
     )
     expect(html).toContain('href="/admin/rule-sets/10"')
     expect(html).not.toContain('aria-haspopup="dialog"')
-    expect(html).toContain('개별 집계 없음')
+    expect(html).toContain('확인 1개')
+    expect(html).not.toContain('개별')
     expect(html).toContain('홍길동')
     expect(html).toContain('2026. 12. 29. 11:00')
   })
 
-  it('개별 검수 자료가 없으면 묶음 처리를 허용하지 않는다', () => {
+  it('묶음 확인은 초안이면 확인, 확인이면 되돌리는 버튼을 주고 이름이 없으면 누를 수 없다', () => {
+    const html = wrap(<RuleSetBundleReview ruleSet={draft} />)
+    expect(html).toContain('원문과 대조함 · 35건 모두 확인')
+    expect(html).toMatch(/<button[^>]*disabled/)
+    expect(html).toContain('표시하지 않은 규칙 35건')
+    expect(wrap(<RuleSetBundleReview ruleSet={checked} />)).toContain(
+      '초안으로 되돌리기',
+    )
+  })
+
+  it('상세 페이지는 개별 검수가 꺼졌을 때만 묶음 전체 확인을 준다', () => {
+    const page = (ruleSet: RuleSetDetail) => {
+      const client = new QueryClient()
+      client.setQueryData(['rule-sets', ruleSet.id], ruleSet)
+      return wrap(
+        <MemoryRouter initialEntries={[`/${ruleSet.id}`]}>
+          <Routes>
+            <Route path='/:id' element={<RuleSetDetailPage />} />
+          </Routes>
+        </MemoryRouter>,
+        client,
+      )
+    }
+    const off = page(draft)
+    expect(off).toContain('35건 모두 확인')
+    expect(off).not.toContain('검수 키')
+    const on = page({...draft, reviewCounts})
+    expect(on).toContain('검수 키')
+    expect(on).not.toContain('모두 확인')
+  })
+
+  it('개별 검수 화면은 검수 자료가 없으면 처리를 허용하지 않는다', () => {
     const html = wrap(<RuleSetReview ruleSet={draft} />)
     expect(html).not.toContain('모두 확인')
     expect(html).toContain('표시하지 않은 규칙 35건')
