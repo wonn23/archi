@@ -109,6 +109,7 @@ describe('RuleQueryService', () => {
   afterEach(() => vi.unstubAllEnvs())
   it('개별 검수에서는 초안 미리보기가 꺼져도 미결 예외와 판본을 넘긴다', async () => {
     vi.stubEnv('RULE_REVIEW_ENABLED', 'true')
+    vi.stubEnv('RULE_REVIEW_KEY', 'k'.repeat(32))
     vi.stubEnv('RULE_DRAFTS_ENABLED', 'false')
     const {query, find} = setup()
     expect(await query()).toMatchObject([
@@ -124,6 +125,7 @@ describe('RuleQueryService', () => {
 
   it('초안 묶음의 42건 중 41건만 확인하고 미래 판본은 현행 검수와 분리한다', async () => {
     vi.stubEnv('RULE_REVIEW_ENABLED', 'true')
+    vi.stubEnv('RULE_REVIEW_KEY', 'k'.repeat(32))
     vi.stubEnv('RULE_DRAFTS_ENABLED', 'false')
     const {query, find, findBy} = setup({
       others: [{...VERSION, id: '71', effectiveDate: '2027-01-01'}],

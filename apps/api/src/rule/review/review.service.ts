@@ -6,6 +6,7 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common'
 import {InjectDataSource} from '@nestjs/typeorm'
@@ -38,7 +39,6 @@ const authorize = (key?: string) => {
   const supplied = Buffer.from(key ?? '')
   const authorized =
     reviewEnabled() &&
-    expected.length >= 32 &&
     expected.length === supplied.length &&
     timingSafeEqual(expected, supplied)
   if (!authorized) throw new ForbiddenException('검수 권한을 확인하세요.')
@@ -112,11 +112,18 @@ export const verifyDecision = (state: IndividualReview, change: ReviewDto) => {
 
 @Injectable()
 export class ReviewService {
+  private readonly logger = new Logger(ReviewService.name)
+
   constructor(@InjectDataSource() private readonly db: DataSource) {}
 
   // 수집 없이 시행일만 지난 경우에도 재검토 이력을 남긴다.
   @Cron('0 0 0 * * *', {timeZone: 'Asia/Seoul'})
   async onApplicationBootstrap() {
+    const isRequested = process.env.RULE_REVIEW_ENABLED === 'true'
+    if (isRequested && !reviewEnabled())
+      this.logger.warn(
+        'RULE_REVIEW_KEY가 없거나 32바이트보다 짧아 개별 검수를 켜지 않습니다.',
+      )
     await reconcileReviews(this.db)
   }
 

@@ -6,9 +6,17 @@ import {RuleReview} from '@/rule/entities/rule-review.entity'
 import type {CurrentRule} from '@/rule/rule-query.service'
 import {ProvisionText} from '@/law/entities/provision-text.entity'
 
-export const reviewEnabled = () =>
-  process.env.NODE_ENV !== 'production' &&
-  process.env.RULE_REVIEW_ENABLED === 'true'
+const MIN_KEY_BYTES = 32
+
+/**
+ * 개별 검수는 RULE_REVIEW_ENABLED=true이고 32바이트 이상의 RULE_REVIEW_KEY가 있을 때만 켠다.
+ * 하나라도 빠지면 묶음 전체를 확인하는 방식으로 동작한다.
+ */
+export const reviewEnabled = (env: NodeJS.ProcessEnv = process.env) => {
+  const {RULE_REVIEW_ENABLED: setting, RULE_REVIEW_KEY: key = ''} = env
+  const hasValidKey = Buffer.byteLength(key) >= MIN_KEY_BYTES
+  return setting === 'true' && hasValidKey
+}
 
 export const emptyCounts = (): Record<IndividualReviewStatus, number> => ({
   초안: 0,

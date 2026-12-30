@@ -185,9 +185,9 @@ const RuleSetReview = ({ruleSet}: {ruleSet: RuleSetDetail}) => {
         </div>
       </header>
       <div className='secondary'>
-        이름은 이 브라우저에 자동 저장하며 지우면 삭제됩니다. 개발용
-        RULE_REVIEW_KEY는 상세 페이지를 나가면 지워집니다. 원문 확인은 대지 적용이나
-        적합 판정과 별개입니다.
+        이름은 이 브라우저에 자동 저장하며 지우면 삭제됩니다. 검수 키는
+        상세 페이지를 나가면 지워집니다. 원문 확인은 대지 적용이나 적합 판정과
+        별개입니다.
       </div>
       {hidden > 0 && (
         <details>
