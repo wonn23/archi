@@ -7,6 +7,11 @@ import {LawFileStoreService} from './law-file-store.service'
 import {LawLinkCollectorService} from './law-link-collector.service'
 import {LawStoreService} from './law-store.service'
 import {OrdinanceCollectorService} from './ordinance-collector.service'
+import {EmbedLawsService} from './embed-laws.service'
+import {TypeOrmModule} from '@nestjs/typeorm'
+import {ProvisionText} from '@/law/entities/provision-text.entity'
+import {ProvisionChunk} from '@/law/entities/provision-chunk.entity'
+import {LawQueryModule} from './law-query.module'
 
 const COLLECTORS = [
   LawCollectorService,
@@ -16,8 +21,18 @@ const COLLECTORS = [
 ]
 
 @Module({
-  imports: [LawOpenApiModule, VworldModule],
-  providers: [...COLLECTORS, LawStoreService, LawFileStoreService],
+  imports: [
+    LawOpenApiModule,
+    VworldModule,
+    LawQueryModule,
+    TypeOrmModule.forFeature([ProvisionText, ProvisionChunk]),
+  ],
+  providers: [
+    ...COLLECTORS,
+    LawStoreService,
+    LawFileStoreService,
+    EmbedLawsService,
+  ],
   exports: [...COLLECTORS, LawFileStoreService],
 })
 export class LawModule {}

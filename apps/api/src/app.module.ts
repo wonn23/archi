@@ -21,6 +21,7 @@ import {RuleSetsModule} from '@/rule/rule-sets/rule-sets.module'
 import {EumModule} from '@/eum/eum.module'
 import {ChangeServerModule} from '@/change/change.module'
 import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'
+import {ChatModule} from '@/chat/chat.module'
 
 @Module({
   imports: [
@@ -58,6 +59,7 @@ import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'
     EumModule,
     LandUseLawsModule,
     ChangeServerModule,
+    ChatModule,
   ],
   controllers: [AppController],
   providers: [{provide: APP_FILTER, useClass: GlobalExceptionFilter}],

@@ -18,13 +18,13 @@ export const toErrorReason = (error: unknown): string => {
 }
 
 /**
- * 사람이 읽을 실패 이유. 우리가 적은 한국어 안내(못 찾음, 응답 이상)는 그대로 보이고 나머지는 분류만 적는다.
+ * 사람이 읽을 실패 이유. 우리가 적은 한국어 안내(못 찾음, 응답 이상, 별표 파싱 실패)는 그대로 보이고 나머지는 분류만 적는다.
  * 연결 오류의 message에는 인증키가 든 주소가 있을 수 있다
  */
 export const toFailureReason = (error: unknown): string => {
   const isExplained =
     error instanceof Error &&
-    /NotFound|LawResponse/.test(error.constructor.name) &&
+    /NotFound|LawResponse|AnnexParse/.test(error.constructor.name) &&
     error.message !== ''
   return isExplained ? error.message : toErrorReason(error)
 }
