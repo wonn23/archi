@@ -1,3 +1,4 @@
+import RuleSetStatusChip from '@/rule-sets/components/RuleSetStatusChip'
 import type {RuleRow} from '@archi/types'
 import type {ColumnsType, ColumnType} from 'antd/es/table'
 import {VerificationChip} from '@/regulation-limits/components/OrdinanceDrawer'
@@ -47,9 +48,13 @@ const standard = ({category, values}: RuleRow) => (
   </div>
 )
 
-const status = ({verificationStatus, revisionNote}: RuleRow) => (
+const status = ({verificationStatus, revisionNote, review}: RuleRow) => (
   <div className='flex flex-wrap items-center gap-1'>
-    <VerificationChip status={verificationStatus} />
+    {review ? (
+      <RuleSetStatusChip status={review.status} />
+    ) : (
+      <VerificationChip status={verificationStatus} />
+    )}
     {revisionNote !== null && <RevisionChip />}
   </div>
 )

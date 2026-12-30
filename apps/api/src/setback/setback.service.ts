@@ -6,8 +6,14 @@ import {
 } from '@/common/review/land-use-plans'
 import {ReviewSiteService} from '@/common/review/review-site.service'
 import {seoulToday} from '@/common/utils/seoul-today'
+import {reviewEnabled} from '@/rule/review/review-state'
 import {type CurrentRule, RuleQueryService} from '@/rule/rule-query.service'
-import {applyRuleState, revisionReasons} from '@/rule/utils/apply-rule-state'
+import {
+  applyRuleState,
+  isBlocked,
+  reviewReasons,
+  revisionReasons,
+} from '@/rule/utils/apply-rule-state'
 import {joinQuotes, rulesInBasis} from '@/rule/utils/rules-in-basis'
 import {ordinanceDate} from './utils/early-ordinances'
 import {reviewSetback} from './utils/review-setback'
@@ -28,6 +34,10 @@ export class SetbackService {
       await this.reviewSiteService.getReviewSite(pnu, referenceDate)
     const rules = await this.findRules(pnu, address, referenceDate)
     const quotes = joinQuotes(rules)
+    const candidates = rules.map((rule) =>
+      toSetbackRule(rule, address, quotes(rule)),
+    )
+    const selected = new Set<(typeof candidates)[number]>()
     const review = reviewSetback(
       {
         address,
@@ -40,9 +50,20 @@ export class SetbackService {
         groundFloors: groundFloors ? Number(groundFloors) : null,
         referenceDate,
       },
-      rules.map((rule) => toSetbackRule(rule, address, quotes(rule))),
+      candidates,
+      (rule) => selected.add(rule),
     )
-    return this.withRuleState(review, rules)
+    // 맞는 행이 없다는 결론은 그 경계선의 예외와 적용 조건도 검수가 끝나야 확정할 수 있다.
+    const matched = new Set([...selected].map(({boundary}) => boundary))
+    const dependencies = rules.filter(({reviewStatus}, index) => {
+      const candidate = candidates[index]!
+      return (
+        !reviewStatus ||
+        selected.has(candidate) ||
+        !matched.has(candidate.boundary)
+      )
+    })
+    return this.withRuleState(review, dependencies)
   }
 
   // 시행 전부터 쓰기로 한 조례가 있는 지역은 조례만 그 시행일의 버전으로 읽는다
@@ -57,6 +78,8 @@ export class SetbackService {
       pnu,
       referenceDate,
     })
+    // 개별 검수는 대조한 시행본의 유효기간을 앞당기지 않는다.
+    if (reviewEnabled()) return rules
     const earlyDate = ordinanceDate(address, referenceDate)
     if (earlyDate === referenceDate) return rules
     const early = await this.ruleQueryService.findCurrentRules({
@@ -78,13 +101,27 @@ export class SetbackService {
     const used = rulesInBasis(review, rules)
     const ordinances = used.filter(({regionCode}) => regionCode !== '')
     const applied = applyRuleState(review, ordinances, used)
-    if (revisionReasons(ordinances).length === 0) return applied
+    const hasPending =
+      reviewReasons(ordinances).length > 0 ||
+      revisionReasons(ordinances).length > 0
+    if (!hasPending) return applied
     return {
       ...applied,
-      distances: applied.distances.map((distance) => ({
-        ...distance,
-        applicability: '확인필요',
-      })),
+      distances: applied.distances.map((distance) => {
+        const related = ordinances.filter(
+          ({rule}) => rule.result.metric === `${distance.boundary}거리`,
+        )
+        const affected =
+          reviewReasons(related).length > 0 ||
+          revisionReasons(related).length > 0
+        return affected
+          ? {
+              ...distance,
+              applicability: '확인필요',
+              cases: related.some(isBlocked) ? [] : distance.cases,
+            }
+          : distance
+      }),
     }
   }
 }

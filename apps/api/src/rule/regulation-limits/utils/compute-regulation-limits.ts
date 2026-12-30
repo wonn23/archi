@@ -158,7 +158,7 @@ const zoneLimit = (
   site: SiteContext,
   rules: RegulationLimitRuleData[],
   area: string | null,
-): {zone: RegulationZoneLimit; needsCheck: boolean} => {
+) => {
   const found = applicableRules(rules, {
     metric,
     zoningDistrict: zoningDistrictName,
@@ -171,7 +171,9 @@ const zoneLimit = (
   const revisionReasons = [...decrees, ...ordinances]
     .map(revisionReason)
     .filter((reason) => reason !== null)
+  const pending = found.flatMap(({reviewReason}) => reviewReason ?? [])
   const isRevised = revisionReasons.length > 0
+  const needsReview = isRevised || pending.length > 0
   const revisions = basis.map((b) => b.revision.result)
   const candidates: RegulationCandidate[] = []
   const revisionKind = revisions.includes('폐지됨')
@@ -187,14 +189,21 @@ const zoneLimit = (
     reasons: string[],
     isReferenceOnly = false,
     conditionOnly = false,
-  ): {zone: RegulationZoneLimit; needsCheck: boolean} => ({
-    needsCheck: isRevised || (status !== 'CONFIRMED' && !conditionOnly),
+  ): {
+    zone: RegulationZoneLimit
+    needsCheck: boolean
+    canEstimate: boolean
+  } => ({
+    // 초안만으로 판정이 보류돼도 일반 상한은 참고 계산에 쓴다. 차단 규칙·단서·위임 범위만 있는 경우는 제외한다.
+    canEstimate: status === 'CONFIRMED' && !isRevised,
+    needsCheck: needsReview || (status !== 'CONFIRMED' && !conditionOnly),
     zone: {
       zoningDistrictName,
       // 근거 조문이 바뀌었으면 기존 수치는 참고값이다. 수치를 자동으로 바꾸지 않는다
-      status: isRevised ? worstStatus([status, 'NEEDS_REVIEW']) : status,
+      status: needsReview ? worstStatus([status, 'NEEDS_REVIEW']) : status,
       limitPercent,
-      isReferenceOnly: isReferenceOnly || (isRevised && limitPercent !== null),
+      isReferenceOnly:
+        isReferenceOnly || (needsReview && limitPercent !== null),
       referenceKind:
         revisionKind ??
         (status === 'MANUAL_REVIEW'
@@ -208,10 +217,12 @@ const zoneLimit = (
                 : null),
       candidates,
       basis,
-      reasons: [...reasons, ...revisionReasons],
+      reasons: [...reasons, ...revisionReasons, ...pending],
     },
   })
 
+  const blocked = found.some(({blocked}) => blocked)
+  if (blocked) return result('NEEDS_REVIEW', null, [])
   if (decrees.length > 1 || ordinances.length > 1) {
     return result('MANUAL_REVIEW', null, [
       '기준일에 시행 중인 같은 단계의 규칙이 둘 이상입니다. 규칙 데이터를 확인해야 합니다.',
@@ -467,10 +478,14 @@ export const computeRegulationLimits = (
     ...(shape?.parts.map((p) => p.zoningDistrictName) ?? []),
   ])
   const held = new Set<RegulationLimitMetric>()
+  const estimable = new Set<RegulationZoneLimit>()
   const metrics = METRICS.map((metric): RegulationMetricLimit => {
     const evaluated = zoneNames.map((name) =>
       zoneLimit(metric, name, site, rules, area),
     )
+    for (const {zone, canEstimate} of evaluated) {
+      if (canEstimate) estimable.add(zone)
+    }
     const zones = evaluated.map(({zone}) => zone)
     const ids = new Set(zones.flatMap((z) => z.basis.map((b) => b.ruleId)))
     const restrictions = planRestrictions(
@@ -561,7 +576,7 @@ export const computeRegulationLimits = (
           metrics
             .find((m) => m.metric === metric)!
             .zones.some(
-              (z) => z.zoningDistrictName === name && z.status === 'CONFIRMED',
+              (z) => z.zoningDistrictName === name && estimable.has(z),
             ),
         )
       : mixedZoning

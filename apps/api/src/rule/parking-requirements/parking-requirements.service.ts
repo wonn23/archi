@@ -10,7 +10,12 @@ import {nullIfNotFound} from '@/common/utils/null-if-not-found'
 import {seoulToday} from '@/common/utils/seoul-today'
 import {toSiteContext} from '@/rule/regulation-limits/utils/site-context'
 import {type CurrentRule, RuleQueryService} from '@/rule/rule-query.service'
-import {revisionReasons, usesDraftRules} from '@/rule/utils/apply-rule-state'
+import {
+  isBlocked,
+  reviewReasons,
+  revisionReasons,
+  usesDraftRules,
+} from '@/rule/utils/apply-rule-state'
 import {VworldService} from '@/vworld/vworld.service'
 import {ORDINANCES_WITHOUT_STANDARD} from './seed/ordinances/without-standard'
 import {computeParkingRequirement} from './utils/compute-parking-requirement'
@@ -61,7 +66,11 @@ export class ParkingRequirementsService {
         facilityAreaSqm,
         referenceDate,
       },
-      rules.map((rule) => toParkingRule(rule, address)),
+      rules.map((rule) => ({
+        ...toParkingRule(rule, address),
+        blocked: isBlocked(rule),
+        reviewReasons: [...reviewReasons([rule]), ...revisionReasons([rule])],
+      })),
     )
     return this.withRuleState(requirement, rules)
   }
@@ -72,14 +81,16 @@ export class ParkingRequirementsService {
       type: '부설주차장',
       referenceDate: seoulToday(),
     })
-    const rows = rules.map((current) => ({
-      ...omit(toParkingRule(current, null), [
-        'formula',
-        'reviewConditions',
-        'managementZones',
-      ]),
-      promulgationNo: current.promulgationNo,
-    }))
+    const rows = rules
+      .filter((rule) => !isBlocked(rule))
+      .map((current) => ({
+        ...omit(toParkingRule(current, null), [
+          'formula',
+          'reviewConditions',
+          'managementZones',
+        ]),
+        promulgationNo: current.promulgationNo,
+      }))
     return {
       rules: orderBy(rows, [
         'authorityLevel',
@@ -90,22 +101,18 @@ export class ParkingRequirementsService {
     }
   }
 
-  // 최소 대수를 낸 첫째 근거의 조문이 바뀌었으면 대수를 확정하지 않는다
+  // 계산에 쓴 조례와 비교용 시행령의 초안 사용 여부를 알린다
   private withRuleState(
     requirement: ParkingRequirement,
     rules: CurrentRule[],
   ): ParkingRequirement {
-    const {evidence, reasons} = requirement
+    const {evidence} = requirement
     const used = evidence.flatMap(
       ({ruleId}) => rules.find(({rule}) => rule.id === ruleId) ?? [],
     )
-    const changed = revisionReasons(used.slice(0, 1))
+
     return {
       ...requirement,
-      ...(changed.length > 0 && {
-        status: '확인필요',
-        reasons: [...changed, ...reasons],
-      }),
       usesDraftRules: usesDraftRules(used),
     }
   }

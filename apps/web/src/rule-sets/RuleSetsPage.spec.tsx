@@ -1,11 +1,17 @@
-import type {RuleSetDetail} from '@archi/types'
+import type {RuleRow, RuleSetDetail} from '@archi/types'
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
+import {MemoryRouter} from 'react-router'
 import {App} from 'antd'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {describe, expect, it} from 'vitest'
 import RuleSetReview from './components/RuleSetReview'
 import RuleSetsPage from './RuleSetsPage'
-import {filterRuleSets} from './ruleSetFilters'
+import {
+  progressText,
+  reviewMatches,
+  numericCandidates,
+} from './individualReview'
+import {filterRuleSets, RULE_TYPE_LABELS} from './ruleSetFilters'
 
 const draft: RuleSetDetail = {
   id: '10',
@@ -31,6 +37,48 @@ const checked: RuleSetDetail = {
   checkedAt: '2026-12-29T02:00:00.000Z',
 }
 
+const row: RuleRow = {
+  id: '1',
+  ruleSetId: '10',
+  jurisdiction: '예시도 예시시',
+  authorityLevel: '조례',
+  category: '건축선',
+  uses: ['공장', '창고시설'],
+  excludedUses: [],
+  zones: [],
+  excludedZones: ['준공업지역'],
+  conditions: ['해당 용도 바닥면적 합계 500㎡ 이상'],
+  values: ['3m 이상', '건축물의 각 부분까지'],
+  notes: ['출입구가 있는 면에만 적용'],
+  sourceTitle: '예시시 건축 조례',
+  sourceArticle: '별표 4',
+  sourceUrl: 'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=1',
+  sourceText: '가. 공장 3미터 이상',
+  promulgationNo: '1234',
+  effectiveFrom: '2025-12-26',
+  effectiveTo: null,
+  verificationStatus: '초안',
+  revisionNote: null,
+  review: {
+    status: '초안',
+    version: 0,
+    token: 'token',
+    checkedBy: null,
+    checkedAt: null,
+    reason: null,
+    basisIds: ['1'],
+    blockedReason: null,
+  },
+}
+
+const reviewCounts = {
+  초안: 0,
+  확인: 41,
+  수정필요: 1,
+  판단보류: 0,
+  재검토필요: 0,
+  폐기: 0,
+}
 const wrap = (children: React.ReactNode, client = new QueryClient()) =>
   renderToStaticMarkup(
     <QueryClientProvider client={client}>
@@ -47,22 +95,86 @@ describe('규칙 확인', () => {
     )
   })
 
-  it('목록에 확인한 사람과 시각, 확인한 묶음 수를 보여 준다', () => {
+  it('목록에 확인한 사람과 시각, 종전 확인 이력을 보여 준다', () => {
     const client = new QueryClient()
     client.setQueryData(['rule-sets'], [draft, checked])
-    const html = wrap(<RuleSetsPage />, client)
-    expect(html).toContain('확인 1개')
+    const html = wrap(
+      <MemoryRouter>
+        <RuleSetsPage />
+      </MemoryRouter>,
+      client,
+    )
+    expect(html).toContain('href="/admin/rule-sets/10"')
+    expect(html).not.toContain('aria-haspopup="dialog"')
+    expect(html).toContain('개별 집계 없음')
     expect(html).toContain('홍길동')
     expect(html).toContain('2026. 12. 29. 11:00')
   })
 
-  it('초안이면 확인, 확인이면 되돌리는 버튼을 주고 이름이 없으면 누를 수 없다', () => {
+  it('개별 검수 자료가 없으면 묶음 처리를 허용하지 않는다', () => {
     const html = wrap(<RuleSetReview ruleSet={draft} />)
-    expect(html).toContain('원문과 대조함 · 35건 모두 확인')
-    expect(html).toMatch(/<button[^>]*disabled/)
+    expect(html).not.toContain('모두 확인')
     expect(html).toContain('표시하지 않은 규칙 35건')
-    expect(wrap(<RuleSetReview ruleSet={checked} />)).toContain(
+    expect(wrap(<RuleSetReview ruleSet={checked} />)).not.toContain(
       '초안으로 되돌리기',
     )
+  })
+  it.each(Object.keys(RULE_TYPE_LABELS) as RuleSetDetail['type'][])(
+    '%s 한 건의 규칙과 근거를 대조한다',
+    (type) => {
+      const html = wrap(
+        <RuleSetReview
+          ruleSet={{
+            ...draft,
+            type,
+            rules: [row],
+            ruleCount: 1,
+            reviewCounts: {...reviewCounts, 초안: 1, 확인: 0, 수정필요: 0},
+          }}
+        />,
+      )
+      expect(html).toContain('일치 후 다음')
+      expect(html).toContain('수정 필요')
+      expect(html).toContain('검수 키')
+      expect(html).toContain('3m 이상')
+      expect(html).toContain('가. 공장')
+      expect(html).not.toContain('모두 확인')
+    },
+  )
+  it.each(Object.keys(RULE_TYPE_LABELS) as RuleSetDetail['type'][])(
+    '%s 판본 변경 또는 발췌 누락이면 확인을 제한한다',
+    (type) => {
+      for (const data of [
+        {...row, sourceText: ''},
+        {...row, revisionNote: '현행 판본 변경'},
+      ]) {
+        const html = wrap(
+          <RuleSetReview ruleSet={{...draft, type, rules: [data]}} />,
+        )
+        expect(html).toContain('일치 처리 제한')
+        expect(html).toMatch(
+          /<input[^>]*disabled[^>]*type="checkbox"|<input[^>]*type="checkbox"[^>]*disabled/,
+        )
+      }
+    },
+  )
+  it('현재 검수 대상만 분모로 사용하고 상태별로 찾는다', () => {
+    const set = {...draft, reviewCounts, ruleCount: 42}
+    expect(progressText(set)).toContain('41/42건 (97.6%)')
+    expect(
+      progressText({
+        ...set,
+        reviewCounts: {...reviewCounts, 확인: 0, 수정필요: 0, 폐기: 42},
+      }),
+    ).toContain('대상 없음')
+    expect(filterRuleSets([set], {status: ['수정필요']})).toEqual([set])
+    expect(filterRuleSets([set], {status: ['초안']})).toEqual([])
+    expect(reviewMatches(row, '준공업 지역', '초안')).toBe(true)
+  })
+  it('비교 연산자와 단위를 남기고 수치 후보를 구분한다', () => {
+    expect(numericCandidates('1,500 ㎡ 이상 또는 15% 초과')).toEqual([
+      '1,500 ㎡ 이상',
+      '15% 초과',
+    ])
   })
 })

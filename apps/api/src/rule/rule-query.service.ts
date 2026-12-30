@@ -11,7 +11,8 @@ import {currentVersions} from '@/law/utils/current-version'
 import {lawVersionUrl} from '@/law/utils/law-version-url'
 import {DELETED_HASH} from '@/law/utils/provision-draft'
 import {NOT_LINKED} from '@/law/utils/provision-revision'
-import type {ProvisionRevision} from '@archi/types'
+import {attachReviewStates, reviewEnabled} from '@/rule/review/review-state'
+import type {IndividualReview, ProvisionRevision} from '@archi/types'
 import {Injectable} from '@nestjs/common'
 import {InjectRepository} from '@nestjs/typeorm'
 import {groupBy, uniq, uniqBy} from 'lodash'
@@ -29,6 +30,10 @@ export interface CurrentRule {
   ruleSetId: string
   regionCode: string
   status: RuleSetStatus
+  reviewStatus?: IndividualReview['status']
+  preview?: boolean
+  currentBasisIds: string[]
+  pendingBasisIds?: string[]
   /** 근거 조문이나 별표의 자리(예: 제59조). 조례가 법령의 별표를 따르게 하면 그렇게 정한 조례의 조다 */
   path: string
   sourceTitle: string
@@ -90,13 +95,16 @@ export class RuleQueryService {
   async findCurrentRules(params: RuleQueryParams): Promise<CurrentRule[]> {
     const {type, pnu, referenceDate, ruleSetId, includesDrafts} = params
     const regionCodes = pnu && regionCodesOf(pnu)
+    const individual = reviewEnabled()
+    const statuses = usableRuleStatuses()
+    const needsAll = includesDrafts || individual
     const saved = await this.ruleRepository.find({
       relations: {ruleSet: true, provision: {law: true}},
       where: {
         ...(ruleSetId && {ruleSetId}),
         ruleSet: {
           type,
-          status: In(includesDrafts ? ['확인', '초안'] : usableRuleStatuses()),
+          status: In(needsAll ? ['확인', '초안'] : statuses),
           ...(regionCodes && {regionCode: In(regionCodes)}),
         },
       },
@@ -123,6 +131,14 @@ export class RuleQueryService {
       [...versions.values()],
       provisions,
     )
+    const pending = individual
+      ? await this.findPendingBasis(
+          lawVersions,
+          referenceDate,
+          provisions,
+          currentTexts,
+        )
+      : new Map<string, string[]>()
     const overtaken = await this.findOvertakenTexts(
       lawVersions.filter(({lawId, effectiveDate, promulgatedDate}) => {
         const inForce = versions.get(lawId)
@@ -157,6 +173,8 @@ export class RuleQueryService {
       const later = checked.flatMap((text) => overtaken.get(text.id) ?? [])[0]
       const isLaterBasis = later && revision.result !== '변경없음'
       return {
+        currentBasisIds: current ? [current.id] : [],
+        pendingBasisIds: pending.get(id) ?? [],
         path,
         sourceTitle: version.name,
         sourceUrl,
@@ -185,7 +203,10 @@ export class RuleQueryService {
         .filter(({law, path}) => law.kind !== '법령' && /^제\d+조/.test(path))
         .flatMap((article) => toSource(ruleSetId, article) ?? [])
       const [first] = delegating
-      if (!first) return {...item, ...own}
+      if (!first)
+        return individual
+          ? {...item, ...own, revision: NOT_LINKED}
+          : {...item, ...own}
       const {revision, revisionPlace, overtakenBasis} =
         [...delegating, own].find(
           (source) => source.revision.result !== '변경없음',
@@ -193,13 +214,71 @@ export class RuleQueryService {
       return {
         ...item,
         ...first,
+        currentBasisIds: uniq(
+          [own, ...delegating].flatMap((source) => source.currentBasisIds),
+        ).sort(),
+        pendingBasisIds: uniq(
+          [own, ...delegating].flatMap(
+            (source) => source.pendingBasisIds ?? [],
+          ),
+        ).sort(),
         path: uniq(delegating.map(({path}) => path)).join(', '),
         revision,
         revisionPlace,
         overtakenBasis,
       }
     })
-    return dropSuperseded(current)
+    if (!individual) return dropSuperseded(current)
+    if (includesDrafts) return current
+    // 판본을 먼저 고른 뒤 폐기를 제외해야 이미 대체된 옛 판본으로 되돌아가지 않는다.
+    const reviews = await attachReviewStates(
+      this.ruleRepository.manager,
+      current,
+    )
+    const reviewed = current.map((row, index): CurrentRule => {
+      const {status: reviewStatus} = reviews[index]!
+      const confirmed =
+        reviewStatus === '확인' && row.revision.result === '변경없음'
+      return {
+        ...row,
+        status: confirmed ? '확인' : '초안',
+        reviewStatus,
+        preview: reviewStatus === '초안' && statuses.includes('초안'),
+      }
+    })
+    return dropSuperseded(reviewed).filter(
+      ({reviewStatus}) => reviewStatus !== '폐기',
+    )
+  }
+
+  private async findPendingBasis(
+    versions: LawVersion[],
+    referenceDate: string,
+    provisions: Provision[],
+    current: Map<string, ProvisionText>,
+  ): Promise<Map<string, string[]>> {
+    const upcoming = versions.filter(
+      ({effectiveDate}) => effectiveDate > referenceDate,
+    )
+    const result = new Map<string, string[]>()
+    const hasUpcoming = upcoming.length > 0
+    if (!hasUpcoming) return result
+    const rows = await this.lawVersionProvisionRepository.find({
+      select: {provisionId: true, textId: true},
+      where: {
+        lawVersionId: In(upcoming.map(({id}) => id)),
+        provisionId: In(provisions.map(({id}) => id)),
+      },
+    })
+    for (const {provisionId, textId} of rows) {
+      const unchanged = current.get(provisionId)?.id === textId
+      if (unchanged) continue
+      result.set(
+        provisionId,
+        uniq([...(result.get(provisionId) ?? []), textId]).sort(),
+      )
+    }
+    return result
   }
 
   // 사람이 '교체함'으로 처리한 묶음은 원인이 된 개정의 시행일부터 쓰지 않는다

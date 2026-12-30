@@ -11,6 +11,7 @@ import RegulationLimitRulesPage from '@/regulation-limits/RegulationLimitRulesPa
 import ParkingRequirementRulesPage from '@/parking-requirements/ParkingRequirementRulesPage'
 import LegalChangesPage from '@/legal-changes/LegalChangesPage'
 import RuleListPage from '@/rule-list/RuleListPage'
+import RuleSetDetailPage from '@/rule-sets/RuleSetDetailPage'
 import RuleSetsPage from '@/rule-sets/RuleSetsPage'
 import LegalSearchPage from '@/legal-search/LegalSearchPage'
 
@@ -65,6 +66,10 @@ const App = () => (
         element={<RuleListPage key='buildingUse' kind='buildingUse' />}
       />
       <Route path={ADMIN_TOOLS.ruleSets.path} element={<RuleSetsPage />} />
+      <Route
+        path={`${ADMIN_TOOLS.ruleSets.path}/:id`}
+        element={<RuleSetDetailPage />}
+      />
       <Route path={ADMIN_TOOLS.changes.path} element={<LegalChangesPage />} />
       <Route path='*' element={<Navigate replace to={ADMIN_HOME} />} />
     </Route>

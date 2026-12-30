@@ -74,6 +74,18 @@ const review = (
 describe('OpenSpaceService', () => {
   const rules = [toRule(['업무시설']), toRule(['판매시설'])]
 
+  it('같은 조문의 다른 용도는 유지하고 미결 대상의 최소 면적은 내지 않는다', async () => {
+    const pending = toRule(['업무시설'], {reviewStatus: '수정필요'})
+    const checked = toRule(['판매시설'], {reviewStatus: '확인'})
+    expect((await review([pending, checked])).headline).toBe('200㎡ 이상')
+    const result = await review([{...checked, reviewStatus: '재검토필요'}])
+    expect(result).toMatchObject({
+      applicability: '확인필요',
+      minimumAreas: [],
+      calculation: null,
+    })
+  })
+
   it('토지대장 면적으로 최소 면적을 계산하고, 입력한 대지면적이 있으면 그것을 쓴다', async () => {
     expect(await review(rules)).toMatchObject({
       applicability: '해당',

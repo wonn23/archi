@@ -96,6 +96,12 @@ describe('dropSuperseded', () => {
     expect(dropSuperseded([setRule('1', '변경됨')])).toHaveLength(1)
   })
 
+  it('같은 내용의 미결 검토를 이전 묶음의 확인으로 가리지 않는다', () => {
+    const checked = {...setRule('1', '변경없음'), reviewStatus: '확인'}
+    const pending = {...setRule('2', '변경없음'), reviewStatus: '재검토필요'}
+    expect(dropSuperseded([checked, pending])).toEqual([pending])
+  })
+
   it('두 묶음의 근거와 내용이 모두 같으면 한 번만 쓴다', () => {
     const rules = [setRule('1', '변경없음'), setRule('2', '변경없음')]
     expect(dropSuperseded(rules)).toHaveLength(1)

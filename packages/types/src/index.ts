@@ -197,6 +197,10 @@ export type {
 } from './legal-review.ts'
 export type {
   RuleRow,
+  IndividualReview,
+  IndividualReviewChange,
+  IndividualReviewEvent,
+  IndividualReviewStatus,
   RuleSetBasisText,
   RuleSetDetail,
   RuleSetReviewStatus,

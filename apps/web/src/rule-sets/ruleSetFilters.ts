@@ -1,4 +1,9 @@
-import type {LegalChangeRuleType, RuleSetSummary} from '@archi/types'
+import {reviewLabels} from './individualReview'
+import type {
+  IndividualReviewStatus,
+  LegalChangeRuleType,
+  RuleSetSummary,
+} from '@archi/types'
 
 export const RULE_TYPE_LABELS: Record<LegalChangeRuleType, string> = {
   건폐율용적률: '건폐율·용적률',
@@ -20,7 +25,16 @@ export type RuleSetFilters = Partial<
 >
 
 export const ruleSetLabel = (value: string): string =>
-  RULE_TYPE_LABELS[value as LegalChangeRuleType] ?? value
+  RULE_TYPE_LABELS[value as LegalChangeRuleType] ??
+  reviewLabels[value as IndividualReviewStatus] ??
+  value
+
+export const ruleSetStates = ({reviewCounts, status}: RuleSetSummary) => {
+  if (!reviewCounts || status === '미수집') return [status]
+  return Object.entries(reviewCounts)
+    .filter(([, n]) => n > 0)
+    .map(([state]) => state)
+}
 
 export const filterRuleSets = (
   ruleSets: RuleSetSummary[],
@@ -29,6 +43,10 @@ export const filterRuleSets = (
   ruleSets.filter((ruleSet) =>
     ruleSetFields.every(({key}) => {
       const values = filters[key]
-      return !values?.length || values.includes(ruleSet[key])
+      if (!values?.length) return true
+      const byState = key === 'status'
+      return byState
+        ? ruleSetStates(ruleSet).some((state) => values.includes(state))
+        : values.includes(ruleSet[key])
     }),
   )

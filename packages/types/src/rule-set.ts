@@ -4,6 +4,7 @@ import type {ReviewAuthorityLevel} from './review-item.ts'
 
 /** 운영 화면의 규칙 목록 한 행(GET /api/rules). 저장된 조건과 값을 사람이 읽는 문장으로 옮겼다. */
 export interface RuleRow {
+  review?: IndividualReview
   id: string
   ruleSetId: string
   /** 조례를 정한 지자체. 법률·시행령은 '전국' */
@@ -42,6 +43,7 @@ export type RuleSetReviewStatus = '초안' | '확인' | '폐기' | '미수집'
 
 /** 규칙 묶음 하나. 사람이 원문과 대조해 확인하는 단위다. */
 export interface RuleSetSummary {
+  reviewCounts?: Record<IndividualReviewStatus, number>
   id: string
   type: LegalChangeRuleType
   jurisdiction: string
@@ -63,6 +65,7 @@ export interface RuleSetBasisText {
 }
 
 export interface RuleSetDetail extends RuleSetSummary {
+  excludedRules?: {id: string; reason: string}[]
   note: string | null
   basis: RuleSetBasisText[]
   /** 오늘까지 시행된 근거가 없는 규칙은 빠져 ruleCount보다 적을 수 있다 */
@@ -73,4 +76,38 @@ export interface RuleSetDetail extends RuleSetSummary {
 export interface RuleSetStatusChange {
   status: '초안' | '확인'
   checkedBy: string
+}
+
+export type IndividualReviewStatus =
+  '초안' | '확인' | '수정필요' | '판단보류' | '재검토필요' | '폐기'
+
+export interface IndividualReview {
+  status: IndividualReviewStatus
+  version: number
+  token: string
+  checkedBy: string | null
+  checkedAt: string | null
+  reason: string | null
+  basisIds: string[]
+  blockedReason: string | null
+  pendingBasisIds?: string[]
+}
+
+export interface IndividualReviewChange {
+  status: Exclude<IndividualReviewStatus, '재검토필요' | '폐기'>
+  checkedBy: string
+  reason: string
+  version: number
+  token: string
+  requestId: string
+}
+
+export interface IndividualReviewEvent {
+  status: IndividualReviewStatus
+  previousStatus: IndividualReviewStatus
+  checkedBy: string
+  checkedAt: string
+  reason: string
+  version: number
+  basisIds: string[]
 }

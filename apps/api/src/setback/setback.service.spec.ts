@@ -59,6 +59,24 @@ const setup = (
 }
 
 describe('SetbackService', () => {
+  it('미결 예외가 맞으면 그 밖의 건축물로 대체하지 않고 다른 경계선은 유지한다', async () => {
+    const {review, findCurrentRules} = setup()
+    const fallback = toRule('건축선거리', {reviewStatus: '확인'})
+    fallback.rule.conditions = {all: [], otherwise: true}
+    const rows = [
+      fallback,
+      toRule('건축선거리', {reviewStatus: '수정필요'}),
+      toRule('인접대지경계선거리', {reviewStatus: '확인'}),
+    ]
+    findCurrentRules.mockResolvedValue(rows)
+    const result = await review('1000')
+    expect(result.distances).toMatchObject([
+      {applicability: '확인필요', cases: []},
+      {applicability: '해당', cases: [{meters: '3'}]},
+    ])
+    expect((await review('999')).distances[0]?.applicability).toBe('해당')
+  })
+
   it('조례 규칙으로 띄어야 할 거리를 판정한다', async () => {
     const item = await setup().review('1000')
     expect(item).toMatchObject({applicability: '해당', usesDraftRules: false})
@@ -66,6 +84,12 @@ describe('SetbackService', () => {
       '3',
       '3',
     ])
+  })
+
+  it('미결 규칙만 있는 경계선은 적용 행이 없어도 해당없음으로 확정하지 않는다', async () => {
+    const item = await setup({reviewStatus: '재검토필요'}).review('999')
+    expect(item.applicability).toBe('확인필요')
+    expect(item.distances.every(({cases}) => cases.length === 0)).toBe(true)
   })
 
   it('조례가 정한 규모에 못 미치면 해당없음이다', async () => {

@@ -7,7 +7,10 @@ import {
   narrowerUses,
   type UsePath,
 } from '@/common/utils/building-uses'
-import {governs, NATIONAL_JURISDICTION} from '@/rule/regulation-limits/utils/rules'
+import {
+  governs,
+  NATIONAL_JURISDICTION,
+} from '@/rule/regulation-limits/utils/rules'
 import {neighborhoodReason} from './neighborhood-reason'
 import {appliesToRegion} from './parking-region'
 import {
@@ -215,7 +218,9 @@ const toEvidence = (
   effectiveFrom: rule.effectiveFrom,
   effectiveTo: rule.effectiveTo,
   verificationStatus: rule.verificationStatus,
-  ...compute(rule, areaSqm),
+  ...(rule.blocked
+    ? {spaces: null, rawSpaces: null, calculation: null}
+    : compute(rule, areaSqm)),
 })
 
 interface Selection {
@@ -345,14 +350,23 @@ export const computeParkingRequirement = (
   const rule = path ? findRule(rules, path) : undefined
   const decree = path ? findRule(decrees, path) : undefined
   const review = reviewUse(rule, rules, path, input)
+  // 아직 세부 용도가 정해지지 않았으면 그 용도에 우선하는 미결 규칙도 함께 본다.
+  const paths = path ? [path, ...narrowerUses(path[0]!)] : []
+  const alternatives = rules.filter(
+    (item) =>
+      item.reviewReasons?.length &&
+      paths.some((candidate) => findRule([item, ...rules], candidate) === item),
+  )
+  const blocked = alternatives.some(({blocked}) => blocked)
   const reasons = [
     ...(jurisdiction === null ? [missingOrdinanceReason(input)] : []),
+    ...uniq(alternatives.flatMap(({reviewReasons}) => reviewReasons ?? [])),
     ...review.reasons,
   ]
   const evidence = uniq([rule, decree])
     .filter((item) => item !== undefined)
     .map((item) => toEvidence(item, facilityAreaSqm))
-  const [basis] = rule ? evidence : []
+  const [basis] = rule && !blocked ? evidence : []
   return {
     status: reasons.length > 0 ? '확인필요' : '확정',
     minSpaces: basis?.spaces ?? null,

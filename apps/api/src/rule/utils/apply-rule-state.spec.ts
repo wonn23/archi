@@ -11,6 +11,18 @@ const REVIEW = {
 } as unknown as ReviewItem
 
 describe('applyRuleState', () => {
+  it('개별 초안은 미리보기에서만 참고 문구를 남기고 확정하지 않는다', () => {
+    const draft = toCurrentRule({reviewStatus: '초안', preview: true})
+    expect(applyRuleState(REVIEW, [draft])).toMatchObject({
+      applicability: '확인필요',
+      headline: null,
+      conclusions: [expect.stringContaining('참고값'), '3m 이상 띄움'],
+    })
+    expect(
+      applyRuleState(REVIEW, [{...draft, preview: false}]).conclusions,
+    ).toEqual([])
+  })
+
   it('근거 조문이 그대로면 결과를 바꾸지 않고, 초안을 썼는지만 붙인다', () => {
     expect(applyRuleState(REVIEW, [toCurrentRule()])).toEqual({
       ...REVIEW,

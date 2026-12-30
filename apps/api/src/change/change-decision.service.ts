@@ -1,3 +1,4 @@
+import {reconcileReviews} from '@/rule/review/review.service'
 import {isAbolished} from '@/common/constants/revision-types'
 import {
   DeletedBasisError,
@@ -69,6 +70,7 @@ export class ChangeDecisionService {
       )
       RuleSetStateError.assert(affected === checks.length)
     })
+    await reconcileReviews(this.db)
   }
 
   // 새 글을 근거에 더해야 기준일의 글과 같다고 보아 계산에 다시 쓴다. 이어진 상위 조문만 바뀌었으면 더할 것이 없다
