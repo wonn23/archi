@@ -56,12 +56,12 @@ describe('EmbedLawsService', () => {
       storagePath,
     }))
 
-    expect(await service.readText(toProvision({files}))).toBe('글')
-    expect(await service.readText(toProvision({body: '', files}))).toBe(
-      '별\n\n표',
-    )
+    expect(await service.readProvisionText(toProvision({files}))).toBe('글')
+    expect(
+      await service.readProvisionText(toProvision({body: '', files})),
+    ).toBe('별\n\n표')
     const missing = toProvision({body: '', files: [{...FILE, storagePath: ''}]})
-    await expect(service.readText(missing)).rejects.toThrow(
+    await expect(service.readProvisionText(missing)).rejects.toThrow(
       '보관한 파일이 없습니다',
     )
   })

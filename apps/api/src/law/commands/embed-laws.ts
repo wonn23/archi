@@ -18,7 +18,7 @@ void runCommand([DatabaseModule, LawModule], async (app) => {
     for (const provision of provisions) {
       // 파일 하나를 못 읽어도 나머지는 계속한다
       await service
-        .readText(provision)
+        .readProvisionText(provision)
         .then(() => {
           readCount += 1
         })
