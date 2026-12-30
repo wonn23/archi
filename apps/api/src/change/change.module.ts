@@ -42,7 +42,12 @@ import {SlackService} from './slack.service'
     ChangeJobService,
     SlackService,
   ],
-  exports: [ChangeJobService, ChangeQueryService, ChangeStateService],
+  exports: [
+    ChangeJobService,
+    ChangeQueryService,
+    ChangeRecorderService,
+    ChangeStateService,
+  ],
 })
 export class ChangeModule {}
 

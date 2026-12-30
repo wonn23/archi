@@ -24,7 +24,10 @@ export const findOrdinanceAnnexes = (
   const bundles = annexes.filter((annex) => isBundle(annex, annexes.length))
   return zones.flatMap((zone) => {
     const pattern = new RegExp(`${zone}.*건축할수[있없]는건축물`)
-    const own = annexes.filter(({title}) => pattern.test(normalizeText(title)))
+    // '[별표_19]계획관리지역_안에서_건축할_수_없는_건축물'처럼 띄어쓰기 대신 밑줄을 쓴 제목도 있다(김포시)
+    const own = annexes.filter(({title}) =>
+      pattern.test(normalizeText(title.replaceAll('_', ' '))),
+    )
     // 제목으로 찾지 못하면 묶음 파일 안에 있을 수 있어 그 파일을 가리킨다
     return (own.length > 0 ? own : bundles).map(({path, title, body}) => ({
       zone,

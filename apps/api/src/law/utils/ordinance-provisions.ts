@@ -10,7 +10,7 @@ import {
 import {isDeletedProvision} from './deleted-provision'
 import {ordinanceAnnexKey, toOrdinanceArticleDrafts} from './split-ordinance'
 import {verifiedAnnexText} from './verified-ordinance-annexes'
-import {unescape} from 'lodash'
+import {groupBy, unescape} from 'lodash'
 import {
   createImageCollector,
   DELETED_HASH,
@@ -57,14 +57,25 @@ const fixMislabeledTitle = (title: string): string => {
   return FORM_TITLE.test(fixed) ? title : fixed
 }
 
+/**
+ * '[별표 1-7]'이 별표 1의7이 아니라 별표 1부터 7까지 묶은 파일인 조례의 자치법규ID. 다른 조례의 '별표 1-2'는 별표 하나의 번호다.
+ * 2041739: 김천시 주차장 설치 및 관리 조례
+ */
+const DASH_RANGE_ORDINANCES = ['2041739']
+
 // 별지 서식은 버린다. 별표구분이 '서식'이어도 제목이 서식의 이름이 아니면 별표일 수 있어 제목으로 자리를 만든다
 const toAnnexPath = (
   annex: OrdinanceAnnex,
   title: string,
   isBundled: boolean,
+  isRangeByDash: boolean,
 ): string | null => {
   // "【별표 1】~【별표 4】"처럼 묶은 파일이 별표 1로만 보이지 않게 "별표 1~4"로 맞춘다
-  const 별표제목 = title.replace(/[\]】]\s*~\s*[[【]\s*별표\s*/g, '~')
+  const ranged = title.replace(/[\]】]\s*~\s*[[【]\s*별표\s*/g, '~')
+  // 묶은 파일은 첫 번호의 자리에 둔다
+  const 별표제목 = isRangeByDash
+    ? ranged.replace(/(별표[\s_]*\d+)-\d+/, '$1')
+    : ranged
   const {kind, path} = ordinanceAnnexKey({...annex, 별표제목})
   if (kind === '별표') return path
   if (isBundled && BUNDLE_TITLE.test(title)) return `별표 (${title})`
@@ -75,9 +86,10 @@ const toAnnexDrafts = (
   annex: OrdinanceAnnex,
   serialNo: string | undefined,
   isBundled: boolean,
+  isRangeByDash: boolean,
 ): ProvisionDraft[] => {
   const title = fixMislabeledTitle(unescape(annex.별표제목?.trim() ?? ''))
-  const path = toAnnexPath(annex, title, isBundled)
+  const path = toAnnexPath(annex, title, isBundled, isRangeByDash)
   if (!path) return []
   const files = toOrdinanceAnnexFiles(annex)
   const text = toText(annex.별표내용).trim()
@@ -93,17 +105,19 @@ const toAnnexDrafts = (
   ]
 }
 
-/** 자치법규 본문을 조, 별표, 부칙으로 나눈다. 장·절 제목과 별지 서식은 버린다. */
-export const toOrdinanceProvisions = (
-  body: OrdinanceBody,
-): ProvisionDraft[] => {
+// 자치법규 본문을 조, 별표, 부칙으로 나눈다. 같은 자리가 두 번 올 수 있다
+const toOrdinanceDrafts = (body: OrdinanceBody): ProvisionDraft[] => {
   const serialNo = body.자치법규기본정보?.자치법규일련번호
   const articles = toList(body.조문?.조)
     .filter(({조문여부}) => 조문여부 !== 'N')
     .map(toArticleDraft)
+  const units = toList(body.별표?.별표단위)
+  const isRangeByDash = DASH_RANGE_ORDINANCES.includes(
+    body.자치법규기본정보?.자치법규ID ?? '',
+  )
   const toAnnexes = (isBundled: boolean) =>
-    toList(body.별표?.별표단위).flatMap((annex) =>
-      toAnnexDrafts(annex, serialNo, isBundled),
+    units.flatMap((annex) =>
+      toAnnexDrafts(annex, serialNo, isBundled, isRangeByDash),
     )
   const annexes = toAnnexes(false)
   // 조문은 별표를 가리키는데 별표가 하나도 없으면 '별지' 파일에 묶여 있는 것으로 본다
@@ -115,5 +129,24 @@ export const toOrdinanceProvisions = (
     ...toSupplementDrafts(splitSupplements(toText(body.부칙?.부칙내용))),
   ]
   LawResponseError.assert(drafts.length > 0, undefined, {field: '조문'})
-  return mergeSamePaths(drafts)
+  return drafts
+}
+
+/** 자치법규 본문을 조, 별표, 부칙으로 나눈다. 장·절 제목과 별지 서식은 버린다. */
+export const toOrdinanceProvisions = (body: OrdinanceBody): ProvisionDraft[] =>
+  mergeSamePaths(toOrdinanceDrafts(body))
+
+/**
+ * 한 자리로 합쳐지는 별표의 제목들. 제목에서 번호를 읽지 못하면 서로 다른 별표가 합쳐져 첫 제목만 남으므로,
+ * 저장할 때 사람이 볼 수 있게 알린다.
+ */
+export const findMergedAnnexes = (
+  body: OrdinanceBody,
+): {path: string; titles: string[]}[] => {
+  const annexes = toOrdinanceDrafts(body).filter(({path}) =>
+    path.startsWith('별표'),
+  )
+  return Object.entries(groupBy(annexes, 'path'))
+    .filter(([, drafts]) => drafts.length > 1)
+    .map(([path, drafts]) => ({path, titles: drafts.map(({title}) => title)}))
 }

@@ -1,6 +1,6 @@
 import type {OrdinanceBody} from '@/law-open-api/utils/ordinance-document'
 import {describe, expect, it} from 'vitest'
-import {toOrdinanceProvisions} from './ordinance-provisions'
+import {findMergedAnnexes, toOrdinanceProvisions} from './ordinance-provisions'
 import {DELETED_HASH} from './provision-draft'
 
 const article = {
@@ -83,6 +83,52 @@ describe('자치법규 본문을 자리와 글로 바꾸기', () => {
       '별표 1~3',
       '별표 (대지안의 공지기준)',
     ])
+  })
+
+  it('제목의 번호가 다른 별표는 나누고, 김천시 주차장 조례의 "별표 1-7"은 묶은 파일로 본다', () => {
+    const toUnits = (...titles: string[]) =>
+      titles.map((별표제목, index) => ({
+        별표번호: `000${index + 1}`,
+        별표가지번호: '00',
+        별표구분: '서식',
+        별표제목,
+        별표첨부파일구분: 'hwp',
+        별표첨부파일명: `http://www.law.go.kr/flDownload.do?flSeq=${index + 1}`,
+      }))
+    const pathsOf = (...titles: string[]) =>
+      provisionsOf([], toUnits(...titles)).map(({path}) => path)
+    expect(pathsOf('별표_1_수수료', '별표_3_대지안의 공지')).toEqual([
+      '별표 1',
+      '별표 3',
+    ])
+    expect(pathsOf('[별표 1] 요금표', '[별표1-2] 통일동산 요금표')).toEqual([
+      '별표 1',
+      '별표 1-2',
+    ])
+    const KIMCHEON_PARKING = {
+      자치법규ID: '2041739',
+      자치법규일련번호: '1985395',
+      자치법규명: '김천시 주차장 설치 및 관리 조례',
+      지자체기관명: '경상북도 김천시',
+      제개정정보: '일부개정',
+      공포번호: '1',
+      공포일자: '20241114',
+      시행일자: '20241114',
+    }
+    const kimcheonPathsOf = (...titles: string[]) =>
+      toOrdinanceProvisions({
+        자치법규기본정보: KIMCHEON_PARKING,
+        별표: {별표단위: toUnits(...titles)},
+      }).map(({path}) => path)
+    expect(kimcheonPathsOf('[별표 1-7]')).toEqual(['별표 1'])
+    expect(kimcheonPathsOf('[별표 1-7]', '[별표 8] 새 별표')).toEqual([
+      '별표 1',
+      '별표 8',
+    ])
+
+    const titles = ['[별표 17] 옛 것', '[별표 17] 새 것', '[별표 18] 다른 것']
+    const merged = findMergedAnnexes({별표: {별표단위: toUnits(...titles)}})
+    expect(merged).toEqual([{path: '별표 17', titles: titles.slice(0, 2)}])
   })
 
   it('조문이 가리키는 별표가 하나도 없으면 이름이 별지뿐인 파일을 별표 묶음으로 남긴다', () => {
