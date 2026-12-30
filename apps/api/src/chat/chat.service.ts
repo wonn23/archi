@@ -2,7 +2,6 @@ import {Injectable} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
 import {InjectRepository} from '@nestjs/typeorm'
 import {ChatOpenAI} from '@langchain/openai'
-import {OllamaEmbeddings} from '@langchain/ollama'
 import {IngestBodyDto} from '@/chat/dto/ingest.dto'
 import {Document} from '@langchain/core/documents'
 import {RecursiveCharacterTextSplitter} from '@langchain/textsplitters'
@@ -13,7 +12,6 @@ import {BadRequest} from 'fejl'
 @Injectable()
 export class ChatService {
   llm: ChatOpenAI
-  embeddings: OllamaEmbeddings
 
   constructor(
     private readonly config: ConfigService,
@@ -27,11 +25,6 @@ export class ChatService {
       apiKey: this.config.get<string>('OPENROUTER_API_KEY'),
       configuration: {baseURL: 'https://openrouter.ai/api/v1'},
       temperature: 0,
-    })
-
-    this.embeddings = new OllamaEmbeddings({
-      model: 'mxbai-embed-large',
-      baseUrl: 'http://localhost:11434',
     })
   }
 

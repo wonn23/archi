@@ -7,6 +7,7 @@ import {LawFileStoreService} from './law-file-store.service'
 import {LawLinkCollectorService} from './law-link-collector.service'
 import {LawStoreService} from './law-store.service'
 import {OrdinanceCollectorService} from './ordinance-collector.service'
+import {AnnexParserService} from './annex-parser.service'
 import {EmbedLawsService} from './embed-laws.service'
 import {TypeOrmModule} from '@nestjs/typeorm'
 import {ProvisionText} from '@/law/entities/provision-text.entity'
@@ -34,6 +35,7 @@ const COLLECTORS = [
     ...COLLECTORS,
     LawStoreService,
     LawFileStoreService,
+    AnnexParserService,
     EmbedLawsService,
   ],
   exports: [...COLLECTORS, LawFileStoreService],
