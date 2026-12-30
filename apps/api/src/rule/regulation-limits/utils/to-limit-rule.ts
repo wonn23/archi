@@ -4,6 +4,7 @@ import type {
   RegulationLimitMetric,
   RegulationLimitProviso,
 } from '@archi/types'
+import {isBlocked, reviewReasons} from '@/rule/utils/apply-rule-state'
 import type {CurrentRule} from '@/rule/rule-query.service'
 import {
   conditionValue,
@@ -40,6 +41,10 @@ export const toLimitRule = (
   return {
     ...source,
     id,
+    ...(current.reviewStatus && {
+      reviewReason: reviewReasons([current])[0],
+      blocked: isBlocked(current),
+    }),
     metric,
     zoningDistrict: conditionValue<string>(conditions.all, '용도지역') ?? '',
     // 건폐율·용적률의 전국 규칙은 모두 시행령이다

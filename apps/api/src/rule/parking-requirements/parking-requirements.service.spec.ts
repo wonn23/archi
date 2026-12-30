@@ -71,6 +71,23 @@ const setup = (
 }
 
 describe('ParkingRequirementsService', () => {
+  it('우선하는 미결 세부 용도가 있으면 일반 기준으로 대수를 확정하지 않는다', async () => {
+    const pending = toRule({reviewStatus: '수정필요'})
+    pending.rule.id = '8'
+    pending.rule.conditions.all = [
+      {field: '용도', op: 'in', value: ['공공업무시설']},
+    ]
+    const {service} = setup({rules: [toRule({reviewStatus: '확인'}), pending]})
+    const result = await service.getParkingRequirement(QUERY)
+    expect(result).toMatchObject({
+      status: '확인필요',
+      minSpaces: null,
+      calculation: null,
+    })
+    expect(result.evidence[0]?.spaces).toBeNull()
+    expect(result.reasons.join()).toContain('수정필요')
+  })
+
   it('조례 규칙으로 최소 대수를 산출한다', async () => {
     const {service} = setup()
     expect(await service.getParkingRequirement(QUERY)).toMatchObject({

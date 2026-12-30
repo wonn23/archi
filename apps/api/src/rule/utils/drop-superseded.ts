@@ -1,7 +1,8 @@
 import type {ProvisionRevisionResult} from '@archi/types'
-import {groupBy, uniqBy} from 'lodash'
+import {groupBy, maxBy} from 'lodash'
 
 interface SetRule {
+  reviewStatus?: string
   ruleSetId: string
   regionCode: string
   revision: {result: ProvisionRevisionResult}
@@ -30,5 +31,12 @@ export const dropSuperseded = <T extends SetRule>(rules: readonly T[]): T[] =>
     )
     const chosen = unchanged.length > 0 ? unchanged : sets
     // 근거 글이 두 시행본에서 같으면 두 묶음이 모두 남는다. 내용이 같은 줄은 하나만 쓴다
-    return uniqBy(chosen.flat(), contentKey)
+    // 같은 내용에 미결 검수와 확인이 함께 있으면 확인으로 덮지 않는다.
+    return Object.values(groupBy(chosen.flat(), contentKey)).map((copies) =>
+      maxBy(copies, ({reviewStatus}) => {
+        const inactive = reviewStatus === '폐기'
+        const confirmed = !reviewStatus || reviewStatus === '확인'
+        return inactive ? 0 : confirmed ? 1 : reviewStatus === '초안' ? 2 : 3
+      })!,
+    )
   })

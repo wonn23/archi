@@ -799,3 +799,23 @@
     }
   }
 }
+
+@layer archi {
+  .review-sticky {
+    background: var(--ant-color-bg-container);
+    z-index: 2;
+  }
+  @media (min-width: 1021px) and (min-height: 661px) {
+    .review-sticky {position: sticky; top: 0;}
+    .review-bottom {top: auto; bottom: 0;}
+  }
+  .review-sticky button {min-height:44px;}
+  .rule-evidence mark {
+    color: var(--ant-color-text);
+    background-color: var(--ant-color-primary-bg);
+  }
+  .rule-evidence .review-difference {
+    text-decoration: underline;
+    background-color: var(--ant-color-warning-bg);
+  }
+}

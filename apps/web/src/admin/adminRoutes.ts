@@ -16,3 +16,6 @@ export const ADMIN_TOOLS = {
   ruleSets: tool('rule-sets', '규칙 확인'),
   changes: tool('legal-changes', '법령 개정'),
 }
+
+export const ruleSetDetailPath = (id: string) =>
+  `${ADMIN_TOOLS.ruleSets.to}/${encodeURIComponent(id)}`

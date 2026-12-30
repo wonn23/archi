@@ -17,11 +17,21 @@ import {
   useRegulationLimitRulesQuery,
 } from '@/regulation-limits/regulationLimits.queries'
 import {useRuleSetsQuery} from '@/rule-sets/ruleSets.queries'
-import {ADMIN_TOOLS} from './adminRoutes'
+import {savedPosition} from '@/rule-sets/individualReview'
+import {useReviewerStore} from './reviewer.store'
+import {ADMIN_TOOLS, ruleSetDetailPath} from './adminRoutes'
 
 const count = (value: number) => value.toLocaleString('ko-KR')
 
 const reviewSummary = (ruleSets: RuleSetSummary[]): string => {
+  const counts = ruleSets.flatMap(({reviewCounts}) =>
+    reviewCounts ? [reviewCounts] : [],
+  )
+  if (counts.length) {
+    const total = (status: keyof (typeof counts)[number]) =>
+      count(counts.reduce((sum, item) => sum + item[status], 0))
+    return `미검토 ${total('초안')}건 · 수정 필요 ${total('수정필요')}건 · 재검토 필요 ${total('재검토필요')}건 · 판단 보류 ${total('판단보류')}건`
+  }
   const drafts = ruleSets.filter(({status}) => status === '초안')
   const checked = ruleSets.filter(({status}) => status === '확인')
   return `초안 묶음 ${count(drafts.length)}개 · 확인 ${count(checked.length)}개`
@@ -84,6 +94,9 @@ const AdminHomePage = () => {
   const building = useBuildingOrdinanceClausesQuery()
   const limits = useRegulationLimitRulesQuery()
   const ruleSets = useRuleSetsQuery()
+  const reviewer = useReviewerStore(({name}) => name.trim())
+  const last = savedPosition(reviewer)
+  const resume = ruleSets.data?.find(({id}) => id === last)
   const tasks = [changes, ruleSets, parking, building, limits]
   const failures = tasks.filter(({isError}) => isError).length
   const data = changes.isError ? undefined : changes.data
@@ -138,6 +151,14 @@ const AdminHomePage = () => {
         <h2 id='admin-tasks' className='section-title strong m-0'>
           검증 대기
         </h2>
+        {resume && (
+          <Link
+            className='accent inline-flex min-h-11 items-center'
+            to={ruleSetDetailPath(resume.id)}
+          >
+            {reviewer} · {resume.jurisdiction} 규칙 확인 이어보기
+          </Link>
+        )}
         <ul className='admin-tasks mt-4 mb-0 list-none p-0'>
           <Task
             tool={ADMIN_TOOLS.changes}

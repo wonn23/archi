@@ -30,6 +30,7 @@ import {LandUseLawsModule} from '@/land-use-laws/land-use-laws.module'
     }),
     LoggerModule.forRoot({
       pinoHttp: {
+        redact: ['req.headers["x-review-key"]'],
         transport:
           process.env.NODE_ENV === 'production'
             ? undefined

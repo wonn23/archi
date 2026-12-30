@@ -100,6 +100,14 @@ const IN_DISTRICT = async (): Promise<Partial<LandUsePlan>[]> => [
 ]
 
 describe('HeightRegulationsService', () => {
+  it('대지에 걸리는 미결 조문은 수치를 빼고 상태를 알린다', async () => {
+    const rules = [toRule({reviewStatus: '수정필요'})]
+    const result = await setup({rules, plans: IN_DISTRICT}).find()
+    expect(result.collectedClauses).toEqual([])
+    expect(result.notes.join()).toContain('수정필요')
+    expect((await setup({rules}).find()).notes.join()).not.toContain('수정필요')
+  })
+
   it('관할 건축 조례의 높이 조문과 건축법령 조문을 함께 돌려준다', async () => {
     const result = await setup().find()
     expect(result).toMatchObject({

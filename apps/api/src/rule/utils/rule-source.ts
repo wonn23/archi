@@ -91,6 +91,11 @@ export const toRuleSource = (
     sourceUrl,
     effectiveFrom,
     effectiveTo: null,
-    verificationStatus: STATUSES[status],
+    verificationStatus:
+      current.reviewStatus &&
+      (current.reviewStatus !== '확인' ||
+        current.revision.result !== '변경없음')
+        ? '초안'
+        : STATUSES[status],
   }
 }

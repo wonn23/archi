@@ -505,6 +505,42 @@ const KIMCHEON_GEOMETRY: ParcelZoningParts = {
 }
 
 describe('computeRegulationLimits 복수용도지역', () => {
+  it('김천 평화동 283-3의 초안은 가중평균을 보여 주되 계획을 판정하지 않는다', () => {
+    const shape = geometry([
+      ['제2종일반주거지역', '76.2635'],
+      ['준주거지역', '63.1578'],
+    ])
+    const parcel = site({pnu: '4715010500102830003', siteAreaSqm: '135.5'})
+    const drafts = SEED_RULES.map((rule) => ({
+      ...rule,
+      verificationStatus: '초안' as const,
+      reviewReason: '초안',
+      blocked: false,
+    }))
+    const run = (rules: RegulationLimitRuleData[]) =>
+      computeRegulationLimits(parcel, rules, shape, null, {
+        buildingArea: '90',
+        floorAreaForFar: '400',
+      })
+    const result = run(drafts)
+    expect(result.usesDraftRules).toBe(true)
+    expect(result.mixedZoning?.averageLimits).toMatchObject([
+      {limitPercent: '64.53', isReferenceOnly: true},
+      {limitPercent: '363.25', isReferenceOnly: true},
+    ])
+    expect(
+      result.mixedZoning?.areaLimits?.map((r) => r.review?.status),
+    ).toEqual(['확인필요', '확인필요'])
+    const blocked = drafts.map((rule) =>
+      rule.metric === '건폐율' && rule.zoningDistrict === '준주거지역'
+        ? {...rule, blocked: true, reviewReason: '수정필요'}
+        : rule,
+    )
+    expect(run(blocked).mixedZoning?.averageLimits).toMatchObject([
+      {limitPercent: null},
+      {limitPercent: '363.25'},
+    ])
+  })
   it('가중평균은 대지 전체를 기준으로 상한 일치와 0.0001㎡ 초과를 구별한다', () => {
     const shape = geometry([
       ['준주거지역', '670'],

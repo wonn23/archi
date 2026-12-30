@@ -5,6 +5,8 @@ import type {CurrentRule} from '@/rule/rule-query.service'
 type RuleState = Pick<
   CurrentRule,
   | 'status'
+  | 'reviewStatus'
+  | 'preview'
   | 'revision'
   | 'revisionPlace'
   | 'sourceTitle'
@@ -34,9 +36,32 @@ export const revisionReasons = (rules: readonly RuleState[]): string[] =>
       .map(revisionReason),
   )
 
+/** 개별 검수를 켠 경우에만 초안을 참고값으로 제한한다. */
+export const reviewReasons = (rules: readonly RuleState[]): string[] =>
+  uniq(
+    rules.flatMap(({reviewStatus, revisionPlace}) => {
+      const isPending = reviewStatus && reviewStatus !== '확인'
+      return isPending
+        ? [
+            `${revisionPlace} 규칙이 ${reviewStatus} 상태여서 판단을 보류합니다.`,
+          ]
+        : []
+    }),
+  )
+
+export const isBlocked = ({
+  reviewStatus,
+  preview,
+  revision,
+}: RuleState): boolean => {
+  const isPreview = reviewStatus === '초안' && preview
+  const isPending = reviewStatus !== '확인' && !isPreview
+  return !!reviewStatus && (isPending || revision.result !== '변경없음')
+}
+
 /** 사람이 확인하지 않은 규칙이 있는지 */
 export const usesDraftRules = (rules: readonly RuleState[]): boolean =>
-  rules.some(({status}) => status !== '확인')
+  rules.some(({status, reviewStatus}) => (reviewStatus ?? status) !== '확인')
 
 /**
  * 판정에 쓴 규칙의 상태를 결과에 반영한다. 근거 조문이 바뀐 규칙이 있으면 결과를 확정하지 않고 확인필요로 둔다.
@@ -48,14 +73,37 @@ export const applyRuleState = <T extends ReviewItem>(
   all: readonly RuleState[] = deciding,
 ): T => {
   const item = {...review, usesDraftRules: usesDraftRules(all)}
-  const reasons = revisionReasons(deciding)
+  const pending = reviewReasons(deciding)
+  const reasons = [...revisionReasons(deciding), ...pending]
   if (reasons.length === 0) return item
   const {conclusions} = review
+  const note = pending.length
+    ? '아래는 미검수 규칙으로 계산한 참고값입니다.'
+    : PAST_NOTE
+  const blocked = deciding.some(isBlocked)
   return {
     ...item,
     applicability: '확인필요',
     headline: null,
-    conclusions: conclusions.length > 0 ? [PAST_NOTE, ...conclusions] : [],
+    conclusions:
+      !blocked && conclusions.length > 0 ? [note, ...conclusions] : [],
+    ...(deciding.some(({reviewStatus}) => reviewStatus) && {
+      calculation: null,
+      judgments: [],
+      legalBasis: review.legalBasis?.map((source) => {
+        const pending = deciding.some(
+          ({sourceTitle, reviewStatus}) =>
+            sourceTitle === source.sourceTitle && reviewStatus !== '확인',
+        )
+        return pending
+          ? {
+              ...source,
+              verificationStatus: '초안',
+              summary: blocked ? [] : source.summary,
+            }
+          : source
+      }),
+    }),
     reasons: [...reasons, ...review.reasons],
   }
 }

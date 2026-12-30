@@ -56,7 +56,7 @@ const AdminNav = ({onSelect}: {onSelect?: () => void}) => {
         return (
           <NavLink
             key={to}
-            end
+            end={to !== ADMIN_TOOLS.ruleSets.to}
             to={to}
             className={linkClass}
             onClick={onSelect}

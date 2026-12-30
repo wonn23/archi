@@ -2,12 +2,15 @@ import type {RuleSetSummary} from '@archi/types'
 import {ReloadOutlined} from '@ant-design/icons'
 import {Button, Select} from 'antd'
 import {uniq} from 'lodash'
-import {useMemo, useRef, useState} from 'react'
+import {useMemo, useRef, useLayoutEffect} from 'react'
+import {Navigate, useLocation, useSearchParams} from 'react-router'
+import {ruleSetDetailPath} from '@/admin/adminRoutes'
 import AdminListState from '@/admin/AdminListState'
 import RuleSetsTable from './components/RuleSetsTable'
 import {
   filterRuleSets,
   ruleSetFields,
+  ruleSetStates,
   ruleSetLabel,
   type RuleSetFilters,
 } from './ruleSetFilters'
@@ -17,14 +20,37 @@ const normalize = (text: string) => text.replace(/\s/g, '')
 
 const RuleSetList = ({ruleSets}: {ruleSets: RuleSetSummary[]}) => {
   const heading = useRef<HTMLHeadingElement>(null)
-  const [filters, setFilters] = useState<RuleSetFilters>({})
-  const [page, setPage] = useState(1)
+  const [params, setParams] = useSearchParams()
+  const {key} = useLocation()
+  const filters = useMemo(
+    () =>
+      Object.fromEntries(
+        ruleSetFields.map(({key}) => [key, params.getAll(key)]),
+      ),
+    [params],
+  )
+  const size = Number(params.get('size'))
+  const pageSize = [20, 50, 100, 200].includes(size) ? size : 50
+  const returnKey = `rule-set-return-${key}`
+  useLayoutEffect(() => {
+    const id = sessionStorage.getItem(returnKey)
+    if (!id) return
+    sessionStorage.removeItem(returnKey)
+    const target =
+      document.getElementById(`review-link-${id}`) ?? heading.current
+    target?.focus({preventScroll: true})
+    target?.scrollIntoView({block: 'center'})
+  }, [returnKey])
   const choices = useMemo(
     () =>
       ruleSetFields.map(({key, label}) => ({
         key,
         label,
-        options: uniq(ruleSets.map((ruleSet) => ruleSet[key]))
+        options: uniq(
+          ruleSets.flatMap((ruleSet) =>
+            key === 'status' ? ruleSetStates(ruleSet) : [ruleSet[key]],
+          ),
+        )
           .sort((a, b) => a.localeCompare(b, 'ko'))
           .map((value) => ({value, label: ruleSetLabel(value)})),
       })),
@@ -34,11 +60,25 @@ const RuleSetList = ({ruleSets}: {ruleSets: RuleSetSummary[]}) => {
     () => filterRuleSets(ruleSets, filters),
     [ruleSets, filters],
   )
-  const update = (next: RuleSetFilters) => {
-    setFilters(next)
-    setPage(1)
+  const lastPage = Math.max(1, Math.ceil(filtered.length / pageSize))
+  const requested = Number(params.get('page'))
+  const page = Number.isSafeInteger(requested)
+    ? Math.max(1, Math.min(requested, lastPage))
+    : 1
+  const update = (next: RuleSetFilters, nextPage = 1, nextSize = pageSize) => {
+    const query = new URLSearchParams()
+    for (const {key} of ruleSetFields)
+      for (const value of next[key] ?? []) query.append(key, value)
+    if (nextPage > 1) query.set('page', String(nextPage))
+    if (nextSize !== 50) query.set('size', String(nextSize))
+    setParams(query, {replace: true})
   }
-  const checkedCount = filtered.filter(({status}) => status === '확인').length
+  const checkedCount = filtered.reduce(
+    (sum, {reviewCounts}) => sum + (reviewCounts?.확인 ?? 0),
+    0,
+  )
+  const hasCounts = filtered.some(({reviewCounts}) => reviewCounts)
+  const checkedSets = filtered.filter(({status}) => status === '확인')
   return (
     <section
       className='surface flex min-w-0 flex-col gap-4 p-3 min-[841px]:p-4 min-[1021px]:p-6'
@@ -56,7 +96,9 @@ const RuleSetList = ({ruleSets}: {ruleSets: RuleSetSummary[]}) => {
             {filtered.length.toLocaleString('ko-KR')}개
           </span>{' '}
           <span className='secondary regular'>
-            확인 {checkedCount.toLocaleString('ko-KR')}개
+            {hasCounts
+              ? `개별 확인 ${checkedCount.toLocaleString('ko-KR')}건`
+              : `확인 ${checkedSets.length.toLocaleString('ko-KR')}개`}
           </span>
         </h2>
         <Button
@@ -97,8 +139,10 @@ const RuleSetList = ({ruleSets}: {ruleSets: RuleSetSummary[]}) => {
       <RuleSetsTable
         ruleSets={filtered}
         page={page}
-        onPageChange={(next) => {
-          setPage(next)
+        pageSize={pageSize}
+        onOpen={(id) => sessionStorage.setItem(returnKey, id)}
+        onPageChange={(next, size) => {
+          update(filters, next, size)
           heading.current?.focus({preventScroll: true})
           heading.current?.scrollIntoView({block: 'start'})
         }}
@@ -107,9 +151,13 @@ const RuleSetList = ({ruleSets}: {ruleSets: RuleSetSummary[]}) => {
   )
 }
 
-/** 한 지역의 한 종류 규칙을 묶음으로 보고, 원문과 대조한 뒤 확인 상태를 적는다. */
+/** 묶음에서 개별 규칙의 검수 현황을 찾는다. */
 const RuleSetsPage = () => {
   const query = useRuleSetsQuery()
+  const [params] = useSearchParams()
+  const resume = params.get('resume')
+  if (resume && /^\d+$/.test(resume))
+    return <Navigate replace to={ruleSetDetailPath(resume)} />
   return (
     <AdminListState query={query} title='규칙 확인' itemName='규칙'>
       {(ruleSets) => <RuleSetList ruleSets={ruleSets} />}

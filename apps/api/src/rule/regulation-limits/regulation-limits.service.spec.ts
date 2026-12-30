@@ -115,6 +115,34 @@ const setup = (
 }
 
 describe('RegulationLimitsService', () => {
+  it('개별 검수 중인 건폐율은 확정하지 않고 독립된 용적률은 유지한다', async () => {
+    const {service, ruleQuery} = setup(async () => ({lndpclAr: '1000'}))
+    const far = RULES.map((row, index) => ({
+      ...row,
+      rule: {
+        ...row.rule,
+        id: String(10 + index),
+        result: {...row.rule.result, metric: '용적률'},
+      },
+    }))
+    ruleQuery.findCurrentRules.mockResolvedValue([
+      ...RULES.map((row): CurrentRule => ({...row, reviewStatus: '판단보류'})),
+      ...far,
+    ])
+    const result = await service.getRegulationLimits({
+      pnu: PNU,
+      referenceDate: '2026-12-17',
+    })
+    expect(result.metrics).toMatchObject([
+      {
+        status: 'NEEDS_REVIEW',
+        limitPercent: null,
+        zones: [{limitPercent: null}],
+      },
+      {status: 'CONFIRMED', limitPercent: '60'},
+    ])
+  })
+
   it('브이월드 대지 정보와 DB 규칙으로 한도를 산출하고, DECIMAL 문자열을 정리한다', async () => {
     const {service, ruleQuery} = setup(async () => ({lndpclAr: '1000'}))
     const result = await service.getRegulationLimits({

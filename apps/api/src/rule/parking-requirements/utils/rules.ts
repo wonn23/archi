@@ -64,6 +64,8 @@ export const OTHER_USES = '그 밖의 건축물'
 
 export interface ParkingRuleData {
   id: string
+  blocked?: boolean
+  reviewReasons?: string[]
   authorityLevel: RegulationAuthorityLevel
   jurisdiction: string
   region: ParkingRegion
