@@ -1,7 +1,16 @@
 import {JusoSearchRequestDto} from '@/juso/dto/juso-search-request.dto'
 import {JusoSearchResultDto} from '@/juso/dto/juso-search-result.dto'
-import {Body, Controller, Get, Header, Post, Query} from '@nestjs/common'
 import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  Post,
+  Query,
+  ValidationPipe,
+} from '@nestjs/common'
+import {
+  ApiBody,
   ApiConsumes,
   ApiOkResponse,
   ApiOperation,
@@ -10,7 +19,11 @@ import {
 } from '@nestjs/swagger'
 import {JusoPopupResultDto} from './dto/juso-popup-result.dto'
 import {JusoService} from './juso.service'
-import {fromPopup, popupResultPage} from './utils/juso-popup'
+import {
+  fromPopup,
+  type JusoPopupResult,
+  popupResultPage,
+} from './utils/juso-popup'
 
 const POPUP_RETURN_PATH = '/api/addresses/popup'
 
@@ -51,9 +64,21 @@ export class JusoController {
       'juso.go.kr 팝업이 선택 결과를 form-urlencoded로 POST한다. 결과를 PNU가 든 Address로 바꿔 팝업을 연 창에 postMessage로 보내고 창을 닫는 HTML을 돌려준다.',
   })
   @ApiConsumes('application/x-www-form-urlencoded')
+  @ApiBody({type: JusoPopupResultDto})
   @ApiProduces('text/html')
   @ApiOkResponse({description: '주소를 postMessage로 보내고 창을 닫는 HTML'})
-  popupResult(@Body() result: JusoPopupResultDto): string {
+  popupResult(
+    // juso.go.kr은 inputYn·roadFullAddr처럼 쓰지 않는 항목도 함께 보내므로, 전역 설정과 달리 거절하지 않고 버린다.
+    // 전역 파이프가 먼저 거절하지 않도록 타입은 DTO 클래스가 아니라 interface로 둔다.
+    @Body(
+      new ValidationPipe({
+        whitelist: true,
+        transform: true,
+        expectedType: JusoPopupResultDto,
+      }),
+    )
+    result: JusoPopupResult,
+  ): string {
     return popupResultPage(fromPopup(result))
   }
 }
