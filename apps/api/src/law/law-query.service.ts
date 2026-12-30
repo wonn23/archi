@@ -27,6 +27,8 @@ export interface CurrentLaw {
 }
 
 export interface LawProvision {
+  /** 글의 번호(provision_text.id). 글이 같으면 버전이 달라도 같다 */
+  textId: string
   path: string
   title: string
   body: string
@@ -102,9 +104,9 @@ export class LawQueryService {
     })
     return rows
       .filter(({text}) => text.contentHash !== DELETED_HASH)
-      .map(({provision, text}) => {
+      .map(({provision, text, textId}) => {
         const {title, body, items, files} = text
-        return {path: provision.path, title, body, items, files}
+        return {textId, path: provision.path, title, body, items, files}
       })
   }
 }

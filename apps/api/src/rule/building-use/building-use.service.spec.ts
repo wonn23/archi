@@ -20,6 +20,7 @@ const toLaw = (name: string, regionCode = '') => ({
 })
 
 const toProvision = (values: Partial<LawProvision>): LawProvision => ({
+  textId: '1',
   path: '',
   title: '',
   body: '',
