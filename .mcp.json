@@ -3,8 +3,18 @@
     "antd": {
       "type": "stdio",
       "command": "antd",
-      "args": ["mcp"],
+      "args": [
+        "mcp"
+      ],
       "env": {}
+    },
+    "kordoc": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "kordoc@4.26.31",
+        "mcp"
+      ]
     }
   }
 }
