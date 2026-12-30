@@ -48,6 +48,10 @@ export class LawFileStoreService {
     return files
   }
 
+  async readBytes(path: string): Promise<Buffer> {
+    return readFile(this.toFullPath(path))
+  }
+
   /** 없는 파일이면 null */
   async readText(path: string): Promise<string | null> {
     return readFile(this.toFullPath(path), 'utf8').catch(

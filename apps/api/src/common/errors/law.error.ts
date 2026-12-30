@@ -28,6 +28,13 @@ export class LawResultError extends MakeErrorClass(
   },
 ) {}
 
+export class AnnexParseError extends MakeErrorClass(
+  '별표 파일에서 글을 읽지 못했습니다',
+  {
+    statusCode: 500,
+  },
+) {}
+
 export class LawNotFoundError extends MakeErrorClass(
   '해당 법령을 찾지 못했습니다. 법령ID·법령일련번호와 시행일자가 맞는지 확인하세요',
   {
