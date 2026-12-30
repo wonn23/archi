@@ -1,3 +1,4 @@
+import {isSameAnnexNumber} from '@/common/utils/annex-number'
 import {Controller, Get, NotFoundException, Query} from '@nestjs/common'
 import {EmbedLawsService} from './embed-laws.service'
 import {ApiOperation, ApiTags} from '@nestjs/swagger'
@@ -30,7 +31,9 @@ export class LawController {
     const target = await this.embedLawsService.findEmbedTargets({name})
     if (!target) throw new NotFoundException('시행 중인 법을 찾지 못했습니다')
 
-    const provisions = target.provisions.filter((p) => p.path === path)
+    const provisions = target.provisions.filter((p) =>
+      isSameAnnexNumber(p.path, path),
+    )
     if (!provisions.length)
       throw new NotFoundException(`${path}를 찾지 못했습니다`)
 

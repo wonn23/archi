@@ -37,6 +37,18 @@ describe('findOrdinanceAnnex', () => {
     expect(keyOf('별표 1', item('1', '[별표 1의2] 수수료'))).toBeUndefined()
   })
 
+  it('별표 1-2는 번호가 그대로 맞는 것을 찾고, 별표 2 대신 주지 않는다', () => {
+    const items = [
+      item('1', '[별표 1] 요금표'),
+      item('2', '[별표 1-2] 통일동산 요금표'),
+      item('3', '[별표 2] 표지판'),
+    ]
+    expect(keyOf('별표 1-2', ...items)).toBe('2')
+    // 조문에는 "별표 1의 2"로 적혀 있다
+    expect(keyOf('별표 1의2', ...items)).toBe('2')
+    expect(keyOf('별표 2', ...items)).toBe('3')
+  })
+
   it('제목에 번호가 없으면 별표번호로 찾는다', () => {
     const rest = {별표구분: '별표', 별표번호: '0003'}
     expect(keyOf('별표 3', item('1', '대지안의 공지', rest))).toBe('1')

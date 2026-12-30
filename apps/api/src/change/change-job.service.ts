@@ -22,7 +22,7 @@ export const WHOLE_CHECK = '법령 개정 확인 전체'
 const MAX_CONSECUTIVE_FAILURES = 10
 
 // 서버와 명령, 여러 서버가 동시에 확인하지 않게 DB에 잡는 잠금의 번호
-const LOCK_KEY = 20261228
+export const CHECK_LOCK_KEY = 20261228
 
 export interface ChangeJobOptions {
   /** 이 이름의 법만 확인한다. 없으면 isTracked인 법 모두 */
@@ -61,7 +61,7 @@ export class ChangeJobService {
     try {
       const [lock] = (await runner.query(
         'SELECT pg_try_advisory_lock($1) AS locked',
-        [LOCK_KEY],
+        [CHECK_LOCK_KEY],
       )) as {locked: boolean}[]
       if (!lock?.locked) {
         this.logger.warn('법령 개정을 이미 확인하고 있어 실행하지 않습니다')
@@ -76,7 +76,7 @@ export class ChangeJobService {
           throw error
         })
         .finally(() =>
-          runner.query('SELECT pg_advisory_unlock($1)', [LOCK_KEY]),
+          runner.query('SELECT pg_advisory_unlock($1)', [CHECK_LOCK_KEY]),
         )
     } finally {
       await runner.release()
