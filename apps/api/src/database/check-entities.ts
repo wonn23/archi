@@ -12,6 +12,7 @@ WITH tables AS (
   SELECT c.oid, n.nspname || '.' || c.relname AS path
   FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
   WHERE n.nspname=ANY($1) AND c.relkind IN ('r','p')
+    AND NOT (n.nspname='public' AND c.relname='migrations')
 )
 SELECT path AS key, 'table' AS value FROM tables
 UNION ALL

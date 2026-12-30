@@ -145,6 +145,7 @@ const evaluate = (
   rules: SetbackRuleData[],
   scenario: Scenario,
   inIndustrialComplex: boolean,
+  onMatch?: (rule: SetbackRuleData) => void,
 ): Outcome => {
   const {uses, zone, facts} = scenario
   const matched = rules.filter(
@@ -158,8 +159,11 @@ const evaluate = (
       ),
   )
   const specific = matched.filter(({isFallback}) => !isFallback)
+  const selected = specific.length > 0 ? specific : matched
+  // 최댓값 선택과 같은 결과의 갈래 병합 전에 가능한 미결 예외를 기록한다.
+  if (onMatch) selected.forEach(onMatch)
   return {
-    distances: largest(specific.length > 0 ? specific : matched),
+    distances: largest(selected),
     uses,
     zone,
     isSprinkled: [...facts].some(
@@ -319,6 +323,7 @@ const mergeBranches = (branches: Branch[], kind: DimensionKind): Branch[] => {
 export const decideDistance = (
   allRules: SetbackRuleData[],
   input: DecideInput,
+  onMatch?: (rule: SetbackRuleData) => void,
 ): Decision => {
   const {uses, grossFloorArea, zones, groundFloors, inIndustrialComplex} = input
   const rules = allRules.filter(
@@ -353,7 +358,7 @@ export const decideDistance = (
     if (!next) {
       return {
         isSplit: false,
-        outcome: evaluate(rules, scenario, inIndustrialComplex),
+        outcome: evaluate(rules, scenario, inIndustrialComplex, onMatch),
       }
     }
     const branches = next.options.map(({label, apply}) => ({

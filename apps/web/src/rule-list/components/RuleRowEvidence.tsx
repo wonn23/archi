@@ -1,3 +1,4 @@
+import RuleSetStatusChip from '@/rule-sets/components/RuleSetStatusChip'
 import type {RuleRow} from '@archi/types'
 import ArchiAlert from '@/components/ArchiAlert'
 import {
@@ -11,6 +12,7 @@ const RuleRowEvidence = ({row}: {row: RuleRow}) => {
     jurisdiction,
     authorityLevel,
     verificationStatus,
+    review,
     category,
     revisionNote,
     sourceTitle,
@@ -28,7 +30,11 @@ const RuleRowEvidence = ({row}: {row: RuleRow}) => {
           <span className='secondary'>
             {jurisdiction} · {authorityLevel}
           </span>
-          <VerificationChip status={verificationStatus} />
+          {review ? (
+            <RuleSetStatusChip status={review.status} />
+          ) : (
+            <VerificationChip status={verificationStatus} />
+          )}
         </div>
         <h2 className='section-title strong m-0 mb-3'>{category}</h2>
         <RuleRowContent row={row} />

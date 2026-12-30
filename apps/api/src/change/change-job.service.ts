@@ -1,3 +1,4 @@
+import {reconcileReviews} from '@/rule/review/review.service'
 import {waitCollectInterval} from '@/common/utils/collect-interval'
 import {toErrorReason, toFailureReason} from '@/common/utils/error-reason'
 import {seoulToday} from '@/common/utils/seoul-today'
@@ -113,6 +114,7 @@ export class ChangeJobService {
         failures.push({target: WHOLE_CHECK, reason: toErrorReason(error)})
         return null
       })
+    await reconcileReviews(this.db)
     const isCompleted = !isStopped && recordedCount !== null
     const finishedAt = isCompleted ? new Date().toISOString() : null
     const check: LegalCheck = {

@@ -101,6 +101,18 @@ const review = (
 }
 
 describe('BuildingUseService', () => {
+  it('같은 용도지역도 해당하는 용도분류의 검수만 적용한다', async () => {
+    const pending = toRule({reviewStatus: '판단보류'})
+    pending.rule.conditions.all.push({
+      field: '용도분류',
+      op: 'in',
+      value: ['2'],
+    })
+    const rules = [toRule({reviewStatus: '확인'}), pending]
+    expect((await review('단독주택', {rules})).applicability).toBe('적합')
+    expect((await review('아파트', {rules})).applicability).toBe('확인필요')
+  })
+
   it('시행령 별표가 허용한 용도는 적합이다', async () => {
     const item = await review('단독주택')
     expect(item).toMatchObject({applicability: '적합', usesDraftRules: false})

@@ -30,6 +30,8 @@ export const USABLE_STATUSES: RegulationRuleVerificationStatus[] = [
 /** 엔진이 받는 규칙. 수치는 10진 문자열이다(부동소수점 금지). */
 export interface RegulationLimitRuleData {
   id: string
+  reviewReason?: string
+  blocked?: boolean
   metric: RegulationLimitMetric
   zoningDistrict: string
   authorityLevel: RegulationAuthorityLevel

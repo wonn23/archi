@@ -13,6 +13,8 @@ import {
   jurisdictionOf,
   toRuleSource,
 } from '@/rule/utils/rule-source'
+import {findUseName} from '@/rule/building-use/constants/use-names'
+import {partsOf} from '@/rule/building-use/constants/use-parts'
 import {findOrdinanceAnnexes, isPlanOrdinance} from './utils/ordinance-annexes'
 import {findOverlays} from './utils/overlays'
 import {
@@ -86,7 +88,7 @@ export class BuildingUseService {
       building,
       ordinances,
     })
-    return this.withRuleState(review, zoneNames, rules)
+    return this.withRuleState(review, zoneNames, rules, buildingUse)
   }
 
   /**
@@ -97,14 +99,38 @@ export class BuildingUseService {
     review: ReviewItem,
     zoneNames: string[],
     rules: CurrentRule[],
+    buildingUse: string,
   ): ReviewItem {
     const zoneOf = ({rule}: CurrentRule) =>
       conditionValue<string>(rule.conditions.all, '용도지역', '=')
-    const used = rules.filter((rule) => zoneNames.includes(zoneOf(rule) ?? ''))
+    const parts = findUseName(buildingUse)?.flatMap(({codes}) =>
+      codes.flatMap(partsOf),
+    )
+    const used = rules.filter((current) => {
+      const {rule, reviewStatus} = current
+      const inZone = zoneNames.includes(zoneOf(current) ?? '')
+      if (!inZone || !parts || !reviewStatus) return inZone
+      const codes = conditionValue<string[]>(
+        rule.conditions.all,
+        '용도분류',
+        'in',
+      )
+      const excluded =
+        conditionValue<string[]>(rule.conditions.all, '용도분류', 'notIn') ?? []
+      return parts.some(
+        (part) =>
+          (!codes ||
+            codes.includes('*') ||
+            codes.flatMap(partsOf).includes(part)) &&
+          !excluded.flatMap(partsOf).includes(part),
+      )
+    })
     const missing = zoneNames.filter(
       (name) => !used.some((rule) => zoneOf(rule) === name),
     )
-    const [first] = used
+    const first =
+      used.find(({reviewStatus}) => reviewStatus && reviewStatus !== '확인') ??
+      used[0]
     const applied = applyRuleState(review, used)
     const status = first && toRuleSource(first, null).verificationStatus
     const item = {

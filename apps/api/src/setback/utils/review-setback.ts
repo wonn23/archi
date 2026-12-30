@@ -121,6 +121,7 @@ const reviewBoundary = (
   ordinances: SetbackRuleData[],
   uses: UsePath | null,
   input: SetbackInput,
+  onMatch?: (rule: SetbackRuleData) => void,
 ): BoundaryResult => {
   if (ordinances.length === 0 || uses === null) {
     return {boundary, state: '확인필요', reason: null, decision: null}
@@ -128,6 +129,7 @@ const reviewBoundary = (
   const decision = decideDistance(
     rulesOf(ordinances, boundary),
     toDecideInput(input, uses),
+    onMatch,
   )
   if (decision.isSplit) {
     const {unknownZones} = input
@@ -436,6 +438,7 @@ const toNotices = (
 export const reviewSetback = (
   input: SetbackInput,
   allRules: SetbackRuleData[],
+  onMatch?: (rule: SetbackRuleData) => void,
 ): SetbackReview => {
   const {
     address,
@@ -453,7 +456,7 @@ export const reviewSetback = (
   )
   const uses = classifyUse(buildingUse, grossFloorArea)
   const results = BOUNDARIES.map((boundary) =>
-    reviewBoundary(boundary, ordinances, uses, input),
+    reviewBoundary(boundary, ordinances, uses, input, onMatch),
   )
   const decreeMatches = matchDecrees(decrees, uses, input)
   const splits = results.flatMap((result) =>

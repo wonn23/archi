@@ -1,5 +1,6 @@
 import {nullIfNotFound} from '@/common/utils/null-if-not-found'
 import {seoulToday} from '@/common/utils/seoul-today'
+import {isBlocked} from '@/rule/utils/apply-rule-state'
 import {RuleQueryService} from '@/rule/rule-query.service'
 import {VworldService} from '@/vworld/vworld.service'
 import type {
@@ -84,9 +85,12 @@ export class RegulationLimitsService {
       type: '건폐율용적률',
       referenceDate: seoulToday(),
     })
-    const rows = rules.map((rule) => toLimitRule(rule, null))
+    const rows = rules
+      .filter((rule) => !isBlocked(rule))
+      .map((rule) => toLimitRule(rule, null))
     return orderBy(rows, ['jurisdiction', 'zoningDistrict', 'metric']).map(
-      (row) => omit(row, ['conditionFlag', 'revision']),
+      (row) =>
+        omit(row, ['conditionFlag', 'revision', 'reviewReason', 'blocked']),
     )
   }
 

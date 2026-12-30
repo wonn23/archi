@@ -15,7 +15,12 @@ import type {LawVersion} from '@/law/entities/law-version.entity'
 import {type CurrentLaw, LawQueryService} from '@/law/law-query.service'
 import {toSiteContext} from '@/rule/regulation-limits/utils/site-context'
 import {type CurrentRule, RuleQueryService} from '@/rule/rule-query.service'
-import {revisionReasons, usesDraftRules} from '@/rule/utils/apply-rule-state'
+import {
+  isBlocked,
+  reviewReasons,
+  revisionReasons,
+  usesDraftRules,
+} from '@/rule/utils/apply-rule-state'
 import {regionCodesOf} from '@/rule/utils/region-codes'
 import {jurisdictionOf} from '@/rule/utils/rule-source'
 import {VworldService} from '@/vworld/vworld.service'
@@ -149,7 +154,7 @@ export class HeightRegulationsService {
       type: '높이제한',
       referenceDate: seoulToday(),
     })
-    return orderBy(rules.map(toClauseRow), [
+    return orderBy(rules.filter((rule) => !isBlocked(rule)).map(toClauseRow), [
       'jurisdiction',
       'ordinanceTitle',
       'metric',
@@ -287,13 +292,16 @@ export class HeightRegulationsService {
         ordinanceArticles,
       )
     const byId = new Map(rules.map((rule) => [rule.rule.id, rule]))
-    const [current, changed] = partition(
-      select(rules),
-      ({id}) => byId.get(id)?.revision.result === '변경없음',
-    )
+    const [current, changed] = partition(select(rules), ({id}) => {
+      const row = byId.get(id)!
+      return row.revision.result === '변경없음' && !isBlocked(row)
+    })
     const rulesOf = (clauses: typeof current) =>
       clauses.flatMap(({id}) => byId.get(id) ?? [])
-    notes.push(...revisionReasons(rulesOf(changed)))
+    notes.push(
+      ...revisionReasons(rulesOf(changed)),
+      ...reviewReasons(rulesOf([...changed, ...current])),
+    )
     return {collectedClauses: current, usedRules: rulesOf(current)}
   }
 

@@ -3,7 +3,9 @@ import {LawVersionProvision} from '@/law/entities/law-version-provision.entity'
 import {LawVersion} from '@/law/entities/law-version.entity'
 import {DELETED_HASH} from '@/law/utils/provision-draft'
 import type {Repository} from 'typeorm'
-import {describe, expect, it, vi} from 'vitest'
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {reviewState} from '@/rule/review/review-state'
+import type {ProvisionText} from '@/law/entities/provision-text.entity'
 import {RuleSetBasis} from './entities/rule-set-basis.entity'
 import {Rule} from './entities/rule.entity'
 import {RuleQueryService} from './rule-query.service'
@@ -20,6 +22,7 @@ const RULE = {
     law: {id: '7', kind: '자치법규'},
   },
   itemKey: '건폐율 제4호',
+  quote: '옛 글',
   conditions: {all: [], otherwise: false},
   result: {metric: '건폐율'},
 }
@@ -39,7 +42,10 @@ const VERSION = {
 const CHECKED = {
   id: '500',
   provisionId: '100',
-  body: '옛 글',
+  body: Array.from(
+    {length: 42},
+    (_, index) => `${index + 1}. 지역 ${index + 1} 옛 글`,
+  ).join('\n'),
   provision: RULE.provision,
 }
 
@@ -65,13 +71,23 @@ const setup = (
   const {current, version, others = [], replaced = []} = options
   const text = {id: '500', body: '옛 글', contentHash: 'a', ...current}
   const find = vi.fn(async () => [RULE])
+  const findBy = vi.fn(async (): Promise<object[]> => [])
   const repositories = new Map<unknown, object>([
-    [Rule, {find}],
+    [
+      Rule,
+      {
+        find,
+        manager: {findBy, query: async () => [], find: async () => [CHECKED]},
+      },
+    ],
     [LawVersion, {find: async () => [{...VERSION, ...version}, ...others]}],
     [
       LawVersionProvision,
       {
-        find: async () => [{provisionId: '100', text}],
+        find: async ({select}: {select?: unknown}) =>
+          select
+            ? [{provisionId: '100', textId: '501'}]
+            : [{provisionId: '100', text}],
         findBy: async () => [{textId: '500', lawVersionId: '71'}],
       },
     ],
@@ -86,10 +102,67 @@ const setup = (
       referenceDate: '2026-12-28',
       ...params,
     })
-  return {query, find}
+  return {query, find, findBy}
 }
 
 describe('RuleQueryService', () => {
+  afterEach(() => vi.unstubAllEnvs())
+  it('개별 검수에서는 초안 미리보기가 꺼져도 미결 예외와 판본을 넘긴다', async () => {
+    vi.stubEnv('RULE_REVIEW_ENABLED', 'true')
+    vi.stubEnv('RULE_DRAFTS_ENABLED', 'false')
+    const {query, find} = setup()
+    expect(await query()).toMatchObject([
+      {reviewStatus: '초안', preview: false, currentBasisIds: ['500']},
+    ])
+    const [options] = find.mock.calls[0] as unknown as [
+      {where: {ruleSet: {status: {value: string[]}}}},
+    ]
+    expect(options.where.ruleSet.status.value).toEqual(['확인', '초안'])
+    vi.stubEnv('RULE_DRAFTS_ENABLED', 'true')
+    expect(await query()).toMatchObject([{reviewStatus: '초안', preview: true}])
+  })
+
+  it('초안 묶음의 42건 중 41건만 확인하고 미래 판본은 현행 검수와 분리한다', async () => {
+    vi.stubEnv('RULE_REVIEW_ENABLED', 'true')
+    vi.stubEnv('RULE_DRAFTS_ENABLED', 'false')
+    const {query, find, findBy} = setup({
+      others: [{...VERSION, id: '71', effectiveDate: '2027-01-01'}],
+    })
+    find.mockResolvedValue(
+      Array.from({length: 42}, (_, index) => ({
+        ...RULE,
+        id: String(index + 1),
+        itemKey: `건폐율 제${index + 1}호`,
+        quote: `${index + 1}. 지역 ${index + 1} 옛 글`,
+      })),
+    )
+    const rows = await query({includesDrafts: true})
+    expect(rows).toHaveLength(42)
+    expect(rows[0]).toMatchObject({
+      currentBasisIds: ['500'],
+      pendingBasisIds: ['501'],
+    })
+    const texts = new Map([['500', CHECKED as unknown as ProvisionText]])
+    const reviews = rows.map((row, index) => ({
+      ruleId: row.rule.id,
+      token: reviewState(row, undefined, texts).token,
+      status: index === 41 ? '수정필요' : '확인',
+    }))
+    findBy.mockResolvedValue(reviews)
+    const current = await query()
+    expect(current.filter(({status}) => status === '확인')).toHaveLength(41)
+    expect(current.at(-1)).toMatchObject({
+      reviewStatus: '수정필요',
+      status: '초안',
+      preview: false,
+    })
+    findBy.mockResolvedValue([
+      {...reviews[0], status: '폐기'},
+      ...reviews.slice(1),
+    ])
+    expect(await query()).toHaveLength(41)
+  })
+
   it('필지의 시도·시·시군구 코드와 전국 규칙을 찾고 원문 주소를 붙인다', async () => {
     const {query, find} = setup()
     const [found] = await query()

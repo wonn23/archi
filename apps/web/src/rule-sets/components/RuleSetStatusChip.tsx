@@ -1,7 +1,12 @@
 import {CheckCircleOutlined, ExclamationCircleOutlined} from '@ant-design/icons'
-import type {RuleSetReviewStatus} from '@archi/types'
+import type {RuleSetReviewStatus, IndividualReviewStatus} from '@archi/types'
 
-const RuleSetStatusChip = ({status}: {status: RuleSetReviewStatus}) => {
+import {ruleSetLabel} from '@/rule-sets/ruleSetFilters'
+const RuleSetStatusChip = ({
+  status,
+}: {
+  status: RuleSetReviewStatus | IndividualReviewStatus
+}) => {
   const isChecked = status === '확인'
   const Icon = isChecked ? CheckCircleOutlined : ExclamationCircleOutlined
   return (
@@ -10,7 +15,7 @@ const RuleSetStatusChip = ({status}: {status: RuleSetReviewStatus}) => {
       data-tone={isChecked ? 'complete' : 'warning'}
     >
       <Icon aria-hidden='true' />
-      {status}
+      {ruleSetLabel(status)}
     </span>
   )
 }

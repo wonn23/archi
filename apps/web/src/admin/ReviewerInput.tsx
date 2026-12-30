@@ -2,7 +2,7 @@ import {Input} from 'antd'
 import {useReviewerStore} from './reviewer.store'
 
 /** 규칙 확인과 개정 처리에 함께 쓰는 '확인한 사람' 입력 */
-const ReviewerInput = ({id}: {id: string}) => {
+const ReviewerInput = ({id, disabled}: {id: string; disabled?: boolean}) => {
   const {name, setName} = useReviewerStore()
   return (
     <div className='flex min-w-0 flex-col gap-1.5'>
@@ -12,6 +12,8 @@ const ReviewerInput = ({id}: {id: string}) => {
       <Input
         id={id}
         value={name}
+        disabled={disabled}
+        allowClear
         maxLength={30}
         placeholder='이름'
         autoComplete='name'

@@ -1,5 +1,15 @@
+import {ReviewService} from '@/rule/review/review.service'
+import {ReviewDto} from '@/rule/review/review.dto'
 import type {RuleRow, RuleSetDetail, RuleSetSummary} from '@archi/types'
-import {Body, Controller, Get, Param, Patch, Query} from '@nestjs/common'
+import {
+  Body,
+  Controller,
+  Get,
+  Headers,
+  Param,
+  Patch,
+  Query,
+} from '@nestjs/common'
 import {ApiOperation, ApiTags} from '@nestjs/swagger'
 import {
   RuleSetParamDto,
@@ -11,7 +21,31 @@ import {RuleSetsService} from './rule-sets.service'
 @ApiTags('규칙 확인')
 @Controller()
 export class RuleSetsController {
-  constructor(private readonly ruleSetsService: RuleSetsService) {}
+  constructor(
+    private readonly ruleSetsService: RuleSetsService,
+    private readonly reviews: ReviewService,
+  ) {}
+
+  @Patch('/rules/:id/review')
+  @ApiOperation({summary: '개별 규칙 검수 결과 저장'})
+  async changeReview(
+    @Param() param: RuleSetParamDto,
+    @Body() dto: ReviewDto,
+    @Headers('x-review-key') key?: string,
+  ) {
+    const {id} = param
+    await this.reviews.change(id, dto, key)
+  }
+
+  @Get('/rules/:id/reviews')
+  @ApiOperation({summary: '개별 규칙 검수 이력 조회'})
+  history(
+    @Param() param: RuleSetParamDto,
+    @Headers('x-review-key') key?: string,
+  ) {
+    const {id} = param
+    return this.reviews.history(id, key)
+  }
 
   @Get('/rules')
   @ApiOperation({
