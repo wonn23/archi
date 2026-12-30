@@ -77,7 +77,8 @@ const RuleSetList = ({ruleSets}: {ruleSets: RuleSetSummary[]}) => {
     (sum, {reviewCounts}) => sum + (reviewCounts?.확인 ?? 0),
     0,
   )
-  const hasCounts = filtered.every(({reviewCounts}) => reviewCounts)
+  const hasCounts = filtered.some(({reviewCounts}) => reviewCounts)
+  const checkedSets = filtered.filter(({status}) => status === '확인')
   return (
     <section
       className='surface flex min-w-0 flex-col gap-4 p-3 min-[841px]:p-4 min-[1021px]:p-6'
@@ -97,7 +98,7 @@ const RuleSetList = ({ruleSets}: {ruleSets: RuleSetSummary[]}) => {
           <span className='secondary regular'>
             {hasCounts
               ? `개별 확인 ${checkedCount.toLocaleString('ko-KR')}건`
-              : '개별 집계 없음'}
+              : `확인 ${checkedSets.length.toLocaleString('ko-KR')}개`}
           </span>
         </h2>
         <Button

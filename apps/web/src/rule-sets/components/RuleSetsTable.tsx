@@ -24,9 +24,7 @@ const progress = (row: RuleSetSummary) =>
     <span>{progressText(row)}</span>
   ) : (
     <>
-      <span>
-        종전 묶음 <RuleSetStatusChip status={row.status} />
-      </span>
+      <RuleSetStatusChip status={row.status} />
       {checked(row)}
     </>
   )

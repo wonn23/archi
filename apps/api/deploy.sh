@@ -154,10 +154,6 @@ fi
 step '파일 보내기'
 "${RSYNC[@]}" "$OUT/" "$DEPLOY_HOST:$DEPLOY_DIR/"
 
-step 'DB 확인'
-ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "cd '$DEPLOY_DIR' && NODE_ENV=production node dist/database/verify-schema.cli.js" ||
-  fail '테이블과 조회 권한을 확인할 수 없어 api를 다시 띄우지 않았습니다.'
-
 step 'DB 마이그레이션'
 # 새 코드를 띄우기 전에 DB를 먼저 맞춘다. 실패하면 set -e로 여기서 멈춰 pm2를 다시 띄우지 않으므로,
 # 실행 중인 api는 이전 코드 그대로 남는다(서버 폴더의 파일만 새것이다. 원인을 고친 뒤 다시 배포한다).
@@ -176,6 +172,11 @@ else
     node node_modules/typeorm/cli.js -d dist/database/typeorm-cli.config.js migration:run
   " || fail '마이그레이션이 실패해 api를 다시 띄우지 않았습니다. 위 오류를 고친 뒤 다시 배포해 주세요. 이미 실행된 마이그레이션은 건너뜁니다.'
 fi
+
+# 새 엔티티의 테이블은 마이그레이션이 만들므로 그 뒤에 확인한다. 빠진 테이블이 있으면 api를 다시 띄우지 않는다.
+step 'DB 확인'
+ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "cd '$DEPLOY_DIR' && NODE_ENV=production node dist/database/verify-schema.cli.js" ||
+  fail '테이블과 조회 권한을 확인할 수 없어 api를 다시 띄우지 않았습니다.'
 
 restart_app
 check_app
