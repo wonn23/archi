@@ -53,7 +53,7 @@ export class LawFileStoreService {
   }
 
   /** 없는 파일이면 null */
-  async readText(path: string): Promise<string | null> {
+  async readTextFile(path: string): Promise<string | null> {
     return readFile(this.toFullPath(path), 'utf8').catch(
       (error: NodeJS.ErrnoException) => {
         if (error.code === 'ENOENT') return null

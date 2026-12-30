@@ -36,7 +36,7 @@ export class EmbedLawsService {
    * 조문이나 별표의 글. DB에 글이 없는 별표는 보관한 파일에서 뽑는다.
    * 파일이 여럿이면 순서대로 잇고, 하나라도 못 읽으면 일부만 쓰지 않도록 AnnexParseError를 던진다.
    */
-  async readText(provision: LawProvision): Promise<string> {
+  async readProvisionText(provision: LawProvision): Promise<string> {
     const {body, files} = provision
     if (!needsFileParsing(provision)) return body
     const texts: string[] = []
