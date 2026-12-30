@@ -1,6 +1,7 @@
 import type {LawProvision} from '@/law/law-query.service'
 import {type AnnexTable, toAnnexBlocks} from './annex-blocks'
-import type {ParsedAnnex} from './parsed-annex'
+import type {EmbedTarget} from './embed-target'
+import {isAnnex, type ParsedAnnex} from './parsed-annex'
 
 /** provision_chunk 한 행이 될 조각. 임베딩과 모델 이름은 다음 단계에서 붙인다 */
 export interface ChunkDraft {
@@ -225,4 +226,19 @@ export const chunkAnnex = (
   const {text} = annex
   if (text === null) return []
   return toChunks(lawName, annex, (maxLength) => toAnnexUnits(text, maxLength))
+}
+
+/**
+ * 청킹: 조회한 법의 조문과 parseAnnexes로 읽은 별표를 임베딩할 조각으로 나눈다. 읽지 못한 별표(text가 null)는 빠진다.
+ */
+export const chunkProvisions = (
+  target: EmbedTarget,
+  annexes: ParsedAnnex[],
+): ChunkDraft[] => {
+  const {law, provisions} = target
+  const articles = provisions.filter((provision) => !isAnnex(provision))
+  return [
+    ...articles.flatMap((article) => chunkArticle(law.name, article)),
+    ...annexes.flatMap((annex) => chunkAnnex(law.name, annex)),
+  ]
 }
