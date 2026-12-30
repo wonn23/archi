@@ -1,5 +1,12 @@
 import {MakeErrorClass} from 'fejl'
 
+export class EmbeddingConfigError extends MakeErrorClass(
+  '임베딩 모델(EMBEDDING_MODEL)이 설정되지 않았습니다',
+  {
+    statusCode: 500,
+  },
+) {}
+
 export class EmbeddingConnectionError extends MakeErrorClass(
   '임베딩 서버(Ollama)에 연결하지 못했습니다',
   {
