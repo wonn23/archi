@@ -3,7 +3,6 @@ export type {
   JusoSearchItem,
   JusoSearchRequest,
   JusoSearchResult,
-  JusoPopupMessage,
 } from './address.ts'
 export type {
   MixedZoning,

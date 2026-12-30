@@ -9,7 +9,7 @@ paths:
 설명·예시는 `@nestjs/swagger` 데코레이터로 직접 쓴다. `@nestjs/swagger` CLI 플러그인(`apps/api/nest-cli.json`)은 `*.dto.ts` 파일의 속성 타입·필수 여부·class-validator 제약만 채운다.
 
 - 컨트롤러마다 `@ApiTags('<한국어 도메인 이름>')`를 붙인다.
-- 엔드포인트마다 `@ApiOperation({summary, description})`을 붙인다. summary는 "주소 검색 팝업 열기"처럼 한 줄로 쓴다.
+- 엔드포인트마다 `@ApiOperation({summary, description})`을 붙인다. summary는 "주소 검색"처럼 한 줄로 쓴다.
 - DTO 속성마다 `@ApiProperty({description, example})`를 붙인다. 선택 속성은 `@ApiPropertyOptional`을 쓴다. 값이 정해진 문자열은 `enum`도 적는다.
 - 요청·응답 DTO 클래스는 `*.dto.ts` 파일에 둔다. 다른 파일에 두면 플러그인이 타입을 읽지 않는다.
 - form-urlencoded·multipart로 받는 엔드포인트에는 `@ApiConsumes`를, JSON이 아닌 응답(HTML 등)에는 `@ApiProduces`를 붙인다.
@@ -17,19 +17,21 @@ paths:
 - 컨트롤러의 응답 데코레이터는 `@ApiOkResponse`까지만 붙인다.
 
 ```ts
-// dto/juso-popup-result.dto.ts
-export class JusoPopupResultDto implements JusoPopupResult {
-  @ApiProperty({description: '법정동코드(10자리)', example: '1111011900'})
-  @Matches(/^\d{10}$/)
-  admCd: string
+// dto/juso-search-request.dto.ts
+export class JusoSearchRequestDto implements JusoSearchRequest {
+  @ApiProperty({description: '주소 검색어', example: '세종대로 209'})
+  @IsString()
+  @IsNotEmpty()
+  keyword: string
 
-  @ApiProperty({
-    description: '산 여부(0 대지, 1 산)',
-    enum: ['0', '1'],
-    example: '0',
+  @ApiPropertyOptional({
+    description: '변동된 주소정보 포함 여부(Y 포함, N 제외)',
+    enum: ['Y', 'N'],
+    default: 'N',
   })
-  @Matches(/^[01]$/)
-  mtYn: string
+  @IsOptional()
+  @IsIn(['Y', 'N'])
+  hstryYn?: 'Y' | 'N'
   // ...
 }
 
@@ -37,14 +39,13 @@ export class JusoPopupResultDto implements JusoPopupResult {
 @ApiTags('주소')
 @Controller('addresses')
 export class JusoController {
-  @Get('popup')
+  @Get('search')
   @ApiOperation({
-    summary: '주소 검색 팝업 열기',
-    description: 'web이 팝업 창으로 여는 페이지. ...',
+    summary: '주소 검색',
+    description: '검색어로 juso.go.kr 주소 검색 API를 호출해 ...',
   })
-  @ApiProduces('text/html')
-  @ApiOkResponse({description: 'juso.go.kr 주소 검색 화면으로 넘어가는 HTML'})
-  popupOpen(): string {
+  @ApiOkResponse({type: JusoSearchResultDto})
+  search(@Query() request: JusoSearchRequestDto): Promise<JusoSearchResultDto> {
     // ...
   }
 }
