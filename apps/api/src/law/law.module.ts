@@ -8,6 +8,9 @@ import {LawLinkCollectorService} from './law-link-collector.service'
 import {LawStoreService} from './law-store.service'
 import {OrdinanceCollectorService} from './ordinance-collector.service'
 import {AnnexParserService} from './annex-parser.service'
+import {LawChunkController} from './law-chunk.controller'
+import {LawChunkService} from './law-chunk.service'
+import {EmbeddingModule} from '@/embedding/embedding.module'
 import {EmbedLawsService} from './embed-laws.service'
 import {TypeOrmModule} from '@nestjs/typeorm'
 import {ProvisionText} from '@/law/entities/provision-text.entity'
@@ -23,21 +26,32 @@ const COLLECTORS = [
   LawLinkCollectorService,
 ]
 
+// 임베딩 결과를 확인하는 API라 운영에서는 열지 않는다. 환경 파일처럼 NODE_ENV가 없으면 development로 본다
+const isDevelopment = (process.env.NODE_ENV || 'development') === 'development'
+
 @Module({
   imports: [
+    EmbeddingModule,
     LawOpenApiModule,
     VworldModule,
     LawQueryModule,
     TypeOrmModule.forFeature([Law, ProvisionText, ProvisionChunk]),
   ],
-  controllers: [LawController],
+  controllers: isDevelopment ? [LawController, LawChunkController] : [],
   providers: [
     ...COLLECTORS,
     LawStoreService,
     LawFileStoreService,
     AnnexParserService,
     EmbedLawsService,
+    LawChunkService,
   ],
-  exports: [...COLLECTORS, LawFileStoreService],
+  exports: [
+    ...COLLECTORS,
+    LawFileStoreService,
+    AnnexParserService,
+    EmbedLawsService,
+    LawChunkService,
+  ],
 })
 export class LawModule {}
