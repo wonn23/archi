@@ -116,7 +116,7 @@ const SiteLawSearch = ({
   const history = useRef<HTMLDivElement>(null)
   const article = useRef<HTMLDivElement>(null)
   const showSource = mobile && pane === '법령 원문'
-  const enabled = import.meta.env.DEV && !!pnu && /^\d{19}$/.test(pnu)
+  const enabled = !!pnu && /^\d{19}$/.test(pnu)
   useLayoutEffect(() => {
     const list = history.current
     if (!list) return
@@ -326,11 +326,9 @@ const SiteLawSearch = ({
               />
             </div>
             <p className='caption secondary mt-2 mb-0'>
-              {!import.meta.env.DEV
-                ? '법규 질문은 개발 환경에서만 지원합니다.'
-                : !enabled
-                  ? '필지번호를 확인할 수 없어 질문을 보낼 수 없습니다.'
-                  : '대지의 용도지역과 입력한 건축계획을 함께 보냅니다. 이전 대화는 반영되지 않습니다. AI 답변은 원문과 대조하세요.'}
+              {!enabled
+                ? '필지번호를 확인할 수 없어 질문을 보낼 수 없습니다.'
+                : '대지의 용도지역과 입력한 건축계획을 함께 보냅니다. 이전 대화는 반영되지 않습니다. AI 답변은 원문과 대조하세요.'}
             </p>
           </form>
         </div>

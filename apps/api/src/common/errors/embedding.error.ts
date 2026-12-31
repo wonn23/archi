@@ -1,14 +1,14 @@
 import {MakeErrorClass} from 'fejl'
 
 export class EmbeddingConfigError extends MakeErrorClass(
-  '임베딩 모델(EMBEDDING_MODEL)이 설정되지 않았습니다',
+  '임베딩 설정(EMBEDDING_MODEL, EMBEDDING_API_MODEL을 쓰면 OPENROUTER_API_KEY와 OPENROUTER_BASE_URL)이 없습니다',
   {
     statusCode: 500,
   },
 ) {}
 
 export class EmbeddingConnectionError extends MakeErrorClass(
-  '임베딩 서버(Ollama)에 연결하지 못했습니다',
+  '임베딩 서버에 연결하지 못했습니다',
   {
     statusCode: 502,
   },

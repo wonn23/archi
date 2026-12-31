@@ -1,6 +1,7 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
 import type {ConfigService} from '@nestjs/config'
 import {OllamaEmbeddings} from '@langchain/ollama'
+import {OpenAIEmbeddings} from '@langchain/openai'
 import {
   EmbeddingConfigError,
   EmbeddingConnectionError,
@@ -15,7 +16,21 @@ const vectorOf = (value: number, length = EMBEDDING_DIMENSIONS): number[] =>
 const mockEmbed = () => vi.spyOn(OllamaEmbeddings.prototype, 'embedDocuments')
 
 const createService = (model: string | undefined = 'bge-m3') =>
-  new EmbeddingService({get: () => model} as unknown as ConfigService)
+  new EmbeddingService({
+    get: (name: string) => (name === 'EMBEDDING_MODEL' ? model : undefined),
+  } as unknown as ConfigService)
+
+const createApiService = (env: Record<string, string> = {}) =>
+  new EmbeddingService({
+    get: (name: string) =>
+      ({
+        EMBEDDING_MODEL: 'bge-m3',
+        EMBEDDING_API_MODEL: 'baai/bge-m3',
+        OPENROUTER_API_KEY: 'x',
+        OPENROUTER_BASE_URL: 'http://localhost',
+        ...env,
+      })[name],
+  } as unknown as ConfigService)
 
 describe('EmbeddingService', () => {
   afterEach(() => vi.restoreAllMocks())
@@ -65,5 +80,23 @@ describe('EmbeddingService', () => {
       EmbeddingConfigError,
     )
     expect(embed).not.toHaveBeenCalled()
+  })
+
+  it('EMBEDDING_API_MODEL이 있으면 Ollama 대신 API를 부르고 오류도 구분한다', async () => {
+    const ollama = mockEmbed()
+    const answered = Object.assign(new Error('no credits'), {status: 402})
+    vi.spyOn(OpenAIEmbeddings.prototype, 'embedDocuments')
+      .mockResolvedValueOnce([vectorOf(1)])
+      .mockRejectedValueOnce(answered)
+    const service = createApiService()
+    expect(await service.embedTexts(['가'])).toEqual([vectorOf(1)])
+    expect(service.model).toBe('bge-m3')
+    const failed = service.embedTexts(['가'])
+    await expect(failed).rejects.toThrow(EmbeddingResultError)
+    await expect(failed).rejects.toThrow('no credits')
+    await expect(
+      createApiService({OPENROUTER_API_KEY: ''}).embedTexts(['가']),
+    ).rejects.toThrow(EmbeddingConfigError)
+    expect(ollama).not.toHaveBeenCalled()
   })
 })
