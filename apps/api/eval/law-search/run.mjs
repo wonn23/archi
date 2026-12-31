@@ -7,9 +7,14 @@ import {readFile, writeFile} from 'node:fs/promises'
 const API_URL = process.env.API_URL ?? 'http://localhost:8000'
 const LIMIT = 50
 
-// 조건을 하나씩 더해 순위가 얼마나 좋아지는지 견준다
+// 한꺼번에 보내는 질문 수
+const CONCURRENCY = 4
+
+// 조건을 하나씩 더해 순위가 얼마나 좋아지는지 견준다. '의미만'과 '키워드만'은 기본인 '함께'와 견준다
 const MODES = {
   '거르지 않음': () => ({}),
+  의미만: () => ({mode: '의미'}),
+  키워드만: () => ({mode: '키워드'}),
   지역: ({regionCode}) => regionCode && {regionCode},
   '지역+조례만': ({regionCode}) => regionCode && {regionCode, kind: '자치법규'},
   '법 이름': ({lawName}) => lawName && {lawName},
@@ -45,30 +50,34 @@ const summarize = (ranks) => {
 const questions = JSON.parse(
   await readFile(new URL('./questions.json', import.meta.url), 'utf8'),
 )
-const results = []
-for (const item of questions) {
+const jobs = questions.flatMap((item) =>
+  Object.entries(MODES).flatMap(([mode, toFilter]) => {
+    const filter = toFilter(item)
+    return filter ? [{item, mode, filter}] : []
+  }),
+)
+const run = async ({item, mode, filter}) => {
   const {id, group, question, answers, similar} = item
   const isUnanswerable = answers.length === 0
-  for (const [mode, toFilter] of Object.entries(MODES)) {
-    const filter = toFilter(item)
-    if (!filter) continue
-    const found = await search(question, filter)
-    results.push({
-      id,
-      group,
-      question,
-      mode,
-      rank: isUnanswerable ? null : rankOf(found, answers),
-      // 다른 지역 조례나 위아래 법의 같은 내용까지 맞는 것으로 볼 때의 순위
-      looseRank: isUnanswerable
-        ? null
-        : rankOf(found, [...answers, ...similar]),
-      topScore: found[0]?.score ?? null,
-      top: found
-        .slice(0, 5)
-        .map(({lawName, path, score}) => `${lawName} ${path} (${score})`),
-    })
+  const found = await search(question, filter)
+  return {
+    id,
+    group,
+    question,
+    mode,
+    rank: isUnanswerable ? null : rankOf(found, answers),
+    // 다른 지역 조례나 위아래 법의 같은 내용까지 맞는 것으로 볼 때의 순위
+    looseRank: isUnanswerable ? null : rankOf(found, [...answers, ...similar]),
+    topScore: found[0]?.score ?? null,
+    top: found
+      .slice(0, 5)
+      .map(({lawName, path, score}) => `${lawName} ${path} (${score})`),
   }
+}
+const results = []
+for (let start = 0; start < jobs.length; start += CONCURRENCY) {
+  const batch = jobs.slice(start, start + CONCURRENCY)
+  results.push(...(await Promise.all(batch.map(run))))
 }
 
 // 묶음별표는 첫 결과를 본 뒤에 더해, 순위표의 전체에는 넣지 않고 따로 보여 준다
@@ -85,6 +94,23 @@ console.table(
       summarize(
         plain
           .filter(({group}) => name === '전체' || group === name)
+          .map(({rank}) => rank),
+      ),
+    ]),
+  ),
+)
+console.log('검색 방식별 전체 순위')
+console.table(
+  Object.fromEntries(
+    Object.entries({
+      의미만: '의미만',
+      키워드만: '키워드만',
+      함께: '거르지 않음',
+    }).map(([name, mode]) => [
+      name,
+      summarize(
+        answerable
+          .filter((result) => result.mode === mode)
           .map(({rank}) => rank),
       ),
     ]),
@@ -124,8 +150,10 @@ for (const {id, question, rank, looseRank, top} of plain) {
   for (const line of top) console.log(`    ${line}`)
 }
 console.log('답이 없는 질문의 1위')
-for (const {id, question, top} of results) {
-  if (id.startsWith('없음')) console.log(`${id} ${question} → ${top[0]}`)
+for (const {id, mode, question, top} of results) {
+  const isPlain = mode === '거르지 않음'
+  if (id.startsWith('없음') && isPlain)
+    console.log(`${id} ${question} → ${top[0]}`)
 }
 
 const [, , outputPath] = process.argv

@@ -1007,6 +1007,687 @@
     "reason": "번호만 적은 질문. 제85조가 있는 저장된 법이면 정답"
   },
   {
+    "id": "드문단어문장1",
+    "group": "드문단어문장",
+    "question": "다락은 바닥면적에 들어가나요?",
+    "answers": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "제119조",
+        "contains": "다락"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "드문단어문장2",
+    "group": "드문단어문장",
+    "question": "고시원은 어떤 용도로 분류되나요?",
+    "answers": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "별표 1",
+        "contains": "고시원"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "드문단어문장3",
+    "group": "드문단어문장",
+    "question": "데이터센터는 건축물 용도가 무엇인가요?",
+    "answers": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "별표 1",
+        "contains": "데이터센터"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "드문단어문장4",
+    "group": "드문단어문장",
+    "question": "구미시에서 데이터센터를 지으면 주차장은 몇 대 필요한가요?",
+    "answers": [
+      {
+        "lawName": "구미시 주차장 설치 및 관리 조례",
+        "path": "별표 7",
+        "contains": "데이터센터"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "드문단어문장5",
+    "group": "드문단어문장",
+    "question": "옥상 난간 높이는 얼마 이상이어야 하나요?",
+    "answers": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "제40조",
+        "contains": "난간"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "드문단어문장6",
+    "group": "드문단어문장",
+    "question": "배연설비를 설치해야 하는 건축물은 무엇인가요?",
+    "answers": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "제51조",
+        "contains": "배연"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "드문단어문장7",
+    "group": "드문단어문장",
+    "question": "대구에서 지하주차장에 적용되는 기준이 있나요?",
+    "answers": [
+      {
+        "lawName": "대구광역시 주차장 설치 및 관리 조례",
+        "path": "제2조의3",
+        "contains": "지하주차장"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "드문단어문장8",
+    "group": "드문단어문장",
+    "question": "김천시에서 태양광 발전시설을 설치하려면 얼마나 떨어져야 하나요?",
+    "answers": [
+      {
+        "lawName": "김천시 도시계획 조례",
+        "path": "제20조",
+        "contains": "태양광"
+      },
+      {
+        "lawName": "김천시 도시계획 조례",
+        "path": "제27조",
+        "contains": "태양광"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "드문단어문장9",
+    "group": "드문단어문장",
+    "question": "봉안당은 어떤 시설에 해당하나요?",
+    "answers": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "별표 1",
+        "contains": "봉안"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "드문단어문장10",
+    "group": "드문단어문장",
+    "question": "발코니는 바닥면적에 포함되나요?",
+    "answers": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "제119조",
+        "contains": "발코니"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "드문단어만1",
+    "group": "드문단어만",
+    "question": "결합건축",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제77조의15"
+      },
+      {
+        "lawName": "건축법",
+        "path": "제77조의16"
+      },
+      {
+        "lawName": "건축법",
+        "path": "제77조의17"
+      },
+      {
+        "lawName": "건축법 시행령",
+        "path": "제111조"
+      },
+      {
+        "lawName": "건축법 시행령",
+        "path": "제111조의3"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "드문단어만2",
+    "group": "드문단어만",
+    "question": "특별가로구역",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제77조의2"
+      },
+      {
+        "lawName": "건축법",
+        "path": "제77조의3"
+      },
+      {
+        "lawName": "건축법 시행령",
+        "path": "제110조의2"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "드문단어만3",
+    "group": "드문단어만",
+    "question": "지능형건축물",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제65조의2"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "드문단어만4",
+    "group": "드문단어만",
+    "question": "고시원",
+    "answers": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "별표 1",
+        "contains": "고시원"
+      },
+      {
+        "lawName": "대구광역시 건축 조례",
+        "path": "별표 3",
+        "contains": "고시원"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "드문단어만5",
+    "group": "드문단어만",
+    "question": "데이터센터",
+    "answers": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "별표 1",
+        "contains": "데이터센터"
+      },
+      {
+        "lawName": "구미시 주차장 설치 및 관리 조례",
+        "path": "별표 7",
+        "contains": "데이터센터"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "드문단어만6",
+    "group": "드문단어만",
+    "question": "구미시 월정기 주차",
+    "answers": [
+      {
+        "lawName": "구미시 주차장 설치 및 관리 조례",
+        "path": "별표 1",
+        "contains": "월정기"
+      },
+      {
+        "lawName": "구미시 주차장 설치 및 관리 조례",
+        "path": "제16조",
+        "contains": "월정기"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "풀어쓴문장1",
+    "group": "풀어쓴문장",
+    "question": "도면대로 짓고 있는지 확인하는 사람을 꼭 정해야 하나요?",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제25조"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "풀어쓴문장2",
+    "group": "풀어쓴문장",
+    "question": "공사를 시작하기 전에 신고해야 하나요?",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제21조"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "풀어쓴문장3",
+    "group": "풀어쓴문장",
+    "question": "다 지은 건물을 쓰려면 어떤 승인을 받아야 하나요?",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제22조"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "풀어쓴문장4",
+    "group": "풀어쓴문장",
+    "question": "허가를 받고 얼마 안에 공사를 시작하지 않으면 허가가 취소되나요?",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제11조"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "풀어쓴문장5",
+    "group": "풀어쓴문장",
+    "question": "법을 어겨 지은 건물에 반복해서 물리는 돈은 얼마인가요?",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제80조"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "풀어쓴문장6",
+    "group": "풀어쓴문장",
+    "question": "길에 닿은 땅의 길이가 몇 미터 이상이어야 건물을 지을 수 있나요?",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제44조"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "풀어쓴문장7",
+    "group": "풀어쓴문장",
+    "question": "엘리베이터는 몇 층부터 설치해야 하나요?",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제64조"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "풀어쓴문장8",
+    "group": "풀어쓴문장",
+    "question": "땅이 용도지역 두 곳에 걸쳐 있으면 어느 기준을 따르나요?",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제54조"
+      },
+      {
+        "lawName": "국토의 계획 및 이용에 관한 법률 시행령",
+        "path": "제94조"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "풀어쓴문장9",
+    "group": "풀어쓴문장",
+    "question": "건물의 쓰임새를 바꾸려면 허가를 받아야 하나요?",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제19조"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "처음1",
+    "group": "처음보는질문",
+    "question": "구미시에서 임야를 개발할 때 표고 기준은 무엇인가요?",
+    "answers": [
+      {
+        "lawName": "구미시 도시계획 조례",
+        "path": "제22조",
+        "contains": "표고"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "처음2",
+    "group": "처음보는질문",
+    "question": "공사 중에 비탈면이 무너지지 않게 하려면 어떤 조치를 해야 하나요?",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제41조",
+        "contains": "비탈면"
+      },
+      {
+        "lawName": "국토의 계획 및 이용에 관한 법률 시행령",
+        "path": "별표 1의2",
+        "contains": "비탈면"
+      },
+      {
+        "lawName": "대구광역시 도시계획 조례",
+        "path": "제22조",
+        "contains": "비탈면"
+      },
+      {
+        "lawName": "김천시 도시계획 조례",
+        "path": "제30조",
+        "contains": "비탈면"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "처음3",
+    "group": "처음보는질문",
+    "question": "건축허가를 취소하려면 청문을 해야 하나요?",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제86조"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "처음4",
+    "group": "처음보는질문",
+    "question": "김천시에서 전기자동차를 충전하면 주차요금을 얼마나 깎아 주나요?",
+    "answers": [
+      {
+        "lawName": "김천시 주차장 설치 및 관리 조례",
+        "path": "제7조",
+        "contains": "전기자동차"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "처음5",
+    "group": "처음보는질문",
+    "question": "포항시에서 경형자동차는 주차요금이 감면되나요?",
+    "answers": [
+      {
+        "lawName": "포항시 주차장 설치 및 관리 조례",
+        "path": "제5조",
+        "contains": "경형"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "처음6",
+    "group": "처음보는질문",
+    "question": "헬리포트는 어떤 건물에 설치해야 하나요?",
+    "answers": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "제40조",
+        "contains": "헬리포트"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "처음7",
+    "group": "처음보는질문",
+    "question": "욕실 바닥의 방습 기준은 무엇인가요?",
+    "answers": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "제52조"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "처음8",
+    "group": "처음보는질문",
+    "question": "대구시에서 소각시설을 만들 때 신고해야 하나요?",
+    "answers": [
+      {
+        "lawName": "대구광역시 건축 조례",
+        "path": "제41조",
+        "contains": "소각"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "처음9",
+    "group": "처음보는질문",
+    "question": "굴착공사로 지하수위가 변하는지는 어떤 평가에서 보나요?",
+    "answers": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "제10조의3"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "처음10",
+    "group": "처음보는질문",
+    "question": "헬리포트",
+    "answers": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "제40조",
+        "contains": "헬리포트"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "처음11",
+    "group": "처음보는질문",
+    "question": "표고 기준",
+    "answers": [
+      {
+        "lawName": "구미시 도시계획 조례",
+        "path": "제22조",
+        "contains": "표고"
+      },
+      {
+        "lawName": "대구광역시 도시계획 조례",
+        "path": "제20조",
+        "contains": "표고"
+      },
+      {
+        "lawName": "국토의 계획 및 이용에 관한 법률 시행령",
+        "path": "별표 1의2",
+        "contains": "표고"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "처음12",
+    "group": "처음보는질문",
+    "question": "거실 방습",
+    "answers": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "제52조"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "처음13",
+    "group": "처음보는질문",
+    "question": "전기자동차 충전소",
+    "answers": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "별표 1",
+        "contains": "전기자동차 충전소"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "처음14",
+    "group": "처음보는질문",
+    "question": "청문",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제86조",
+        "contains": "청문"
+      },
+      {
+        "lawName": "건축법",
+        "path": "제25조의2",
+        "contains": "청문"
+      },
+      {
+        "lawName": "대구광역시 도시계획 조례",
+        "path": "별표 3",
+        "contains": "청문"
+      },
+      {
+        "lawName": "포항시 도시계획 조례",
+        "path": "제19조의2",
+        "contains": "청문"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "처음15",
+    "group": "처음보는질문",
+    "question": "포항시 소각시설",
+    "answers": [
+      {
+        "lawName": "포항시 건축 조례",
+        "path": "제41조",
+        "contains": "소각"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "처음16",
+    "group": "처음보는질문",
+    "question": "비탈면 안전조치",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제41조",
+        "contains": "비탈면"
+      },
+      {
+        "lawName": "국토의 계획 및 이용에 관한 법률 시행령",
+        "path": "별표 1의2",
+        "contains": "비탈면"
+      },
+      {
+        "lawName": "대구광역시 도시계획 조례",
+        "path": "제22조",
+        "contains": "비탈면"
+      },
+      {
+        "lawName": "김천시 도시계획 조례",
+        "path": "제30조",
+        "contains": "비탈면"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "처음17",
+    "group": "처음보는질문",
+    "question": "땅 넓이에 비해 건물이 차지할 수 있는 면적은 얼마까지인가요?",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제55조"
+      },
+      {
+        "lawName": "국토의 계획 및 이용에 관한 법률 시행령",
+        "path": "제84조"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "처음18",
+    "group": "처음보는질문",
+    "question": "1층을 기둥만 세우고 비워 두면 바닥면적에 들어가나요?",
+    "answers": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "제119조",
+        "contains": "필로티"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "처음19",
+    "group": "처음보는질문",
+    "question": "건물 앞에 시민이 쉴 수 있는 공간을 꼭 만들어야 하나요?",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제43조"
+      },
+      {
+        "lawName": "건축법 시행령",
+        "path": "제27조의2"
+      }
+    ],
+    "similar": []
+  },
+  {
+    "id": "처음20",
+    "group": "처음보는질문",
+    "question": "집을 지을 때 나무를 얼마나 심어야 하나요?",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제42조"
+      },
+      {
+        "lawName": "건축법 시행령",
+        "path": "제27조"
+      }
+    ],
+    "similar": []
+  },
+  {
     "id": "없음1",
     "group": "답없음",
     "question": "서울특별시 제2종일반주거지역의 용적률은?",

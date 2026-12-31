@@ -1,5 +1,5 @@
 import type {LawKind} from '@/law/entities/law.entity'
-import type {ChunkMatch} from '@/law/law-chunk.service'
+import type {ChunkMatch, SearchMode} from '@/law/law-chunk.service'
 import {ApiProperty, ApiPropertyOptional} from '@nestjs/swagger'
 import {Type} from 'class-transformer'
 import {
@@ -56,6 +56,16 @@ export class ChunkSearchRequestDto {
   @IsOptional()
   @Matches(/^\d{2,19}$/, {message: '지역코드는 숫자 2자리 이상이어야 합니다'})
   regionCode?: string
+
+  @ApiPropertyOptional({
+    description:
+      "검색 방식. '의미'와 '키워드'는 번호로 찾지 않고 그 방식의 순위만 보여 준다",
+    enum: ['의미', '키워드', '함께'],
+    default: '함께',
+  })
+  @IsOptional()
+  @IsIn(['의미', '키워드', '함께'])
+  mode?: SearchMode
 }
 
 export class FoundChunkDto {
@@ -64,13 +74,14 @@ export class FoundChunkDto {
 
   @ApiProperty({
     description:
-      '찾은 방법. 질문에 적힌 조문 번호로 찾은 조각이 유사도로 찾은 조각보다 앞에 온다',
-    enum: ['번호', '벡터', '단어'],
+      '찾은 방법. 질문에 적힌 조문 번호로 찾은 조각이 맨 앞에 오고, 나머지는 의미 검색과 키워드 검색의 순위를 합친 순서다',
+    enum: ['번호', '의미', '키워드', '의미+키워드'],
   })
   matchedBy: ChunkMatch
 
   @ApiProperty({
-    description: '질문과의 유사도. 1에 가까울수록 비슷하다',
+    description:
+      '질문과의 유사도. 1에 가까울수록 비슷하다. 순위는 번호와 키워드도 보고 정하므로 점수 순서와 다를 수 있다',
     example: 0.71,
   })
   score: number
