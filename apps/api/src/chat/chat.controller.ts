@@ -16,7 +16,7 @@ export class ChatController {
   @ApiOperation({
     summary: '법규 질문에 근거 조문과 함께 답하기(개발용)',
     description:
-      '국가 법령과 대지를 관할하는 조례에서 질문에 맞는 조문을 찾아 답변 AI에 보내고, 답변과 근거 조문을 돌려준다. PNU는 조례를 고르는 데만 쓰고 AI에는 보내지 않는다. 대지의 용도지역과 규칙으로 계산한 결과는 아직 답변에 쓰지 않는다.',
+      '국가 법령과 대지를 관할하는 조례에서 질문에 맞는 조문을 찾아 답변 AI에 보내고, 답변과 근거 조문을 돌려준다. PNU로 관할 조례와 용도지역을 찾고, 용도지역과 입력한 건축계획을 AI에 함께 알려 준다. PNU와 주소는 AI에 보내지 않는다. 규칙으로 계산한 결과는 아직 답변에 쓰지 않는다.',
   })
   @ApiOkResponse({type: ChatAnswerDto})
   async answer(@Body() dto: ChatRequestDto): Promise<ChatAnswer> {

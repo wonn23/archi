@@ -1,4 +1,5 @@
 import SiteLawSearch from '@/legal-search/SiteLawSearch'
+import {toChatPlan} from '@/legal-search/siteChat'
 import {useSiteReviews} from './useSiteReviews'
 import {features} from '@/lib/features'
 import {zoneRequest, zoneTotal} from './zonePlans'
@@ -382,6 +383,19 @@ const SiteReview = ({
       <SiteLawSearch
         active={showSearch}
         pnu={pnu}
+        plan={toChatPlan({
+          buildingUse: landUseNm,
+          groundFloors: values.groundFloors,
+          siteArea: errors.siteArea
+            ? null
+            : (values.siteArea ?? registeredArea),
+          buildingArea: reviewErrors.buildingArea ? null : building,
+          grossFloorArea: errors.grossFloorArea ? null : values.grossFloorArea,
+          floorAreaForFar: reviewErrors.floorAreaForFar ? null : far,
+          parkingFloorArea: errors.parkingFloorArea
+            ? null
+            : values.parkingFloorArea,
+        })}
         referenceDate={
           limits.isSuccess && !limits.isPlaceholderData
             ? limits.data.referenceDate

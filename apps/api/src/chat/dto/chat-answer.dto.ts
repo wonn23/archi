@@ -39,6 +39,13 @@ export class ChatAnswerDto implements ChatAnswer {
   })
   unverifiedReferences: string[]
 
+  @ApiProperty({
+    description: '질문과 함께 AI에 알려 준 대지와 건축계획',
+    type: [String],
+    example: ['용도지역: 제2종일반주거지역', '건물 용도: 다세대주택'],
+  })
+  siteFacts: string[]
+
   @ApiProperty({description: '답변을 만든 모델'})
   model: string
 }

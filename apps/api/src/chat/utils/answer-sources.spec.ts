@@ -69,6 +69,12 @@ describe('readAnswer', () => {
     expect(cited).toHaveLength(2)
   })
 
+  it('다른 모양의 괄호로 적은 번호도 근거로 읽는다', () => {
+    const {answer, sources: cited} = readAnswer('250퍼센트【2】', sources)
+    expect(answer).toBe('250퍼센트[2]')
+    expect(cited).toHaveLength(1)
+  })
+
   it('번호 옆에 적은 항은 대괄호 밖으로 옮긴다', () => {
     const {answer, sources: cited} = readAnswer('2.5미터 [2 제2항]', sources)
     expect(answer).toBe('2.5미터 제2항[2]')

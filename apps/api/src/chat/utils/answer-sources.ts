@@ -29,8 +29,8 @@ export const toSources = (chunks: SourceChunk[]): ChatSource[] => {
   })
 }
 
-// 모델이 [6 제2항]처럼 항 번호를 함께 적기도 한다
-const CITATION = /\[(\d+(?:\s*,\s*\d+)*)(\s+제[^[\]]*)?\]/g
+// 모델이 [6 제2항]처럼 항 번호를 함께 적거나 【6】처럼 적기도 한다
+const CITATION = /[[【](\d+(?:\s*,\s*\d+)*)(\s+제[^[\]【】]*)?[\]】]/g
 const REFERENCE = /제\s*\d+\s*조(?:\s*의\s*\d+)?|별표\s*\d+(?:\s*의\s*\d+)?/g
 
 const withoutSpaces = (text: string): string => text.replace(/\s+/g, '')

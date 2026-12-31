@@ -1,4 +1,4 @@
-import type {ChatAnswer, ChatSource} from '@archi/types'
+import type {ChatAnswer, ChatPlan, ChatSource} from '@archi/types'
 import {ArrowUpOutlined, ExportOutlined, ReadOutlined} from '@ant-design/icons'
 import {Button, Input, Segmented} from 'antd'
 import {useRef, useState, useLayoutEffect} from 'react'
@@ -96,11 +96,13 @@ const SourcePanel = ({
 const SiteLawSearch = ({
   active,
   pnu,
+  plan,
   referenceDate,
   onBack,
 }: {
   active: boolean
   pnu: string | null
+  plan: ChatPlan
   referenceDate?: string
   onBack: () => void
 }) => {
@@ -109,7 +111,7 @@ const SiteLawSearch = ({
   const [draft, setDraft] = useState('')
   const [turns, setTurns] = useState<Turn[]>([])
   const [selected, setSelected] = useState<Selection>()
-  const {mutate, isPending, isError, variables} = useAskSiteLawMutation()
+  const {mutate, isPending, isError, error, variables} = useAskSiteLawMutation()
   const [pointerFocus, setPointerFocus] = useState(false)
   const history = useRef<HTMLDivElement>(null)
   const article = useRef<HTMLDivElement>(null)
@@ -137,7 +139,7 @@ const SiteLawSearch = ({
     if (blocked || !pnu) return
     if (!retry) setDraft('')
     mutate(
-      {question, pnu},
+      {question, pnu, plan},
       {
         onSuccess: (result) => {
           const turn = {question, result, date: referenceDate}
@@ -199,7 +201,7 @@ const SiteLawSearch = ({
             {turns.map((turn, index) => {
               const {
                 question,
-                result: {answer, sources, unverifiedReferences},
+                result: {answer, sources, unverifiedReferences, siteFacts},
               } = turn
               return (
                 <div key={index} className='mb-6'>
@@ -238,6 +240,9 @@ const SiteLawSearch = ({
                       )
                     })}
                   </div>
+                  <p className='caption secondary mt-3 mb-0'>
+                    반영한 대지·계획 · {siteFacts.join(' · ')}
+                  </p>
                   {!sources.length && (
                     <p className='danger'>
                       인용된 근거가 없습니다. 공식 원문을 직접 확인하세요.
@@ -271,7 +276,7 @@ const SiteLawSearch = ({
             {isPending && <p>관련 조문을 찾고 있습니다…</p>}
             {isError && variables && (
               <div role='alert'>
-                답변을 받지 못했습니다. 개발 서버 연결을 확인하세요.{' '}
+                답변을 받지 못했습니다. {error.message}{' '}
                 <Button onClick={() => send(variables.question, true)}>
                   다시 시도
                 </Button>
@@ -325,7 +330,7 @@ const SiteLawSearch = ({
                 ? '법규 질문은 개발 환경에서만 지원합니다.'
                 : !enabled
                   ? '필지번호를 확인할 수 없어 질문을 보낼 수 없습니다.'
-                  : '이전 대화와 설계값은 답변에 반영되지 않습니다. AI 답변은 원문과 대조하세요.'}
+                  : '대지의 용도지역과 입력한 건축계획을 함께 보냅니다. 이전 대화는 반영되지 않습니다. AI 답변은 원문과 대조하세요.'}
             </p>
           </form>
         </div>
