@@ -38,6 +38,8 @@ export interface LawHistory {
   kind: LawKind
   officialId: string
   name: string
+  /** 법제처가 정한 약칭. 법령에만 있다 */
+  abbreviation?: string | null
   /** 자치법규만 적는다 */
   regionCode?: string
   /** 지난 버전까지 든 전체 연혁. 전부개정된 때를 알아내는 데만 쓰고 저장하지 않는다 */
@@ -165,12 +167,14 @@ export class LawStoreService {
     manager: EntityManager,
     law: LawHistory,
   ): Promise<{lawId: string; unresolved: LawVersion[]}> {
-    const {kind, officialId, name, regionCode = '', versions} = law
+    const {kind, officialId, name, versions} = law
+    const {abbreviation = null, regionCode = ''} = law
     const key = {kind, officialId}
-    await manager.upsert(Law, {...key, name, regionCode, isTracked: true}, [
-      'kind',
-      'officialId',
-    ])
+    await manager.upsert(
+      Law,
+      {...key, name, abbreviation, regionCode, isTracked: true},
+      ['kind', 'officialId'],
+    )
     const {id: lawId} = await manager.findOneByOrFail(Law, key)
     const today = seoulToday()
     // 지난 것으로 보기로 한 버전은 versions에 없으므로, 시행 전이라도 목록에서 빠진 것으로 보지 않는다

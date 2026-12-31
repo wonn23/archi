@@ -1374,5 +1374,516 @@
     "reason": "별표 1~24가 한 파일이라 조각에 이 용도지역의 별표 제목이 들어 있어야 정답이다. 첫 결과를 본 뒤에 더한 질문",
     "regionCode": "47190",
     "lawName": "구미시 도시계획 조례"
+  },
+  {
+    "id": "단어1",
+    "group": "단어만",
+    "question": "농막",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제44조",
+        "contains": "농막"
+      },
+      {
+        "lawName": "건축법 시행령",
+        "path": "제18조",
+        "contains": "농막"
+      },
+      {
+        "lawName": "김천시 건축 조례",
+        "path": "제22조",
+        "contains": "농막"
+      },
+      {
+        "lawName": "구미시 건축 조례",
+        "path": "제22조",
+        "contains": "농막"
+      },
+      {
+        "lawName": "포항시 건축 조례",
+        "path": "제11조",
+        "contains": "농막"
+      }
+    ],
+    "similar": [],
+    "reason": "농막을 도로·설계·가설건축물 기준에서 다룬 조문. 제목에는 농막이 없다"
+  },
+  {
+    "id": "단어2",
+    "group": "단어만",
+    "question": "농촌체류형 쉼터",
+    "answers": [
+      {
+        "lawName": "김천시 건축 조례",
+        "path": "제22조",
+        "contains": "농촌체류형 쉼터"
+      },
+      {
+        "lawName": "구미시 건축 조례",
+        "path": "제22조",
+        "contains": "농촌체류형 쉼터"
+      },
+      {
+        "lawName": "포항시 건축 조례",
+        "path": "제11조",
+        "contains": "농촌체류형 쉼터"
+      }
+    ],
+    "similar": [],
+    "reason": "가설건축물로 정한 조례. 제목에는 쉼터가 없다"
+  },
+  {
+    "id": "단어3",
+    "group": "단어만",
+    "question": "피난안전구역",
+    "answers": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "제34조",
+        "contains": "피난안전구역"
+      },
+      {
+        "lawName": "건축법",
+        "path": "제50조의2",
+        "contains": "피난안전구역"
+      }
+    ],
+    "similar": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "제46조",
+        "contains": "피난안전구역"
+      },
+      {
+        "lawName": "건축법 시행령",
+        "path": "제119조",
+        "contains": "피난안전구역"
+      }
+    ],
+    "reason": "설치 의무를 정한 조문"
+  },
+  {
+    "id": "단어4",
+    "group": "단어만",
+    "question": "특별피난계단",
+    "answers": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "제35조",
+        "contains": "특별피난계단"
+      }
+    ],
+    "similar": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "제3조의2",
+        "contains": "특별피난계단"
+      },
+      {
+        "lawName": "건축법 시행령",
+        "path": "제11조",
+        "contains": "특별피난계단"
+      },
+      {
+        "lawName": "건축법 시행령",
+        "path": "제41조",
+        "contains": "특별피난계단"
+      }
+    ],
+    "reason": "설치 대상을 정한 조문"
+  },
+  {
+    "id": "단어5",
+    "group": "단어만",
+    "question": "방화셔터",
+    "answers": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "제46조",
+        "contains": "방화셔터"
+      }
+    ],
+    "similar": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "제63조의2",
+        "contains": "방화셔터"
+      },
+      {
+        "lawName": "건축법 시행령",
+        "path": "제81조",
+        "contains": "방화셔터"
+      }
+    ],
+    "reason": "방화구획에 쓰도록 정한 조문. 원문에는 자동방화셔터로 붙어 있다"
+  },
+  {
+    "id": "단어6",
+    "group": "단어만",
+    "question": "맞벽",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제59조",
+        "contains": "맞벽"
+      },
+      {
+        "lawName": "건축법 시행령",
+        "path": "제81조",
+        "contains": "맞벽"
+      },
+      {
+        "lawName": "김천시 건축 조례",
+        "path": "제35조",
+        "contains": "맞벽"
+      },
+      {
+        "lawName": "구미시 건축 조례",
+        "path": "제36조",
+        "contains": "맞벽"
+      },
+      {
+        "lawName": "포항시 건축 조례",
+        "path": "제25조",
+        "contains": "맞벽"
+      },
+      {
+        "lawName": "대구광역시 건축 조례",
+        "path": "제38조",
+        "contains": "맞벽"
+      }
+    ],
+    "similar": [],
+    "reason": "맞벽 건축 조문"
+  },
+  {
+    "id": "단어7",
+    "group": "단어만",
+    "question": "차면시설",
+    "answers": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "제55조",
+        "contains": "차면시설"
+      }
+    ],
+    "similar": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "제110조의3",
+        "contains": "차면시설"
+      }
+    ],
+    "reason": "창문 등의 차면시설"
+  },
+  {
+    "id": "단어8",
+    "group": "단어만",
+    "question": "공유지분",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제17조의2",
+        "contains": "공유지분"
+      },
+      {
+        "lawName": "건축법",
+        "path": "제17조의3",
+        "contains": "공유지분"
+      }
+    ],
+    "similar": [
+      {
+        "lawName": "국토의 계획 및 이용에 관한 법률 시행령",
+        "path": "별표 1의2",
+        "contains": "공유지분"
+      },
+      {
+        "lawName": "김천시 도시계획 조례",
+        "path": "별표 27",
+        "contains": "공유지분"
+      },
+      {
+        "lawName": "구미시 도시계획 조례",
+        "path": "별표 26",
+        "contains": "공유지분"
+      }
+    ],
+    "reason": "공유지분의 매도청구와 처분을 정한 조문"
+  },
+  {
+    "id": "단어9",
+    "group": "단어만",
+    "question": "하역",
+    "answers": [
+      {
+        "lawName": "김천시 주차장 설치 및 관리 조례",
+        "path": "제13조",
+        "contains": "하역"
+      },
+      {
+        "lawName": "대구광역시 주차장 설치 및 관리 조례",
+        "path": "제6조",
+        "contains": "하역"
+      },
+      {
+        "lawName": "구미시 주차장 설치 및 관리 조례",
+        "path": "제10조",
+        "contains": "하역"
+      }
+    ],
+    "similar": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "별표 1",
+        "contains": "하역"
+      },
+      {
+        "lawName": "김천시 주차장 설치 및 관리 조례",
+        "path": "제17조",
+        "contains": "하역"
+      },
+      {
+        "lawName": "대구광역시 주차장 설치 및 관리 조례",
+        "path": "제2조",
+        "contains": "하역"
+      }
+    ],
+    "reason": "하역주차구간을 정한 조문. 두 글자 단어"
+  },
+  {
+    "id": "단어10",
+    "group": "단어만",
+    "question": "경사도",
+    "answers": [
+      {
+        "lawName": "김천시 도시계획 조례",
+        "path": "제27조",
+        "contains": "경사도"
+      },
+      {
+        "lawName": "구미시 도시계획 조례",
+        "path": "제22조",
+        "contains": "경사도"
+      },
+      {
+        "lawName": "대구광역시 도시계획 조례",
+        "path": "제20조",
+        "contains": "경사도"
+      },
+      {
+        "lawName": "국토의 계획 및 이용에 관한 법률 시행령",
+        "path": "별표 1의2",
+        "contains": "경사도"
+      }
+    ],
+    "similar": [
+      {
+        "lawName": "포항시 도시계획 조례",
+        "path": "제21조",
+        "contains": "경사도"
+      },
+      {
+        "lawName": "구미시 도시계획 조례",
+        "path": "제30조",
+        "contains": "경사도"
+      }
+    ],
+    "reason": "개발행위허가의 경사도 기준을 정한 조문. 구미 별표 25는 삭제돼 제목만 있다"
+  },
+  {
+    "id": "단어11",
+    "group": "단어만",
+    "question": "견본주택",
+    "answers": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "제15조",
+        "contains": "견본주택"
+      },
+      {
+        "lawName": "국토의 계획 및 이용에 관한 법률 시행령",
+        "path": "제50조의2",
+        "contains": "견본주택"
+      },
+      {
+        "lawName": "김천시 건축 조례",
+        "path": "제22조",
+        "contains": "견본주택"
+      },
+      {
+        "lawName": "김천시 도시계획 조례",
+        "path": "제18조의2",
+        "contains": "견본주택"
+      },
+      {
+        "lawName": "포항시 도시계획 조례",
+        "path": "제15조의3",
+        "contains": "견본주택"
+      },
+      {
+        "lawName": "대구광역시 도시계획 조례",
+        "path": "제17조의4",
+        "contains": "견본주택"
+      }
+    ],
+    "similar": [],
+    "reason": "가설건축물 가운데 견본주택을 정한 조문. 제목에는 견본주택이 없다"
+  },
+  {
+    "id": "단어12",
+    "group": "단어만",
+    "question": "비상용승강기",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제64조",
+        "contains": "비상용"
+      },
+      {
+        "lawName": "건축법 시행령",
+        "path": "제90조",
+        "contains": "비상용"
+      }
+    ],
+    "similar": [
+      {
+        "lawName": "건축법 시행령",
+        "path": "제51조",
+        "contains": "비상용"
+      }
+    ],
+    "reason": "설치 의무를 정한 조문. 시행령은 비상용 승강기로 띄어 쓴다"
+  },
+  {
+    "id": "단어13",
+    "group": "단어만",
+    "question": "공개공지",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제43조",
+        "contains": "공지"
+      },
+      {
+        "lawName": "건축법 시행령",
+        "path": "제27조의2",
+        "contains": "공지"
+      },
+      {
+        "lawName": "김천시 건축 조례",
+        "path": "제29조",
+        "contains": "공지"
+      },
+      {
+        "lawName": "구미시 건축 조례",
+        "path": "제31조",
+        "contains": "공지"
+      },
+      {
+        "lawName": "포항시 건축 조례",
+        "path": "제28조",
+        "contains": "공지"
+      },
+      {
+        "lawName": "대구광역시 건축 조례",
+        "path": "제32조",
+        "contains": "공지"
+      }
+    ],
+    "similar": [
+      {
+        "lawName": "김천시 건축 조례",
+        "path": "별표 3",
+        "contains": "공지"
+      },
+      {
+        "lawName": "포항시 건축 조례",
+        "path": "별표 4",
+        "contains": "공지"
+      }
+    ],
+    "reason": "공개공지 확보 조문. 법과 시행령 제목은 공개 공지로 띄어 쓴다"
+  },
+  {
+    "id": "단어14",
+    "group": "단어만",
+    "question": "조경",
+    "answers": [
+      {
+        "lawName": "건축법",
+        "path": "제42조",
+        "contains": "조경"
+      },
+      {
+        "lawName": "건축법 시행령",
+        "path": "제27조",
+        "contains": "조경"
+      },
+      {
+        "lawName": "김천시 건축 조례",
+        "path": "제28조",
+        "contains": "조경"
+      },
+      {
+        "lawName": "구미시 건축 조례",
+        "path": "제29조",
+        "contains": "조경"
+      },
+      {
+        "lawName": "구미시 건축 조례",
+        "path": "제30조",
+        "contains": "조경"
+      },
+      {
+        "lawName": "포항시 건축 조례",
+        "path": "제15조",
+        "contains": "조경"
+      },
+      {
+        "lawName": "포항시 건축 조례",
+        "path": "제16조",
+        "contains": "조경"
+      },
+      {
+        "lawName": "대구광역시 건축 조례",
+        "path": "제30조",
+        "contains": "조경"
+      },
+      {
+        "lawName": "대구광역시 건축 조례",
+        "path": "제31조",
+        "contains": "조경"
+      }
+    ],
+    "similar": [
+      {
+        "lawName": "김천시 도시계획 조례",
+        "path": "제43조",
+        "contains": "조경"
+      },
+      {
+        "lawName": "구미시 도시계획 조례",
+        "path": "제44조",
+        "contains": "조경"
+      }
+    ],
+    "reason": "대지의 조경과 조경 기준 조문. 두 글자 단어"
+  },
+  {
+    "id": "단어15",
+    "group": "단어만",
+    "question": "김천시 농막",
+    "answers": [
+      {
+        "lawName": "김천시 건축 조례",
+        "path": "제22조",
+        "contains": "농막"
+      }
+    ],
+    "similar": [],
+    "reason": "지역과 단어를 함께 넣은 질문",
+    "regionCode": "47150"
   }
 ]

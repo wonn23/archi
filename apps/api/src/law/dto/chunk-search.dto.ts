@@ -1,4 +1,5 @@
 import type {LawKind} from '@/law/entities/law.entity'
+import type {ChunkMatch} from '@/law/law-chunk.service'
 import {ApiProperty, ApiPropertyOptional} from '@nestjs/swagger'
 import {Type} from 'class-transformer'
 import {
@@ -60,6 +61,13 @@ export class ChunkSearchRequestDto {
 export class FoundChunkDto {
   @ApiProperty({description: '순위', example: 1})
   rank: number
+
+  @ApiProperty({
+    description:
+      '찾은 방법. 질문에 적힌 조문 번호로 찾은 조각이 유사도로 찾은 조각보다 앞에 온다',
+    enum: ['번호', '벡터'],
+  })
+  matchedBy: ChunkMatch
 
   @ApiProperty({
     description: '질문과의 유사도. 1에 가까울수록 비슷하다',

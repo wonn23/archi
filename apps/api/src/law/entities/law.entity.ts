@@ -34,6 +34,14 @@ export class Law {
 
   @Column({
     type: 'text',
+    nullable: true,
+    comment:
+      '법제처가 정한 약칭(국토계획법 시행령). 약칭이 없는 법령과 행정규칙·자치법규는 null',
+  })
+  abbreviation: string | null
+
+  @Column({
+    type: 'text',
     default: '',
     comment:
       '관할 지역코드. PNU의 공통 앞자리(김천 47150, 천안 4413, 서울 11). 법령은 빈 문자열. 주소로 관할 조례를 고른다',
