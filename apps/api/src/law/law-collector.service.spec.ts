@@ -1,6 +1,7 @@
 import type {LawApiClient} from '@/law-open-api/law-api.client'
 import type {DataSource} from 'typeorm'
 import {afterEach, describe, expect, it, vi} from 'vitest'
+import type {AnnexParserService} from './annex-parser.service'
 import {LawCollectorService} from './law-collector.service'
 import type {LawFileStoreService} from './law-file-store.service'
 import {LawStoreService} from './law-store.service'
@@ -54,6 +55,7 @@ describe('LawCollectorService', () => {
     const store = new LawStoreService(
       {} as LawFileStoreService,
       {getRepository: () => ({update})} as unknown as DataSource,
+      {} as AnnexParserService,
     )
     const service = new LawCollectorService(
       {searchAll} as unknown as LawApiClient,

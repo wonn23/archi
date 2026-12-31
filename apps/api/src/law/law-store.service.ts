@@ -24,6 +24,7 @@ import {Injectable} from '@nestjs/common'
 import {InjectDataSource} from '@nestjs/typeorm'
 import {uniqBy} from 'lodash'
 import {type DataSource, type EntityManager, In, IsNull, Not} from 'typeorm'
+import {AnnexParserService} from './annex-parser.service'
 import {LawFileStoreService} from './law-file-store.service'
 
 export interface CollectResult {
@@ -71,6 +72,7 @@ export class LawStoreService {
   constructor(
     private readonly fileStore: LawFileStoreService,
     @InjectDataSource() private readonly db: DataSource,
+    private readonly annexParser: AnnexParserService,
   ) {}
 
   /**
@@ -126,7 +128,12 @@ export class LawStoreService {
         const folder = `${kind}/${officialId}/${serialNo}/${effectiveDate.replaceAll('-', '')}`
         const {rawResponse, drafts} = await fetchContent(version)
         await this.fileStore.saveRaw(folder, rawResponse)
-        const contents = await this.fetchFiles(lawId, folder, drafts)
+        const fetched = await this.fetchFiles(lawId, folder, drafts)
+        // 별표 여러 개를 파일 하나로 올리는 것은 자치법규뿐이다
+        const contents =
+          kind === '자치법규'
+            ? await this.annexParser.splitBundles(fetched)
+            : fetched
         await this.db.transaction((manager) =>
           this.saveContent(manager, lawId, id, contents),
         )

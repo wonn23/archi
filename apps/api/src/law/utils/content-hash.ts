@@ -26,9 +26,13 @@ const REVISION_MARKS = new RegExp(
   'g',
 )
 
+/** <개정 2022.8.18.> 같은 개정 표시를 뺀 글 */
+export const removeRevisionMarks = (text: string): string =>
+  text.replace(REVISION_MARKS, '')
+
 /** 비교용으로 정리한 글. 개정 표시와 모든 공백을 뺀다. */
 export const toComparableText = (text: string): string =>
-  text.replace(REVISION_MARKS, '').replace(/\s+/g, '')
+  removeRevisionMarks(text).replace(/\s+/g, '')
 
 /** 개정 표시와 띄어쓰기만 다른 글은 같은 값이 된다. */
 export const toContentHash = (text: string): string =>

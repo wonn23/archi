@@ -1,6 +1,7 @@
 /**
- * 번호를 읽지 못해 한 자리로 합쳐 저장한 조례 별표를 나눠 다시 저장한다. 법제처를 부르지 않고 보관한 원본 응답과 파일을 쓴다.
- * 합쳐진 별표를 가리키던 규칙은 발췌한 원문이 든 별표로 옮긴다. 하나라도 정할 수 없으면 아무것도 바꾸지 않는다.
+ * 번호를 읽지 못해 한 자리로 합쳤거나, 파일 하나에 여러 별표가 묶여 한 자리에 저장한 조례 별표를 나눠 다시 저장한다.
+ * 법제처를 부르지 않고 보관한 원본 응답과 파일을 쓴다.
+ * 합쳐진 별표를 가리키던 규칙은 발췌한 원문이 든 별표로 옮긴다. 원문으로 정할 수 없으면 규칙의 항목 이름에 적힌 별표 번호를 쓴다. 하나라도 정할 수 없으면 아무것도 바꾸지 않는다.
  * 개정 확인(check:law-changes)과 함께 돌지 않게 같은 잠금을 잡는다. 합쳐진 별표 때문에 적힌 '대기' 기록이 있었으면 저장한 뒤 다시 찾는다.
  * --apply를 적지 않으면 저장하지 않고 결과만 보여 준다. 저장하기 전에 DB를 백업한다.
  * 실행: pnpm --filter @archi/api split:annexes '대구광역시 건축 조례' '당진시 주차장 조례' [--apply]
@@ -13,6 +14,7 @@ import {
   ChangeCheckStatus,
 } from '@/change/entities/change-check.entity'
 import {runCommand} from '@/common/run-command'
+import {isSameAnnexNumber} from '@/common/utils/annex-number'
 import {seoulToday} from '@/common/utils/seoul-today'
 import {DatabaseModule} from '@/database/database.module'
 import {toOrdinanceBody} from '@/law-open-api/utils/ordinance-document'
@@ -23,6 +25,7 @@ import {ProvisionChunk} from '@/law/entities/provision-chunk.entity'
 import {ProvisionLink} from '@/law/entities/provision-link.entity'
 import {ProvisionText} from '@/law/entities/provision-text.entity'
 import {Provision} from '@/law/entities/provision.entity'
+import {AnnexParserService} from '@/law/annex-parser.service'
 import {LawFileStoreService} from '@/law/law-file-store.service'
 import {toOrdinanceProvisions} from '@/law/utils/ordinance-provisions'
 import {parseAnnexFile} from '@/law/utils/parse-annex-file'
@@ -62,6 +65,16 @@ const logger = new Logger('SplitAnnexes')
 
 const toLetters = (text: string): string =>
   text.replace(/<[^>]*>/g, '').replace(/[^가-힣A-Za-z0-9]/g, '')
+
+const findRows = (
+  manager: EntityManager,
+  lawVersionId: string,
+): Promise<LawVersionProvision[]> =>
+  manager.find(LawVersionProvision, {
+    relations: {provision: true, text: true},
+    where: {lawVersionId},
+    order: {id: 'ASC'},
+  })
 
 const saveAnnex = async (
   manager: EntityManager,
@@ -107,20 +120,17 @@ const splitVersion = async (
   const raw = await fileStore.readTextFile(`${folder}/원본.json`)
   SplitError.assert(raw, `보관한 원본 응답이 없습니다: ${folder}`)
   const drafts = toOrdinanceProvisions(toOrdinanceBody(JSON.parse(raw)))
-  const rows = await manager.find(LawVersionProvision, {
-    relations: {provision: true, text: true},
-    where: {lawVersionId: version.id},
-    order: {id: 'ASC'},
-  })
+  const rows = await findRows(manager, version.id)
   const fileCounts = new Map(
     drafts.map(({path, attachments}) => [path, attachments.length]),
   )
   const mergedRows = rows.filter(({provision, text}) => {
-    // 개정 확인이 앞 버전에서 없어진 자리에 이어 둔 'DELETED' 글은 이 시행본의 별표가 아니다
-    const isPlaceholder =
-      text.contentHash === DELETED_HASH && !fileCounts.has(provision.path)
+    // 삭제된 별표는 파일이 없다. 개정 확인이 앞 버전에서 없어진 자리에 이어 둔 것이거나 묶음 파일에 삭제로 적힌 것이다
+    const isDeleted = text.contentHash === DELETED_HASH
+    // 묶음 파일에서 나눈 별표는 원본 응답에 없는 자리다
+    const isFromBundle = text.body !== '' && !fileCounts.has(provision.path)
     const isSameCount = fileCounts.get(provision.path) === text.files.length
-    return isAnnex(provision) && !isPlaceholder && !isSameCount
+    return isAnnex(provision) && !isDeleted && !isFromBundle && !isSameCount
   })
   if (mergedRows.length === 0) return null
   const [merged] = mergedRows
@@ -152,6 +162,48 @@ const splitVersion = async (
   }
   const checks = await replaceRows(manager, rows, merged, annexes)
   return {merged, annexes, checks}
+}
+
+// 시행본 하나에서 묶음 파일로 저장한 별표를 하나씩 나눈다. 나누면 연결의 번호가 바뀌므로 매번 다시 읽는다
+const splitBundles = async (
+  manager: EntityManager,
+  annexParser: AnnexParserService,
+  law: Law,
+  version: LawVersion,
+): Promise<VersionSplit[]> => {
+  const splits: VersionSplit[] = []
+  const checkedIds = new Set<string>()
+  for (;;) {
+    const rows = await findRows(manager, version.id)
+    const merged = rows.find(
+      ({provision, text}) =>
+        isAnnex(provision) && text.body === '' && !checkedIds.has(text.id),
+    )
+    if (!merged) return splits
+    checkedIds.add(merged.textId)
+    const {provision, text} = merged
+    const {title, body, items, files, contentHash} = text
+    const content = {
+      path: provision.path,
+      title,
+      body,
+      items,
+      files,
+      contentHash,
+    }
+    const otherPaths = rows
+      .filter((row) => row !== merged)
+      .map((row) => row.provision.path)
+    const contents = await annexParser.splitBundle(content, otherPaths)
+    const isBundle = contents[0] !== content
+    if (!isBundle) continue
+    const annexes: SplitAnnex[] = []
+    for (const item of contents) {
+      annexes.push(await saveAnnex(manager, law.id, item))
+    }
+    const checks = await replaceRows(manager, rows, merged, annexes)
+    splits.push({merged, annexes, checks})
+  }
 }
 
 /**
@@ -229,8 +281,9 @@ const moveRules = async (
   const sources = await Promise.all(
     annexes.map(async (annex) => {
       const {body, files} = annex.content
+      // 묶음 파일에서 나눈 별표는 파일에 다른 별표도 들어 있어 나눈 글만 본다
       const texts = await Promise.all(
-        files.map(async ({format, storagePath}) =>
+        (body === '' ? files : []).map(async ({format, storagePath}) =>
           parseAnnexFile(format, await fileStore.readBytes(storagePath)),
         ),
       )
@@ -242,9 +295,19 @@ const moveRules = async (
     const found = sources.filter(
       ({letters}) => quoted !== '' && letters.includes(quoted),
     )
-    const [source] = found
+    const candidates = found.length > 0 ? found : sources
+    // 옮겨 적으며 원문과 글자가 달라진 규칙은 '별표 4 제1호'처럼 항목 이름에 적힌 번호로 찾는다.
+    // 항목 이름에 번호가 없으면 규칙이 가리키던 자리의 별표다
+    const [namedPath = merged.provision.path] =
+      /별표\s*\d+(?:\s*(?:의|-)\s*\d+)?/.exec(itemKey) ?? []
+    const source =
+      found.length === 1
+        ? found[0]
+        : candidates.find(({annex}) =>
+            isSameAnnexNumber(annex.content.path, namedPath),
+          )
     SplitError.assert(
-      source && found.length === 1,
+      source,
       `규칙 ${id}(${itemKey})의 원문이 든 별표를 하나로 정할 수 없습니다`,
     )
     const {provisionId: movedTo, content} = source.annex
@@ -376,6 +439,7 @@ const removeMerged = async (
 const splitLaw = async (
   manager: EntityManager,
   fileStore: LawFileStoreService,
+  annexParser: AnnexParserService,
   name: string,
 ): Promise<number> => {
   const laws = await manager.findBy(Law, {kind: '자치법규', name})
@@ -391,16 +455,17 @@ const splitLaw = async (
   const splits: VersionSplit[] = []
   for (const version of versions) {
     const split = await splitVersion(manager, fileStore, law, version)
-    if (!split) continue
-    const {merged, annexes} = split
-    splits.push(split)
-    const paths = annexes.map(
-      ({content: {path, title, files}}) =>
-        `${path}(${title.replace(/\s+/g, ' ')}, 파일 ${files.length}개)`,
-    )
-    logger.log(
-      `${name} ${version.effectiveDate}: ${merged.provision.path}(파일 ${merged.text.files.length}개) → ${paths.join(' / ')}`,
-    )
+    const bundles = await splitBundles(manager, annexParser, law, version)
+    for (const {merged, annexes} of [...(split ? [split] : []), ...bundles]) {
+      const paths = annexes.map(
+        ({content: {path, title, files}}) =>
+          `${path}(${title.replace(/\s+/g, ' ')}, 파일 ${files.length}개)`,
+      )
+      logger.log(
+        `${name} ${version.effectiveDate}: ${merged.provision.path}(파일 ${merged.text.files.length}개) → ${paths.join(' / ')}`,
+      )
+    }
+    splits.push(...(split ? [split] : []), ...bundles)
   }
   if (splits.length === 0) {
     logger.log(`${name}: 나눌 별표가 없습니다`)
@@ -421,6 +486,7 @@ void runCommand([DatabaseModule, ChangeModule], async (app) => {
   const isApplying = args.includes('--apply')
   const names = args.filter((arg) => arg !== '--apply')
   const fileStore = app.get(LawFileStoreService)
+  const annexParser = app.get(AnnexParserService)
   let droppedCount = 0
   await app
     .get(DataSource)
@@ -431,7 +497,7 @@ void runCommand([DatabaseModule, ChangeModule], async (app) => {
       )) as {locked: boolean}[]
       SplitError.assert(lock?.locked, '법령 개정을 확인하고 있습니다')
       for (const name of names)
-        droppedCount += await splitLaw(manager, fileStore, name)
+        droppedCount += await splitLaw(manager, fileStore, annexParser, name)
       if (!isApplying) throw new PreviewRollback()
     })
     .catch((error: unknown) => {

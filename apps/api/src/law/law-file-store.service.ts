@@ -37,15 +37,21 @@ export class LawFileStoreService {
     for (const {url} of attachments) {
       const {bytes, format} = await this.lawFileService.download(url)
       const storagePath = `${folder}/${path}-${files.length + 1}.${format.toLowerCase()}`
-      await this.write(storagePath, bytes)
-      files.push({
-        format,
-        url: toLawFileUrl(url) ?? url,
-        storagePath,
-        sha256: createHash('sha256').update(bytes).digest('hex'),
-      })
+      const source = {format, url: toLawFileUrl(url) ?? url}
+      files.push(await this.saveFile(storagePath, bytes, source))
     }
     return files
+  }
+
+  async saveFile(
+    storagePath: string,
+    bytes: Buffer,
+    source: Pick<ProvisionFile, 'format' | 'url'>,
+  ): Promise<ProvisionFile> {
+    await this.write(storagePath, bytes)
+    const {format, url} = source
+    const sha256 = createHash('sha256').update(bytes).digest('hex')
+    return {format, url, storagePath, sha256}
   }
 
   async readBytes(path: string): Promise<Buffer> {

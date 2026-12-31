@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest'
 import type {EmbedTarget} from '@/law/utils/embed-target'
+import {toArchive} from '@/law/utils/archive.fixture'
 import {AnnexParserService} from './annex-parser.service'
 import type {LawFileStoreService} from './law-file-store.service'
 import type {LawProvision} from './law-query.service'
@@ -74,5 +75,107 @@ describe('AnnexParserService', () => {
     expect(law[0]).toMatchObject({source: 'TXT', issues: []})
     expect(law[1]).toMatchObject({text: '본문', source: '본문'})
     expect(law[1]?.issues).toHaveLength(1)
+  })
+
+  it('ZIP을 풀어 별표마다 보관하고, 번호를 모르는 파일이 있으면 나누지 않는다', async () => {
+    // '[별표 N]'을 EUC-KR로 적은 것
+    const toAnnex = (no: number) =>
+      Buffer.from([0x5b, 0xba, 0xb0, 0xc7, 0xa5, 0x20, 0x30 + no, 0x5d])
+    const toFile = (name: string, data: Buffer) => ({
+      name: Buffer.from(name),
+      data,
+      flags: 0x800,
+    })
+    const archives: Record<string, Buffer> = {
+      '폴더/묶음.zip': toArchive([
+        toFile('나.txt', toAnnex(2)),
+        toFile('가.txt', toAnnex(1)),
+      ]),
+      '폴더/모름.zip': toArchive([
+        toFile('가.txt', toAnnex(1)),
+        toFile('다.txt', Buffer.from('abc')),
+      ]),
+    }
+    const service = new AnnexParserService({
+      readBytes: async (path: string) => archives[path]!,
+      saveFile: async (storagePath: string, _: Buffer, source: object) => ({
+        ...source,
+        storagePath,
+        sha256: 'x',
+      }),
+    } as unknown as LawFileStoreService)
+    const toBundle = (storagePath: string) => ({
+      path: '별표 1~2',
+      title: '[별표 1~2]',
+      body: '',
+      items: [],
+      files: [{format: 'ZIP', url: '주소', storagePath, sha256: 'z'}],
+      contentHash: 'x',
+    })
+
+    const contents = await service.splitBundle(toBundle('폴더/묶음.zip'), [])
+    expect(contents.map(({path, files}) => [path, files])).toEqual(
+      ['별표 1', '별표 2'].map((path) => [
+        path,
+        [
+          {
+            format: 'TXT',
+            url: '주소',
+            storagePath: `폴더/${path}-1.txt`,
+            sha256: 'x',
+          },
+        ],
+      ]),
+    )
+    const unknown = toBundle('폴더/모름.zip')
+    expect(await service.splitBundle(unknown, [])).toEqual([unknown])
+  })
+
+  it('묶음 파일을 별표마다 나누고, 다시 읽을 때는 그 별표의 글만 준다', async () => {
+    // "[별표 1]\n표\n[별표 2]\n별"을 EUC-KR로 적은 것
+    const annex = [0xba, 0xb0, 0xc7, 0xa5]
+    const heading = (no: number) => [
+      0x5b,
+      ...annex,
+      0x20,
+      0x30 + no,
+      0x5d,
+      0x0a,
+    ]
+    const bytes = Buffer.from([
+      ...heading(1),
+      ...[0xc7, 0xa5, 0x0a],
+      ...heading(2),
+      ...[0xba, 0xb0],
+    ])
+    const service = new AnnexParserService({
+      readBytes: async () => bytes,
+    } as unknown as LawFileStoreService)
+    const files = [{...FILE, format: 'TXT'}]
+    const article = {
+      path: '제1조',
+      title: '',
+      body: '글',
+      items: [],
+      files: [],
+      contentHash: 'x',
+    }
+    const bundle = {...article, path: '별표', body: '', files}
+
+    const contents = await service.splitBundles([article, bundle])
+
+    expect(contents.map(({path, body}) => [path, body])).toEqual([
+      ['제1조', '글'],
+      ['별표 1', '[별표 1]\n표'],
+      ['별표 2', '[별표 2]\n별'],
+    ])
+    const parsed = await service.parseAnnexes({
+      law: {kind: '자치법규'},
+      provisions: contents.map(toProvision),
+    } as unknown as EmbedTarget)
+    expect(parsed).toMatchObject([
+      {path: '별표 1', text: '[별표 1]\n표', source: 'TXT', issues: []},
+      {path: '별표 2', text: '[별표 2]\n별', source: 'TXT', issues: []},
+    ])
   })
 })
