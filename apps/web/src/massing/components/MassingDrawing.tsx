@@ -1,5 +1,6 @@
 import {findLast} from 'lodash'
-import {type PointerEvent, useEffect, useMemo, useRef, useState} from 'react'
+import {type PointerEvent, useMemo, useRef, useState} from 'react'
+import {useElementResize} from '@/lib/useElementResize'
 import type {Building} from '@/massing/building'
 import {
   type ParcelShape,
@@ -155,19 +156,12 @@ const MassingDrawing = ({
   onRotate,
   onToggleSide,
 }: MassingDrawingProps) => {
-  const frame = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(640)
-  useEffect(() => {
-    const element = frame.current
-    if (!element) return
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry && entry.contentRect.width > 0) {
-        setWidth(Math.round(entry.contentRect.width))
-      }
-    })
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [])
+  const frame = useElementResize<HTMLDivElement>((_, entry) => {
+    const next = entry?.contentRect.width ?? 0
+    const visible = next > 0
+    if (visible) setWidth(Math.round(next))
+  })
   const viewHeight = Math.round(Math.min(560, Math.max(320, width * 0.72)))
   const drag = useRef<{x: number; from: number; isMoving: boolean} | null>(null)
   const wasDragged = useRef(false)

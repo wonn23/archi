@@ -21,6 +21,16 @@ export interface DesignValues {
   siteArea?: number | null
 }
 
+/** 미입력(undefined)에만 대장값을 제시한다. 직접 지운 값(null)은 빈칸으로 둔다. */
+export const withRegisteredArea = (
+  plan: DesignValues,
+  registeredArea: number | null,
+): DesignValues => {
+  const {siteArea} = plan
+  const useDefault = siteArea === undefined && registeredArea !== null
+  return useDefault ? {...plan, siteArea: registeredArea} : plan
+}
+
 /** 토지대장 면적(㎡). 대장에 면적이 없거나 0이면 모르는 것으로 보고 null */
 export const registerArea = (register?: LandRegister): number | null => {
   const area = Number(register?.lndpclAr)

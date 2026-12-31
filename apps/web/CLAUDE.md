@@ -7,6 +7,13 @@
 - `!important`, Tailwind의 `!` 표시(`!m-0`, `m-0!`), 인라인 `style`로 antd 스타일을 덮지 않는다. antd 스타일은 `src/index.css`의 `@layer`에서 utilities보다 앞이라 `className`의 Tailwind 클래스가 그대로 이긴다. 새 전역 CSS도 레이어 안에 넣는다(레이어 밖 CSS는 Tailwind보다 우선한다).
 - `@ant-design/cssinjs`는 antd가 요구하는 버전과 같게 둔다. 다르면 `main.tsx`의 `StyleProvider`가 오류 없이 무시되어 antd가 레이어 밖으로 나간다. antd를 올린 뒤에는 `pnpm-lock.yaml`에 cssinjs가 한 버전만 있는지 확인한다.
 
+## React Effect 사용 기준
+
+- props·폼·조회 결과로 계산할 수 있는 값은 렌더링 중 계산한다. 같은 값을 별도 상태나 폼에 복사하기 위한 `useEffect`를 추가하지 않는다. 기본값을 표시할 때 미입력과 사용자가 직접 지운 값을 구분한다.
+- 클릭·제출·초기화는 이벤트 핸들러에서 시작하고 서버 조회·변경은 TanStack Query로 처리한다. 대기 중 입력이나 주소가 바뀌면 이전 요청이 새 화면을 갱신하거나 파일을 출력하지 않도록 한다.
+- `useEffect`는 브라우저 구독·타이머·외부 요청 상태와의 동기화에 사용한다. 의존성을 명시하고 구독·타이머·직접 생성한 요청은 해제한다. 요소 크기 관찰은 `src/lib/useElementResize.ts`를 우선 사용한다.
+- `useLayoutEffect`는 화면이 그려지기 전 필요한 DOM 측정·스크롤 복원·포커스 이동에 한정한다. 의존성 경고를 끄거나 Effect 종류만 바꿔 우회하지 않는다.
+
 ## TanStack Query 커스텀 훅 명명 규칙
 
 1. 데이터 조회

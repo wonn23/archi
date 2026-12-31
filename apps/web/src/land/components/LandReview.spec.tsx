@@ -84,6 +84,24 @@ describe('대지 검토', () => {
     expect(html).toMatch(/aria-label="법령 별표"[^>]*tabindex="0"/i)
   })
 
+  it.each([
+    [undefined, '1,000'],
+    [null, ''],
+    [0, '0'],
+    [123.45, '123.45'],
+  ] as const)(
+    '대지면적 입력값 %s에 맞춰 대장값과 빈칸을 구분한다',
+    (siteArea, text) => {
+      const html = renderToStaticMarkup(
+        <Form initialValues={{siteArea}}>
+          <BuildingInfoFields registeredArea={1000} />
+        </Form>,
+      )
+      const input = html.match(/<input[^>]*id="siteArea"[^>]*>/)?.[0]
+      expect(input).toContain(`value="${text}"`)
+    },
+  )
+
   it('면적 라벨과 도움말을 건축계획 입력 순서대로 제공한다', () => {
     const html = renderToStaticMarkup(
       <Form>
