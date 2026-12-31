@@ -27,6 +27,7 @@ const Detail = ({id}: {id: string}) => {
           원문 대조
         </h1>
         <Button
+          data-review-back=''
           icon={<ArrowLeftOutlined aria-hidden='true' />}
           className='min-h-11'
           onClick={back}

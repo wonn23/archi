@@ -103,8 +103,10 @@ const BasisContext = ({text, quote}: {text: string; quote: string}) => {
 export const ReviewEvidence = ({
   row,
   basis,
+  compact = false,
 }: {
   row: RuleRow
+  compact?: boolean
   basis: RuleSetBasisText[]
 }) => {
   const {
@@ -125,14 +127,17 @@ export const ReviewEvidence = ({
   const absent = terms.filter((term) => !found.includes(term))
   return (
     <section className='min-w-0 flex flex-col gap-2'>
-      <h3
-        className='section-title strong m-0 scroll-mt-36'
-        id='review-source'
-        tabIndex={-1}
-      >
-        원문 발췌
-      </h3>
+      {!compact && (
+        <h3
+          className='section-title strong m-0 scroll-mt-36'
+          id='review-source'
+          tabIndex={-1}
+        >
+          원문 발췌
+        </h3>
+      )}
       <LawArticleLink
+        hideTitle={compact}
         title={sourceTitle}
         article={sourceArticle}
         isOrdinance={authorityLevel === '조례'}
@@ -145,7 +150,7 @@ export const ReviewEvidence = ({
         </span>
       )}
       <div
-        className='surface min-w-0 max-h-[40vh] overflow-auto p-3'
+        className='min-w-0 max-h-[40vh] overflow-auto'
         tabIndex={0}
         role='region'
         aria-label='원문 발췌'
@@ -158,16 +163,18 @@ export const ReviewEvidence = ({
           values={terms}
         />
       </div>
-      <span className='secondary'>
-        강조는 수치 후보입니다. 단위·비교 조건과 단서, 별표 행은 원문에서 직접
-        확인하세요.
-      </span>
+      {!compact && terms.length > 0 && (
+        <span className='secondary'>
+          강조는 수치 후보입니다. 단위·비교 조건과 단서, 별표 행은 원문에서 직접
+          확인하세요.
+        </span>
+      )}
       {review?.basisIds.map((id) => {
         const item = basis.find((entry) => entry.id === id)
         return (
           <details key={id}>
             <summary>
-              근거 {id} · {item?.sourceTitle} {item?.article}
+              전체 근거 · {item?.sourceTitle} {item?.article}
             </summary>
             <BasisContext text={item?.text || '원문 누락'} quote={sourceText} />
           </details>
@@ -178,7 +185,7 @@ export const ReviewEvidence = ({
         return (
           <details key={'pending-' + id}>
             <summary>
-              시행 예정 근거 {id} · {item?.sourceTitle} {item?.article}
+              시행 예정 전체 근거 · {item?.sourceTitle} {item?.article}
             </summary>
             <LawText text={item?.text || '원문 누락'} />
           </details>
