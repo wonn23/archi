@@ -1,15 +1,63 @@
+import type {RuleSetDetail} from '@archi/types'
 import {ArrowLeftOutlined} from '@ant-design/icons'
 import {Button} from 'antd'
 import {useLayoutEffect, useRef} from 'react'
-import {Navigate, useLocation, useNavigate, useParams} from 'react-router'
+import {
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router'
 import AdminListState from '@/admin/AdminListState'
 import {ADMIN_TOOLS} from '@/admin/adminRoutes'
 import RuleSetBundleReview from './components/RuleSetBundleReview'
 import RuleSetReview from './components/RuleSetReview'
-import {useRuleSetQuery} from './ruleSets.queries'
+import {useRelatedRuleSets, useRuleSetQuery} from './ruleSets.queries'
+
+const BundleSource = ({
+  ruleSet,
+  source,
+}: {
+  ruleSet: RuleSetDetail
+  source: string
+}) => {
+  const {sets, loading, incomplete} = useRelatedRuleSets(ruleSet, source)
+  return (
+    <div className='flex flex-col gap-5'>
+      <h2 className='section-title strong m-0'>{source}</h2>
+      {loading && <span role='status'>관련 규칙 조회 중</span>}
+      {incomplete && (
+        <span role='alert'>관련 규칙 일부를 조회하지 못했습니다.</span>
+      )}
+      {sets.map((set) => {
+        const {id, rules, ruleCount, basis, sourceTitles} = set
+        const scoped = rules.filter((row) => row.sourceTitle === source)
+        const shared = sourceTitles.length > 1
+        if (!shared) return <RuleSetBundleReview key={id} ruleSet={set} />
+        if (!scoped.length) return null
+        const partial = scoped.length !== ruleCount
+        return (
+          <RuleSetBundleReview
+            key={id}
+            partial={partial}
+            ruleSet={{
+              ...set,
+              rules: scoped,
+              ruleCount: scoped.length,
+              basis: basis.filter((item) => item.sourceTitle === source),
+            }}
+          />
+        )
+      })}
+    </div>
+  )
+}
 
 const Detail = ({id}: {id: string}) => {
   const query = useRuleSetQuery(id)
+  const [params] = useSearchParams()
+  const source = params.get('source') || undefined
   const {state} = useLocation()
   const navigate = useNavigate()
   const heading = useRef<HTMLHeadingElement>(null)
@@ -40,7 +88,9 @@ const Detail = ({id}: {id: string}) => {
           {(ruleSet) =>
             // 개별 검수가 꺼진 서버는 reviewCounts를 보내지 않는다
             ruleSet.reviewCounts ? (
-              <RuleSetReview ruleSet={ruleSet} />
+              <RuleSetReview key={source} ruleSet={ruleSet} source={source} />
+            ) : source ? (
+              <BundleSource ruleSet={ruleSet} source={source} />
             ) : (
               <RuleSetBundleReview ruleSet={ruleSet} />
             )
