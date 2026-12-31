@@ -40,6 +40,7 @@ export class ProvisionText {
   @Column({
     type: 'text',
     comment: '조·별표의 제목. 글이 빈 별표도 제목은 온다',
+    collation: 'C',
   })
   title: string
 
