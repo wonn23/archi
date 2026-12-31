@@ -65,6 +65,7 @@ const describeEntity = (db: DataSource, meta: EntityMetadata) => {
       precision,
       scale,
       isNullable,
+      isArray,
       collation,
       generationStrategy,
       generatedIdentity,
@@ -87,7 +88,7 @@ const describeEntity = (db: DataSource, meta: EntityMetadata) => {
     add(
       'column.' + databaseName,
       [
-        type + size,
+        type + size + (isArray ? '[]' : ''),
         isNullable ? 'nullable' : 'required',
         collation ?? '',
         value,
