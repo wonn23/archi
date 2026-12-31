@@ -1,3 +1,4 @@
+import styles from './ReviewGroups.module.css'
 import {features} from '@/lib/features'
 import {useReviewSession} from '@/land/reviewSession'
 import {SearchOutlined} from '@ant-design/icons'
@@ -68,7 +69,7 @@ const ReviewGroups = ({groups, sources, onSearch}: ReviewGroupsProps) => {
                 <Button
                   key={`${key}-${title}`}
                   type='link'
-                  className='review-jump h-auto min-h-8 justify-start p-0 max-[481px]:min-h-11'
+                  className={`${styles.reviewJump} h-auto min-h-8 justify-start p-0 max-[481px]:min-h-11`}
                   onClick={() => jumpTo(key)}
                 >
                   {title} · {status} ↗
@@ -88,7 +89,7 @@ const ReviewGroups = ({groups, sources, onSearch}: ReviewGroupsProps) => {
         <div className='flex flex-wrap items-center justify-between gap-2'>
           <Segmented
             aria-label='자료 구분'
-            classNames={{item: 'review-view-option'}}
+            classNames={{item: styles.reviewViewOption}}
             options={['검토 결과', '원자료']}
             value={view}
             onChange={(value) =>

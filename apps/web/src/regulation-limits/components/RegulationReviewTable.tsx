@@ -1,3 +1,4 @@
+import styles from './RegulationLimits.module.css'
 import type {RegulationLimitBasis} from '@archi/types'
 import {Typography} from 'antd'
 import {groupBy, isEqual} from 'lodash'
@@ -167,7 +168,7 @@ const Calculation = memo(
           <div className='secondary'>
             <div>{METRIC[title].area}</div>
             {site}㎡ × {rate}% {/\.\d{2}0*[1-9]/.test(maximum) ? '≈' : '='}{' '}
-            <strong className='limit-number'>{measured(maximum, '㎡')}</strong>
+            <strong className={styles.limitNumber}>{measured(maximum, '㎡')}</strong>
           </div>
         )}
         {planArea != null && (
@@ -183,7 +184,7 @@ const Calculation = memo(
                 {Number(percent.replace(/[,％%]/g, '')) === Number(planRate)
                   ? '='
                   : '≈'}{' '}
-                <strong className='limit-number'>{percent}</strong>
+                <strong className={styles.limitNumber}>{percent}</strong>
               </>
             )}
           </div>
@@ -284,7 +285,7 @@ const LimitColumn = ({
 }) => {
   const {metric, law, decree, ordinance, unapproved, draft, candidates} = row
   return (
-    <section className='limit-column grid min-w-0 gap-y-3'>
+    <section className={`${styles.limitColumn} grid min-w-0 gap-y-3`}>
       <div>
         <h5 className='strong m-0'>{metric}</h5>
         {mixed && (
@@ -369,7 +370,7 @@ const RegulationReviewTable = ({
   const weighted =
     mixed && !pending?.siteArea && !!mixedZoning?.averageLimits?.length
   const calculations = (
-    <div className='limit-pair grid min-w-0 gap-3'>
+    <div className={`${styles.limitPair} grid min-w-0 gap-3`}>
       {metrics.map((view) => (
         <section
           key={view.title}
@@ -383,7 +384,7 @@ const RegulationReviewTable = ({
   )
   const zoneCards = Object.entries(zones).map(([name, rows]) => {
     const basis = (
-      <div className='limit-pair grid min-w-0'>
+      <div className={`${styles.limitPair} grid min-w-0`}>
         {rows.map((row) => (
           <LimitColumn
             key={row.key}
@@ -445,7 +446,7 @@ const RegulationReviewTable = ({
         ]
       : reasons
   return (
-    <div className='limit-review flex min-w-0 flex-col gap-3'>
+    <div className={`${styles.limitReview} flex min-w-0 flex-col gap-3`}>
       <div className='secondary flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1'>
         <span>{address ?? '대지 위치 확인 필요'}</span>
         <span className='caption'>법규 기준일 {referenceDate}</span>

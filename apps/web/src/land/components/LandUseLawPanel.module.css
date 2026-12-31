@@ -1,0 +1,16 @@
+@layer archi {
+  .articleToggle {
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+  }
+
+  .articleToggle:hover {
+    color: var(--ant-color-link-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}

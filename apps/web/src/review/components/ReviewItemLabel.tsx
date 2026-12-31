@@ -1,3 +1,4 @@
+import styles from './ReviewGroups.module.css'
 import type {ReactNode} from 'react'
 import type {ReviewStatus} from '@/review/reviewStatus'
 import ReviewStatusChip from './ReviewStatusChip'
@@ -31,7 +32,7 @@ const ReviewItemLabel = ({entry}: {entry: ReviewEntry}) => {
   return (
     <span
       id={`review-${key}`}
-      className='review-label grid min-w-0 items-center gap-x-3 gap-y-1'
+      className={`${styles.reviewLabel} grid min-w-0 items-center gap-x-3 gap-y-1`}
     >
       <span className='strong'>{title}</span>
       <span className='secondary'>

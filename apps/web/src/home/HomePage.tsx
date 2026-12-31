@@ -1,10 +1,11 @@
+import styles from './HomePage.module.css'
 import {useSelectSite} from '@/land/useSelectSite'
 import AddressSearch from '@/address/components/AddressSearch'
 import PageLayout from '@/components/PageLayout'
 
 /** 시작 화면에만 사용하는 장식용 축측도. 실제 대지나 검토 수치를 나타내지 않는다. */
 const BuildingDrawing = () => (
-  <div className='site-drawing relative min-w-0 pt-8' aria-hidden='true'>
+  <div className={`${styles.drawing} relative min-w-0 pt-8`} aria-hidden='true'>
     <svg
       className='block w-full'
       viewBox='0 0 520 390'
@@ -98,13 +99,13 @@ const HomePage = () => {
   const selectSite = useSelectSite()
   return (
     <PageLayout title='대지·건축 법규 검토' compact>
-      <section className='site-intro grid grid-cols-1 items-center gap-8 py-2 min-[841px]:min-h-[calc(100dvh-152px)] min-[841px]:grid-cols-[50%_45%] min-[841px]:gap-[5%] min-[841px]:py-8'>
+      <section className={`${styles.intro} grid grid-cols-1 items-center gap-8 py-2 min-[841px]:min-h-[calc(100dvh-152px)] min-[841px]:grid-cols-[50%_45%] min-[841px]:gap-[5%] min-[841px]:py-8`}>
         <div className='min-w-0'>
           <div className='mb-7'>
-            <div className='site-eyebrow strong mb-4 flex items-center gap-2'>
+            <div className={`${styles.eyebrow} strong mb-4 flex items-center gap-2`}>
               대지·건축 법규 검토
             </div>
-            <h2 className='site-title m-0'>
+            <h2 className={`${styles.title} m-0`}>
               이 땅에 얼마나
               <br />
               <span>지을 수 있을까요?</span>

@@ -1,3 +1,4 @@
+import styles from './Admin.module.css'
 import {
   AppstoreOutlined,
   ArrowLeftOutlined,
@@ -48,7 +49,7 @@ const AdminNav = ({onSelect}: {onSelect?: () => void}) => {
   const tab = useRuleTab()
   const {data, isError} = useLegalChangesQuery()
   const count = isError ? 0 : data?.reviewRuleCount
-  const linkClass = 'admin-link flex min-h-11 items-center gap-2.5 px-3 py-2'
+  const linkClass = `${styles.adminLink} flex min-h-11 items-center gap-2.5 px-3 py-2`
   return (
     <nav aria-label='운영 메뉴' className='flex flex-col gap-1'>
       <NavLink end to={ADMIN_HOME} className={linkClass} onClick={onSelect}>
@@ -107,7 +108,7 @@ const AdminHeader = ({mobile}: {mobile: boolean}) => (
           <img className='size-[34px]' src='/favicon.png' alt='' />
           ARCHI <span className='accent regular'>Admin</span>
         </Link>
-        <span className='secondary admin-role max-[461px]:ml-11'>
+        <span className={`secondary ${styles.adminRole} max-[461px]:ml-11`}>
           개발자·운영자 전용
         </span>
       </div>
@@ -175,7 +176,7 @@ const AdminLayout = () => {
                     end
                     to={to}
                     aria-current='location'
-                    className='admin-link flex min-h-11 items-center justify-center px-1 text-center'
+                    className={`${styles.adminLink} flex min-h-11 items-center justify-center px-1 text-center`}
                   >
                     {label}
                   </NavLink>

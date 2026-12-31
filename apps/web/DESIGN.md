@@ -514,7 +514,14 @@ React와 Ant Design 컴포넌트를 쓴다. 조용한 도구처럼 보이게 하
 
 ## 구현 기준
 
-React와 Ant Design을 유지한다. 공통값은 [theme.ts](./src/lib/theme.ts)의 `token`, 컴포넌트별 설정은 `components`에 모은다. Tailwind CSS는 배치·크기·간격·반응형에 사용한다. 추가 스타일은 [index.css](./src/index.css)의 `@layer archi`에서 Ant Design 변수를 참조한다.
+React와 Ant Design을 유지한다. 공통값은 [theme.ts](./src/lib/theme.ts)의 `token`, 컴포넌트별 설정은 `components`에 모은다. Tailwind CSS는 배치·크기·간격·반응형에 사용한다. 추가 스타일은 Ant Design의 CSS 변수와 Semantic DOM `classNames`를 사용한다.
+
+### CSS 관리 기준
+
+- [index.css](./src/index.css)는 폰트, 초기화, Tailwind, 공통 스타일을 불러오고 `theme → reset → antd → archi → utilities` 순서를 정의한다.
+- [공통 스타일](./src/styles/)은 레이아웃, 포커스, 카드와 알림, 타이포그래피, 수치 표시, 규칙 표, 검토 항목처럼 기능을 가로질러 쓰이는 표현을 담당한다.
+- 화면과 컴포넌트에만 필요한 상태·반응형 규칙은 해당 기능의 `*.module.css`에 둔다. 예를 들어 [법규 채팅](./src/legal-search/SiteLawSearch.module.css)의 입력창과 전송 영역을 변경해도 주소 검색창은 영향을 받지 않아야 한다.
+- 공통 스타일과 모듈은 모두 `@layer archi`를 사용한다. 모듈에서는 camelCase 클래스와 `styles.클래스명`을 사용하며, 공통 상태 배지 등과의 관계를 지정할 때만 로컬 선택자 아래에서 `:global()`을 허용한다.
 
 ### 화면 검수
 

@@ -1,3 +1,4 @@
+import styles from './RegulationLimits.module.css'
 import type {ReviewStatus} from '@/review/reviewStatus'
 import {statusTone} from '@/review/reviewStatus'
 import ReviewStatusChip from '@/review/components/ReviewStatusChip'
@@ -21,7 +22,7 @@ const AreaDifference = ({
       data-tone={tone}
     >
       {name && <span className='caption secondary w-full'>{name}</span>}
-      <strong className='area-difference-value'>
+      <strong className={styles.areaDifferenceValue}>
         {tone === 'warning' && <span className='caption mr-1'>참고</span>}
         {text}
       </strong>

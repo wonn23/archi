@@ -1,3 +1,4 @@
+import styles from './RuleSetReview.module.css'
 import type {RuleSetDetail} from '@archi/types'
 import {Button, Input, Modal, Pagination, Select} from 'antd'
 import {useEffect, useRef, useState} from 'react'
@@ -353,8 +354,8 @@ const RuleSetReview = ({
         <br />
         원문과 일치하는 행만 선택하세요. 수치 강조는 참고용입니다.
       </div>
-      <div className='comparison-list'>
-        <div className='comparison-head'>
+      <div className={styles.comparisonList}>
+        <div className={styles.comparisonHead}>
           <strong>조례·법령 원문</strong>
           <strong>등록된 규칙 · {list.length}건</strong>
         </div>
@@ -407,7 +408,7 @@ const RuleSetReview = ({
           }}
         />
       )}
-      <footer className='review-sticky review-bottom comparison-footer flex flex-col gap-2 py-3'>
+      <footer className={`${styles.reviewSticky} ${styles.reviewBottom} ${styles.comparisonFooter} flex flex-col gap-2 py-3`}>
         {stale > 0 && (
           <span role='alert'>
             변경되거나 제외된 {stale}건은 승인할 수 없습니다. 원문을 다시
@@ -418,7 +419,7 @@ const RuleSetReview = ({
         {!!errors.length && (
           <div
             role='alert'
-            className='comparison-warning max-h-28 overflow-auto'
+            className={`${styles.comparisonWarning} max-h-28 overflow-auto`}
           >
             {errors.map((error) => (
               <div key={error}>{error}</div>

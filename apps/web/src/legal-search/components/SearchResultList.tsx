@@ -1,3 +1,4 @@
+import styles from './LegalSearchPanel.module.css'
 import {ClockCircleOutlined, ExportOutlined} from '@ant-design/icons'
 import type {LegalSearchResult} from '@archi/types'
 import type {UseQueryResult} from '@tanstack/react-query'
@@ -35,7 +36,7 @@ const ResultRow = ({row}: {row: SearchResultRow}) => {
         href={url}
         target='_blank'
         rel='noreferrer'
-        className='legal-result flex items-start justify-between gap-3'
+        className={`${styles.legalResult} flex items-start justify-between gap-3`}
       >
         <span className='min-w-0'>
           {tag && (
@@ -47,7 +48,7 @@ const ResultRow = ({row}: {row: SearchResultRow}) => {
               {tag}
             </Tag>
           )}
-          <span className='legal-result-title strong'>{title}</span>
+          <span className={`${styles.legalResultTitle} strong`}>{title}</span>
         </span>
         <span className='shrink-0'>
           공식 원문{' '}
@@ -103,7 +104,7 @@ const SearchResultList = <T,>({
             </Empty>
           ) : (
             <>
-              <ul className='legal-results m-0 list-none p-0'>
+              <ul className={`${styles.legalResults} m-0 list-none p-0`}>
                 {items.map((item) => {
                   const row = toRow(item)
                   return <ResultRow key={row.key} row={row} />

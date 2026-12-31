@@ -439,7 +439,8 @@ describe('복수 용도지역 참고 정보', () => {
     ]
     const html = detail(data)
     expect(html).toContain('61.65%')
-    expect(html).toMatch(/용적률\D*한도 확인 필요/)
+    const text = html.replace(/<[^>]+>/g, '')
+    expect(text).toMatch(/용적률\D*한도 확인 필요/)
     expect(html).toContain('건폐율·용적률 법적 근거')
     expect(html).not.toContain('추정 편입면적')
     expect(limitViews(data).map(({status}) => status)).toEqual([
