@@ -1,14 +1,25 @@
-import {Controller, Logger, OnModuleInit} from '@nestjs/common'
+import type {ChatAnswer} from '@archi/types'
+import {Body, Controller, HttpCode, Post} from '@nestjs/common'
+import {ApiOkResponse, ApiOperation, ApiTags} from '@nestjs/swagger'
 import {ChatService} from './chat.service'
+import {ChatAnswerDto} from './dto/chat-answer.dto'
+import {ChatRequestDto} from './dto/chat-request.dto'
 
+/** 호출 제한이 없어 개발 서버에서만 연다(chat.module.ts). */
+@ApiTags('법규 질문')
 @Controller('chat')
-export class ChatController implements OnModuleInit {
-  private readonly logger = new Logger(ChatController.name)
-
+export class ChatController {
   constructor(private readonly chatService: ChatService) {}
 
-  async onModuleInit() {
-    await this.chatService.intit()
-    this.logger.log('Chat Service initialized')
+  @Post()
+  @HttpCode(200)
+  @ApiOperation({
+    summary: '법규 질문에 근거 조문과 함께 답하기(개발용)',
+    description:
+      '국가 법령과 대지를 관할하는 조례에서 질문에 맞는 조문을 찾아 답변 AI에 보내고, 답변과 근거 조문을 돌려준다. PNU는 조례를 고르는 데만 쓰고 AI에는 보내지 않는다. 대지의 용도지역과 규칙으로 계산한 결과는 아직 답변에 쓰지 않는다.',
+  })
+  @ApiOkResponse({type: ChatAnswerDto})
+  async answer(@Body() dto: ChatRequestDto): Promise<ChatAnswer> {
+    return this.chatService.answer(dto)
   }
 }

@@ -23,7 +23,7 @@ import {
 import {regionCodesOf} from '@/rule/utils/region-codes'
 import {Injectable} from '@nestjs/common'
 import {InjectDataSource} from '@nestjs/typeorm'
-import {chunk, isEqual, uniq, uniqBy} from 'lodash'
+import {chunk, groupBy, isEqual, uniq, uniqBy} from 'lodash'
 import {type DataSource, In, type SelectQueryBuilder} from 'typeorm'
 import {type CurrentLaw, LawQueryService} from './law-query.service'
 
@@ -56,6 +56,7 @@ export type ChunkMatch = '번호' | '의미' | '키워드' | '의미+키워드'
 export type SearchMode = '의미' | '키워드' | '함께'
 
 export interface FoundChunk {
+  id: string
   matchedBy: ChunkMatch
   /** 질문과의 코사인 유사도. 1에 가까울수록 비슷하다. 순위는 번호와 단어도 보고 정하므로 점수 순서와 다를 수 있다 */
   score: number
@@ -119,6 +120,24 @@ const TERM_RATIO_SQL = `
   )::float8 / greatest((SELECT count(*) FROM provision_chunk WHERE embedding_model = $1), 1) AS ratio
   FROM jsonb_array_elements($2::jsonb) WITH ORDINALITY AS terms(term, place)
   ORDER BY place
+`
+
+interface NeighborRow {
+  foundId: string
+  id: string
+  seq: number
+  content: string
+}
+
+const NEIGHBOR_SQL = `
+  SELECT found.id AS "foundId", near.id, near.seq, near.content
+  FROM provision_chunk found
+  JOIN provision_chunk near
+    ON near.text_id = found.text_id
+    AND near.embedding_model = found.embedding_model
+    AND near.seq IN (found.seq - 1, found.seq + 1)
+  WHERE found.id = ANY($1::bigint[])
+  ORDER BY found.id, near.seq
 `
 
 /** 법 조각과 벡터를 저장하고, 질문과 비슷한 조각을 찾는다. 글을 벡터로 바꾸는 일은 EmbeddingService가 한다. */
@@ -224,12 +243,14 @@ export class LawChunkService {
     ]
     return uniqBy(rows, 'key')
       .slice(0, limit)
-      .map(({lawVersionId, distance, path, title, seq, content, matchedBy}) => {
+      .map((row) => {
+        const {id, lawVersionId, distance, path, title, seq, content} = row
         const {law, sourceUrl} = lawByVersion.get(lawVersionId)!
         const score = Number((1 - distance).toFixed(4))
         const {name} = law
         return {
-          matchedBy,
+          id,
+          matchedBy: row.matchedBy,
           score,
           lawName: name,
           path,
@@ -239,6 +260,27 @@ export class LawChunkService {
           sourceUrl,
         }
       })
+  }
+
+  /**
+   * 찾은 조각마다 같은 조문의 바로 앞뒤 조각을 붙인다. 단서와 예외가 다음 조각에 있을 수 있기 때문이다.
+   * 찾은 순서는 그대로 두고, 앞뒤 조각은 찾은 조각의 바로 뒤에 놓는다.
+   */
+  async withNeighbors(found: FoundChunk[]): Promise<FoundChunk[]> {
+    if (found.length === 0) return []
+    const rows = await this.db.query<NeighborRow[]>(NEIGHBOR_SQL, [
+      found.map(({id}) => id),
+    ])
+    const neighborsByChunk = groupBy(rows, 'foundId')
+    return found.flatMap((item) => [
+      item,
+      ...(neighborsByChunk[item.id] ?? []).map(({id, seq, content}) => ({
+        ...item,
+        id,
+        seq,
+        content,
+      })),
+    ])
   }
 
   /** 법마다 저장한 조각 수. 지난 시행본의 글에 붙은 조각도 센다. */

@@ -72,6 +72,9 @@ export class FoundChunkDto {
   @ApiProperty({description: '순위', example: 1})
   rank: number
 
+  @ApiProperty({description: '조각의 내부 번호'})
+  id: string
+
   @ApiProperty({
     description:
       '찾은 방법. 질문에 적힌 조문 번호로 찾은 조각이 맨 앞에 오고, 나머지는 의미 검색과 키워드 검색의 순위를 합친 순서다',
