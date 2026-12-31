@@ -1,5 +1,11 @@
 import {describe, expect, it} from 'vitest'
-import {toChunkWords, toQuestionWords} from './search-words'
+import {
+  hasTerm,
+  isKeywordOnly,
+  toChunkWords,
+  toQuestionTerms,
+  toQuestionWords,
+} from './search-words'
 
 describe('toChunkWords', () => {
   it('한글은 두 글자씩 겹쳐 자르고 숫자와 영문은 그대로 둔다', () => {
@@ -37,5 +43,31 @@ describe('toQuestionWords', () => {
     const chunkWords = toChunkWords('제목\n농촌체류형 쉼터를 설치하는 경우')
     const words = toQuestionWords('농촌체류형 쉼터')
     expect(words.every((word) => chunkWords.includes(word))).toBe(true)
+  })
+})
+
+describe('toQuestionTerms와 hasTerm', () => {
+  it('말마다 낱말을 묶고, 그 말이 통째로 든 글만 고른다', () => {
+    const [term = []] = toQuestionTerms('방화셔터는 60분')
+
+    expect(term).toEqual(['방화', '화셔', '셔터'])
+    expect(hasTerm('제목\n방화셔터의 성능', term)).toBe(true)
+    expect(hasTerm('제목\n방화문과 셔터', term)).toBe(false)
+  })
+
+  it('숫자는 말로 보지 않는다', () => {
+    expect(toQuestionTerms('60')).toEqual([])
+  })
+})
+
+describe('isKeywordOnly', () => {
+  it.each([
+    ['농막', true],
+    ['김천시 농막', true],
+    ['농막?', false],
+    ['농막을 지을 수 있나요', false],
+    ['제2종일반주거지역 안에서 건축할 수 있는 건축물', false],
+  ])('%s → %s', (question, expected) => {
+    expect(isKeywordOnly(question)).toBe(expected)
   })
 })

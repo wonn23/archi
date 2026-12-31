@@ -185,8 +185,16 @@ describe('LawChunkService.save', () => {
   })
 })
 
-/** 조회 조건은 기록하고, DB가 돌려줄 행은 정해 둔다. referenced는 번호로 먼저 찾을 때의 행이다 */
-const createSearching = (rows: object[] = [], referenced?: object[]) => {
+/**
+ * 조회 조건은 기록하고, DB가 돌려줄 행은 정해 둔다. rows는 유사도, referenced는 번호, worded는 단어로 찾은 행이고
+ * ratio는 벡터가 놓친 말이 든 조각의 비율이다
+ */
+const createSearching = (
+  rows: object[] = [],
+  referenced?: object[],
+  worded: object[] = [],
+  ratio = 0.001,
+) => {
   const results = referenced ? [referenced, rows] : [rows]
   const findCurrentLaws = vi.fn(async (..._: unknown[]) => [
     {law: {name: '건축법'}, version: {id: '70'}, sourceUrl: 'url-70'},
@@ -205,7 +213,11 @@ const createSearching = (rows: object[] = [], referenced?: object[]) => {
     getRawMany: vi.fn(async () => results.shift()),
   }
   const embedTexts = vi.fn(async () => [[0.1, 0.2]])
-  const query = vi.fn(async (..._: unknown[]) => rows)
+  const query = vi.fn(async (sql: string, values: unknown[]) => {
+    const isRatio = sql.includes('AS ratio')
+    if (!isRatio) return worded
+    return (JSON.parse(values[1] as string) as unknown[]).map(() => ({ratio}))
+  })
   const service = new LawChunkService(
     {model: MODEL, embedTexts} as unknown as EmbeddingService,
     {findCurrentLaws} as unknown as LawQueryService,
@@ -238,14 +250,14 @@ describe('LawChunkService.search', () => {
     expect(found).toEqual([
       {
         ...common,
-        matchedBy: '벡터',
+        matchedBy: '의미',
         score: 0.75,
         lawName: '주차장법',
         sourceUrl: 'url-80',
       },
       {
         ...common,
-        matchedBy: '벡터',
+        matchedBy: '의미',
         score: 0.6667,
         lawName: '건축법',
         sourceUrl: 'url-70',
@@ -269,7 +281,7 @@ describe('LawChunkService.search', () => {
 
     expect(
       found.map(({matchedBy, content}) => `${matchedBy} ${content}`),
-    ).toEqual(['번호 글 2', '벡터 글 1'])
+    ).toEqual(['번호 글 2', '의미 글 1'])
     expect(builder.andWhere).toHaveBeenCalledWith(
       expect.stringContaining('provision.path'),
       {placeVersionIds: ['70'], placePaths: ['제61조']},
@@ -301,7 +313,7 @@ describe('LawChunkService.search', () => {
       versionIds: ['70', '80'],
     })
     expect(builder.orderBy).toHaveBeenCalledWith('distance', 'ASC')
-    expect(builder.limit).toHaveBeenCalledWith(7)
+    expect(builder.limit).toHaveBeenCalledWith(50)
   })
 
   it('법 이름과 종류로 거른다', async () => {
@@ -337,37 +349,101 @@ describe('LawChunkService.search', () => {
   })
 })
 
-describe('LawChunkService.searchByWords', () => {
-  it('질문의 낱말로 찾고 점수와 그 버전의 법 이름·원문 주소를 붙인다', async () => {
-    const common = {path: '제1조', title: '목적', seq: 0, content: '농막'}
-    const {service, query, embedTexts} = createSearching([
-      {...common, id: '1', lawVersionId: '80', score: 7.123456},
-    ])
+describe('LawChunkService.search의 단어 순위', () => {
+  const toRow = (id: string, content = `글 ${id}`) => ({
+    id,
+    lawVersionId: '70',
+    path: '제1조',
+    content,
+    distance: 0.5,
+  })
+  const farm = toRow('9', '제목\n농막')
+  const similar = ['1', '2', '3', '4'].map((id) => toRow(id))
+  const toLabels = (found: {matchedBy: string; content: string}[]) =>
+    found.map(({matchedBy, content}) => `${matchedBy} ${content.slice(-3)}`)
 
-    const found = await service.searchByWords({question: '농막은', limit: 5})
+  it('단어만 적은 질문은 단어로 찾은 조각을 앞에 둔다', async () => {
+    const {service, query} = createSearching(similar, undefined, [farm])
 
-    expect(found).toEqual([
-      {
-        ...common,
-        matchedBy: '단어',
-        score: 7.1235,
-        lawName: '주차장법',
-        sourceUrl: 'url-80',
-      },
-    ])
-    expect(query).toHaveBeenCalledWith(expect.any(String), [
+    const found = await service.search({question: '농막', limit: 2})
+
+    expect(toLabels(found)).toEqual(['키워드 \n농막', '의미 글 1'])
+    expect(query).toHaveBeenCalledExactlyOnceWith(expect.any(String), [
       MODEL,
       ['70', '80'],
       ['농막'],
-      5,
+      50,
+      '[0.1,0.2]',
+      false,
     ])
-    expect(embedTexts).not.toHaveBeenCalled()
   })
 
-  it('찾을 단어가 없는 질문이면 DB를 읽지 않는다', async () => {
-    const {service, query} = createSearching()
+  it('문장에서는 벡터가 놓친 드문 말이 든 조각을 3위에 둔다', async () => {
+    const {service} = createSearching(similar, undefined, [toRow('1'), farm])
 
-    expect(await service.searchByWords({question: '?', limit: 5})).toEqual([])
+    const found = await service.search({
+      question: '농막을 지을 수 있나요?',
+      limit: 4,
+    })
+
+    expect(toLabels(found)).toEqual([
+      '의미+키워드 글 1',
+      '의미 글 2',
+      '키워드 \n농막',
+      '의미 글 3',
+    ])
+  })
+
+  it('벡터가 놓친 말이라도 흔한 말이면 올리지 않는다', async () => {
+    const {service} = createSearching(similar, undefined, [farm], 0.3)
+
+    const found = await service.search({
+      question: '농막을 지을 수 있나요?',
+      limit: 4,
+    })
+
+    expect(found.map(({matchedBy}) => matchedBy)).not.toContain('키워드')
+  })
+
+  it.each([
+    ['의미', ['의미 글 1', '의미 글 2']],
+    ['키워드', ['키워드 \n농막']],
+  ] as const)(
+    "mode가 '%s'면 번호로 찾지 않고 그 방식의 순위만 준다",
+    async (mode, expected) => {
+      const {service, builder} = createSearching(similar, undefined, [farm])
+
+      const found = await service.search({
+        question: '건축법 제61조 농막',
+        limit: 2,
+        mode,
+      })
+
+      expect(toLabels(found)).toEqual(expected)
+      expect(builder.andWhere).not.toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({placePaths: expect.anything()}),
+      )
+    },
+  )
+
+  it('찾을 단어가 없는 질문이면 단어로 찾지 않는다', async () => {
+    const {service, query} = createSearching(similar)
+
+    expect(await service.search({question: '?', limit: 5})).toHaveLength(4)
     expect(query).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['대지의 조경', true],
+    ['건축법 부칙의 경과조치', false],
+  ])('%s: 부칙을 빼는지 %s', async (question, isExcluded) => {
+    const {service, builder, query} = createSearching(similar)
+
+    await service.search({question, limit: 5})
+
+    const conditions = builder.andWhere.mock.calls.map(([sql]) => String(sql))
+    expect(conditions.some((sql) => sql.includes('부칙'))).toBe(isExcluded)
+    expect((query.mock.calls[0]?.[1] as unknown[]).at(-1)).toBe(!isExcluded)
   })
 })
