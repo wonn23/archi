@@ -3,7 +3,6 @@ export type {
   JusoSearchItem,
   JusoSearchRequest,
   JusoSearchResult,
-  JusoPopupMessage,
 } from './address.ts'
 export type {
   MixedZoning,
@@ -208,3 +207,4 @@ export type {
   RuleSetSummary,
   RulesQuery,
 } from './rule-set.ts'
+export type {ChatAnswer, ChatPlan, ChatRequest, ChatSource} from './chat.ts'

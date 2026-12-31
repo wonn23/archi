@@ -1,14 +1,10 @@
 import {features} from '@/lib/features'
 import ReviewExplorer from '@/legal-review/ReviewExplorer'
 import type {ReviewDraft} from '@/legal-review/reviewRequest'
-import {
-  BuildOutlined,
-  FileExcelOutlined,
-  SearchOutlined,
-} from '@ant-design/icons'
+import {BuildOutlined, SearchOutlined} from '@ant-design/icons'
 import type {Address, RegulationLimits} from '@archi/types'
 import {Button, Modal} from 'antd'
-import {useState} from 'react'
+import {useState, type ReactNode} from 'react'
 import AddressSearch from '@/address/components/AddressSearch'
 import {addressText} from '@/address/address'
 import {useLandCharacteristicQuery} from '@/land/land.queries'
@@ -23,7 +19,7 @@ interface LandSummaryProps {
   siteError?: string
   onChangeAddress: (address: Address) => void
   onSearch: () => void
-  onExport: () => void
+  excelButton: ReactNode
   onSimulate: () => void
 }
 
@@ -35,7 +31,7 @@ const LandSummary = ({
   siteError,
   onChangeAddress,
   onSearch,
-  onExport,
+  excelButton,
   onSimulate,
 }: LandSummaryProps) => {
   const [changing, setChanging] = useState(false)
@@ -65,31 +61,14 @@ const LandSummary = ({
           <div className='danger'>대지 식별번호(PNU)를 확인할 수 없습니다.</div>
         )}
       </div>
-      <div className='flex flex-wrap gap-2'>
+      <div className='flex flex-wrap gap-2 max-[480px]:grid max-[480px]:w-full max-[480px]:grid-cols-2'>
         <Button
           className='max-[481px]:px-1.5'
           onClick={() => setChanging(true)}
         >
           주소 변경
         </Button>
-        {features.legalSearch && (
-          <>
-            <Button
-              className='max-[481px]:px-1.5'
-              icon={
-                <SearchOutlined
-                  aria-hidden='true'
-                  className='max-[481px]:hidden'
-                />
-              }
-              aria-haspopup='dialog'
-              onClick={onSearch}
-            >
-              법규 검색
-            </Button>
-            <ReviewExplorer initial={reviewDraft} />
-          </>
-        )}
+        {features.legalSearch && <ReviewExplorer initial={reviewDraft} />}
         <Button
           id='massing-button'
           className='max-[481px]:px-1.5'
@@ -101,19 +80,15 @@ const LandSummary = ({
         >
           규모 시뮬레이션
         </Button>
+        {excelButton}
         <Button
-          id='land-excel-button'
+          id='site-search-button'
           type='primary'
           className='max-[481px]:px-1.5'
-          icon={
-            <FileExcelOutlined
-              aria-hidden='true'
-              className='max-[481px]:hidden'
-            />
-          }
-          onClick={onExport}
+          icon={<SearchOutlined aria-hidden='true' />}
+          onClick={onSearch}
         >
-          대지 자료 Excel
+          법규 검색
         </Button>
       </div>
       <Modal

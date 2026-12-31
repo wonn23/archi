@@ -1,4 +1,6 @@
 import type {RuleRow, RuleSetDetail} from '@archi/types'
+import {Link} from 'react-router'
+import {ruleSetDetailPath} from '@/admin/adminRoutes'
 import {App, Button, Collapse} from 'antd'
 import ReviewerInput from '@/admin/ReviewerInput'
 import {useReviewerStore} from '@/admin/reviewer.store'
@@ -51,7 +53,13 @@ const RuleCompare = ({row}: {row: RuleRow}) => {
 }
 
 /** 개별 검수가 꺼진 환경에서 규칙으로 옮긴 값과 원문을 대조하고 묶음 전체를 확인 처리한다. */
-const RuleSetBundleReview = ({ruleSet}: {ruleSet: RuleSetDetail}) => {
+const RuleSetBundleReview = ({
+  ruleSet,
+  partial = false,
+}: {
+  ruleSet: RuleSetDetail
+  partial?: boolean
+}) => {
   const {
     id,
     type,
@@ -118,7 +126,12 @@ const RuleSetBundleReview = ({ruleSet}: {ruleSet: RuleSetDetail}) => {
           description='내용이 같은 규칙이거나 아직 시행된 근거가 없는 규칙입니다.'
         />
       )}
-      {isReviewable && (
+      {partial && (
+        <Link to={ruleSetDetailPath(id)}>
+          다른 조례·법령을 포함한 묶음 전체를 열어 확인하기
+        </Link>
+      )}
+      {!partial && isReviewable && (
         <section className='review-body flex flex-col gap-3 p-3 min-[841px]:p-4'>
           <ReviewerInput id='rule-set-reviewer' />
           {error && (

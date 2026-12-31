@@ -18,12 +18,16 @@ import {
 import NavDrawer from '@/components/NavDrawer'
 import {useMobile} from '@/components/useMobile'
 import {useLegalChangesQuery} from '@/legal-changes/legalChanges.queries'
-import {ADMIN_HOME, ADMIN_TOOLS} from './adminRoutes'
+import {ADMIN_HOME, ADMIN_TOOLS, RULE_TABS} from './adminRoutes'
 
 const container =
   'mx-auto w-[94%] max-w-[1440px] [@media(max-width:460px)]:w-[92%]'
-const tools = Object.values(ADMIN_TOOLS)
-// 적지 않은 화면은 조례 목록이라 책 아이콘을 쓴다
+// 기존 주소를 탭별로 유지해 북마크와 업무 바로가기를 그대로 사용한다.
+const useRuleTab = () => {
+  const {pathname} = useLocation()
+  return RULE_TABS.find(({to}) => matchPath(to, pathname))
+}
+const tools = [ADMIN_TOOLS.ruleSets, ADMIN_TOOLS.changes]
 const ICONS: Record<string, typeof BookOutlined> = {
   [ADMIN_TOOLS.changes.to]: CalendarOutlined,
   [ADMIN_TOOLS.ruleSets.to]: CheckSquareOutlined,
@@ -41,6 +45,7 @@ const UserLink = ({onClick}: {onClick?: () => void}) => (
 )
 
 const AdminNav = ({onSelect}: {onSelect?: () => void}) => {
+  const tab = useRuleTab()
   const {data, isError} = useLegalChangesQuery()
   const count = isError ? 0 : data?.reviewRuleCount
   const linkClass = 'admin-link flex min-h-11 items-center gap-2.5 px-3 py-2'
@@ -50,13 +55,21 @@ const AdminNav = ({onSelect}: {onSelect?: () => void}) => {
         <AppstoreOutlined aria-hidden='true' />
         운영 홈
       </NavLink>
+      <NavLink
+        end
+        to={tab?.to ?? RULE_TABS[0].to}
+        className={linkClass}
+        onClick={onSelect}
+      >
+        <BookOutlined aria-hidden='true' />
+        규칙 조회
+      </NavLink>
       {tools.map(({to, label}) => {
         const changes = to === ADMIN_TOOLS.changes.to
         const Icon = ICONS[to] ?? BookOutlined
         return (
           <NavLink
             key={to}
-            end={to !== ADMIN_TOOLS.ruleSets.to}
             to={to}
             className={linkClass}
             onClick={onSelect}
@@ -120,6 +133,7 @@ const AdminLayout = () => {
   const mobile = useMobile()
   const {pathname, hash} = useLocation()
   const navigation = useNavigationType()
+  const tab = useRuleTab()
   const active = tools.find(({to}) => matchPath(to, pathname))
   useLayoutEffect(() => {
     if (navigation === 'PUSH' && !hash) window.scrollTo(0, 0)
@@ -147,6 +161,27 @@ const AdminLayout = () => {
         >
           {active && (
             <h1 className='address-title strong m-0'>{active.label}</h1>
+          )}
+          {tab && (
+            <>
+              <h1 className='address-title strong m-0'>규칙 조회</h1>
+              <nav
+                aria-label='규칙 종류'
+                className='surface grid grid-cols-2 gap-1 p-1 min-[520px]:grid-cols-3 min-[1060px]:grid-cols-6'
+              >
+                {RULE_TABS.map(({to, label}) => (
+                  <NavLink
+                    key={to}
+                    end
+                    to={to}
+                    aria-current='location'
+                    className='admin-link flex min-h-11 items-center justify-center px-1 text-center'
+                  >
+                    {label}
+                  </NavLink>
+                ))}
+              </nav>
+            </>
           )}
           <Outlet />
         </main>

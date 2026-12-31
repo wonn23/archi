@@ -35,6 +35,7 @@ export class LawVersion {
   @Column({
     type: 'text',
     comment: '그 버전 당시의 이름. 이름이 바뀐 법의 과거 검토에 쓴다',
+    collation: 'C',
   })
   name: string
 

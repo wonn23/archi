@@ -106,7 +106,7 @@ export const useLandUseRegulationsQuery = (
   })
 }
 
-/** 원자료와 Excel 화면이 동일한 네 가지 조회의 결과와 진행 상태를 공유한다. */
+/** 원자료와 Excel 다운로드가 동일한 네 가지 조회의 결과와 진행 상태를 공유한다. */
 export const useLandDetailQuery = (pnu: string | null, landUseNm: string) => {
   const characteristic = useLandCharacteristicQuery(pnu)
   const {plans, areaCd, ucodeList} = useRegulationTarget(pnu)

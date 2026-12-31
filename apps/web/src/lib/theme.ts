@@ -7,6 +7,7 @@ const TEAL_HOVER = '#08556b'
 const TEAL_ACTIVE = '#074555'
 const BODY = '#344b50'
 const MUTED = '#566b70'
+const PLACEHOLDER = '#667a80'
 const HAIRLINE = '#d8e4e6'
 const LAYOUT = '#f4f8f9'
 const SURFACE = '#e8f0f2'
@@ -39,7 +40,7 @@ export const theme: ThemeConfig = {
     colorText: INK,
     colorTextSecondary: BODY,
     colorTextTertiary: MUTED,
-    colorTextPlaceholder: MUTED,
+    colorTextPlaceholder: PLACEHOLDER,
     colorBorder: '#71878d',
     colorBorderSecondary: HAIRLINE,
     colorBgLayout: LAYOUT,

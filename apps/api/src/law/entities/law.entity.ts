@@ -29,8 +29,17 @@ export class Law {
   @Column({
     type: 'text',
     comment: '지금 이름. 아직 본문을 받지 않은 법도 이름을 보여 준다',
+    collation: 'C',
   })
   name: string
+
+  @Column({
+    type: 'text',
+    nullable: true,
+    comment:
+      '법제처가 정한 약칭(국토계획법 시행령). 약칭이 없는 법령과 행정규칙·자치법규는 null',
+  })
+  abbreviation: string | null
 
   @Column({
     type: 'text',

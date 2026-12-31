@@ -18,9 +18,12 @@ import {
   versionKey,
 } from '@/law/utils/law-versions'
 import {withoutPassedVersions} from '@/law/utils/passed-versions'
-import {toOrdinanceProvisions} from '@/law/utils/ordinance-provisions'
+import {
+  findMergedAnnexes,
+  toOrdinanceProvisions,
+} from '@/law/utils/ordinance-provisions'
 import {VworldService} from '@/vworld/vworld.service'
-import {Injectable} from '@nestjs/common'
+import {Injectable, Logger} from '@nestjs/common'
 import {uniqBy} from 'lodash'
 import {
   type CollectResult,
@@ -45,6 +48,8 @@ const toHistoryItem = (item: OrdinanceSearchItem): HistoryItem => {
 /** 자치법규(조례·규칙)를 법제처에서 받아 저장한다. */
 @Injectable()
 export class OrdinanceCollectorService {
+  private readonly logger = new Logger(OrdinanceCollectorService.name)
+
   constructor(
     private readonly ordinanceApiClient: OrdinanceApiClient,
     private readonly vworldService: VworldService,
@@ -151,6 +156,11 @@ export class OrdinanceCollectorService {
       자치법규ID === officialId && 자치법규일련번호 === serialNo,
       '요청한 버전과 다른 본문이 왔습니다',
     )
+    for (const {path, titles} of findMergedAnnexes(body)) {
+      this.logger.warn(
+        `${version.name}(${serialNo})의 별표 ${titles.length}개를 '${path}' 한 자리로 합칩니다. 번호를 잘못 읽었는지 확인하세요: ${titles.join(' / ')}`,
+      )
+    }
     return {rawResponse, drafts: toOrdinanceProvisions(body)}
   }
 }

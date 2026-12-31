@@ -37,15 +37,21 @@ export class LawFileStoreService {
     for (const {url} of attachments) {
       const {bytes, format} = await this.lawFileService.download(url)
       const storagePath = `${folder}/${path}-${files.length + 1}.${format.toLowerCase()}`
-      await this.write(storagePath, bytes)
-      files.push({
-        format,
-        url: toLawFileUrl(url) ?? url,
-        storagePath,
-        sha256: createHash('sha256').update(bytes).digest('hex'),
-      })
+      const source = {format, url: toLawFileUrl(url) ?? url}
+      files.push(await this.saveFile(storagePath, bytes, source))
     }
     return files
+  }
+
+  async saveFile(
+    storagePath: string,
+    bytes: Buffer,
+    source: Pick<ProvisionFile, 'format' | 'url'>,
+  ): Promise<ProvisionFile> {
+    await this.write(storagePath, bytes)
+    const {format, url} = source
+    const sha256 = createHash('sha256').update(bytes).digest('hex')
+    return {format, url, storagePath, sha256}
   }
 
   async readBytes(path: string): Promise<Buffer> {
@@ -53,7 +59,7 @@ export class LawFileStoreService {
   }
 
   /** 없는 파일이면 null */
-  async readText(path: string): Promise<string | null> {
+  async readTextFile(path: string): Promise<string | null> {
     return readFile(this.toFullPath(path), 'utf8').catch(
       (error: NodeJS.ErrnoException) => {
         if (error.code === 'ENOENT') return null

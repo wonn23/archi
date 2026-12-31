@@ -1,7 +1,9 @@
-import {describe, expect, it} from 'vitest'
-import {needsFileParsing} from '@/law/utils/embed-target'
+import type {AnnexParserService} from '@/law/annex-parser.service'
+import type {LawChunkService} from '@/law/law-chunk.service'
+import {Logger} from '@nestjs/common'
+import {range} from 'lodash'
+import {beforeEach, describe, expect, it, vi} from 'vitest'
 import {EmbedLawsService} from './embed-laws.service'
-import type {LawFileStoreService} from './law-file-store.service'
 import type {LawProvision, LawQueryService} from './law-query.service'
 
 const toProvision = (values: Partial<LawProvision>): LawProvision => ({
@@ -14,61 +16,131 @@ const toProvision = (values: Partial<LawProvision>): LawProvision => ({
   ...values,
 })
 
-const FILE = {format: 'HWP', url: '', storagePath: '별표 1-1.hwp', sha256: ''}
+const toLaws = (count: number) =>
+  range(count).map((index) => ({id: String(index), name: `법 ${index}`}))
+
+const toService = (
+  lawQueryService: object,
+  save: LawChunkService['save'] = vi.fn(),
+) =>
+  new EmbedLawsService(
+    lawQueryService as LawQueryService,
+    {parseAnnexes: async () => []} as unknown as AnnexParserService,
+    {save} as unknown as LawChunkService,
+  )
+
+/** isFailing이 참인 법은 조회하다가 실패한다 */
+const toEmbedder = (isFailing: (id: string) => boolean) => {
+  const save = vi.fn(async () => ({
+    totalCount: 1,
+    embeddedCount: 1,
+    removedCount: 0,
+    rewordedCount: 0,
+  }))
+  const service = toService(
+    {
+      findCurrentLaws: async ({id}: {id: string}) => {
+        if (isFailing(id)) throw new Error('실패')
+        return [{law: {id, name: `법 ${id}`}, version: {id}, sourceUrl: 'url'}]
+      },
+      findProvisions: async () => [],
+    },
+    save,
+  )
+  return {service, save}
+}
 
 describe('EmbedLawsService', () => {
-  it('시행 중인 법마다 조문과 별표를 돌려주고 전체 자리는 뺀다', async () => {
-    const service = new EmbedLawsService(
-      {
-        findCurrentLaws: async () => [
-          {law: {name: '건축법'}, version: {id: '70'}, sourceUrl: 'url'},
-        ],
-        findProvisions: async () =>
-          ['전체', '제1조', '별표 1'].map((path) => toProvision({path})),
-      } as unknown as LawQueryService,
-      {} as LawFileStoreService,
-    )
+  beforeEach(() => {
+    vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined)
+    vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined)
+  })
 
-    const targets = []
-    for await (const target of service.findEmbedTargets()) targets.push(target)
+  it('시행 중인 법의 조문과 별표를 돌려주고 전체 자리는 뺀다', async () => {
+    const service = toService({
+      findCurrentLaws: async () => [
+        {law: {name: '건축법'}, version: {id: '70'}, sourceUrl: 'url'},
+      ],
+      findProvisions: async () =>
+        ['전체', '제1조', '별표 1'].map((path) => toProvision({path})),
+    })
 
-    expect(targets).toHaveLength(1)
-    expect(targets[0]?.provisions.map(({path}) => path)).toEqual([
+    const target = await service.findEmbedTargets({name: '건축법'})
+
+    expect(target?.provisions.map(({path}) => path)).toEqual([
       '제1조',
       '별표 1',
     ])
   })
 
-  it('글이 있으면 그대로, 없으면 보관한 파일에서 읽어 순서대로 잇는다', async () => {
-    const contents: Record<string, number[]> = {
-      '1.txt': [0xba, 0xb0],
-      '2.txt': [0xc7, 0xa5],
+  it('정한 법령을 적은 순서로 주고 자치법규를 모두 뒤에 붙인다', async () => {
+    const lawsByKind = {
+      법령: [
+        {id: '1', name: '건축법', officialId: '001823'},
+        {id: '2', name: '주차장법', officialId: '001814'},
+      ],
+      자치법규: [
+        {id: '10', name: '김천시 건축 조례', officialId: '2041406'},
+        {id: '9', name: '구미시 건축 조례', officialId: '2038528'},
+      ],
     }
-    const service = new EmbedLawsService(
-      {} as LawQueryService,
-      {
-        readBytes: async (path: string) => Buffer.from(contents[path]!),
-      } as unknown as LawFileStoreService,
-    )
-    const files = ['1.txt', '2.txt'].map((storagePath) => ({
-      ...FILE,
-      format: 'TXT',
-      storagePath,
-    }))
+    const service = toService({
+      findCurrentLaws: async ({kind}: {kind: '법령' | '자치법규'}) =>
+        lawsByKind[kind].map((law) => ({law})),
+    })
 
-    expect(await service.readText(toProvision({files}))).toBe('글')
-    expect(await service.readText(toProvision({body: '', files}))).toBe(
-      '별\n\n표',
-    )
-    const missing = toProvision({body: '', files: [{...FILE, storagePath: ''}]})
-    await expect(service.readText(missing)).rejects.toThrow(
-      '보관한 파일이 없습니다',
-    )
+    const {laws, missing} = await service.findScope([
+      '001814',
+      '001823',
+      '999999',
+    ])
+
+    expect(laws.map(({name}) => name)).toEqual([
+      '주차장법',
+      '건축법',
+      '구미시 건축 조례',
+      '김천시 건축 조례',
+    ])
+    expect(missing).toEqual(['999999'])
   })
 
-  it('글이 없고 파일만 있을 때만 파일을 파싱한다', () => {
-    expect(needsFileParsing(toProvision({body: '', files: [FILE]}))).toBe(true)
-    expect(needsFileParsing(toProvision({files: [FILE]}))).toBe(false)
-    expect(needsFileParsing(toProvision({body: ''}))).toBe(false)
+  it('찾지 못한 이름을 따로 알려 준다', async () => {
+    const service = toService({
+      findCurrentLaws: async () => [{law: {id: '1', name: '건축법'}}],
+    })
+
+    const {laws, missing} = await service.findByNames(['없는 법', '건축법'])
+
+    expect(laws).toEqual([{id: '1', name: '건축법'}])
+    expect(missing).toEqual(['없는 법'])
+  })
+
+  it('하나가 실패해도 나머지 법을 저장하고 실패한 법을 알려 준다', async () => {
+    const {service, save} = toEmbedder((id) => id === '1')
+
+    const {failures, isStopped} = await service.embedAll(toLaws(3))
+
+    expect(save).toHaveBeenCalledTimes(2)
+    expect(failures.map(({name}) => name)).toEqual(['법 1'])
+    expect(isStopped).toBe(false)
+  })
+
+  it('다섯 번 연달아 실패하면 남은 법을 두고 멈춘다', async () => {
+    const {service, save} = toEmbedder((id) => Number(id) > 0)
+
+    const {failures, isStopped} = await service.embedAll(toLaws(10))
+
+    expect(save).toHaveBeenCalledTimes(1)
+    expect(failures).toHaveLength(5)
+    expect(isStopped).toBe(true)
+  })
+
+  it('실패가 이어지지 않으면 다섯 번을 넘겨도 끝까지 한다', async () => {
+    const {service} = toEmbedder((id) => Number(id) % 2 === 0)
+
+    const {failures, isStopped} = await service.embedAll(toLaws(12))
+
+    expect(failures).toHaveLength(6)
+    expect(isStopped).toBe(false)
   })
 })

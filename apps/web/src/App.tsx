@@ -70,6 +70,10 @@ const App = () => (
         path={`${ADMIN_TOOLS.ruleSets.path}/:id`}
         element={<RuleSetDetailPage />}
       />
+      <Route
+        path={`${ADMIN_TOOLS.changes.path}/:id`}
+        element={<LegalChangesPage />}
+      />
       <Route path={ADMIN_TOOLS.changes.path} element={<LegalChangesPage />} />
       <Route path='*' element={<Navigate replace to={ADMIN_HOME} />} />
     </Route>

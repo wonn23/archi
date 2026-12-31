@@ -1,4 +1,5 @@
 import {ordinanceSourceUrl} from '@/common/utils/law-source-url'
+import {isSameAnnexNumber} from '@/common/utils/annex-number'
 import {toList} from '@/common/utils/legal-blocks'
 import type {
   OrdinanceAnnex,
@@ -17,11 +18,26 @@ const annexNo = (no: string, branch?: string): string =>
 const titleOf = ({별표제목 = ''}: OrdinanceAnnex): string =>
   별표제목.normalize('NFKC')
 
-const matchesTitle = (title: string, annex: string): boolean => {
+// '[별표 1-2]'는 별표 1의 둘째 별표일 때도, 별표 1부터 2까지 묶은 파일일 때도 있어 번호가 그대로 맞는지 먼저 본다
+const matchesNumber = (title: string, annex: string): boolean => {
   const [, no, branch, to] = TITLE_NUMBER.exec(title) ?? []
   if (!no) return false
-  if (!to) return annexNo(no, branch) === annex
-  // 여러 별표를 파일 하나로 묶은 것
+  const suffix = to ? `-${Number(to)}` : ''
+  return `${annexNo(no, branch)}${suffix}` === annex
+}
+
+// 조문은 "별표 1의2"라고 하는데 별표 제목은 '[별표 1-2]'인 조례가 있다(나주시 도시계획 조례 제24조)
+const matchesNotation = (title: string, annex: string): boolean => {
+  const [, no, branch, to] = TITLE_NUMBER.exec(title) ?? []
+  const isRange = /~/.test(TITLE_NUMBER.exec(title)?.[0] ?? '')
+  if (!no || isRange) return false
+  return isSameAnnexNumber(annexNo(no, branch ?? to), annex)
+}
+
+// 여러 별표를 파일 하나로 묶은 것
+const matchesRange = (title: string, annex: string): boolean => {
+  const [, no, , to] = TITLE_NUMBER.exec(title) ?? []
+  if (!no || !to) return false
   const target = Number(/^별표 (\d+)$/.exec(annex)?.[1])
   return Number(no) <= target && target <= Number(to)
 }
@@ -37,7 +53,9 @@ export const findOrdinanceAnnex = (
   // 모든 별표를 번호 없이 '별표', '별표 및 별지서식' 파일 하나로 묶은 조례도 있다
   const bundles = annexes.filter((item) => /^\D*별표\D*$/.test(titleOf(item)))
   return (
-    annexes.find((item) => matchesTitle(titleOf(item), annex)) ??
+    annexes.find((item) => matchesNumber(titleOf(item), annex)) ??
+    annexes.find((item) => matchesNotation(titleOf(item), annex)) ??
+    annexes.find((item) => matchesRange(titleOf(item), annex)) ??
     // 별표번호는 서식까지 센 순서라 제목과 다르기도 해, 제목에 번호가 없을 때만 쓴다
     annexes.find((item) => {
       const {별표구분, 별표번호, 별표가지번호} = item

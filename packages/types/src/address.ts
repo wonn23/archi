@@ -7,11 +7,6 @@ export interface Address {
   pnu: string | null
 }
 
-export interface JusoPopupMessage {
-  type: 'archi:juso-popup'
-  address: Address
-}
-
 export interface JusoSearchRequest {
   keyword: string
   currentPage: number

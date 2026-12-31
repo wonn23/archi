@@ -37,7 +37,7 @@ export class ChangeStateService {
 
   /** 확인한 적이 없으면 null */
   async read(): Promise<ChangeState | null> {
-    const text = await this.fileStore.readText(STATE_PATH)
+    const text = await this.fileStore.readTextFile(STATE_PATH)
     return text === null ? null : (JSON.parse(text) as ChangeState)
   }
 

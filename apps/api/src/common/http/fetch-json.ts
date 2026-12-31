@@ -22,7 +22,7 @@ export interface FetchJsonOptions {
  * 응답 헤더의 charset으로 본문을 읽는다. response.text()는 항상 UTF-8로 읽어
  * EUC-KR로 응답하는 토지이음의 한글이 깨진다. charset이 없거나 모르는 이름이면 UTF-8로 읽는다.
  */
-const readText = async (response: Response): Promise<string> => {
+const decodeResponseBody = async (response: Response): Promise<string> => {
   const contentType = response.headers.get('content-type') ?? ''
   const charset = /charset="?([^\s;"]+)/i.exec(contentType)?.[1]
   const body = await response.arrayBuffer()
@@ -81,7 +81,7 @@ export const fetchJson = async (
   options: FetchJsonOptions = {},
 ): Promise<unknown> => {
   // 응답 오류를 HTML로 돌려주는 경우가 있어 문자열로 먼저 받는다
-  const text = await request(url, Connection, options, readText)
+  const text = await request(url, Connection, options, decodeResponseBody)
   const parsed = attempt(() => JSON.parse(text) as unknown)
   return isError(parsed) ? text : parsed
 }

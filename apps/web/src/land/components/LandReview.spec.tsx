@@ -21,7 +21,7 @@ const summary = (roadAddress: string) =>
         landUseNm='연립주택'
         onChangeAddress={() => {}}
         onSearch={() => {}}
-        onExport={() => {}}
+        excelButton={null}
         onSimulate={() => {}}
       />
     </QueryClientProvider>,

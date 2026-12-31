@@ -9,8 +9,9 @@ import {toLawProvisions} from '@/law/utils/law-provisions'
 import type {Law} from '@/law/entities/law.entity'
 import {
   findAbolition,
-  nameInForce,
   type VersionItem,
+  versionInForce,
+  versionKey,
 } from '@/law/utils/law-versions'
 import {Injectable} from '@nestjs/common'
 import {
@@ -73,9 +74,15 @@ export class LawCollectorService {
     // 폐지되면 현행·시행예정에서 빠지고 연혁의 마지막에 폐지로 남는다
     const abolition = current.length === 0 ? findAbolition(history) : undefined
     const versions = abolition ? [abolition] : current
-    const name = nameInForce(versions, seoulToday()) ?? savedName
+    const inForce = versionInForce(versions, seoulToday())
+    const name = inForce?.name ?? savedName
+    const abbreviation = items
+      .map(toLawVersion)
+      .find(
+        (item) => inForce && versionKey(item) === versionKey(inForce),
+      )?.abbreviation
     return this.store.save(
-      {kind: '법령', officialId, name, history, versions},
+      {kind: '법령', officialId, name, abbreviation, history, versions},
       (version) => this.fetchContent(officialId, version),
     )
   }

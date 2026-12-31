@@ -24,6 +24,7 @@ import {Injectable} from '@nestjs/common'
 import {InjectDataSource} from '@nestjs/typeorm'
 import {uniqBy} from 'lodash'
 import {type DataSource, type EntityManager, In, IsNull, Not} from 'typeorm'
+import {AnnexParserService} from './annex-parser.service'
 import {LawFileStoreService} from './law-file-store.service'
 
 export interface CollectResult {
@@ -38,6 +39,8 @@ export interface LawHistory {
   kind: LawKind
   officialId: string
   name: string
+  /** 법제처가 정한 약칭. 법령에만 있다 */
+  abbreviation?: string | null
   /** 자치법규만 적는다 */
   regionCode?: string
   /** 지난 버전까지 든 전체 연혁. 전부개정된 때를 알아내는 데만 쓰고 저장하지 않는다 */
@@ -69,6 +72,7 @@ export class LawStoreService {
   constructor(
     private readonly fileStore: LawFileStoreService,
     @InjectDataSource() private readonly db: DataSource,
+    private readonly annexParser: AnnexParserService,
   ) {}
 
   /**
@@ -124,7 +128,12 @@ export class LawStoreService {
         const folder = `${kind}/${officialId}/${serialNo}/${effectiveDate.replaceAll('-', '')}`
         const {rawResponse, drafts} = await fetchContent(version)
         await this.fileStore.saveRaw(folder, rawResponse)
-        const contents = await this.fetchFiles(lawId, folder, drafts)
+        const fetched = await this.fetchFiles(lawId, folder, drafts)
+        // 별표 여러 개를 파일 하나로 올리는 것은 자치법규뿐이다
+        const contents =
+          kind === '자치법규'
+            ? await this.annexParser.splitBundles(fetched)
+            : fetched
         await this.db.transaction((manager) =>
           this.saveContent(manager, lawId, id, contents),
         )
@@ -165,12 +174,14 @@ export class LawStoreService {
     manager: EntityManager,
     law: LawHistory,
   ): Promise<{lawId: string; unresolved: LawVersion[]}> {
-    const {kind, officialId, name, regionCode = '', versions} = law
+    const {kind, officialId, name, versions} = law
+    const {abbreviation = null, regionCode = ''} = law
     const key = {kind, officialId}
-    await manager.upsert(Law, {...key, name, regionCode, isTracked: true}, [
-      'kind',
-      'officialId',
-    ])
+    await manager.upsert(
+      Law,
+      {...key, name, abbreviation, regionCode, isTracked: true},
+      ['kind', 'officialId'],
+    )
     const {id: lawId} = await manager.findOneByOrFail(Law, key)
     const today = seoulToday()
     // 지난 것으로 보기로 한 버전은 versions에 없으므로, 시행 전이라도 목록에서 빠진 것으로 보지 않는다

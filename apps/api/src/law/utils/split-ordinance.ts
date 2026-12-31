@@ -77,9 +77,10 @@ export const toOrdinanceArticleDrafts = (
   return drafts.map((draft) => ({...draft, text: draft.text.trim()}))
 }
 
-// 제목의 '[별표 12]'. '[별표 1~24]'처럼 여러 별표를 파일 하나로 묶기도 한다
+// 제목의 '[별표 12]', '별표_3_대지안의 공지', '[별표 1-2]'. '[별표 1~24]'처럼 여러 별표를 파일 하나로 묶기도 한다.
+// '별표 1-2급지'처럼 뒤에 글이 붙으면 별표 번호가 아니다
 const ANNEX_NUMBER =
-  /(?:^[^가-힣]*|\[)별표\s*제?(\d+)(?:\s*의\s*(\d+))?(\s*~\s*\d+)?/
+  /(?:^[^가-힣]*|\[)별표[\s_]*제?(\d+)(?:\s*의\s*(\d+)|-(\d+)(?![\d가-힣]))?(\s*~\s*\d+)?/
 
 // '[별지 제1호 서식]', '별지1. 서약서'
 const FORM_NUMBER = /별지\s*(?:제\s*)?(\d+)(?:\s*호)?(?:\s*의\s*(\d+))?/
@@ -104,8 +105,9 @@ export const ordinanceAnnexKey = (
   if (/^[^가-힣]*별지/.test(title)) return form()
   const match = ANNEX_NUMBER.exec(title)
   if (match) {
-    const [, no, branch, range = ''] = match
-    const path = `${annexPath(no!, branch)}${range.replace(/\s/g, '')}`
+    const [, no, branch, subNo, range = ''] = match
+    const suffix = `${subNo ? `-${Number(subNo)}` : ''}${range.replace(/\s/g, '')}`
+    const path = `${annexPath(no!, branch)}${suffix}`
     return {kind: '별표', path}
   }
   if (별표구분 === '별표') {

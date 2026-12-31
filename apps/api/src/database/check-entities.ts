@@ -65,6 +65,7 @@ const describeEntity = (db: DataSource, meta: EntityMetadata) => {
       precision,
       scale,
       isNullable,
+      isArray,
       collation,
       generationStrategy,
       generatedIdentity,
@@ -87,7 +88,7 @@ const describeEntity = (db: DataSource, meta: EntityMetadata) => {
     add(
       'column.' + databaseName,
       [
-        type + size,
+        type + size + (isArray ? '[]' : ''),
         isNullable ? 'nullable' : 'required',
         collation ?? '',
         value,
@@ -143,16 +144,79 @@ const describeEntity = (db: DataSource, meta: EntityMetadata) => {
   return rows
 }
 
-// PostgreSQL이 상수 뒤에 붙이는 형 변환과 식별자 표기만 정규화한다.
+// 글자마다 싸인 괄호의 깊이. 괄호 자신도 안쪽으로 세고, 따옴표 안의 글자는 0이 되지 않게 한다
+const depthsOf = (sql: string): number[] => {
+  let depth = 0
+  let isQuoted = false
+  return sql.split('').map((char) => {
+    if (char === "'") isQuoted = !isQuoted
+    if (isQuoted) return depth + 1
+    if (char === '(') depth += 1
+    const current = depth
+    if (char === ')') depth -= 1
+    return current
+  })
+}
+
+const findLogicalOperators = (sql: string) => {
+  const depths = depthsOf(sql)
+  return [...sql.matchAll(/ (?:AND|OR) /g)].filter(
+    ({index}) => depths[index] === 0,
+  )
+}
+
+// 전체를 싼 괄호와 AND·OR로 잇는 조건 하나를 싼 괄호만 벗긴다. a AND (b OR c)처럼 뜻이 달라지는 괄호는 남긴다
+const stripParentheses = (sql: string): string => {
+  const text = sql.trim()
+  const isWrapped =
+    text.startsWith('(') && depthsOf(text).every((depth) => depth > 0)
+  if (isWrapped) return stripParentheses(text.slice(1, -1))
+  const operators = findLogicalOperators(text)
+  if (operators.length === 0) return text
+  const strip = (part: string) => {
+    const stripped = stripParentheses(part)
+    const isCompound = findLogicalOperators(stripped).length > 0
+    return isCompound ? '(' + stripped + ')' : stripped
+  }
+  let start = 0
+  let result = ''
+  for (const {index, 0: operator} of operators) {
+    result += strip(text.slice(start, index)) + operator
+    start = index + operator.length
+  }
+  return result + strip(text.slice(start))
+}
+
+// PostgreSQL은 조건식을 저장할 때 IN을 = ANY로 바꾸고 형 변환과 괄호를 붙인다
+const normalizeCondition = (sql: string) =>
+  stripParentheses(
+    sql
+      .replace(/::text\b(?!\[)/g, '')
+      .replace(/= ANY \(ARRAY\[([^\]]*)\]\)/g, 'IN ($1)'),
+  )
+
+// 뜻이 같은데 PostgreSQL이 다르게 적는 표기만 정규화한다.
 const normalize = ({key, value}: Definition) => {
   const sql = value
     .replace(/"([a-zA-Z_][a-zA-Z_0-9]*)"/g, '$1')
     .replace(/\s+/g, ' ')
     .trim()
+  if (sql.startsWith('CHECK '))
+    return 'CHECK (' + normalizeCondition(sql.slice('CHECK '.length)) + ')'
+  if (key.includes('.index.')) {
+    const [target, condition] = sql.split(/ WHERE (.*)/)
+    return condition ? target + ' WHERE ' + normalizeCondition(condition) : sql
+  }
   if (!key.includes('.column.')) return sql
-  return sql
-    .replace(/::(jsonb|text|character varying)$/, '')
-    .replace(/\|'(-?\d+)'$/, '|$1')
+  return (
+    sql
+      // 확장이 만든 타입(vector)에는 스키마가 붙는다
+      .replace(/^public\./, '')
+      // 방식을 적지 않은 identity는 TypeORM이 BY DEFAULT로 만든다
+      .replace(/\|identity$/, '|BY DEFAULT')
+      .replace(/::(jsonb|text|character varying)$/, '')
+      .replace(/\|'(-?\d+)'$/, '|$1')
+  )
 }
 
 export const compareDefinitions = (

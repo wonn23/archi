@@ -25,13 +25,7 @@ describe('운영 화면', () => {
 
   it.each([
     ['/admin', '운영 홈'],
-    ['/admin/regulation-limit-rules', '건폐율·용적률 조례'],
-    ['/admin/building-ordinance-clauses', '일조·높이 조례'],
-    ['/admin/parking-requirement-rules', '주차장 조례'],
-    ['/admin/setback-rules', '대지 안의 공지 조례'],
-    ['/admin/open-space-rules', '공개공지 조례'],
-    ['/admin/building-use-rules', '건물 용도 기준'],
-    ['/admin/rule-sets', '규칙 확인'],
+    ['/admin/rule-sets', '규칙 검수'],
     ['/admin/legal-changes', '법령 개정'],
   ])('%s에서 전용 헤더와 현재 메뉴, 제목을 표시한다', (path, title) => {
     const html = renderRoute(path)
@@ -43,6 +37,30 @@ describe('운영 화면', () => {
       `href="${path}"`,
     )
     expect(html).toContain(`>${title}</h1>`)
+  })
+
+  it.each([
+    ['/admin/regulation-limit-rules', '건폐율·용적률'],
+    ['/admin/building-ordinance-clauses', '일조·높이'],
+    ['/admin/parking-requirement-rules', '부설주차장'],
+    ['/admin/setback-rules', '대지 안의 공지'],
+    ['/admin/open-space-rules', '공개공지'],
+    ['/admin/building-use-rules', '건물 용도'],
+  ])('%s에서 규칙 조회와 %s 탭을 함께 표시한다', (path, label) => {
+    const html = renderRoute(path)
+    const menu = html.match(/<nav aria-label="운영 메뉴".*?<\/nav>/)?.[0] ?? ''
+    expect(menu.match(/<a /g)).toHaveLength(4)
+    expect(menu).toContain('규칙 검수')
+    expect(menu).toContain('규칙 조회')
+    expect(menu).not.toContain(label)
+    expect(html).toContain('>규칙 조회</h1>')
+    expect(html.match(/aria-current="location"/g)).toHaveLength(1)
+    expect(
+      html.match(/<a [^>]*aria-current="location"[^>]*>[^<]*/)?.[0],
+    ).toContain('>' + label)
+    expect(html.match(/<a [^>]*aria-current="page"[^>]*>/)?.[0]).toContain(
+      'href="' + path + '"',
+    )
   })
 
   it('전체 개정과 재확인 대상, 조례별 현황을 구분한다', () => {

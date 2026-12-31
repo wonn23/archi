@@ -5,7 +5,7 @@ import {
 } from '@/common/errors/juso.error'
 import type {JusoSearchItemDto} from '@/juso/dto/juso-search-item.dto'
 import type {JusoSearchResultDto} from '@/juso/dto/juso-search-result.dto'
-import type {Address, JusoSearchRequest} from '@archi/types'
+import type {JusoSearchRequest} from '@archi/types'
 import {isNil, mapValues, omitBy, pick} from 'lodash'
 
 export const JUSO_SEARCH_URL =
@@ -19,18 +19,6 @@ export const jusoSearchUrl = (req: JusoSearchRequest, key: string): string => {
   return `${JUSO_SEARCH_URL}?${new URLSearchParams(params)}`
 }
 
-export interface JusoItem {
-  bdMgtSn: string
-  roadAddr: string
-  jibunAddr: string
-  zipNo: string
-  bdNm: string
-  admCd: string
-  mtYn: string
-  lnbrMnnm: string
-  lnbrSlno: string
-}
-
 const padLotNumber = (value: string): string => {
   JusoResponseError.assert(/^\d+$/.test(value.trim()), undefined, {
     lotNumber: value,
@@ -39,23 +27,12 @@ const padLotNumber = (value: string): string => {
 }
 
 export const toPnu = (
-  item: Pick<JusoItem, 'admCd' | 'mtYn' | 'lnbrMnnm' | 'lnbrSlno'>,
+  item: Pick<JusoSearchItemDto, 'admCd' | 'mtYn' | 'lnbrMnnm' | 'lnbrSlno'>,
 ): string => {
   const land = item.mtYn === '1' ? '2' : '1' // API: 대지 0/산 1, PNU: 대지 1/산 2
   const pnu = `${item.admCd}${land}${padLotNumber(item.lnbrMnnm)}${padLotNumber(item.lnbrSlno)}`
   JusoResponseError.assert(/^\d{19}$/.test(pnu), undefined, {pnu})
   return pnu
-}
-
-export const toAddress = (item: JusoItem): Address => {
-  return {
-    id: item.bdMgtSn,
-    roadAddress: item.roadAddr,
-    jibunAddress: item.jibunAddr,
-    zipCode: item.zipNo,
-    buildingName: item.bdNm,
-    pnu: toPnu(item),
-  }
 }
 
 interface JusoSearchResponse {

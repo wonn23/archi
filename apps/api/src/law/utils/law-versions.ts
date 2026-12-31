@@ -136,17 +136,23 @@ export const toWholeTextHash = (
   return toContentHash(`${version.name}\n${base?.serialNo ?? ''}`)
 }
 
-/** 기준일에 쓰는 이름. 시행 예정인 버전에서 이름이 바뀌어도 시행 전에는 지금 이름이다 */
-export const nameInForce = (
-  versions: readonly VersionItem[],
+/** 기준일에 시행 중인 버전. 아직 시행 전인 법이면 첫 버전 */
+export const versionInForce = <T extends VersionItem>(
+  versions: readonly T[],
   today: string,
-): string | undefined => {
+): T | undefined => {
   const inForce = maxBy(
     versions.filter(({effectiveDate}) => effectiveDate <= today),
     ({effectiveDate, promulgatedDate}) => `${effectiveDate}|${promulgatedDate}`,
   )
-  return (inForce ?? versions[0])?.name
+  return inForce ?? versions[0]
 }
+
+/** 기준일에 쓰는 이름. 시행 예정인 버전에서 이름이 바뀌어도 시행 전에는 지금 이름이다 */
+export const nameInForce = (
+  versions: readonly VersionItem[],
+  today: string,
+): string | undefined => versionInForce(versions, today)?.name
 
 /** 연혁에서 마지막으로 공포된 것이 폐지면 그 버전. 시행일을 모르는 옛 버전이 있어 공포일로 찾는다 */
 export const findAbolition = <T extends VersionItem>(

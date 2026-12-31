@@ -15,8 +15,8 @@ export class AnnexPageRequestDto {
   title: string
 
   @ApiProperty({description: '별표 번호', example: '별표 4'})
-  @Matches(/^별표 \d{1,3}(의\d{1,2})?$/, {
-    message: "annex는 '별표 7', '별표 1의2' 형식이어야 합니다",
+  @Matches(/^별표 \d{1,3}([의-]\d{1,2})?$/, {
+    message: "annex는 '별표 7', '별표 1의2', '별표 1-2' 형식이어야 합니다",
   })
   annex: string
 

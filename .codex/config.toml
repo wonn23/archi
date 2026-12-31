@@ -1,3 +1,11 @@
 [mcp_servers.antd]
 command = "antd"
 args = ["mcp"]
+
+[mcp_servers.kordoc]
+command = "npx"
+args = [
+    "-y",
+    "kordoc@4.26.31",
+    "mcp",
+]

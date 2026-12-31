@@ -4,6 +4,9 @@ import {MemoryRouter, Route, Routes} from 'react-router'
 import {App} from 'antd'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {describe, expect, it} from 'vitest'
+import {ApiError} from '@/lib/api'
+import {editionOf, makeRequest, reviewEntries, runReviews} from './reviewBatch'
+import {groupSources, filterSources} from './sourceGroups'
 import RuleSetBundleReview from './components/RuleSetBundleReview'
 import RuleSetReview from './components/RuleSetReview'
 import RuleSetDetailPage from './RuleSetDetailPage'
@@ -88,7 +91,7 @@ const wrap = (children: React.ReactNode, client = new QueryClient()) =>
     </QueryClientProvider>,
   )
 
-describe('규칙 확인', () => {
+describe('규칙 검수', () => {
   it('종류·지자체·상태로 거른다', () => {
     const all = [draft, checked]
     expect(filterRuleSets(all, {status: ['확인']})).toEqual([checked])
@@ -106,7 +109,7 @@ describe('규칙 확인', () => {
       </MemoryRouter>,
       client,
     )
-    expect(html).toContain('href="/admin/rule-sets/10"')
+    expect(html).toContain('href="/admin/rule-sets/10?source=')
     expect(html).not.toContain('aria-haspopup="dialog"')
     expect(html).toContain('확인 1개')
     expect(html).not.toContain('개별')
@@ -167,7 +170,8 @@ describe('규칙 확인', () => {
           }}
         />,
       )
-      expect(html).toContain('일치 후 다음')
+      expect(html).toContain('선택 0건 승인')
+      expect(html).toContain('원문 일치 선택')
       expect(html).toContain('수정 필요')
       expect(html).toContain('검수 키')
       expect(html).toContain('3m 이상')
@@ -210,5 +214,133 @@ describe('규칙 확인', () => {
       '1,500 ㎡ 이상',
       '15% 초과',
     ])
+  })
+})
+
+describe('조례 단위 선택 승인', () => {
+  const entries = reviewEntries([
+    {
+      ...draft,
+      rules: Array.from({length: 42}, (_, i) => ({
+        ...row,
+        id: String(i + 1),
+        sourceText: i === 41 ? '' : row.sourceText,
+      })),
+    },
+  ])
+  it('42건 중 원문이 없는 1건은 승인 요청에서 제외한다', async () => {
+    const allowed = entries.filter(({canApprove}) => canApprove)
+    const requests = new Map<string, string>()
+    const result = await runReviews(
+      allowed,
+      async (entry) => {
+        makeRequest(entry, '확인', '검수자', '', requests)
+      },
+      () => {},
+    )
+    expect(result.saved.size).toBe(41)
+    expect(requests.size).toBe(41)
+    expect(() =>
+      makeRequest(entries[41], '확인', '검수자', '', requests),
+    ).toThrow()
+  })
+  it('동일 조례와 판본만 묶고 규칙이 갱신되면 기존 선택을 무효화한다', () => {
+    expect(editionOf({...row, ruleSetId: '20'})).toBe(editionOf(row))
+    expect(editionOf({...row, promulgationNo: '1235'})).not.toBe(editionOf(row))
+    const [changed] = reviewEntries([
+      {...draft, rules: [{...row, review: {...row.review!, version: 1}}]},
+    ])
+    expect(changed.key).not.toBe(entries[0].key)
+  })
+  it('판본 충돌은 분리하고 인증 실패 후에는 남은 요청을 보내지 않는다', async () => {
+    const result = await runReviews(
+      entries.slice(0, 4),
+      async (entry) => {
+        const conflict = entry === entries[1]
+        const denied = entry === entries[2]
+        if (conflict) throw new ApiError('변경', undefined, 409)
+        if (denied) throw new ApiError('권한', undefined, 403)
+      },
+      () => {},
+    )
+    expect([...result.saved]).toEqual([entries[0].key])
+    expect([...result.conflicts]).toEqual([entries[1].key])
+    expect(result.failures).toHaveLength(2)
+    expect(result.remaining).toBe(1)
+  })
+  it('통신이 끊긴 요청을 재시도할 때 같은 요청 번호를 사용한다', async () => {
+    const requests = new Map<string, string>()
+    const send = () => makeRequest(entries[0], '확인', '검수자', '', requests)
+    const first = send()
+    const result = await runReviews(
+      entries.slice(0, 3),
+      async () => {
+        throw new TypeError('연결 끊김')
+      },
+      () => {},
+    )
+    expect(result.remaining).toBe(2)
+    expect(send().change.requestId).toBe(first.change.requestId)
+  })
+})
+
+describe('조례 단위 목록', () => {
+  const title = row.sourceTitle
+  const other = '예시시 도시계획 조례'
+  const shared = {
+    ...draft,
+    id: '12',
+    type: '높이제한' as const,
+    sourceTitles: [title, other],
+    ruleCount: 2,
+    reviewCounts,
+  }
+  const rules = [
+    {...row, id: '2', ruleSetId: '12'},
+    {
+      ...row,
+      id: '3',
+      ruleSetId: '12',
+      sourceTitle: other,
+      review: {...row.review!, status: '확인' as const},
+    },
+  ]
+  it('같은 관할과 원문명은 한 행에 모으고 복수 근거의 규칙은 소속별로 한 번만 센다', () => {
+    const groups = groupSources(
+      [draft, checked, shared, {...draft, id: '13', jurisdiction: '다른 시'}],
+      rules,
+    )
+    expect(groups).toHaveLength(3)
+    const [group] = filterSources(groups, {type: ['높이제한']}, '예시시건축')
+    expect(group.parts.map((item) => item.ruleCount)).toEqual([35, 35, 1])
+    expect(group.parts[2].reviewCounts?.초안).toBe(1)
+    expect(
+      filterSources(groups, {type: ['높이제한'], status: ['확인']}, '').map(
+        (item) => item.title,
+      ),
+    ).toEqual([other])
+  })
+  it('소속이 확인되지 않은 규칙을 양쪽에 더하지 않는다', () => {
+    const groups = groupSources([shared], [])
+    expect(groups).toHaveLength(1)
+    expect(groups[0].unresolved).toBe(true)
+  })
+  it('같은 상세 주소에서도 클릭한 조례의 규칙만 표시한다', () => {
+    const client = new QueryClient()
+    client.setQueryData(['rule-sets'], [shared])
+    client.setQueryData(['rule-sets', '12'], {...shared, rules})
+    const html = wrap(
+      <MemoryRouter
+        initialEntries={['/12?source=' + encodeURIComponent(other)]}
+      >
+        <Routes>
+          <Route path='/:id' element={<RuleSetDetailPage />} />
+        </Routes>
+      </MemoryRouter>,
+      client,
+    )
+    expect(html).toContain(other)
+    expect(html).toContain('규칙 3')
+    expect(html).not.toContain('규칙 2')
   })
 })
