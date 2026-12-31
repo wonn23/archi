@@ -190,8 +190,12 @@
   }
 
   .admin-link[aria-current='page'] {
-    color: var(--ant-color-primary-hover);
-    background: var(--ant-color-primary-bg);
+    color: var(--ant-color-primary-active);
+    background: color-mix(
+      in srgb,
+      var(--ant-color-primary-bg) 32%,
+      var(--ant-color-bg-container)
+    );
     font-weight: var(--ant-font-weight-strong);
   }
 
