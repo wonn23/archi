@@ -19,3 +19,6 @@ export const ADMIN_TOOLS = {
 
 export const ruleSetDetailPath = (id: string) =>
   `${ADMIN_TOOLS.ruleSets.to}/${encodeURIComponent(id)}`
+
+export const sourceReviewPath = (id: string, source: string) =>
+  ruleSetDetailPath(id) + '?' + new URLSearchParams({source})

@@ -28,11 +28,22 @@ import {
 import ComparisonRow from './ComparisonRow'
 
 const size = 25
-const RuleSetReview = ({ruleSet}: {ruleSet: RuleSetDetail}) => {
+const RuleSetReview = ({
+  ruleSet,
+  source,
+}: {
+  ruleSet: RuleSetDetail
+  source?: string
+}) => {
   const {id, rules, ruleCount, excludedRules, note, jurisdiction, type} =
     ruleSet
-  const {sets, incomplete, loading} = useRelatedRuleSets(ruleSet)
-  const entries = reviewEntries(sets)
+  const {sets, incomplete, loading} = useRelatedRuleSets(ruleSet, source)
+  const entries = reviewEntries(sets).filter(
+    ({row}) => !source || row.sourceTitle === source,
+  )
+  const candidates = rules.filter(
+    (row) => !source || row.sourceTitle === source,
+  )
   const reviewer = useReviewerStore((state) => state.name.trim())
   const [reviewKey, setKey] = useState('')
   const [keyVersion, setKeyVersion] = useState(0)
@@ -41,9 +52,9 @@ const RuleSetReview = ({ruleSet}: {ruleSet: RuleSetDetail}) => {
   const [active, setActive] = useState(() => {
     const last = savedPosition(reviewer, id)
     return (
-      rules.find((row) => row.id + ':' + row.review?.version === last) ??
-      rules.find(isPendingReview) ??
-      rules[0]
+      candidates.find((row) => row.id + ':' + row.review?.version === last) ??
+      candidates.find(isPendingReview) ??
+      candidates[0]
     )?.id
   })
   const [search, setSearch] = useState('')
@@ -63,7 +74,9 @@ const RuleSetReview = ({ruleSet}: {ruleSet: RuleSetDetail}) => {
   const busy = !!progress
   const current = entries.find((item) => item.row.id === active) ?? entries[0]
   const editions = new Map(
-    entries.slice(0, rules.length).map((entry) => [entry.edition, entry]),
+    entries
+      .filter((item) => source || item.set.id === id)
+      .map((entry) => [entry.edition, entry]),
   )
   const edition = editions.has(current?.edition)
     ? current?.edition
@@ -222,7 +235,7 @@ const RuleSetReview = ({ruleSet}: {ruleSet: RuleSetDetail}) => {
       <header className='flex flex-wrap items-center justify-between gap-3'>
         <div>
           <h2 className='section-title strong m-0'>
-            {group[0]?.row.sourceTitle || jurisdiction}
+            {group[0]?.row.sourceTitle || source || jurisdiction}
           </h2>
           <div className='secondary'>
             {jurisdiction} · 시행 {group[0]?.row.effectiveFrom || '미상'} · 공포{' '}
