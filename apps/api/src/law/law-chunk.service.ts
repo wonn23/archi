@@ -5,6 +5,12 @@ import type {LawKind} from '@/law/entities/law.entity'
 import {ProvisionChunk} from '@/law/entities/provision-chunk.entity'
 import {findChunkChanges} from '@/law/utils/chunk-changes'
 import type {ChunkDraft} from '@/law/utils/provision-chunks'
+import {
+  planKeywordSearch,
+  toKeywordSearchSql,
+  WORD_COUNT_SQL,
+  type WordCount,
+} from '@/law/utils/keyword-search'
 import {insertAt, mergeRanks} from '@/law/utils/merge-ranks'
 import {findProvisionReferences} from '@/law/utils/provision-reference'
 import {
@@ -104,54 +110,6 @@ const RARE_TERM_RATIO = 0.012
 const RESCUED_POSITIONS = [2, 4]
 // 부칙은 옛 시행일과 경과조치라 본문보다 앞에 나오면 안 된다. 부칙을 묻는 질문에서만 찾는다
 const ADDENDA_QUESTION = /부칙|경과\s*조치|적용례/
-
-/**
- * 단어 점수(BM25). 드문 낱말이 많이 나올수록 높고, 긴 조각은 낱말이 많을 수밖에 없어 낮춘다.
- * PostgreSQL의 ts_rank는 드문 낱말인지를 보지 않아 쓰지 않는다. 평균 길이는 낱말이 하나라도 든 조각에서 낸다
- */
-const WORD_SEARCH_SQL = `
-  WITH placed AS (
-    SELECT chunk.id, chunk.seq, chunk.content, chunk.words,
-      place.law_version_id, provision.path, text.title
-    FROM provision_chunk chunk
-    JOIN law_version_provision place ON place.text_id = chunk.text_id
-    JOIN provision ON provision.id = place.provision_id
-    JOIN provision_text text ON text.id = place.text_id
-    WHERE chunk.embedding_model = $1 AND place.law_version_id = ANY($2::bigint[])
-      AND ($6 OR provision.path NOT LIKE '부칙%')
-  ),
-  matched AS MATERIALIZED (
-    SELECT *, cardinality(words) AS length FROM placed WHERE words && $3::text[]
-  ),
-  counted AS (
-    SELECT id, law_version_id, length, word, count(*) AS times
-    FROM matched, unnest(words) AS word
-    WHERE word = ANY($3::text[])
-    GROUP BY id, law_version_id, length, word
-  ),
-  rarity AS (
-    SELECT word, ln(1 + (total - count(*) + 0.5) / (count(*) + 0.5)) AS weight
-    FROM counted, (SELECT count(*) AS total FROM placed) AS every_chunk
-    GROUP BY word, total
-  ),
-  scored AS (
-    SELECT id, law_version_id,
-      sum(weight * times * 2.2 / (times + 1.2 * (0.25 + 0.75 * length / average))) AS score
-    FROM counted
-    JOIN rarity USING (word)
-    CROSS JOIN (SELECT avg(length) AS average FROM matched) AS lengths
-    GROUP BY id, law_version_id
-    ORDER BY score DESC, id
-    LIMIT $4
-  )
-  SELECT matched.id, matched.law_version_id AS "lawVersionId", matched.path,
-    matched.title, matched.seq, matched.content,
-    chunk.embedding <=> $5 AS distance
-  FROM scored
-  JOIN matched USING (id, law_version_id)
-  JOIN provision_chunk chunk ON chunk.id = matched.id
-  ORDER BY scored.score DESC, matched.id
-`
 
 // 말마다 그 말이 든 조각의 비율
 const TERM_RATIO_SQL = `
@@ -389,10 +347,20 @@ export class LawChunkService {
   ): Promise<RankedRow[]> {
     const words = toQuestionWords(question)
     if (words.length === 0) return []
-    const rows = await this.db.query<ChunkRow[]>(WORD_SEARCH_SQL, [
-      this.embeddingService.model,
+    const {model} = this.embeddingService
+    const counts = await this.db.query<(WordCount & {total: number})[]>(
+      WORD_COUNT_SQL,
+      [model, words],
+    )
+    const plan = planKeywordSearch(counts, counts[0]?.total ?? 0)
+    if (!plan) return []
+    const {candidateWords, needsAll, words: scoredWords, weights} = plan
+    const rows = await this.db.query<ChunkRow[]>(toKeywordSearchSql(needsAll), [
+      model,
       versionIds,
-      words,
+      candidateWords,
+      scoredWords,
+      weights,
       CANDIDATE_COUNT,
       JSON.stringify(vector),
       ADDENDA_QUESTION.test(question),

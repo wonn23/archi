@@ -214,6 +214,13 @@ const createSearching = (
   }
   const embedTexts = vi.fn(async () => [[0.1, 0.2]])
   const query = vi.fn(async (sql: string, values: unknown[]) => {
+    const isCount = sql.includes('AS total')
+    if (isCount)
+      return (values[1] as string[]).map((word) => ({
+        word,
+        count: 5,
+        total: 2000,
+      }))
     const isRatio = sql.includes('AS ratio')
     if (!isRatio) return worded
     return (JSON.parse(values[1] as string) as unknown[]).map(() => ({ratio}))
@@ -368,10 +375,12 @@ describe('LawChunkService.search의 단어 순위', () => {
     const found = await service.search({question: '농막', limit: 2})
 
     expect(toLabels(found)).toEqual(['키워드 \n농막', '의미 글 1'])
-    expect(query).toHaveBeenCalledExactlyOnceWith(expect.any(String), [
+    expect(query).toHaveBeenLastCalledWith(expect.any(String), [
       MODEL,
       ['70', '80'],
       ['농막'],
+      ['농막'],
+      [expect.any(Number)],
       50,
       '[0.1,0.2]',
       false,
@@ -444,6 +453,7 @@ describe('LawChunkService.search의 단어 순위', () => {
 
     const conditions = builder.andWhere.mock.calls.map(([sql]) => String(sql))
     expect(conditions.some((sql) => sql.includes('부칙'))).toBe(isExcluded)
-    expect((query.mock.calls[0]?.[1] as unknown[]).at(-1)).toBe(!isExcluded)
+    const search = query.mock.calls.find(([sql]) => sql.includes('candidate'))
+    expect(search?.[1].at(-1)).toBe(!isExcluded)
   })
 })
