@@ -1,12 +1,17 @@
 import {DownloadOutlined} from '@ant-design/icons'
 import type {Address} from '@archi/types'
 import {App, Button} from 'antd'
-import {useEffect, useState} from 'react'
+import {useEffect, useEffectEvent, useState} from 'react'
 import {useMutation} from '@tanstack/react-query'
 import {editedSiteArea} from '@/land/designValues'
 import type {LandDetailQueries} from '@/land/land.queries'
 import {downloadLandExcel} from '@/land/excel/landExcel'
 import {reportBlocker, type SiteReport} from '@/land/excel/siteReport'
+
+interface DownloadRequest {
+  key: string
+  phase: 'waiting' | 'retrying' | 'retried'
+}
 
 interface ExcelDownloadButtonProps {
   address: Address
@@ -46,15 +51,13 @@ export const ExcelDownloadButton = ({
     address.pnu,
     {...plan, siteArea: editedSiteArea(plan.siteArea, registeredArea)},
   ])
-  const [queued, setQueued] = useState<{key: string; retried: boolean} | null>(
-    null,
-  )
+  const [queued, setQueued] = useState<DownloadRequest | null>(null)
   const {mutate, isPending} = useMutation({
     mutationFn: downloadLandExcel,
     onError: (error) =>
       message.error('Excel 파일을 만들지 못했습니다. ' + error.message),
   })
-  const start = (retried: boolean) => {
+  const start = async (retried: boolean) => {
     if (!address.pnu)
       return message.warning(
         '대지 식별번호가 없습니다. 주소를 다시 선택하세요.',
@@ -67,7 +70,7 @@ export const ExcelDownloadButton = ({
         '용도지역·지구가 없어 규제 원자료를 조회할 수 없습니다.',
       )
     if (waiting) {
-      setQueued({key: requestKey, retried})
+      setQueued({key: requestKey, phase: retried ? 'retried' : 'waiting'})
       return
     }
     const missingRegulations = !!landUseNm && !regulations.isSuccess
@@ -80,8 +83,13 @@ export const ExcelDownloadButton = ({
       const failed = required.filter((q) => q.isError)
       const canRetry = !retried && failed.length > 0
       if (canRetry) {
-        for (const query of failed) void query.refetch()
-        setQueued({key: requestKey, retried: true})
+        const request: DownloadRequest = {key: requestKey, phase: 'retrying'}
+        setQueued(request)
+        await Promise.allSettled(failed.map((query) => query.refetch()))
+        // 취소되거나 새로 시작한 예약에 이전 재조회 결과를 적용하지 않는다.
+        setQueued((current) =>
+          current === request ? {...request, phase: 'retried'} : current,
+        )
         return
       }
       return message.error(
@@ -99,22 +107,28 @@ export const ExcelDownloadButton = ({
       },
     })
   }
-  // 클릭 뒤 조회가 끝나면 그때의 최신 결과로 한 번만 출력한다.
-  useEffect(() => {
-    if (!queued) return
-    const changed = queued.key !== requestKey
-    if (!changed && waiting && !invalid && !paused && !noZones) return
-    // 새 조회 상태가 반영된 후 출력한다. 화면 이동·입력 변경 시 예약을 해제한다.
-    const timer = window.setTimeout(() => {
+  // 조회와 입력 지연이 끝난 뒤 클릭 당시가 아닌 최신 검토 자료를 사용한다.
+  const resume = useEffectEvent(
+    (phase: DownloadRequest['phase'], changed: boolean) => {
       setQueued(null)
       if (changed) {
         void message.info('계획이 변경되어 다운로드를 취소했습니다.')
         return
       }
-      void start(queued.retried)
-    }, 0)
+      void start(phase === 'retried')
+    },
+  )
+  const changed = queued !== null && queued.key !== requestKey
+  const retrying = queued?.phase === 'retrying'
+  const blocked = (waiting || retrying) && !invalid && !paused && !noZones
+  const canResume = changed || !blocked
+  useEffect(() => {
+    if (!queued || !canResume) return
+    // 같은 시점의 후속 조회와 계획 변경이 화면에 반영된 뒤 한 번만 출력한다.
+    const timer = window.setTimeout(() => resume(queued.phase, changed), 0)
     return () => window.clearTimeout(timer)
-  })
+  }, [queued, changed, canResume])
+
   const onClick = () => {
     if (isPending || queued) return
     void start(false)

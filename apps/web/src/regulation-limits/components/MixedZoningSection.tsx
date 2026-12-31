@@ -1,3 +1,4 @@
+import styles from './RegulationLimits.module.css'
 import type {
   MixedZoning,
   MixedZoningAreaLimit,
@@ -62,7 +63,7 @@ const AreaLimits = ({
   <section className='surface min-w-0'>
     <div className='grid gap-3 p-4'>
       <h4 className='strong m-0'>용도지역별 상한 면적 · 참고</h4>
-      <div className='limit-pair grid min-w-0 gap-4'>
+      <div className={`${styles.limitPair} grid min-w-0 gap-4`}>
         {limits.map(({metric, parts}) => (
           <div key={metric} className='min-w-0'>
             <h5 className='strong m-0'>{METRIC[metric].area}</h5>
@@ -85,7 +86,7 @@ const AreaLimits = ({
                             {measured(zone.areaSqm, '㎡', 4)} × {rate}% ≈
                           </span>
                         )}
-                      <strong className='limit-number'>
+                      <strong className={styles.limitNumber}>
                         {areaText(maxAreaSqm)}
                       </strong>
                     </dd>
@@ -172,7 +173,7 @@ const MixedZoningSection = memo(
         <section className='surface min-w-0'>
           <div className='grid gap-3 p-4'>
             <h4 className='strong m-0'>대지 전체 상한 · 가중평균 참고</h4>
-            <div className='limit-pair grid gap-4'>
+            <div className={`${styles.limitPair} grid gap-4`}>
               {averageLimits.map(({metric, limitPercent}) => {
                 const total = areaLimits?.find(
                   (item) => item.metric === metric,
@@ -181,7 +182,7 @@ const MixedZoningSection = memo(
                   <div key={metric} className='grid gap-1'>
                     <div className='strong'>
                       {metric}{' '}
-                      <span className='limit-number'>
+                      <span className={styles.limitNumber}>
                         {limitPercent == null
                           ? '한도 확인 필요'
                           : measured(limitPercent, '%')}
@@ -189,7 +190,7 @@ const MixedZoningSection = memo(
                     </div>
                     <div className='secondary flex flex-wrap items-baseline gap-x-2'>
                       {METRIC[metric].area}{' '}
-                      <strong className='limit-number'>
+                      <strong className={styles.limitNumber}>
                         {areaText(total ?? null)}
                       </strong>
                     </div>

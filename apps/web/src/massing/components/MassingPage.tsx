@@ -1,3 +1,4 @@
+import styles from './Massing.module.css'
 import {ArrowLeftOutlined, RedoOutlined, UndoOutlined} from '@ant-design/icons'
 import type {Address, SetbackBoundary} from '@archi/types'
 import {Button, Segmented} from 'antd'
@@ -325,7 +326,7 @@ const MassingPage = ({
   ] as const
 
   return (
-    <div className='massing flex flex-col gap-5'>
+    <div className={`${styles.massing} flex flex-col gap-5`}>
       <div className='flex flex-wrap items-start justify-between gap-4'>
         <div className='min-w-0'>
           <h2
@@ -418,7 +419,7 @@ const MassingPage = ({
             </div>
           </div>
           {drawing()}
-          <dl className='metric-row m-0 grid grid-cols-2 gap-3 p-3 min-[1021px]:grid-cols-4'>
+          <dl className={`${styles.metricRow} m-0 grid grid-cols-2 gap-3 p-3 min-[1021px]:grid-cols-4`}>
             {totals.map(([title, value]) => (
               <div key={title} className='min-w-0'>
                 <dt className='caption secondary break-keep'>{title}</dt>

@@ -48,7 +48,7 @@ export const parseChat = (data: ChatAnswer) => {
 export const useAskSiteLawMutation = () =>
   useMutation({
     mutationFn: async (request: ChatRequest) =>
-      parseChat(await postApi<ChatAnswer>('/api/chat', request, 200000)),
+      parseChat(await postApi<ChatAnswer>('/api/chat', request, 120000)),
     retry: false,
   })
 

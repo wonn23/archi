@@ -7,6 +7,13 @@
 - `!important`, Tailwind의 `!` 표시(`!m-0`, `m-0!`), 인라인 `style`로 antd 스타일을 덮지 않는다. antd 스타일은 `src/index.css`의 `@layer`에서 utilities보다 앞이라 `className`의 Tailwind 클래스가 그대로 이긴다. 새 전역 CSS도 레이어 안에 넣는다(레이어 밖 CSS는 Tailwind보다 우선한다).
 - `@ant-design/cssinjs`는 antd가 요구하는 버전과 같게 둔다. 다르면 `main.tsx`의 `StyleProvider`가 오류 없이 무시되어 antd가 레이어 밖으로 나간다. antd를 올린 뒤에는 `pnpm-lock.yaml`에 cssinjs가 한 버전만 있는지 확인한다.
 
+## React Effect 사용 기준
+
+- props·폼·조회 결과로 계산할 수 있는 값은 렌더링 중 계산한다. 같은 값을 별도 상태나 폼에 복사하기 위한 `useEffect`를 추가하지 않는다. 기본값을 표시할 때 미입력과 사용자가 직접 지운 값을 구분한다.
+- 클릭·제출·초기화는 이벤트 핸들러에서 시작하고 서버 조회·변경은 TanStack Query로 처리한다. 대기 중 입력이나 주소가 바뀌면 이전 요청이 새 화면을 갱신하거나 파일을 출력하지 않도록 한다.
+- `useEffect`는 브라우저 구독·타이머·외부 요청 상태와의 동기화에 사용한다. 의존성을 명시하고 구독·타이머·직접 생성한 요청은 해제한다. 요소 크기 관찰은 `src/lib/useElementResize.ts`를 우선 사용한다.
+- `useLayoutEffect`는 화면이 그려지기 전 필요한 DOM 측정·스크롤 복원·포커스 이동에 한정한다. 의존성 경고를 끄거나 Effect 종류만 바꿔 우회하지 않는다.
+
 ## TanStack Query 커스텀 훅 명명 규칙
 
 1. 데이터 조회
@@ -46,9 +53,16 @@
 
 - UI 컴포넌트와 상호작용은 antd로 구현한다. Tailwind CSS는 배치·크기·간격·반응형 레이아웃에만 사용한다.
 - 공통 디자인 값은 `src/lib/theme.ts`의 `token`, 컴포넌트별 값은 `components`에 정의한다. 화면별로 색상·모서리·그림자·글꼴 값을 하드코딩하지 않는다.
-- 추가 스타일은 antd의 Semantic DOM `classNames`와 `src/index.css`의 `@layer archi`에서 `var(--ant-...)`를 사용한다. React에서 토큰 값이 필요하면 `theme.useToken()`을 사용한다. 내부 `.ant-*` 선택자에 의존하지 않는다.
+- 추가 스타일은 antd의 Semantic DOM `classNames`와 CSS Modules를 활용하고 `@layer archi` 안에서 `var(--ant-...)`를 사용한다. React에서 토큰 값이 필요하면 `theme.useToken()`을 사용한다. 내부 `.ant-*` 선택자에 의존하지 않는다.
 - UI 변경 후 `DESIGN.md`의 ‘화면 검수’ 항목에 따라 모바일(320px·390px)과 데스크톱(1280px)에서 변경 화면을 확인한다. 넓은 표는 표 안에서만 가로 스크롤되게 하고, 키보드 포커스·입력 라벨 연결·일반 텍스트 명암비(4.5:1 이상)를 확인한다.
 - 웹 린트와 함께 `pnpm --filter @archi/web check-types`, `pnpm --filter @archi/web test`를 실행한다. 검증하지 못한 항목은 결과에 명시한다.
+
+### CSS 관리 기준
+
+- `src/index.css`는 레이어 순서와 폰트·초기화·Tailwind·공통 CSS import만 관리한다. 여러 기능이 공유하는 스타일은 `src/styles/`에서 역할별로 관리한다.
+- 기능 전용 스타일은 사용하는 컴포넌트나 기능 폴더에 `이름.module.css`로 둔다. 클래스는 camelCase로 짓고 `import styles from './이름.module.css'`로 가져와 `styles.className`으로 참조한다.
+- 공통 CSS와 모듈 모두 `@layer archi` 안에 작성한다. 모듈의 `:global()`은 로컬 선택자 안에서 기존 공통 클래스를 참조할 때만 사용한다.
+- 생성된 클래스명이나 해시를 DOM 탐색·테스트에 사용하지 않는다. 역할·라벨·표시 문구 또는 안정적인 ID를 사용한다.
 
 ### Ant Design 공식 문서
 

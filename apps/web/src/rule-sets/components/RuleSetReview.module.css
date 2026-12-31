@@ -1,0 +1,89 @@
+@layer archi {
+  .reviewSticky {
+    background: var(--ant-color-bg-container);
+    z-index: 2;
+  }
+  @media (min-width: 1021px) and (min-height: 661px) {
+    .reviewSticky {
+      position: sticky;
+      top: 0;
+    }
+    .reviewBottom {
+      top: auto;
+      bottom: 0;
+    }
+  }
+  .reviewSticky button {
+    min-height: 44px;
+  }
+
+  .comparisonList {
+    border: 1px solid var(--ant-color-border-secondary);
+    border-radius: var(--ant-border-radius-lg);
+  }
+  .comparisonHead,
+  .comparisonRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+  .comparisonHead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--ant-color-bg-layout);
+    border-radius: var(--ant-border-radius-lg) var(--ant-border-radius-lg) 0 0;
+  }
+  .comparisonHead strong {
+    padding: var(--ant-padding-sm);
+  }
+  .comparisonRow {
+    border-top: 1px solid var(--ant-color-border-secondary);
+    scroll-margin-block: 6rem;
+  }
+  .comparisonSource,
+  .comparisonHead strong:first-child {
+    border-right: 1px solid var(--ant-color-border-secondary);
+  }
+  .comparisonRow:is(:hover, [data-active='true']) {
+    background: var(--ant-color-fill-quaternary);
+  }
+  .comparisonRow[data-selected='true'] {
+    background: color-mix(
+      in srgb,
+      var(--ant-color-primary-bg) 42%,
+      var(--ant-color-bg-container)
+    );
+  }
+  .comparisonRow:focus-within {
+    outline: 2px solid var(--ant-color-primary);
+    outline-offset: -2px;
+  }
+  .comparisonRow summary {
+    cursor: pointer;
+    color: var(--ant-color-primary);
+    padding-block: var(--ant-padding-xs);
+  }
+  .comparisonWarning {
+    color: var(--ant-color-warning-text);
+    background: var(--ant-color-warning-bg);
+    padding: var(--ant-padding-xs);
+  }
+  .comparisonFooter {
+    position: sticky;
+    bottom: 0;
+    border-top: 1px solid var(--ant-color-border-secondary);
+  }
+  @media (max-width: 760px) {
+    .comparisonHead {
+      display: none;
+    }
+    .comparisonRow {
+      grid-template-columns: minmax(0, 1fr);
+      scroll-margin-bottom: 11rem;
+    }
+    .comparisonSource {
+      border-right: 0;
+      padding-bottom: 0;
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import styles from './ReviewGroups.module.css'
 import type {ReviewItem, ReviewJudgment, ReviewSource} from '@archi/types'
 import {Card, Tag, Typography} from 'antd'
 import type {FunctionComponent, ReactNode} from 'react'
@@ -32,7 +33,7 @@ const BuildingUseCases = ({judgment}: {judgment: ReviewJudgment}) => {
   const {question, cases, reference} = judgment
   const title = question.replace(/에서 어느 경우에 해당하는지$/, '')
   return (
-    <section className='surface review-evidence min-w-0 px-3 min-[841px]:px-4'>
+    <section className={`surface ${styles.reviewEvidence} min-w-0 px-3 min-[841px]:px-4`}>
       <header className='flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-3'>
         <h4 className='evidence-title strong m-0'>{title}</h4>
         {reference && (
@@ -45,7 +46,7 @@ const BuildingUseCases = ({judgment}: {judgment: ReviewJudgment}) => {
         {cases.map(({label, applicability, result}) => (
           <li
             key={label}
-            className='use-case grid items-start gap-x-3 gap-y-1.5 py-3'
+            className={`${styles.useCase} grid items-start gap-x-3 gap-y-1.5 py-3`}
           >
             <ReviewApplicabilityTag applicability={applicability} />
             <div className='min-w-0'>
@@ -109,8 +110,8 @@ const SourceCard: FunctionComponent<{source: ReviewSource}> = ({source}) => {
     verificationStatus,
   } = source
   return (
-    <article className='surface review-evidence min-w-0 p-3 min-[841px]:p-4'>
-      <div className='source-layout grid items-start gap-x-4 gap-y-2'>
+    <article className={`surface ${styles.reviewEvidence} min-w-0 p-3 min-[841px]:p-4`}>
+      <div className={`${styles.sourceLayout} grid items-start gap-x-4 gap-y-2`}>
         <div className='min-w-0'>
           <div className='caption secondary mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1'>
             <Tag className='m-0'>{authorityLevel}</Tag>

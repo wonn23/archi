@@ -1,3 +1,4 @@
+import styles from './LandUseLawPanel.module.css'
 import type {LandUseLaw} from '@archi/types'
 import {Button} from 'antd'
 import {type FunctionComponent, useMemo, useState} from 'react'
@@ -26,7 +27,7 @@ const ArticleItem: FunctionComponent<{article: LawArticle}> = ({article}) => {
         type='button'
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className='article-toggle p-0'
+        className={`${styles.articleToggle} p-0`}
       >
         {lawName && (
           <span className={isOrdinance ? 'accent' : undefined}>{lawName} </span>

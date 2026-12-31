@@ -1,3 +1,4 @@
+import styles from '@/admin/Admin.module.css'
 import type {LegalChange, LegalChangeArticleText} from '@archi/types'
 import {Button, Select} from 'antd'
 import {useLayoutEffect, useRef} from 'react'
@@ -133,7 +134,7 @@ const Comparison = ({
             <button
               key={value}
               type='button'
-              className='admin-link text-left cursor-pointer min-h-11 flex flex-wrap items-center justify-between gap-1 px-2 py-2 shrink-0'
+              className={`${styles.adminLink} text-left cursor-pointer min-h-11 flex flex-wrap items-center justify-between gap-1 px-2 py-2 shrink-0`}
               aria-current={value === selected.article ? 'true' : undefined}
               onClick={() => choose(value)}
             >
