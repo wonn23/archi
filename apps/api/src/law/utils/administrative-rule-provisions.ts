@@ -29,6 +29,11 @@ const HEADING = /^제\s*\d+\s*[편장절관](?:\s*의\s*\d+)?(?:\s|$)/
 // 장·절 제목은 짧다. 길면 본문이 붙어 온 것이라 버리지 않는다
 const MAX_HEADING_LENGTH = 60
 
+// 관청이 채워 쓰는 서식이라 버린다. 별첨·별도·부표·부록 같은 나머지에는 기준이 적혀 있어 별표처럼 남긴다
+const FORM_KINDS = ['별지', '서식']
+// "개정전문(1).hwpx"처럼 규칙 전체를 담은 파일. 개정이유서나 신구조문대비표는 아니다
+const FULL_TEXT_FILE = /전문(?!가).*\.(?:hwpx|hwp|pdf)$/i
+
 const CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'
 
 /**
@@ -103,7 +108,24 @@ const toRuleAnnexDraft = (annex: LawAnnex): ProvisionDraft => {
   })
 }
 
-/** 행정규칙 본문을 조, 별표, 부칙으로 나눈다. 장·절 제목과 별지 서식은 버린다. */
+// 글을 싣지 않고 전문을 파일로만 올린 규칙은 그 파일을 본문 자리에 둔다. 글은 임베딩할 때 파일에서 읽는다
+const toFileBodyDrafts = (rule: AdministrativeRuleBody): ProvisionDraft[] => {
+  const {기본정보, 첨부파일} = rule
+  const files = 첨부파일.filter(({name}) => FULL_TEXT_FILE.test(name.trim()))
+  if (files.length === 0) return []
+  return [
+    {
+      path: WHOLE_BODY_PATH,
+      title: 기본정보.행정규칙명,
+      body: '',
+      items: [],
+      attachments: files.map(({url}) => ({kind: '별표', url})),
+      contentHash: null,
+    },
+  ]
+}
+
+/** 행정규칙 본문을 조, 별표(별첨·부록 포함), 부칙으로 나눈다. 장·절 제목과 별지 서식은 버린다. */
 export const toAdministrativeRuleProvisions = (
   rule: AdministrativeRuleBody,
 ): ProvisionDraft[] => {
@@ -114,9 +136,11 @@ export const toAdministrativeRuleProvisions = (
   const articles = isWhole
     ? [{path: WHOLE_BODY_PATH, title: 행정규칙명, lines}]
     : toArticleTexts(lines)
+  const annexes = 별표.filter(({별표구분}) => !FORM_KINDS.includes(별표구분))
+  const isFileOnly = articles.length === 0 && annexes.length === 0
   const drafts = [
-    ...articles.map(toArticleDraft),
-    ...별표.filter(({별표구분}) => 별표구분 === '별표').map(toRuleAnnexDraft),
+    ...(isFileOnly ? toFileBodyDrafts(rule) : articles.map(toArticleDraft)),
+    ...annexes.map(toRuleAnnexDraft),
     ...toSupplementDrafts(부칙.map(({내용}) => 내용).filter(Boolean)),
   ]
   LawResponseError.assert(drafts.length > 0, undefined, {field: '조문내용'})
