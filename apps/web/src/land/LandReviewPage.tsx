@@ -1,3 +1,4 @@
+import SiteLawSearch from '@/legal-search/SiteLawSearch'
 import {useSiteReviews} from './useSiteReviews'
 import {features} from '@/lib/features'
 import {zoneRequest, zoneTotal} from './zonePlans'
@@ -140,7 +141,8 @@ const SiteReview = ({
   } | null>(null)
   const [isConfirming, setIsConfirming] = useState(false)
   const showMassing = !!massing && params.get('output') === 'massing'
-  const output = showMassing ? 'massing' : null
+  const showSearch = params.get('output') === 'search'
+  const output = showSearch ? 'search' : showMassing ? 'massing' : null
   const reviewReturn = useRef<{scroll: number; buttonId: string} | null>(null)
   useLayoutEffect(() => {
     if (output) {
@@ -252,7 +254,7 @@ const SiteReview = ({
   }
 
   return (
-    <PageLayout title='대지 검토' compact>
+    <PageLayout title={showSearch ? '법규 검색' : '대지 검토'} compact>
       {/* 검토 화면을 유지해 출력 후에도 입력값과 펼친 항목을 보존한다. */}
       <div className={output ? 'hidden' : 'contents'}>
         <LandSummary
@@ -278,7 +280,13 @@ const SiteReview = ({
           limits={limits.isError ? undefined : limits.data}
           siteError={errors.siteArea}
           onChangeAddress={handleSelectAddress}
-          onSearch={() => setSearchKeyword('건폐율')}
+          onSearch={() => {
+            reviewReturn.current = {
+              scroll: window.scrollY,
+              buttonId: 'site-search-button',
+            }
+            setParams({output: 'search'})
+          }}
           excelButton={
             <ExcelDownloadButton
               report={{
@@ -371,6 +379,19 @@ const SiteReview = ({
           />
         )}
       </div>
+      <SiteLawSearch
+        active={showSearch}
+        pnu={pnu}
+        referenceDate={
+          limits.isSuccess && !limits.isPlaceholderData
+            ? limits.data.referenceDate
+            : undefined
+        }
+        onBack={() => {
+          if (reviewReturn.current) void navigate(-1)
+          else setParams({}, {replace: true})
+        }}
+      />
       {showMassing && (
         <MassingPage
           key={pnu}
