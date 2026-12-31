@@ -207,3 +207,4 @@ export type {
   RuleSetSummary,
   RulesQuery,
 } from './rule-set.ts'
+export type {ChatAnswer, ChatRequest, ChatSource} from './chat.ts'

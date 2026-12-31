@@ -9,6 +9,7 @@ const LegalChangeTitle = ({change}: {change: LegalChange}) => {
     isUpcoming,
     isAbolished,
     rules,
+    articles,
     handledRules = [],
   } = change
   return (
@@ -16,6 +17,7 @@ const LegalChangeTitle = ({change}: {change: LegalChange}) => {
       <div className='flex min-w-0 flex-1 basis-64 flex-col gap-1'>
         <span className='strong'>{documentName}</span>
         <div className='secondary flex flex-wrap gap-x-3 gap-y-1'>
+          {!isAbolished && <span>변경 조문 {articles.length}개</span>}
           {localGovernmentName && <span>{localGovernmentName}</span>}
           <span>
             {isAbolished ? '폐지일' : '시행일'} {effectiveFrom}
