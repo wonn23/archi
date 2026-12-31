@@ -1,6 +1,7 @@
 import {LawResponseError} from '@/common/errors/law.error'
 import type {DataSource} from 'typeorm'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import type {AnnexParserService} from './annex-parser.service'
 import type {LawFileStoreService} from './law-file-store.service'
 import {LawStoreService} from './law-store.service'
 
@@ -40,6 +41,7 @@ const saveOnly3188 = (officialId: string) => {
   const service = new LawStoreService(
     {} as LawFileStoreService,
     db as unknown as DataSource,
+    {} as AnnexParserService,
   )
   const {name} = NO_3188
   const versions = [NO_3188]
