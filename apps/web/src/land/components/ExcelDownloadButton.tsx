@@ -1,4 +1,4 @@
-import {FileExcelOutlined} from '@ant-design/icons'
+import {DownloadOutlined} from '@ant-design/icons'
 import type {Address} from '@archi/types'
 import {App, Button} from 'antd'
 import {useEffect, useState} from 'react'
@@ -127,13 +127,13 @@ export const ExcelDownloadButton = ({
       className='max-[481px]:px-1.5'
       loading={busy}
       aria-busy={busy}
+      aria-label={busy ? undefined : 'Excel 다운로드'}
       title='설계개요, 법규 검토, 근거 조문과 원자료 4종을 내려받습니다.'
-      icon={
-        <FileExcelOutlined aria-hidden='true' className='max-[481px]:hidden' />
-      }
+      icon={<DownloadOutlined aria-hidden='true' />}
+      iconPlacement='end'
       onClick={onClick}
     >
-      {queued ? '자료 조회 중' : isPending ? '파일 생성 중' : 'Excel 다운로드'}
+      {queued ? '자료 조회 중' : isPending ? '파일 생성 중' : 'Excel'}
     </Button>
   )
 }

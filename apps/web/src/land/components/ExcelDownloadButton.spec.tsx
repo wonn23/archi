@@ -70,7 +70,9 @@ describe('대지 검토에서 바로 내려받기', () => {
     '용도 "%s"에서 다운로드 버튼 하나만 제공한다',
     (use) => {
       const html = renderPage(createClient(), use)
-      expect(html).toContain('Excel 다운로드')
+      expect(html).toContain('aria-label="Excel 다운로드"')
+      expect(html).toContain('>Excel<')
+      expect(html).toContain('anticon-download')
       expect(html).toContain('설계개요, 법규 검토, 근거 조문')
       expect(html).not.toContain('검토로 돌아가기')
       expect(html.match(/<button/g)).toHaveLength(1)
