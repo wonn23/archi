@@ -144,8 +144,9 @@ describe('LawChunkService.save', () => {
   })
 })
 
-/** 조회 조건은 기록하고, DB가 돌려줄 행은 정해 둔다 */
-const createSearching = (rows: object[] = []) => {
+/** 조회 조건은 기록하고, DB가 돌려줄 행은 정해 둔다. referenced는 번호로 먼저 찾을 때의 행이다 */
+const createSearching = (rows: object[] = [], referenced?: object[]) => {
+  const results = referenced ? [referenced, rows] : [rows]
   const findCurrentLaws = vi.fn(async (..._: unknown[]) => [
     {law: {name: '건축법'}, version: {id: '70'}, sourceUrl: 'url-70'},
     {law: {name: '주차장법'}, version: {id: '80'}, sourceUrl: 'url-80'},
@@ -158,8 +159,9 @@ const createSearching = (rows: object[] = []) => {
     andWhere: vi.fn().mockReturnThis(),
     setParameters: vi.fn().mockReturnThis(),
     orderBy: vi.fn().mockReturnThis(),
+    addOrderBy: vi.fn().mockReturnThis(),
     limit: vi.fn().mockReturnThis(),
-    getRawMany: async () => rows,
+    getRawMany: vi.fn(async () => results.shift()),
   }
   const embedTexts = vi.fn(async () => [[0.1, 0.2]])
   const service = new LawChunkService(
@@ -191,9 +193,52 @@ describe('LawChunkService.search', () => {
     const found = await service.search({question: '질문', limit: 5})
 
     expect(found).toEqual([
-      {...common, score: 0.75, lawName: '주차장법', sourceUrl: 'url-80'},
-      {...common, score: 0.6667, lawName: '건축법', sourceUrl: 'url-70'},
+      {
+        ...common,
+        matchedBy: '벡터',
+        score: 0.75,
+        lawName: '주차장법',
+        sourceUrl: 'url-80',
+      },
+      {
+        ...common,
+        matchedBy: '벡터',
+        score: 0.6667,
+        lawName: '건축법',
+        sourceUrl: 'url-70',
+      },
     ])
+  })
+
+  it('번호로 찾은 조각을 유사도와 관계없이 앞에 두고, 겹치는 조각은 한 번만 보여 준다', async () => {
+    const toRow = (id: string, distance: number) => ({
+      id,
+      lawVersionId: '70',
+      content: `글 ${id}`,
+      distance,
+    })
+    const {service, builder} = createSearching(
+      [toRow('1', 0.1), toRow('2', 0.2), toRow('3', 0.3)],
+      [toRow('2', 0.2)],
+    )
+
+    const found = await service.search({question: '건축법 제61조', limit: 2})
+
+    expect(
+      found.map(({matchedBy, content}) => `${matchedBy} ${content}`),
+    ).toEqual(['번호 글 2', '벡터 글 1'])
+    expect(builder.andWhere).toHaveBeenCalledWith(
+      expect.stringContaining('provision.path'),
+      {placeVersionIds: ['70'], placePaths: ['제61조']},
+    )
+  })
+
+  it('번호가 없는 질문은 유사도로만 찾는다', async () => {
+    const {service, builder} = createSearching()
+
+    await service.search({question: '대지의 조경', limit: 5})
+
+    expect(builder.getRawMany).toHaveBeenCalledTimes(1)
   })
 
   it('질문의 벡터로, 오늘 시행 중인 버전과 지금 모델의 조각에서만 찾는다', async () => {
