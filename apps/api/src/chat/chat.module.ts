@@ -1,4 +1,5 @@
 import {Module} from '@nestjs/common'
+import {ReviewSiteModule} from '@/common/review/review-site.module'
 import {LawModule} from '@/law/law.module'
 import {AnswerModelService} from './answer-model.service'
 import {ChatController} from './chat.controller'
@@ -8,7 +9,7 @@ import {ChatService} from './chat.service'
 const isDevelopment = (process.env.NODE_ENV || 'development') === 'development'
 
 @Module({
-  imports: [LawModule],
+  imports: [LawModule, ReviewSiteModule],
   controllers: isDevelopment ? [ChatController] : [],
   providers: [ChatService, AnswerModelService],
 })

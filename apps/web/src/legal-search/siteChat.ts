@@ -1,6 +1,7 @@
-import type {ChatAnswer, ChatRequest} from '@archi/types'
+import type {ChatAnswer, ChatPlan, ChatRequest} from '@archi/types'
 import {useMutation} from '@tanstack/react-query'
-import axios from 'axios'
+import {isNumber, mapValues, omitBy, round} from 'lodash'
+import {postApi} from '@/lib/api'
 
 export const officialSource = (url: string) => {
   if (!/^https:\/\/(?:www\.)?law\.go\.kr\//i.test(url)) return null
@@ -9,12 +10,23 @@ export const officialSource = (url: string) => {
   return {url, effectiveDate: effective?.slice(1).join('. ')}
 }
 
+/** 입력하지 않았거나 0인 값은 보내지 않는다. 토지대장 면적은 소수가 길어 api가 받는 넷째 자리로 맞춘다. */
+export const toChatPlan = (
+  values: Record<keyof ChatPlan, string | number | null | undefined>,
+): ChatPlan =>
+  omitBy(
+    mapValues(values, (value) => (isNumber(value) ? round(value, 4) : value)),
+    (value) => !value,
+  )
+
 export const parseChat = (data: ChatAnswer) => {
   const valid =
     typeof data?.answer === 'string' &&
     data.answer.trim() &&
     Array.isArray(data.unverifiedReferences) &&
     data.unverifiedReferences.every((value) => typeof value === 'string') &&
+    Array.isArray(data.siteFacts) &&
+    data.siteFacts.every((value) => typeof value === 'string') &&
     Array.isArray(data.sources) &&
     data.sources.every(
       (source) =>
@@ -35,12 +47,8 @@ export const parseChat = (data: ChatAnswer) => {
 
 export const useAskSiteLawMutation = () =>
   useMutation({
-    mutationFn: async (request: ChatRequest) => {
-      const {data} = await axios.post<ChatAnswer>('/api/chat', request, {
-        timeout: 200000,
-      })
-      return parseChat(data)
-    },
+    mutationFn: async (request: ChatRequest) =>
+      parseChat(await postApi<ChatAnswer>('/api/chat', request, 200000)),
     retry: false,
   })
 
