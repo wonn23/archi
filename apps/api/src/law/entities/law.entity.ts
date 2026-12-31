@@ -29,6 +29,7 @@ export class Law {
   @Column({
     type: 'text',
     comment: '지금 이름. 아직 본문을 받지 않은 법도 이름을 보여 준다',
+    collation: 'C',
   })
   name: string
 
