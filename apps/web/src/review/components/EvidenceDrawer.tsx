@@ -1,3 +1,4 @@
+import styles from './ReviewGroups.module.css'
 import {ReadOutlined} from '@ant-design/icons'
 import {Button, Drawer} from 'antd'
 import {useState} from 'react'
@@ -34,7 +35,7 @@ const EvidenceDrawer = ({
   return (
     <>
       <Button
-        className='source-open'
+        className={styles.sourceOpen}
         icon={<ReadOutlined aria-hidden='true' />}
         color='primary'
         variant='outlined'

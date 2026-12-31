@@ -1,3 +1,4 @@
+import styles from './Massing.module.css'
 import {findLast} from 'lodash'
 import {type PointerEvent, useMemo, useRef, useState} from 'react'
 import {useElementResize} from '@/lib/useElementResize'
@@ -245,7 +246,7 @@ const MassingDrawing = ({
   })
 
   return (
-    <div ref={frame} className='massing-drawing min-w-0'>
+    <div ref={frame} className={`${styles.massingDrawing} min-w-0`}>
       <svg
         role='img'
         aria-label={label}
@@ -296,7 +297,7 @@ const MassingDrawing = ({
               )}
               <path
                 d={path}
-                className='massing-side cursor-pointer'
+                className={`${styles.massingSide} cursor-pointer`}
                 strokeWidth='22'
                 strokeLinecap='round'
                 pointerEvents='stroke'

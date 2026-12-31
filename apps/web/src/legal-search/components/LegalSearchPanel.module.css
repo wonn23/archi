@@ -1,0 +1,29 @@
+@layer archi {
+  .legalResults {
+    border-block: var(--ant-line-width) solid var(--ant-color-border-secondary);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .legalResult {
+    color: var(--ant-color-link);
+    text-decoration: none;
+  }
+  .legalResultTitle {
+    color: var(--ant-color-text);
+    font-size: var(--ant-font-size-lg);
+    line-height: var(--ant-line-height-lg);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .legalResult:hover .legalResultTitle {
+    color: var(--ant-color-link-hover);
+  }
+  @container (max-width: 440px) {
+    .legalScope {
+      flex-basis: 100%;
+    }
+    .legalTabCount {
+      display: none;
+    }
+  }
+}

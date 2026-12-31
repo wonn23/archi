@@ -53,9 +53,16 @@
 
 - UI 컴포넌트와 상호작용은 antd로 구현한다. Tailwind CSS는 배치·크기·간격·반응형 레이아웃에만 사용한다.
 - 공통 디자인 값은 `src/lib/theme.ts`의 `token`, 컴포넌트별 값은 `components`에 정의한다. 화면별로 색상·모서리·그림자·글꼴 값을 하드코딩하지 않는다.
-- 추가 스타일은 antd의 Semantic DOM `classNames`와 `src/index.css`의 `@layer archi`에서 `var(--ant-...)`를 사용한다. React에서 토큰 값이 필요하면 `theme.useToken()`을 사용한다. 내부 `.ant-*` 선택자에 의존하지 않는다.
+- 추가 스타일은 antd의 Semantic DOM `classNames`와 CSS Modules를 활용하고 `@layer archi` 안에서 `var(--ant-...)`를 사용한다. React에서 토큰 값이 필요하면 `theme.useToken()`을 사용한다. 내부 `.ant-*` 선택자에 의존하지 않는다.
 - UI 변경 후 `DESIGN.md`의 ‘화면 검수’ 항목에 따라 모바일(320px·390px)과 데스크톱(1280px)에서 변경 화면을 확인한다. 넓은 표는 표 안에서만 가로 스크롤되게 하고, 키보드 포커스·입력 라벨 연결·일반 텍스트 명암비(4.5:1 이상)를 확인한다.
 - 웹 린트와 함께 `pnpm --filter @archi/web check-types`, `pnpm --filter @archi/web test`를 실행한다. 검증하지 못한 항목은 결과에 명시한다.
+
+### CSS 관리 기준
+
+- `src/index.css`는 레이어 순서와 폰트·초기화·Tailwind·공통 CSS import만 관리한다. 여러 기능이 공유하는 스타일은 `src/styles/`에서 역할별로 관리한다.
+- 기능 전용 스타일은 사용하는 컴포넌트나 기능 폴더에 `이름.module.css`로 둔다. 클래스는 camelCase로 짓고 `import styles from './이름.module.css'`로 가져와 `styles.className`으로 참조한다.
+- 공통 CSS와 모듈 모두 `@layer archi` 안에 작성한다. 모듈의 `:global()`은 로컬 선택자 안에서 기존 공통 클래스를 참조할 때만 사용한다.
+- 생성된 클래스명이나 해시를 DOM 탐색·테스트에 사용하지 않는다. 역할·라벨·표시 문구 또는 안정적인 ID를 사용한다.
 
 ### Ant Design 공식 문서
 

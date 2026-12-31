@@ -1,3 +1,4 @@
+import styles from './Massing.module.css'
 import type {
   OpenSpaceReview,
   ParkingRequirement,
@@ -150,7 +151,7 @@ const ScaleReview = ({
         {rows.map(({title, value, note, status, onRetry}) => (
           <li
             key={title}
-            className='separated massing-row grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-3'
+            className={`separated ${styles.massingRow} grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-3`}
           >
             <span className='flex flex-wrap gap-x-3'>
               <span className='strong'>{title}</span>

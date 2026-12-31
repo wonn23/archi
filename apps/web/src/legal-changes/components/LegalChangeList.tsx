@@ -1,3 +1,4 @@
+import styles from '@/admin/Admin.module.css'
 import {RightOutlined, SearchOutlined} from '@ant-design/icons'
 import type {LegalChange} from '@archi/types'
 import {Checkbox, Empty, Input, Pagination} from 'antd'
@@ -125,7 +126,7 @@ const LegalChangeList = ({changes}: {changes: LegalChange[]}) => {
             <li key={change.id} className='separated'>
               <Link
                 id={'change-' + change.id}
-                className='admin-task flex gap-3 items-center px-2 py-3'
+                className={`${styles.adminTask} flex gap-3 items-center px-2 py-3`}
                 to={changePath(change.id, params, page)}
                 state={{listKey: key}}
                 onClick={(event) => {

@@ -1,0 +1,91 @@
+@layer archi {
+  .intro {
+    word-break: keep-all;
+  }
+
+  .intro p {
+    font-size: var(--ant-font-size-lg);
+    line-height: 1.65;
+  }
+
+  .eyebrow,
+  .drawing {
+    color: var(--ant-color-primary);
+  }
+
+  .eyebrow::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    margin-inline: 4px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 4px var(--ant-color-primary-bg);
+  }
+
+  .drawing {
+    --grid-line: var(--ant-color-border-secondary);
+    border: var(--ant-line-width) solid var(--grid-line);
+    font-family: var(--ant-font-family-code);
+    background-image:
+      radial-gradient(circle, var(--grid-line) 1.5px, transparent 1.6px),
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    background-position: center;
+  }
+
+  .drawing > div {
+    border-top: var(--ant-line-width) solid var(--grid-line);
+    background: var(--ant-color-bg-layout);
+  }
+
+  .drawing::before,
+  .drawing::after {
+    content: '';
+    position: absolute;
+    width: 24px;
+    aspect-ratio: 1;
+    background: radial-gradient(
+      circle,
+      currentColor 22%,
+      var(--ant-color-bg-container) 23%
+    );
+    border: var(--ant-line-width) solid var(--grid-line);
+    border-radius: 50%;
+  }
+
+  .drawing::before {
+    top: -12px;
+    left: -12px;
+  }
+
+  .drawing::after {
+    bottom: -12px;
+    right: -12px;
+  }
+
+  .title {
+    font-size: clamp(40px, 4.6vw, 56px);
+    font-weight: var(--ant-font-weight-strong);
+    line-height: 1.18;
+    letter-spacing: -0.052em;
+    color: var(--ant-color-text);
+  }
+
+  .title span {
+    color: var(--ant-color-primary);
+  }
+
+  @media (max-width: 840px) {
+    .title {
+      font-size: clamp(32px, 7vw, 44px);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .title {
+      font-size: clamp(32px, 9vw, 39px);
+    }
+  }
+}

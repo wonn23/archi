@@ -1,3 +1,4 @@
+import styles from './RuleSetReview.module.css'
 import {Button, Checkbox, Input} from 'antd'
 import {RuleRowContent} from '@/rule-list/components/RuleRowContent'
 import {toSeoulDateTime} from '@/legal-changes/legalCheckStatus'
@@ -41,14 +42,14 @@ const ComparisonRow = (props: Props) => {
   const actionDisabled = busy || !draft.trim()
   return (
     <article
-      className='comparison-row'
+      className={styles.comparisonRow}
       aria-label={sourceArticle + ' ' + title}
       data-selected={selected}
       data-active={active}
       onFocus={onFocusRow}
       onClick={onFocusRow}
     >
-      <div className='comparison-source min-w-0 p-3'>
+      <div className={`${styles.comparisonSource} min-w-0 p-3`}>
         <ReviewEvidence row={row} basis={basis} compact />
       </div>
       <div className='min-w-0 p-3 flex flex-col gap-2'>
@@ -73,7 +74,7 @@ const ComparisonRow = (props: Props) => {
           compactLimit={type === '건폐율용적률' && !notes.length}
         />
         {blocked && (
-          <div className='comparison-warning'>일치 처리 제한 · {blocked}</div>
+          <div className={styles.comparisonWarning}>일치 처리 제한 · {blocked}</div>
         )}
         {readOnly && <span className='secondary'>읽기 전용</span>}
         {review?.checkedBy && (

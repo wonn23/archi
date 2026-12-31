@@ -1,0 +1,37 @@
+@layer archi {
+  .rule-heading,
+  .rule-cell,
+  .rule-evidence {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rule-heading {
+    background: var(--ant-color-bg-layout);
+    color: var(--ant-color-text-secondary);
+  }
+
+  .rule-cell a,
+  .rule-evidence a {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .rule-selected .rule-cell {
+    background: var(--ant-color-primary-bg);
+  }
+
+  .rule-selected .rule-cell :where(.accent, a, button) {
+    color: var(--ant-color-primary-hover);
+  }
+
+  .rule-evidence mark {
+    color: var(--ant-color-text);
+    background-color: var(--ant-color-primary-bg);
+  }
+  .rule-evidence .review-difference {
+    text-decoration: underline;
+    background-color: var(--ant-color-warning-bg);
+  }
+}

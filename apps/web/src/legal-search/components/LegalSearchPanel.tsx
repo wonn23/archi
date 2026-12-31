@@ -1,3 +1,4 @@
+import styles from './LegalSearchPanel.module.css'
 import {defaultDatabase} from '@/legal-search/legalSearchParams'
 import {SearchOutlined} from '@ant-design/icons'
 import type {
@@ -97,7 +98,7 @@ const tabLabel = (name: string, count?: number) => (
   <span>
     {name}
     {count !== undefined && (
-      <span className='legal-tab-count caption'>
+      <span className={`${styles.legalTabCount} caption`}>
         {' '}
         {count.toLocaleString('ko-KR')}
       </span>
@@ -170,7 +171,7 @@ const ProviderSearch = ({state, onChange}: LegalSearchPanelProps) => {
           size='large'
           options={SCOPES}
           value={searchScope}
-          className='legal-scope'
+          className={styles.legalScope}
           onChange={(value) => update({searchScope: value})}
         />
         <div className='flex min-w-0 flex-1 items-center gap-2'>

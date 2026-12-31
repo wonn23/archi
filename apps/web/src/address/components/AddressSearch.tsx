@@ -1,3 +1,4 @@
+import styles from './AddressSearch.module.css'
 import type {Address} from '@archi/types'
 import {
   ArrowRightOutlined,
@@ -120,7 +121,7 @@ const AddressSearch: FunctionComponent<AddressSearchProps> = ({
   const recent = addresses[0]
   return (
     <>
-      <div className={landing ? 'site-search relative isolate' : 'focus-field'}>
+      <div className={landing ? `${styles.search} relative isolate` : 'focus-field'}>
         <AutoComplete
           ref={inputRef}
           className='w-full'
@@ -166,7 +167,7 @@ const AddressSearch: FunctionComponent<AddressSearchProps> = ({
         >
           <Input
             size='large'
-            className={landing ? 'site-search-input' : undefined}
+            className={landing ? styles.searchInput : undefined}
             allowClear={landing}
             onClear={search.clearText}
             autoComplete='off'
@@ -199,7 +200,7 @@ const AddressSearch: FunctionComponent<AddressSearchProps> = ({
       {landing && recent && (
         <button
           type='button'
-          className='site-recent mt-4 flex min-h-11 max-w-full items-center gap-2'
+          className={`${styles.recent} mt-4 flex min-h-11 max-w-full items-center gap-2`}
           onClick={() => selectAddress(recent)}
         >
           <HistoryOutlined aria-hidden='true' />
