@@ -1,14 +1,10 @@
 import {features} from '@/lib/features'
 import ReviewExplorer from '@/legal-review/ReviewExplorer'
 import type {ReviewDraft} from '@/legal-review/reviewRequest'
-import {
-  BuildOutlined,
-  FileExcelOutlined,
-  SearchOutlined,
-} from '@ant-design/icons'
+import {BuildOutlined, SearchOutlined} from '@ant-design/icons'
 import type {Address, RegulationLimits} from '@archi/types'
 import {Button, Modal} from 'antd'
-import {useState} from 'react'
+import {useState, type ReactNode} from 'react'
 import AddressSearch from '@/address/components/AddressSearch'
 import {addressText} from '@/address/address'
 import {useLandCharacteristicQuery} from '@/land/land.queries'
@@ -23,7 +19,7 @@ interface LandSummaryProps {
   siteError?: string
   onChangeAddress: (address: Address) => void
   onSearch: () => void
-  onExport: () => void
+  excelButton: ReactNode
   onSimulate: () => void
 }
 
@@ -35,7 +31,7 @@ const LandSummary = ({
   siteError,
   onChangeAddress,
   onSearch,
-  onExport,
+  excelButton,
   onSimulate,
 }: LandSummaryProps) => {
   const [changing, setChanging] = useState(false)
@@ -101,20 +97,7 @@ const LandSummary = ({
         >
           규모 시뮬레이션
         </Button>
-        <Button
-          id='land-excel-button'
-          type='primary'
-          className='max-[481px]:px-1.5'
-          icon={
-            <FileExcelOutlined
-              aria-hidden='true'
-              className='max-[481px]:hidden'
-            />
-          }
-          onClick={onExport}
-        >
-          대지 자료 Excel
-        </Button>
+        {excelButton}
       </div>
       <Modal
         title='주소 변경'
