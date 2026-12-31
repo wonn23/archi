@@ -1,6 +1,11 @@
 import type {ProvisionFile} from '@/law/entities/provision-text.entity'
 import {describe, expect, it} from 'vitest'
-import {findMissingContent, isAnnex, toReadingPlans} from './parsed-annex'
+import {
+  findMissingContent,
+  isAnnex,
+  isReadFromFile,
+  toReadingPlans,
+} from './parsed-annex'
 
 const toFile = (format: string): ProvisionFile => ({
   format,
@@ -58,5 +63,19 @@ describe('isAnnex', () => {
       isAnnex({path}),
     )
     expect(paths).toEqual(['별표 1의2'])
+  })
+})
+
+describe('isReadFromFile', () => {
+  it('별첨 같은 자리와 글 없이 파일만 있는 본문은 파일에서 읽는다', () => {
+    const file = {format: 'HWPX', url: '', storagePath: '', sha256: ''}
+    const isRead = (path: string, body: string, hasFile: boolean) =>
+      isReadFromFile({path, body, files: hasFile ? [file] : []})
+    expect(isRead('별첨 1', '글', true)).toBe(true)
+    expect(isRead('부록 1', '글', false)).toBe(true)
+    expect(isRead('본문', '', true)).toBe(true)
+    // 그림이 든 조문은 글이 있어 그대로 쓴다
+    expect(isRead('제1조', '[그림 1]', true)).toBe(false)
+    expect(isRead('부칙', '글', false)).toBe(false)
   })
 })
