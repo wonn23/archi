@@ -8,6 +8,9 @@ import type {
 import {Button, Empty, Table} from 'antd'
 import type {ColumnsType, ColumnType} from 'antd/es/table'
 import {type ReactNode, useRef, useState} from 'react'
+import {Link} from 'react-router'
+import {ADMIN_TOOLS, sourceReviewPath} from '@/admin/adminRoutes'
+import {useRuleSetsQuery} from '@/rule-sets/ruleSets.queries'
 import {useMobile} from '@/components/useMobile'
 import {compareArticles} from '@/regulation-limits/articleOrder'
 import {clauseLabel} from '@/regulation-limits/clauseFilters'
@@ -29,6 +32,40 @@ interface OrdinanceTableProps<T extends Row> {
   page: number
   onPageChange: (page: number) => void
   renderEvidence: (row: T) => ReactNode
+}
+
+const ReviewLink = ({row}: {row: Row}) => {
+  const {jurisdiction} = row
+  const source = 'ordinanceTitle' in row ? row.ordinanceTitle : row.sourceTitle
+  const {data} = useRuleSetsQuery()
+  const type =
+    'ordinanceTitle' in row
+      ? '높이제한'
+      : 'zoningDistrict' in row
+        ? '건폐율용적률'
+        : '부설주차장'
+  const target = data?.find(
+    (item) =>
+      item.jurisdiction === jurisdiction &&
+      item.type === type &&
+      item.sourceTitles.includes(source),
+  )
+  const id = 'ruleSetId' in row ? row.ruleSetId : target?.id
+  const search = new URLSearchParams({source, jurisdiction})
+  const direct = id && source
+  return (
+    <Link
+      className='accent strong inline-flex min-h-11 items-center gap-1'
+      to={
+        direct
+          ? sourceReviewPath(id, source)
+          : ADMIN_TOOLS.ruleSets.to + '?' + search
+      }
+    >
+      {direct ? '이 조례·법령 검수하기' : '규칙 검수 목록에서 찾기'}
+      <RightOutlined aria-hidden='true' />
+    </Link>
+  )
 }
 
 const articleOf = (row: Row) =>
@@ -186,7 +223,12 @@ const OrdinanceTable = <T extends Row>({
         onClose={() => setOpen(false)}
         onAfterClose={() => selectedButton.current?.focus()}
       >
-        {selected && renderEvidence(selected)}
+        {selected && (
+          <>
+            <ReviewLink row={selected} />
+            {renderEvidence(selected)}
+          </>
+        )}
       </OrdinanceDrawer>
     </>
   )

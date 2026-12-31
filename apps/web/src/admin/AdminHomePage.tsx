@@ -156,7 +156,7 @@ const AdminHomePage = () => {
             className='accent inline-flex min-h-11 items-center'
             to={ruleSetDetailPath(resume.id)}
           >
-            {reviewer} · {resume.jurisdiction} 규칙 확인 이어보기
+            {reviewer} · {resume.jurisdiction} 규칙 검수 이어보기
           </Link>
         )}
         <ul className='admin-tasks mt-4 mb-0 list-none p-0'>
@@ -174,6 +174,9 @@ const AdminHomePage = () => {
             query={ruleSets}
             summary={reviewSummary}
           />
+        </ul>
+        <h2 className='section-title strong mt-6 mb-0'>규칙 조회</h2>
+        <ul className='admin-tasks mt-4 mb-0 list-none p-0'>
           <Task
             tool={ADMIN_TOOLS.parking}
             query={parking}

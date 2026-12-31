@@ -1,7 +1,7 @@
 import {Input} from 'antd'
 import {useReviewerStore} from './reviewer.store'
 
-/** 규칙 확인과 개정 처리에 함께 쓰는 '확인한 사람' 입력 */
+/** 규칙 검수과 개정 처리에 함께 쓰는 '확인한 사람' 입력 */
 const ReviewerInput = ({id, disabled}: {id: string; disabled?: boolean}) => {
   const {name, setName} = useReviewerStore()
   return (
