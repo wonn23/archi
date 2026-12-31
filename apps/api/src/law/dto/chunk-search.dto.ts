@@ -65,7 +65,7 @@ export class FoundChunkDto {
   @ApiProperty({
     description:
       '찾은 방법. 질문에 적힌 조문 번호로 찾은 조각이 유사도로 찾은 조각보다 앞에 온다',
-    enum: ['번호', '벡터'],
+    enum: ['번호', '벡터', '단어'],
   })
   matchedBy: ChunkMatch
 

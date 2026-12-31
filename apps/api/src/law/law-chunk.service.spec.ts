@@ -2,6 +2,7 @@ import {EmbeddingConnectionError} from '@/common/errors/embedding.error'
 import type {EmbeddingService} from '@/embedding/embedding.service'
 import type {ProvisionChunk} from '@/law/entities/provision-chunk.entity'
 import type {ChunkDraft} from '@/law/utils/provision-chunks'
+import {toChunkWords} from '@/law/utils/search-words'
 import {range} from 'lodash'
 import type {DataSource, FindOperator} from 'typeorm'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
@@ -23,7 +24,14 @@ const toSaved = (
   textId: string,
   content: string,
   embeddingModel = MODEL,
-) => ({id, textId, seq: 0, content, embeddingModel})
+) => ({
+  id,
+  textId,
+  seq: 0,
+  content,
+  words: toChunkWords(content),
+  embeddingModel,
+})
 
 // 어느 글의 벡터인지 알아볼 수 있게 글에 적힌 번호를 벡터로 쓴다
 const vectorOf = (text: string): number[] => [Number(text.replace(/\D/g, ''))]
@@ -44,6 +52,10 @@ const createSaving = (saved: SavedChunk[] = []) => {
     insert: async (_: unknown, values: SavedChunk[]) => {
       calls.push('insert')
       rows = [...rows, ...values]
+    },
+    update: async (_: unknown, id: string, values: Partial<SavedChunk>) => {
+      calls.push('update')
+      rows = rows.map((row) => (row.id === id ? {...row, ...values} : row))
     },
   }
   const find = async ({
@@ -76,7 +88,12 @@ describe('LawChunkService.save', () => {
 
     const result = await service.save(drafts)
 
-    expect(result).toEqual({totalCount: 70, embeddedCount: 70, removedCount: 0})
+    expect(result).toEqual({
+      totalCount: 70,
+      embeddedCount: 70,
+      removedCount: 0,
+      rewordedCount: 0,
+    })
     expect(embedTexts.mock.calls.length).toBeGreaterThan(1)
     expect(findRows()).toEqual(
       drafts.map(({textId, seq, content, path}) => ({
@@ -84,6 +101,7 @@ describe('LawChunkService.save', () => {
         seq,
         content,
         sourcePath: path,
+        words: toChunkWords(content),
         embeddingModel: MODEL,
         embedding: [seq],
       })),
@@ -96,10 +114,28 @@ describe('LawChunkService.save', () => {
 
     const result = await service.save([toDraft('10', 0, '글 1')])
 
-    expect(result).toEqual({totalCount: 1, embeddedCount: 0, removedCount: 0})
+    expect(result).toEqual({
+      totalCount: 1,
+      embeddedCount: 0,
+      removedCount: 0,
+      rewordedCount: 0,
+    })
     expect(embedTexts).not.toHaveBeenCalled()
     expect(calls).toEqual([])
     expect(findRows()).toEqual(saved)
+  })
+
+  it('낱말이 없거나 달라진 조각은 다시 임베딩하지 않고 낱말만 채운다', async () => {
+    const {service, embedTexts, calls, findRows} = createSaving([
+      {...toSaved('1', '10', '방화셔터'), words: []},
+    ])
+
+    const result = await service.save([toDraft('10', 0, '방화셔터')])
+
+    expect(result).toMatchObject({embeddedCount: 0, rewordedCount: 1})
+    expect(embedTexts).not.toHaveBeenCalled()
+    expect(calls).toEqual(['update'])
+    expect(findRows()[0]?.words).toEqual(toChunkWords('방화셔터'))
   })
 
   it('글이 바뀌면 옛 조각을 먼저 지우고 새 조각을 넣는다', async () => {
@@ -109,7 +145,12 @@ describe('LawChunkService.save', () => {
 
     const result = await service.save([toDraft('10', 0, '글 2')])
 
-    expect(result).toEqual({totalCount: 1, embeddedCount: 1, removedCount: 1})
+    expect(result).toEqual({
+      totalCount: 1,
+      embeddedCount: 1,
+      removedCount: 1,
+      rewordedCount: 0,
+    })
     // 같은 자리에는 한 행만 둘 수 있어 순서가 바뀌면 저장에 실패한다
     expect(calls).toEqual(['delete', 'insert'])
     expect(findRows().map(({content}) => content)).toEqual(['글 2'])
@@ -164,14 +205,16 @@ const createSearching = (rows: object[] = [], referenced?: object[]) => {
     getRawMany: vi.fn(async () => results.shift()),
   }
   const embedTexts = vi.fn(async () => [[0.1, 0.2]])
+  const query = vi.fn(async (..._: unknown[]) => rows)
   const service = new LawChunkService(
     {model: MODEL, embedTexts} as unknown as EmbeddingService,
     {findCurrentLaws} as unknown as LawQueryService,
     {
       getRepository: () => ({createQueryBuilder: () => builder}),
+      query,
     } as unknown as DataSource,
   )
-  return {service, embedTexts, findCurrentLaws, builder}
+  return {service, embedTexts, findCurrentLaws, builder, query}
 }
 
 describe('LawChunkService.search', () => {
@@ -291,5 +334,40 @@ describe('LawChunkService.search', () => {
     ]
     // 국가 법령의 지역코드는 빈 문자열이다
     expect(where.regionCode.value).toEqual(['', '47', '4715', '47150'])
+  })
+})
+
+describe('LawChunkService.searchByWords', () => {
+  it('질문의 낱말로 찾고 점수와 그 버전의 법 이름·원문 주소를 붙인다', async () => {
+    const common = {path: '제1조', title: '목적', seq: 0, content: '농막'}
+    const {service, query, embedTexts} = createSearching([
+      {...common, id: '1', lawVersionId: '80', score: 7.123456},
+    ])
+
+    const found = await service.searchByWords({question: '농막은', limit: 5})
+
+    expect(found).toEqual([
+      {
+        ...common,
+        matchedBy: '단어',
+        score: 7.1235,
+        lawName: '주차장법',
+        sourceUrl: 'url-80',
+      },
+    ])
+    expect(query).toHaveBeenCalledWith(expect.any(String), [
+      MODEL,
+      ['70', '80'],
+      ['농막'],
+      5,
+    ])
+    expect(embedTexts).not.toHaveBeenCalled()
+  })
+
+  it('찾을 단어가 없는 질문이면 DB를 읽지 않는다', async () => {
+    const {service, query} = createSearching()
+
+    expect(await service.searchByWords({question: '?', limit: 5})).toEqual([])
+    expect(query).not.toHaveBeenCalled()
   })
 })
