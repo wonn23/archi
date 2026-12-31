@@ -189,6 +189,7 @@
     background: var(--ant-color-bg-layout);
   }
 
+  .admin-link[aria-current='true'],
   .admin-link[aria-current='page'],
   .admin-link[aria-current='location'] {
     color: var(--ant-color-primary-active);
