@@ -198,7 +198,8 @@ ARCHI는 AI 챗봇처럼 보이지 않아야 한다. 자동 판단을 내세우�
 
 - **먹빛** (`#0C191A`, `colorText`): 제목과 본문.
 - **설명 글자** (`#344B50`, `colorTextSecondary`): 설명과 결과 요약.
-- **보조 글자** (`#566B70`, `colorTextTertiary`·`colorTextPlaceholder`): 보조 문구와 입력 예시.
+- **보조 글자** (`#566B70`, `colorTextTertiary`): 보조 문구.
+- **입력 예시** (`#667A80`, `colorTextPlaceholder`): 입력창의 placeholder. 흰 배경에서 명암비 4.5:1을 지키는 가장 연한 정도다.
 - **입력 경계선** (`#71878D`, `colorBorder`): 입력란과 기본 버튼의 테두리.
 - **구분선** (`#D8E4E6`, `colorBorderSecondary`): 카드 테두리와 행 사이 선.
 - **전환 바탕** (`#E8F0F2`, `Segmented.trackBg`): Segmented의 바탕.
