@@ -5,7 +5,12 @@ import type {
   RuleSetStatusChange,
   RuleSetSummary,
 } from '@archi/types'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query'
+import {
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import {getApi, patchApi} from '@/lib/api'
 
 export const useRuleSetsQuery = () => {
@@ -56,13 +61,42 @@ export const useReviewEventsQuery = (
 }
 
 export const useChangeIndividualReviewMutation = (key: string) => {
-  const client = useQueryClient()
   return useMutation({
     mutationFn: ({id, change}: {id: string; change: IndividualReviewChange}) =>
       patchApi(`/api/rules/${id}/review`, change, {'X-Review-Key': key}),
     retry: false,
     networkMode: 'always',
     gcTime: 0,
-    onSuccess: () => client.invalidateQueries(),
   })
+}
+
+/** 같은 지자체의 같은 조례를 근거로 둔 다른 종류만 추가 조회한다. 판본은 상세에서 구분한다. */
+export const useRelatedRuleSets = (current: RuleSetDetail) => {
+  const {id, jurisdiction, sourceTitles, reviewCounts} = current
+  const list = useRuleSetsQuery()
+  const candidates = (list.data ?? []).filter(
+    (item) =>
+      reviewCounts &&
+      item.reviewCounts &&
+      item.id !== id &&
+      item.jurisdiction === jurisdiction &&
+      item.sourceTitles.some((title) => sourceTitles.includes(title)),
+  )
+  const related = useQueries({
+    queries: candidates.map((item) => ({
+      queryKey: ['rule-sets', item.id],
+      queryFn: () => getApi<RuleSetDetail>(`/api/rule-sets/${item.id}`),
+      retry: false,
+    })),
+  })
+  return {
+    sets: [
+      current,
+      ...related.flatMap((query) =>
+        query.data?.reviewCounts ? [query.data] : [],
+      ),
+    ],
+    incomplete: list.isError || related.some((query) => query.isError),
+    loading: list.isLoading || related.some((query) => query.isLoading),
+  }
 }

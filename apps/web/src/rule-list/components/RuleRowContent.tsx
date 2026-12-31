@@ -13,8 +13,23 @@ export const RevisionChip = () => (
 )
 
 /** 규칙으로 옮긴 대상과 값. 원문과 나란히 대조할 때 쓴다. */
-export const RuleRowContent = ({row}: {row: RuleRow}) => {
-  const {values, notes} = row
+export const RuleRowContent = ({
+  row,
+  compactLimit,
+}: {
+  row: RuleRow
+  compactLimit?: boolean
+}) => {
+  const {values, notes, uses, excludedUses, excludedZones, conditions} = row
+  const simple =
+    compactLimit &&
+    !uses.length &&
+    !excludedUses.length &&
+    !excludedZones.length &&
+    !conditions.length &&
+    !notes.length &&
+    values.length === 1
+  if (simple) return <strong className='accent'>{values[0]}</strong>
   return (
     <dl className='review-body m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 p-3 min-[841px]:p-4'>
       {targetLines(row).map(({label, text}) => (

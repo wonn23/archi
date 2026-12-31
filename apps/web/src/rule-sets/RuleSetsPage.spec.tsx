@@ -4,6 +4,8 @@ import {MemoryRouter, Route, Routes} from 'react-router'
 import {App} from 'antd'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {describe, expect, it} from 'vitest'
+import {ApiError} from '@/lib/api'
+import {editionOf, makeRequest, reviewEntries, runReviews} from './reviewBatch'
 import RuleSetBundleReview from './components/RuleSetBundleReview'
 import RuleSetReview from './components/RuleSetReview'
 import RuleSetDetailPage from './RuleSetDetailPage'
@@ -167,7 +169,8 @@ describe('규칙 확인', () => {
           }}
         />,
       )
-      expect(html).toContain('일치 후 다음')
+      expect(html).toContain('선택 0건 승인')
+      expect(html).toContain('원문 일치 선택')
       expect(html).toContain('수정 필요')
       expect(html).toContain('검수 키')
       expect(html).toContain('3m 이상')
@@ -210,5 +213,72 @@ describe('규칙 확인', () => {
       '1,500 ㎡ 이상',
       '15% 초과',
     ])
+  })
+})
+
+describe('조례 단위 선택 승인', () => {
+  const entries = reviewEntries([
+    {
+      ...draft,
+      rules: Array.from({length: 42}, (_, i) => ({
+        ...row,
+        id: String(i + 1),
+        sourceText: i === 41 ? '' : row.sourceText,
+      })),
+    },
+  ])
+  it('42건 중 원문이 없는 1건은 승인 요청에서 제외한다', async () => {
+    const allowed = entries.filter(({canApprove}) => canApprove)
+    const requests = new Map<string, string>()
+    const result = await runReviews(
+      allowed,
+      async (entry) => {
+        makeRequest(entry, '확인', '검수자', '', requests)
+      },
+      () => {},
+    )
+    expect(result.saved.size).toBe(41)
+    expect(requests.size).toBe(41)
+    expect(() =>
+      makeRequest(entries[41], '확인', '검수자', '', requests),
+    ).toThrow()
+  })
+  it('동일 조례와 판본만 묶고 규칙이 갱신되면 기존 선택을 무효화한다', () => {
+    expect(editionOf({...row, ruleSetId: '20'})).toBe(editionOf(row))
+    expect(editionOf({...row, promulgationNo: '1235'})).not.toBe(editionOf(row))
+    const [changed] = reviewEntries([
+      {...draft, rules: [{...row, review: {...row.review!, version: 1}}]},
+    ])
+    expect(changed.key).not.toBe(entries[0].key)
+  })
+  it('판본 충돌은 분리하고 인증 실패 후에는 남은 요청을 보내지 않는다', async () => {
+    const result = await runReviews(
+      entries.slice(0, 4),
+      async (entry) => {
+        const conflict = entry === entries[1]
+        const denied = entry === entries[2]
+        if (conflict) throw new ApiError('변경', undefined, 409)
+        if (denied) throw new ApiError('권한', undefined, 403)
+      },
+      () => {},
+    )
+    expect([...result.saved]).toEqual([entries[0].key])
+    expect([...result.conflicts]).toEqual([entries[1].key])
+    expect(result.failures).toHaveLength(2)
+    expect(result.remaining).toBe(1)
+  })
+  it('통신이 끊긴 요청을 재시도할 때 같은 요청 번호를 사용한다', async () => {
+    const requests = new Map<string, string>()
+    const send = () => makeRequest(entries[0], '확인', '검수자', '', requests)
+    const first = send()
+    const result = await runReviews(
+      entries.slice(0, 3),
+      async () => {
+        throw new TypeError('연결 끊김')
+      },
+      () => {},
+    )
+    expect(result.remaining).toBe(2)
+    expect(send().change.requestId).toBe(first.change.requestId)
   })
 })
