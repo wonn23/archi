@@ -15,10 +15,10 @@ export interface ModelAnswer {
   model: string
 }
 
-// 무료 모델은 붐비면 오래 걸린다
+// 무료 모델은 붐비면 오래 걸린다. 운영 화면이 거치는 Vercel은 120초까지 기다리므로 조문 찾는 시간을 남긴다
 const TIMEOUT_MS = 90_000
-// 다시 부른 것도 하루 한도에 들 수 있어 한 번만 다시 부른다
-const MAX_RETRIES = 1
+// 다시 부른 것도 하루 한도에 들고, 화면에서 다시 시도할 수 있어 저절로 다시 부르지 않는다
+const MAX_RETRIES = 0
 const MAX_ANSWER_TOKENS = 4096
 const TOO_MANY_REQUESTS = 429
 
