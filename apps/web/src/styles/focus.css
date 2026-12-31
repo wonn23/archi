@@ -1,0 +1,17 @@
+@layer archi {
+  .page-shell :where(a, button, summary, [tabindex='0']):focus-visible,
+  :where(.page-shell, .legal-drawer) div:has(> table):focus-visible,
+  .nav-drawer :where(a, button):focus-visible,
+  .legal-drawer :where(a, button, summary, [tabindex='0']):focus-visible,
+  .query-result:focus-visible,
+  .focus-field:has(input:focus-visible),
+  .rule-select:has(input:focus-visible),
+  :where(.rule-actions, .legal-search, .review-list)
+    label:has(input:focus-visible),
+  #rules-title:focus-visible,
+  .legal-input:has(input:focus-visible),
+  .nav-link:focus-visible {
+    outline: var(--ant-line-width-focus) solid var(--ant-color-primary-hover);
+    outline-offset: var(--ant-line-width-focus);
+  }
+}

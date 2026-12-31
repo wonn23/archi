@@ -1,3 +1,4 @@
+import styles from './Admin.module.css'
 import {RightOutlined} from '@ant-design/icons'
 import type {LegalChangeRuleType, RuleSetSummary} from '@archi/types'
 import type {UseQueryResult} from '@tanstack/react-query'
@@ -56,7 +57,7 @@ const Task = <T,>({tool, query, summary}: TaskProps<T>) => {
     <li className='separated flex items-center gap-2'>
       <Link
         to={to}
-        className='admin-task grid min-h-14 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-3 min-[601px]:grid-cols-[minmax(150px,32%)_1fr_auto]'
+        className={`${styles.adminTask} grid min-h-14 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-3 min-[601px]:grid-cols-[minmax(150px,32%)_1fr_auto]`}
       >
         <span className='strong'>{label}</span>
         <span className='secondary' aria-live='polite'>
@@ -159,7 +160,7 @@ const AdminHomePage = () => {
             {reviewer} · {resume.jurisdiction} 규칙 검수 이어보기
           </Link>
         )}
-        <ul className='admin-tasks mt-4 mb-0 list-none p-0'>
+        <ul className={`${styles.adminTasks} mt-4 mb-0 list-none p-0`}>
           <Task
             tool={ADMIN_TOOLS.changes}
             query={changes}
@@ -176,7 +177,7 @@ const AdminHomePage = () => {
           />
         </ul>
         <h2 className='section-title strong mt-6 mb-0'>규칙 조회</h2>
-        <ul className='admin-tasks mt-4 mb-0 list-none p-0'>
+        <ul className={`${styles.adminTasks} mt-4 mb-0 list-none p-0`}>
           <Task
             tool={ADMIN_TOOLS.parking}
             query={parking}

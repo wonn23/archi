@@ -1,3 +1,4 @@
+import styles from './RegulationLimits.module.css'
 import {metricGridClass} from '@/components/metricGrid'
 import ReviewStatusChip from '@/review/components/ReviewStatusChip'
 import {
@@ -27,7 +28,7 @@ const LimitSummary = ({
   return (
     <dl
       aria-live='polite'
-      className={`${gridClass} limit-summary surface m-0 grid gap-3 p-3 min-[841px]:p-4 min-[1021px]:p-6`}
+      className={`${gridClass} ${styles.limitSummary} surface m-0 grid gap-3 p-3 min-[841px]:p-4 min-[1021px]:p-6`}
     >
       {metrics.map((item) => {
         const {title, status, rate, weightedRate, zoneRates, planRate} = item
@@ -56,7 +57,7 @@ const LimitSummary = ({
                     <span className='secondary'>확인 필요</span>
                   ) : (
                     <span className='ms-auto text-right'>
-                      <strong className='limit-number'>
+                      <strong className={styles.limitNumber}>
                         {measured(rate, '%')}
                       </strong>
                       {maximum != null && (

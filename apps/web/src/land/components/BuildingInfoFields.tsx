@@ -106,6 +106,7 @@ const BuildingInfoFields = ({
             <ZonePlanFields key='zones' mixed={regional} exceeds={exceeds} />
           )
         if (regional && name === 'floorAreaForFar') return null
+        const isSiteArea = name === 'siteArea'
         const error = errors[name]
         const note = name === 'buildingArea' ? warning : undefined
         return (
@@ -118,6 +119,9 @@ const BuildingInfoFields = ({
             </div>
             <Form.Item
               name={name}
+              getValueProps={
+                isSiteArea ? (value = registeredArea) => ({value}) : undefined
+              }
               help={
                 error || note ? (
                   <span className={error ? 'area-error' : 'area-warning'}>

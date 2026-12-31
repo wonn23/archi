@@ -1,3 +1,4 @@
+import styles from '@/admin/Admin.module.css'
 import type {LegalChanges} from '@archi/types'
 import {metricGridClass} from '@/components/metricGrid'
 
@@ -35,7 +36,7 @@ const LegalChangeMetrics = ({
     <dl
       aria-label='법령 개정 현황'
       aria-busy={busy}
-      className={`admin-metrics ${gridClass} m-0 grid grid-cols-3 ${className}`}
+      className={`${styles.adminMetrics} ${gridClass} m-0 grid grid-cols-3 ${className}`}
     >
       {entries.map(([label, value]) => (
         <div

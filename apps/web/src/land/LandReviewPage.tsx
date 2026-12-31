@@ -24,9 +24,11 @@ import {
   areaErrors,
   editedSiteArea,
   registerArea,
+  withRegisteredArea,
   toRegulationLimitsQuery,
 } from '@/land/designValues'
 import {useLandDetailQuery, useLandRegisterQuery} from '@/land/land.queries'
+import {useElementResize} from '@/lib/useElementResize'
 import {useDebouncedValue} from '@/lib/useDebouncedValue'
 import {useRegulationLimitsQuery} from '@/regulation-limits/regulationLimits.queries'
 import {isEqual} from 'lodash'
@@ -34,7 +36,6 @@ import type {Address} from '@archi/types'
 import {Button, ConfigProvider, Form} from 'antd'
 import {
   type ReactNode,
-  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -50,22 +51,10 @@ const PlanPanel = ({
   children: ReactNode
   onReset: () => void
 }) => {
-  const panel = useRef<HTMLElement>(null)
   const [fits, setFits] = useState(false)
-  useEffect(() => {
-    const element = panel.current
-    if (!element) return
-    const measure = () =>
-      setFits(element.offsetHeight + 32 <= window.innerHeight)
-    const observer = new ResizeObserver(measure)
-    observer.observe(element)
-    window.addEventListener('resize', measure)
-    measure()
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', measure)
-    }
-  }, [])
+  const panel = useElementResize<HTMLElement>((element) => {
+    setFits(element.offsetHeight + 32 <= window.innerHeight)
+  }, true)
 
   return (
     <aside
@@ -130,8 +119,8 @@ const SiteReview = ({
   const [form] = Form.useForm<DesignValues>()
   const [initialPlan] = useState(() => useReviewSession.getState().plan)
   const zoneInputs = useReviewSession((state) => state.zoneInputs)
-  const values = Form.useWatch([], {form, preserve: true}) ?? initialPlan
-  const landUseNm = values.landUseNm ?? ''
+  const fields = Form.useWatch([], {form, preserve: true}) ?? initialPlan
+  const landUseNm = fields.landUseNm ?? ''
   const [searchKeyword, setSearchKeyword] = useState<string | null>(null)
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
@@ -161,6 +150,10 @@ const SiteReview = ({
   const register = useLandRegisterQuery(pnu)
   const registeredArea = registerArea(
     register.isSuccess ? register.data : undefined,
+  )
+  const values = useMemo(
+    () => withRegisteredArea(fields, registeredArea),
+    [fields, registeredArea],
   )
   const input = useMemo(() => ({pnu, values}), [pnu, values])
   const debounced = useDebouncedValue(input)
@@ -226,16 +219,6 @@ const SiteReview = ({
           : undefined,
       }
     : errors
-
-  // 토지대장 면적을 처음 값으로 넣는다. 사용자가 먼저 넣은 값은 덮어쓰지 않고, 나중에 지워도 다시 채우지 않는다.
-  useEffect(() => {
-    if (
-      registeredArea !== null &&
-      form.getFieldValue('siteArea') === undefined
-    ) {
-      form.setFieldValue('siteArea', registeredArea)
-    }
-  }, [form, pnu, registeredArea])
 
   const handleConfirmLimits = (limits: ConfirmedLimits, draft: LimitDraft) => {
     setMassing({limits, draft})

@@ -1,0 +1,85 @@
+@layer archi {
+  .limitSummary {
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+    white-space: normal;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    font-variant-numeric: tabular-nums;
+  }
+  .limitSummary > div + div {
+    border-inline-start: var(--ant-line-width) solid
+      var(--ant-color-border-secondary);
+    padding-inline-start: var(--ant-padding-sm);
+  }
+  @container (max-width: 560px) {
+    .limitSummary {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .limitSummary > div + div {
+      border-inline-start: none;
+      border-top: var(--ant-line-width) solid var(--ant-color-border-secondary);
+      padding: var(--ant-padding-sm) 0 0;
+    }
+    .limitSummary > div {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+    }
+    .limitSummary > div > dd {
+      grid-column: 1 / -1;
+    }
+    .limitSummary > div > dd:has(:global(.review-chip)) {
+      grid-column: 2;
+      grid-row: 1;
+      margin-top: 0;
+    }
+  }
+  .limitReview {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+  .limitNumber,
+  .areaDifferenceValue {
+    font-size: var(--ant-font-size-heading-4);
+    font-weight: var(--ant-font-weight-strong);
+    line-height: var(--ant-line-height-heading-4);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .limitNumber {
+    color: var(--ant-color-primary);
+  }
+  .areaDifferenceValue {
+    color: var(--alert-accent, var(--ant-color-text));
+  }
+  .limitSummary .areaDifferenceValue {
+    font-size: var(--ant-font-size-lg);
+  }
+  .limitColumn {
+    border-top: var(--ant-line-width) solid var(--ant-color-border-secondary);
+    padding: var(--ant-padding-sm);
+  }
+  .limitColumn h5 {
+    font-size: var(--ant-font-size);
+  }
+  .limitReview a {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  /* 두 지표의 수치, 시행령, 조례, 법률을 같은 높이에서 대조한다. */
+  @container (min-width: 560px) {
+    .limitPair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .limitColumn {
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      padding: var(--ant-padding);
+    }
+    .limitColumn + .limitColumn {
+      border-inline-start: var(--ant-line-width) solid
+        var(--ant-color-border-secondary);
+    }
+  }
+}

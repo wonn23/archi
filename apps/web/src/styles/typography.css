@@ -1,0 +1,60 @@
+@layer archi {
+  .body-copy {
+    color: var(--ant-color-text);
+  }
+
+  .secondary {
+    color: var(--ant-color-text-secondary);
+  }
+
+  .muted {
+    color: var(--ant-color-text-tertiary);
+  }
+
+  .danger {
+    color: var(--ant-color-error-active);
+  }
+
+  .law-body {
+    font-size: var(--ant-font-size-lg);
+    line-height: 1.75;
+  }
+
+  .caption {
+    line-height: var(--ant-line-height-sm);
+    font-size: var(--ant-font-size-sm);
+  }
+
+  .strong {
+    font-weight: var(--ant-font-weight-strong);
+  }
+
+  .regular {
+    font-weight: normal;
+  }
+
+  .section-title {
+    font-size: 18px;
+    line-height: calc(26 / 18);
+  }
+
+  .address-title {
+    font-size: var(--ant-font-size-heading-3);
+    line-height: var(--ant-line-height-heading-3);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  /* 법령 별표는 고정폭 글꼴과 두 칸 너비의 상자 문자로 표를 맞춘다. */
+  .law-table {
+    font-family: var(--ant-font-family-code);
+    font-size: var(--ant-font-size);
+    line-height: 1.2;
+  }
+
+  .law-line {
+    transform-origin: left;
+    transform: scaleX(2);
+  }
+}

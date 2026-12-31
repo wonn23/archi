@@ -7,6 +7,7 @@ import {
   openSpaceMissing,
   parkingMissing,
   registerArea,
+  withRegisteredArea,
   toBuildingUseQuery,
   setbackMissing,
   toOpenSpaceQuery,
@@ -24,6 +25,17 @@ describe('대지면적', () => {
     expect(registerArea(register('0'))).toBeNull()
     expect(registerArea(register(''))).toBeNull()
     expect(registerArea()).toBeNull()
+  })
+
+  it('대장 조회가 늦어도 먼저 입력하거나 지운 면적은 그대로 둔다', () => {
+    const plan = {landUseNm: ''}
+    expect(withRegisteredArea(plan, null)).toBe(plan)
+    expect(withRegisteredArea(plan, 135.5).siteArea).toBe(135.5)
+    for (const siteArea of [null, 0, 100]) {
+      const edited = {...plan, siteArea}
+      expect(withRegisteredArea(edited, 135.5)).toBe(edited)
+    }
+    expect(plan).not.toHaveProperty('siteArea')
   })
 
   it('고친 면적만 법정 한도 조회에 넘기고, 토지대장 면적 그대로거나 비었으면 넘기지 않는다', () => {

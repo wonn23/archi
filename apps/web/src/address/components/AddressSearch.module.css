@@ -1,0 +1,38 @@
+@layer archi {
+  .search {
+    box-shadow: var(--ant-box-shadow-tertiary);
+    border-radius: var(--ant-border-radius-lg);
+  }
+
+  .searchInput {
+    min-height: 60px;
+    padding-inline-end: 140px;
+    border-radius: var(--ant-border-radius-lg);
+  }
+
+  .recent {
+    color: var(--ant-color-text-secondary);
+    font: inherit;
+    text-align: start;
+    border: none;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .recent:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (max-width: 460px) {
+    .searchInput {
+      padding-inline: 8px 94px;
+    }
+  }
+
+  .search:has(input:focus-visible) {
+    outline: var(--ant-line-width-focus) solid var(--ant-color-primary-hover);
+    outline-offset: var(--ant-line-width-focus);
+  }
+}

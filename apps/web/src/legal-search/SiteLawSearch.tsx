@@ -1,3 +1,4 @@
+import styles from './SiteLawSearch.module.css'
 import type {ChatAnswer, ChatPlan, ChatSource} from '@archi/types'
 import {ArrowUpOutlined, ExportOutlined, ReadOutlined} from '@ant-design/icons'
 import {Button, Input, Segmented} from 'antd'
@@ -45,13 +46,13 @@ const SourcePanel = ({
             key={item.number}
             aria-pressed={number === item.number}
             onClick={() => select({turn, source: item})}
-            className='site-cite'
+            className={styles.cite}
           >
             [{item.number}] {item.path}
           </Button>
         ))}
       </div>
-      <dl className='site-dates my-4 flex flex-wrap justify-between gap-3 p-3'>
+      <dl className={`${styles.dates} my-4 flex flex-wrap justify-between gap-3 p-3`}>
         <div>
           <dt className='caption secondary'>검토 기준일</dt>
           <dd className='strong m-0'>{turn.date ?? '확인 필요'}</dd>
@@ -63,7 +64,7 @@ const SourcePanel = ({
           </dd>
         </div>
       </dl>
-      <article className='site-article pt-5'>
+      <article className={`${styles.article} pt-5`}>
         <p className='secondary m-0'>{lawName}</p>
         <h3 className='section-title strong mt-2 mb-4'>
           {path} {title}
@@ -116,7 +117,7 @@ const SiteLawSearch = ({
   const history = useRef<HTMLDivElement>(null)
   const article = useRef<HTMLDivElement>(null)
   const showSource = mobile && pane === '법령 원문'
-  const enabled = import.meta.env.DEV && !!pnu && /^\d{19}$/.test(pnu)
+  const enabled = !!pnu && /^\d{19}$/.test(pnu)
   useLayoutEffect(() => {
     const list = history.current
     if (!list) return
@@ -158,7 +159,7 @@ const SiteLawSearch = ({
   )
   return (
     <section
-      className='site-law-search surface flex min-w-0 flex-col overflow-hidden'
+      className={`${styles.lawSearch} surface flex min-w-0 flex-col overflow-hidden`}
       aria-label='대지 법규 검색'
     >
       {mobile && (
@@ -176,7 +177,7 @@ const SiteLawSearch = ({
         <div
           className={showSource ? 'hidden' : 'flex min-h-0 min-w-0 flex-col'}
         >
-          <div className='site-chat-head flex min-h-[60px] flex-wrap items-center justify-between gap-1 px-3 py-2 min-[841px]:px-6'>
+          <div className={`${styles.chatHead} flex min-h-[60px] flex-wrap items-center justify-between gap-1 px-3 py-2 min-[841px]:px-6`}>
             <h2
               id='search-title'
               tabIndex={-1}
@@ -205,7 +206,7 @@ const SiteLawSearch = ({
               } = turn
               return (
                 <div key={index} className='mb-6'>
-                  <p className='site-question'>{question}</p>
+                  <p className={styles.question}>{question}</p>
                   <div className='strong mb-3 flex items-center gap-2'>
                     <img src='/favicon.png' alt='' width='22' height='22' />{' '}
                     ARCHI <span className='caption secondary'>AI 답변</span>
@@ -218,7 +219,7 @@ const SiteLawSearch = ({
                       return source ? (
                         <button
                           type='button'
-                          className='site-ref'
+                          className={styles.ref}
                           key={i}
                           aria-label={
                             part + ' ' + source.lawName + ' ' + source.path
@@ -259,7 +260,7 @@ const SiteLawSearch = ({
                       <Button
                         key={source.number}
                         icon={<ReadOutlined aria-hidden />}
-                        className='site-cite'
+                        className={styles.cite}
                         aria-pressed={selected?.source === source}
                         onClick={() => select({turn, source})}
                       >
@@ -271,7 +272,7 @@ const SiteLawSearch = ({
               )
             })}
             {(isPending || isError) && (
-              <p className='site-question'>{variables?.question}</p>
+              <p className={styles.question}>{variables?.question}</p>
             )}
             {isPending && <p>관련 조문을 찾고 있습니다…</p>}
             {isError && variables && (
@@ -291,7 +292,7 @@ const SiteLawSearch = ({
             }}
           >
             <div
-              className='site-composer flex items-end gap-1 p-1'
+              className={`${styles.composer} flex items-end gap-1 p-1`}
               data-pointer-focus={pointerFocus}
             >
               <Input.TextArea
@@ -326,11 +327,9 @@ const SiteLawSearch = ({
               />
             </div>
             <p className='caption secondary mt-2 mb-0'>
-              {!import.meta.env.DEV
-                ? '법규 질문은 개발 환경에서만 지원합니다.'
-                : !enabled
-                  ? '필지번호를 확인할 수 없어 질문을 보낼 수 없습니다.'
-                  : '대지의 용도지역과 입력한 건축계획을 함께 보냅니다. 이전 대화는 반영되지 않습니다. AI 답변은 원문과 대조하세요.'}
+              {!enabled
+                ? '필지번호를 확인할 수 없어 질문을 보낼 수 없습니다.'
+                : '대지의 용도지역과 입력한 건축계획을 함께 보냅니다. 이전 대화는 반영되지 않습니다. AI 답변은 원문과 대조하세요.'}
             </p>
           </form>
         </div>
@@ -338,10 +337,10 @@ const SiteLawSearch = ({
           className={
             mobile && !showSource
               ? 'hidden'
-              : 'site-source flex min-h-0 min-w-0 flex-col'
+              : `${styles.source} flex min-h-0 min-w-0 flex-col`
           }
         >
-          <div className='site-chat-head flex min-h-[60px] flex-wrap items-center justify-between gap-1 px-3 py-2 min-[841px]:px-6'>
+          <div className={`${styles.chatHead} flex min-h-[60px] flex-wrap items-center justify-between gap-1 px-3 py-2 min-[841px]:px-6`}>
             <h2 className='section-title strong m-0'>법령 원문</h2>
             {backButton}
           </div>

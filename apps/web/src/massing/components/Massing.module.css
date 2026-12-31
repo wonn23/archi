@@ -1,0 +1,34 @@
+@layer archi {
+  .massing {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .massingRow {
+    word-break: keep-all;
+  }
+  .metricRow {
+    border-top: var(--ant-line-width) solid var(--ant-color-border-secondary);
+  }
+  /* 시작 화면의 건축 선화와 같은 선 색과 글꼴을 쓰되 장식 격자는 넣지 않는다. */
+  .massingDrawing {
+    color: var(--ant-color-primary);
+    background: var(--ant-color-bg-layout);
+    border-top: var(--ant-line-width) solid var(--ant-color-border-secondary);
+    font-family: var(--ant-font-family-code);
+    font-size: var(--ant-font-size-sm);
+  }
+  /* 선과 겹쳐도 글자를 읽을 수 있게 바탕색 테두리를 두른다. */
+  .massingDrawing text {
+    fill: currentColor;
+    stroke: var(--ant-color-bg-layout);
+    stroke-width: 4px;
+    paint-order: stroke;
+  }
+  .massingSide {
+    stroke: transparent;
+  }
+  .massingSide:hover {
+    stroke: var(--ant-color-primary);
+    stroke-opacity: 0.18;
+  }
+}

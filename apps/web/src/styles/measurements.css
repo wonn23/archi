@@ -1,0 +1,53 @@
+@layer archi {
+  .metric-value {
+    color: var(--ant-color-primary);
+    line-height: var(--ant-line-height-heading-2);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--ant-font-size-heading-2);
+    font-weight: var(--ant-font-weight-strong);
+  }
+
+  /* 세 칸의 폭을 기준으로 숫자와 단위를 한 줄에 담되 기본 크기 이상 키우지 않는다. */
+  .metric-grid > div,
+  .number-field {
+    container-type: inline-size;
+  }
+
+  .metric-grid .metric-value {
+    font-size: clamp(
+      var(--ant-font-size-lg),
+      var(--metric-size, 35cqi),
+      var(--ant-font-size-heading-2)
+    );
+  }
+
+  .metric-grid-medium {
+    --metric-size: 25cqi;
+  }
+
+  .metric-grid-long {
+    --metric-size: 20cqi;
+  }
+
+  /* 좁은 입력칸은 단위 옆 여백을 없애 값이 보일 자리를 넓힌다. */
+  @container (max-width: 130px) {
+    .number-unit {
+      margin-inline-end: 0;
+    }
+  }
+
+  .area-difference {
+    padding: var(--ant-padding-xs) var(--ant-padding-sm);
+    background: var(--ant-color-fill-quaternary);
+    border-radius: var(--ant-border-radius);
+  }
+  .area-difference[data-tone='error'] {
+    background: var(--ant-color-error-bg);
+  }
+  .area-difference[data-tone='success'] {
+    background: var(--ant-color-success-bg);
+  }
+  .area-difference[data-tone='warning'] {
+    background: var(--ant-color-warning-bg);
+  }
+}

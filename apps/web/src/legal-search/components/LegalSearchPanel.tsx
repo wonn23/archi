@@ -1,3 +1,4 @@
+import styles from './LegalSearchPanel.module.css'
 import {defaultDatabase} from '@/legal-search/legalSearchParams'
 import {SearchOutlined} from '@ant-design/icons'
 import type {
@@ -7,7 +8,7 @@ import type {
 } from '@archi/types'
 import {Button, Checkbox, Empty, Form, Input, Segmented, Tabs} from 'antd'
 import DatabaseSearch from './DatabaseSearch'
-import {useEffect, useRef} from 'react'
+import {useRef, useState} from 'react'
 import {
   useInterpretationsQuery,
   useLawsQuery,
@@ -97,7 +98,7 @@ const tabLabel = (name: string, count?: number) => (
   <span>
     {name}
     {count !== undefined && (
-      <span className='legal-tab-count caption'>
+      <span className={`${styles.legalTabCount} caption`}>
         {' '}
         {count.toLocaleString('ko-KR')}
       </span>
@@ -107,19 +108,21 @@ const tabLabel = (name: string, count?: number) => (
 
 const ProviderSearch = ({state, onChange}: LegalSearchPanelProps) => {
   const {keyword, searchScope, tab, page, includesUpcoming} = state
-  const [form] = Form.useForm<{keyword: string}>()
   const panel = useRef<HTMLDivElement>(null)
-  // 탭과 범위를 바꿔도 작성 중인 검색어는 보존한다.
-  useEffect(() => {
-    form.setFieldValue('keyword', keyword)
-  }, [form, keyword])
+  // 확정 검색어가 바뀔 때만 초안을 비운다. 탭·범위 변경과 검색 중 포커스는 유지한다.
+  const [draft, setDraft] = useState<{keyword: string; text: string} | null>(
+    null,
+  )
+  const changed = draft && draft.keyword !== keyword
+  if (changed) setDraft(null)
+  const text = draft?.text ?? keyword
 
   const update = (changes: Partial<LegalSearchState>) =>
     onChange({...state, page: 1, ...changes})
 
   const search = (value: string, scope = searchScope) => {
     const term = value.trim()
-    form.setFieldValue('keyword', term)
+    setDraft(null)
     update({keyword: term, searchScope: scope})
   }
 
@@ -157,12 +160,10 @@ const ProviderSearch = ({state, onChange}: LegalSearchPanelProps) => {
   return (
     <div ref={panel} tabIndex={-1} className='legal-search min-w-0 scroll-mt-6'>
       <Form
-        form={form}
         role='search'
         aria-label='법규 검색'
-        initialValues={{keyword}}
         className='flex flex-wrap items-center gap-2'
-        onFinish={({keyword: value}) => search(value)}
+        onFinish={() => search(text)}
       >
         <Segmented
           block
@@ -170,25 +171,23 @@ const ProviderSearch = ({state, onChange}: LegalSearchPanelProps) => {
           size='large'
           options={SCOPES}
           value={searchScope}
-          className='legal-scope'
+          className={styles.legalScope}
           onChange={(value) => update({searchScope: value})}
         />
         <div className='flex min-w-0 flex-1 items-center gap-2'>
-          <Form.Item name='keyword' noStyle>
-            <Input
-              size='large'
-              allowClear
-              className='legal-input min-w-0 flex-1'
-              aria-label='법규 검색어'
-              placeholder={
-                searchScope === 'BODY' ? '조문 내용 입력' : '법령명·안건명 입력'
-              }
-              prefix={
-                <SearchOutlined aria-hidden='true' className='secondary' />
-              }
-              onClear={() => update({keyword: ''})}
-            />
-          </Form.Item>
+          <Input
+            size='large'
+            allowClear
+            value={text}
+            onChange={({target}) => setDraft({keyword, text: target.value})}
+            className='legal-input min-w-0 flex-1'
+            aria-label='법규 검색어'
+            placeholder={
+              searchScope === 'BODY' ? '조문 내용 입력' : '법령명·안건명 입력'
+            }
+            prefix={<SearchOutlined aria-hidden='true' className='secondary' />}
+            onClear={() => update({keyword: ''})}
+          />
           <Button type='primary' size='large' htmlType='submit'>
             검색
           </Button>
