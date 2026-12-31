@@ -1,3 +1,4 @@
+import {useSiteReviews} from './useSiteReviews'
 import {features} from '@/lib/features'
 import {zoneRequest, zoneTotal} from './zonePlans'
 import {zoneNames as reviewZoneNames} from '@/regulation-limits/regulationReview'
@@ -6,7 +7,7 @@ import {useReviewSession, resetReview} from './reviewSession'
 import {useReviewScroll} from './useReviewScroll'
 import {useSelectSite} from './useSelectSite'
 import BuildingInfoFields from '@/land/components/BuildingInfoFields'
-import ExcelDownloadPage from '@/land/components/ExcelDownloadPage'
+import {ExcelDownloadButton} from '@/land/components/ExcelDownloadButton'
 import LandInfoCollapse from '@/land/components/LandInfoCollapse'
 import LandSummary from '@/land/components/LandSummary'
 import LimitConfirmModal from '@/massing/components/LimitConfirmModal'
@@ -132,7 +133,6 @@ const SiteReview = ({
   const [searchKeyword, setSearchKeyword] = useState<string | null>(null)
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
-  const showExcel = params.get('output') === 'excel'
   /** 상한 확인 창에서 정한 값. 대지가 바뀌면 지운다 */
   const [massing, setMassing] = useState<{
     limits: ConfirmedLimits
@@ -140,7 +140,7 @@ const SiteReview = ({
   } | null>(null)
   const [isConfirming, setIsConfirming] = useState(false)
   const showMassing = !!massing && params.get('output') === 'massing'
-  const output = showExcel ? 'excel' : showMassing ? 'massing' : null
+  const output = showMassing ? 'massing' : null
   const reviewReturn = useRef<{scroll: number; buttonId: string} | null>(null)
   useLayoutEffect(() => {
     if (output) {
@@ -155,7 +155,10 @@ const SiteReview = ({
   }, [output])
   const {pnu} = address
   const detailQueries = useLandDetailQuery(pnu, landUseNm)
-  const registeredArea = registerArea(useLandRegisterQuery(pnu).data)
+  const register = useLandRegisterQuery(pnu)
+  const registeredArea = registerArea(
+    register.isSuccess ? register.data : undefined,
+  )
   const input = useMemo(() => ({pnu, values}), [pnu, values])
   const debounced = useDebouncedValue(input)
   // 입력 지연 중에 이전 대지의 면적으로 새 대지를 조회하지 않는다.
@@ -198,6 +201,7 @@ const SiteReview = ({
       : limitsQuery,
     ready,
   )
+  const reviews = useSiteReviews(pnu, design)
   const mixed = limits.data?.mixedZoning
   const regional =
     mixed?.areaLimits?.length && !mixed.averageLimits?.length
@@ -275,13 +279,26 @@ const SiteReview = ({
           siteError={errors.siteArea}
           onChangeAddress={handleSelectAddress}
           onSearch={() => setSearchKeyword('건폐율')}
-          onExport={() => {
-            reviewReturn.current = {
-              scroll: window.scrollY,
-              buttonId: 'land-excel-button',
-            }
-            setParams({output: 'excel'})
-          }}
+          excelButton={
+            <ExcelDownloadButton
+              report={{
+                reviews,
+                limits,
+                registeredArea,
+                plan: {
+                  ...values,
+                  landUseNm,
+                  buildingArea: building,
+                  floorAreaForFar: far,
+                },
+                errors: reviewErrors,
+                ready:
+                  ready && !register.isFetching && isEqual(values, settled),
+              }}
+              address={address}
+              queries={detailQueries}
+            />
+          }
           onSimulate={() => setIsConfirming(true)}
         />
         <div className='grid grid-cols-1 items-start gap-5 min-[841px]:grid-cols-[minmax(0,66fr)_minmax(0,34fr)]'>
@@ -292,6 +309,7 @@ const SiteReview = ({
             className='flex min-w-0 scroll-mt-4 flex-col gap-4'
           >
             <LandInfoCollapse
+              reviews={reviews}
               key={address.id}
               address={address}
               queries={detailQueries}
@@ -353,14 +371,6 @@ const SiteReview = ({
           />
         )}
       </div>
-      {showExcel && (
-        <ExcelDownloadPage
-          address={address}
-          queries={detailQueries}
-          landUseNm={landUseNm}
-          onBack={() => void navigate(-1)}
-        />
-      )}
       {showMassing && (
         <MassingPage
           key={pnu}

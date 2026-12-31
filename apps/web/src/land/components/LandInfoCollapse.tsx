@@ -1,3 +1,4 @@
+import type {SiteReviews} from '@/land/useSiteReviews'
 import type {Address, RegulationLimits} from '@archi/types'
 import type {UseQueryResult} from '@tanstack/react-query'
 import {limitViews} from '@/regulation-limits/limitPresentation'
@@ -14,12 +15,7 @@ import type {LandDetailQueries} from '@/land/land.queries'
 import {characteristicZoneText} from '@/land/landFormat'
 import RegulationReviewTable from '@/regulation-limits/components/RegulationReviewTable'
 import HeightRegulationPanel from '@/height-regulations/components/HeightRegulationPanel'
-import {useHeightRegulationsQuery} from '@/height-regulations/heightRegulations.queries'
-import {useBuildingUseReviewQuery} from '@/building-use/buildingUseReview.queries'
-import {useOpenSpaceReviewQuery} from '@/open-space/openSpaceReview.queries'
 import {toParkingReviewItem} from '@/parking-requirements/parkingReviewItem'
-import {useParkingRequirementQuery} from '@/parking-requirements/parkingRequirement.queries'
-import {useSetbackReviewQuery} from '@/setback/setbackReview.queries'
 import ReviewItemPanel from '@/review/components/ReviewItemPanel'
 import {
   type DesignValues,
@@ -29,10 +25,6 @@ import {
   parkingMissing,
   regulationMissing,
   setbackMissing,
-  toBuildingUseQuery,
-  toOpenSpaceQuery,
-  toParkingQuery,
-  toSetbackQuery,
 } from '@/land/designValues'
 import {groupLandUseLaws} from '@/land/landUseLawGroups'
 import LandCharacteristicPanel from './LandCharacteristicPanel'
@@ -44,6 +36,7 @@ import {QueryState} from './QueryState'
 
 interface LandInfoCollapseProps {
   address: Address
+  reviews: SiteReviews
   queries: LandDetailQueries
   /** 입력 카드의 용도·규모. 행위제한정보·법정 한도·공개공지·대지 안의 공지·주차대수 조회에 쓴다. */
   design: DesignValues
@@ -57,6 +50,7 @@ const WAITING_PLANS = '토지이용계획 조회가 끝나면 조회합니다'
 /** 주소를 고르면 PNU로 토지 정보를 자동 조회해 항목별로 접어 보여 준다. 행위제한정보는 용도를 고른 뒤에 조회한다. */
 const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
   address,
+  reviews,
   queries,
   design,
   limits,
@@ -66,12 +60,8 @@ const LandInfoCollapse: FunctionComponent<LandInfoCollapseProps> = ({
   const {pnu} = address
   const {landUseNm} = design
   const {characteristic, plans, laws, regulations} = queries
-  const height = useHeightRegulationsQuery(pnu)
-  const buildingUse = useBuildingUseReviewQuery(toBuildingUseQuery(pnu, design))
-  const openSpace = useOpenSpaceReviewQuery(toOpenSpaceQuery(pnu, design))
-  const setback = useSetbackReviewQuery(toSetbackQuery(pnu, design))
-  const parkingQuery = toParkingQuery(pnu, design)
-  const parking = useParkingRequirementQuery(parkingQuery)
+  const {height, buildingUse, openSpace, setback, parkingQuery, parking} =
+    reviews
   const parkingItem = parking.data && toParkingReviewItem(parking.data)
 
   // 걸린 지역지구가 없으면 규제 조회를 하지 않는다.
