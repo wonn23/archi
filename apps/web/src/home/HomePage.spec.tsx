@@ -46,8 +46,11 @@ describe('홈과 대지 검토 경로', () => {
     startReview(address)
     for (const path of ['/', '/land-review', '/unknown', '/legal-search']) {
       const html = renderPage(path)
+      expect(html.match(/법규 검색/g) ?? []).toHaveLength(
+        path === '/land-review' ? 1 : 0,
+      )
       expect(html).not.toMatch(
-        /법규 검색|신축 근거 탐색|검토 기록|내 프로젝트|href="\/legal-search"/,
+        /신축 근거 탐색|검토 기록|내 프로젝트|href="\/legal-search"/,
       )
     }
   })

@@ -61,31 +61,14 @@ const LandSummary = ({
           <div className='danger'>대지 식별번호(PNU)를 확인할 수 없습니다.</div>
         )}
       </div>
-      <div className='flex flex-wrap gap-2'>
+      <div className='flex flex-wrap gap-2 max-[480px]:grid max-[480px]:w-full max-[480px]:grid-cols-2'>
         <Button
           className='max-[481px]:px-1.5'
           onClick={() => setChanging(true)}
         >
           주소 변경
         </Button>
-        {features.legalSearch && (
-          <>
-            <Button
-              className='max-[481px]:px-1.5'
-              icon={
-                <SearchOutlined
-                  aria-hidden='true'
-                  className='max-[481px]:hidden'
-                />
-              }
-              aria-haspopup='dialog'
-              onClick={onSearch}
-            >
-              법규 검색
-            </Button>
-            <ReviewExplorer initial={reviewDraft} />
-          </>
-        )}
+        {features.legalSearch && <ReviewExplorer initial={reviewDraft} />}
         <Button
           id='massing-button'
           className='max-[481px]:px-1.5'
@@ -98,6 +81,15 @@ const LandSummary = ({
           규모 시뮬레이션
         </Button>
         {excelButton}
+        <Button
+          id='site-search-button'
+          type='primary'
+          className='max-[481px]:px-1.5'
+          icon={<SearchOutlined aria-hidden='true' />}
+          onClick={onSearch}
+        >
+          법규 검색
+        </Button>
       </div>
       <Modal
         title='주소 변경'
