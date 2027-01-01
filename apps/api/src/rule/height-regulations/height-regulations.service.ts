@@ -254,8 +254,10 @@ export class HeightRegulationsService {
     }
     const {law, version, upcoming} = current
     const [province, city = ''] = address.split(/\s+/)
-    const isOwnMissing =
-      local.length === 0 && /[시군]$/.test(city) && !/도$/.test(province!)
+    const isCityOrCounty = /[시군]$/.test(city)
+    // 제주시와 서귀포시는 지방자치단체가 아니라서 자체 조례가 없고 도 조례를 쓴다
+    const isJeju = province === '제주특별자치도'
+    const isOwnMissing = local.length === 0 && isCityOrCounty && !isJeju
     if (isOwnMissing) {
       notes.push(
         `${province} ${city}의 건축 조례가 저장돼 있지 않아 ${version.name}를 보여 줍니다. 어느 조례를 적용하는지 확인해야 합니다.`,

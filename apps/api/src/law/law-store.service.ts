@@ -156,18 +156,33 @@ export class LawStoreService {
     }
   }
 
-  /** 받은 버전이 모두 본문까지 저장돼 있는지. 새 버전이 없는 법의 전체 연혁을 매일 받지 않으려고 본다 */
-  async hasAllContents(
+  /**
+   * 최신공포본만 보고 확인을 마쳐도 되는지. 새 버전이 없는 법의 전체 연혁을 매일 받지 않으려고 본다.
+   * 지난 확인이 실패했거나 저장한 시행 예정 버전이 최신공포본에 없으면, 빠진 버전이 있을 수 있어 전체 연혁을 봐야 한다.
+   */
+  async isUpToDate(
     lawId: string,
-    versions: readonly Pick<VersionItem, 'serialNo' | 'effectiveDate'>[],
+    latest: readonly Pick<VersionItem, 'serialNo' | 'effectiveDate'>[],
   ): Promise<boolean> {
+    // 같은 실행에서 다시 확인할 때도 방금 적은 실패를 보도록 DB에서 읽는다
+    const {lastError} = await this.db
+      .getRepository(Law)
+      .findOneByOrFail({id: lawId})
     const saved = await this.db.getRepository(LawVersion).findBy({lawId})
     const savedKeys = new Set(
       saved
         .filter(({contentSavedAt}) => contentSavedAt !== null)
         .map(versionKey),
     )
-    return versions.every((version) => savedKeys.has(versionKey(version)))
+    const latestKeys = latest.map(versionKey)
+    const today = seoulToday()
+    const isLastCheckOk = lastError === null
+    const isLatestSaved =
+      latestKeys.length > 0 && latestKeys.every((key) => savedKeys.has(key))
+    const isUpcomingListed = saved
+      .filter(({effectiveDate}) => effectiveDate > today)
+      .every((version) => latestKeys.includes(versionKey(version)))
+    return isLastCheckOk && isLatestSaved && isUpcomingListed
   }
 
   private async saveVersions(

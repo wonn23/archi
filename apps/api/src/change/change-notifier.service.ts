@@ -1,5 +1,6 @@
 import {toErrorReason} from '@/common/utils/error-reason'
 import {LawVersion} from '@/law/entities/law-version.entity'
+import {LawChunkService} from '@/law/law-chunk.service'
 import type {LegalCheckFailure} from '@archi/types'
 import {Injectable, Logger} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
@@ -26,6 +27,7 @@ export class ChangeNotifierService {
     private readonly slack: SlackService,
     private readonly diffService: ChangeDiffService,
     private readonly queryService: ChangeQueryService,
+    private readonly lawChunkService: LawChunkService,
     @InjectRepository(LawVersion)
     private readonly lawVersionRepository: Repository<LawVersion>,
   ) {}
@@ -79,6 +81,7 @@ export class ChangeNotifierService {
   /**
    * 알릴 목록을 슬랙으로 한 번 보내고, 아직 알리지 못한 것을 남긴 상태를 돌려준다. 보내지 못하면 모두 남겨 다음에 다시 보낸다.
    * 본문을 아직 받지 못한 버전은 무엇이 바뀌었는지 몰라 보내지 않고 남긴다.
+   * 임베딩이 빠진 법은 다시 임베딩할 때까지 확인할 때마다 알린다.
    */
   async notify(
     state: ChangeState,
@@ -112,6 +115,7 @@ export class ChangeNotifierService {
               today,
             ),
       failures,
+      unembeddedLaws: await this.findUnembeddedLawNames(),
       webUrl: this.webUrl(),
     })
     const sent = {
@@ -148,6 +152,19 @@ export class ChangeNotifierService {
       articleCount: sumBy(changes, ({articles}) => articles.length),
       changes: changes.filter(({rules}) => rules.length > 0),
     }
+  }
+
+  // 임베딩 모델을 정하지 않은 서버에서도 개정은 알려야 하므로, 찾지 못하면 기록만 남긴다
+  private async findUnembeddedLawNames(): Promise<string[]> {
+    const laws = await this.lawChunkService
+      .findUnembeddedLaws()
+      .catch((error: unknown) => {
+        this.logger.error(
+          `임베딩이 빠진 법을 찾지 못했습니다: ${toErrorReason(error)}`,
+        )
+        return []
+      })
+    return laws.map(({name}) => name)
   }
 
   private webUrl(): string | null {

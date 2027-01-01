@@ -1,4 +1,5 @@
 import type {LawVersion} from '@/law/entities/law-version.entity'
+import type {LawChunkService} from '@/law/law-chunk.service'
 import type {LegalChange} from '@archi/types'
 import {Logger} from '@nestjs/common'
 import type {ConfigService} from '@nestjs/config'
@@ -80,14 +81,18 @@ const setUp = (
   const last = [...versions].sort((a, b) => Number(b.id) - Number(a.id))
   const find = async (options?: {take?: number}) =>
     options?.take ? last.slice(0, 1) : versions
+  const findUnembeddedLaws = vi.fn(
+    async (): Promise<{id: string; name: string}[]> => [],
+  )
   const notifier = new ChangeNotifierService(
     {get: () => undefined} as unknown as ConfigService,
     slack as unknown as SlackService,
     {findPairs: async () => pairs} as unknown as ChangeDiffService,
     {toChanges} as unknown as ChangeQueryService,
+    {findUnembeddedLaws} as unknown as LawChunkService,
     {find} as unknown as Repository<LawVersion>,
   )
-  return {notifier, slack}
+  return {notifier, slack, findUnembeddedLaws}
 }
 
 const waitingFor = (versionId: string, isReminder = false): ChangeState => ({
@@ -150,6 +155,16 @@ describe('ChangeNotifierService', () => {
     expect(message).toBeNull()
     expect(state.waiting).toEqual([{versionId: '101', isReminder: false}])
     expect(slack.send).not.toHaveBeenCalled()
+  })
+
+  it('임베딩이 빠진 법은 개정이 없어도 알리고, 찾지 못해도 개정은 알린다', async () => {
+    const {notifier, findUnembeddedLaws} = setUp()
+    findUnembeddedLaws.mockResolvedValueOnce([{id: '1', name: '농지법'}])
+    const {message} = await notifier.notify(STATE, [], TODAY)
+    expect(message).toContain('농지법')
+    findUnembeddedLaws.mockRejectedValueOnce(new Error('모델 없음'))
+    const changed = await notifier.notify(waitingFor('101'), [], TODAY)
+    expect(changed.message).toContain('법 101')
   })
 
   it('처음 확인한 날에는 이미 있던 개정을 건수와 규칙에 걸린 것만 한 번 요약한다', async () => {

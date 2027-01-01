@@ -147,6 +147,26 @@ describe('HeightRegulationsService', () => {
     expect((await find()).ordinance?.title).toBe('김천시 건축 조례')
   })
 
+  it('도에 속한 시군의 조례가 없어 도 조례를 보여 주면 확인하라고 알린다', async () => {
+    const province = toLaw('경상북도 건축 조례', '47')
+    const {ordinance, notes} = await setup({ordinances: [province]}).find()
+    expect(ordinance?.title).toBe('경상북도 건축 조례')
+    expect(notes.join()).toContain(
+      '경상북도 김천시의 건축 조례가 저장돼 있지 않아',
+    )
+  })
+
+  it('제주시는 자체 조례가 없으므로 도 조례를 그대로 보여 준다', async () => {
+    const {ordinance, notes} = await setup({
+      ordinances: [toLaw('제주특별자치도 건축 조례', '50')],
+      characteristic: async () => ({
+        ldCodeNm: '제주특별자치도 제주시 이도이동',
+      }),
+    }).find()
+    expect(ordinance?.title).toBe('제주특별자치도 건축 조례')
+    expect(notes.join()).not.toContain('저장돼 있지 않아')
+  })
+
   it('시행 중인 건축 조례가 저장돼 있지 않으면 직접 확인하라고 알린다', async () => {
     const result = await setup({ordinances: []}).find()
     expect(result.ordinance).toBeNull()

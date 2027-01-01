@@ -51,6 +51,65 @@ const saveOnly3188 = (officialId: string) => {
   )
 }
 
+const UPCOMING = toVersion('3200', '2026-12-20', '2027-03-01')
+
+const isUpToDate = (params: {
+  saved: object[]
+  latest: (typeof NO_3188)[]
+  lastError?: string | null
+}) => {
+  const {saved, latest, lastError = null} = params
+  const db = {
+    getRepository: () => ({
+      findOneByOrFail: async () => ({id: '5', lastError}),
+      findBy: async () => saved,
+    }),
+  }
+  const service = new LawStoreService(
+    {} as LawFileStoreService,
+    db as unknown as DataSource,
+    {} as AnnexParserService,
+  )
+  return service.isUpToDate('5', latest)
+}
+
+describe('LawStoreService.isUpToDate', () => {
+  const withContent = (version: object) => ({
+    ...version,
+    contentSavedAt: new Date(),
+  })
+
+  beforeEach(() => {
+    vi.useFakeTimers({now: new Date('2026-12-29T03:00:00Z')})
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('최신공포본의 본문을 모두 저장했고 지난 확인이 성공했으면 참이다', async () => {
+    const saved = [withContent(NO_3188)]
+    expect(await isUpToDate({saved, latest: [NO_3188]})).toBe(true)
+  })
+
+  it('지난 확인이 실패했으면 최신공포본을 저장했어도 거짓이다', async () => {
+    const saved = [withContent(NO_3188)]
+    const lastError = '시행 예정이던 버전이 법제처 목록에서 빠졌습니다'
+    expect(await isUpToDate({saved, latest: [NO_3188], lastError})).toBe(false)
+  })
+
+  it('저장한 시행 예정 버전이 최신공포본에 없으면 거짓이다', async () => {
+    const saved = [NO_3188, UPCOMING].map(withContent)
+    expect(await isUpToDate({saved, latest: [NO_3188]})).toBe(false)
+    expect(await isUpToDate({saved, latest: [NO_3188, UPCOMING]})).toBe(true)
+  })
+
+  it('최신공포본이 없거나 본문을 저장하지 않았으면 거짓이다', async () => {
+    const saved = [{...NO_3188, contentSavedAt: null}]
+    expect(await isUpToDate({saved, latest: [NO_3188]})).toBe(false)
+    expect(await isUpToDate({saved: [], latest: []})).toBe(false)
+  })
+})
+
 describe('LawStoreService.save', () => {
   beforeEach(() => {
     vi.useFakeTimers({now: new Date('2026-12-29T03:00:00Z')})

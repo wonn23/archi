@@ -2,6 +2,7 @@ import type {AnnexParserService} from '@/law/annex-parser.service'
 import type {LawChunkService} from '@/law/law-chunk.service'
 import {Logger} from '@nestjs/common'
 import {range} from 'lodash'
+import type {FindOperator} from 'typeorm'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 import {EmbedLawsService} from './embed-laws.service'
 import type {LawProvision, LawQueryService} from './law-query.service'
@@ -73,31 +74,47 @@ describe('EmbedLawsService', () => {
     ])
   })
 
-  it('정한 법령을 적은 순서로 주고 자치법규를 모두 뒤에 붙인다', async () => {
-    const lawsByKind = {
-      법령: [
-        {id: '1', name: '건축법', officialId: '001823'},
-        {id: '2', name: '주차장법', officialId: '001814'},
-      ],
-      자치법규: [
-        {id: '10', name: '김천시 건축 조례', officialId: '2041406'},
-        {id: '9', name: '구미시 건축 조례', officialId: '2038528'},
-      ],
-    }
+  it('정한 법령을 적은 순서로 주고 행정규칙과 자치법규를 모두 뒤에 붙인다', async () => {
+    const laws = [
+      {id: '1', kind: '법령', name: '건축법', officialId: '001823'},
+      {id: '2', kind: '법령', name: '주차장법', officialId: '001814'},
+      {
+        id: '10',
+        kind: '자치법규',
+        name: '김천시 건축 조례',
+        officialId: '2041406',
+      },
+      {
+        id: '9',
+        kind: '자치법규',
+        name: '구미시 건축 조례',
+        officialId: '2038528',
+      },
+      {id: '8', kind: '행정규칙', name: '조경기준', officialId: '2000111'},
+    ]
     const service = toService({
-      findCurrentLaws: async ({kind}: {kind: '법령' | '자치법규'}) =>
-        lawsByKind[kind].map((law) => ({law})),
+      findCurrentLaws: async ({
+        kind,
+      }: {
+        kind: string | FindOperator<string>
+      }) => {
+        const kinds = typeof kind === 'string' ? [kind] : kind.value
+        return laws
+          .filter((law) => kinds.includes(law.kind))
+          .map((law) => ({law}))
+      },
     })
 
-    const {laws, missing} = await service.findScope([
+    const {laws: found, missing} = await service.findScope([
       '001814',
       '001823',
       '999999',
     ])
 
-    expect(laws.map(({name}) => name)).toEqual([
+    expect(found.map(({name}) => name)).toEqual([
       '주차장법',
       '건축법',
+      '조경기준',
       '구미시 건축 조례',
       '김천시 건축 조례',
     ])

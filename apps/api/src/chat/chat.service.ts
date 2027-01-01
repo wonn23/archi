@@ -14,6 +14,8 @@ import {toSiteFacts} from './utils/site-facts'
 
 const LAW_CHUNK_COUNT = 6
 const ORDINANCE_CHUNK_COUNT = 5
+// 정답을 아는 행정규칙 질문 24개의 답이 모두 3위 안에 있었다
+const ADMINISTRATIVE_RULE_CHUNK_COUNT = 3
 // 용도지역을 붙여 한 번 더 찾을 때 종류마다 더하는 조각 수
 const ZONE_CHUNK_COUNT = 2
 
@@ -30,12 +32,13 @@ export class ChatService {
 
   async answer(request: ChatRequest): Promise<ChatAnswer> {
     const {question, pnu, plan} = request
-    const [site, questionHits] = await Promise.all([
+    const [site, questionHits, ruleHits] = await Promise.all([
       this.findSite(pnu),
       this.search(question, pnu, LAW_CHUNK_COUNT, ORDINANCE_CHUNK_COUNT),
+      this.searchAdministrativeRules(question),
     ])
     const zoneHits = await this.searchByZone(question, pnu, site)
-    const hits = [...questionHits, ...zoneHits]
+    const hits = [...questionHits, ...zoneHits, ...ruleHits]
     const chunks = await this.lawChunkService.withNeighbors(hits)
     const context = toSources(chunks)
     const siteFacts = toSiteFacts(site, plan)
@@ -63,6 +66,15 @@ export class ChatService {
       }),
     ])
     return hits.flat()
+  }
+
+  // 고시·훈령 같은 행정규칙. 법령·조례와 자리를 다투지 않게 따로 찾고, 용도지역과는 거의 상관없어 질문만으로 찾는다
+  private searchAdministrativeRules(question: string): Promise<FoundChunk[]> {
+    return this.lawChunkService.search({
+      question,
+      kind: '행정규칙',
+      limit: ADMINISTRATIVE_RULE_CHUNK_COUNT,
+    })
   }
 
   // '공장을 지을 수 있나요?'의 답은 용도지역마다 다른 별표에 있다. 용도지역을 늘 붙이면 조경이나 승강기 같은
