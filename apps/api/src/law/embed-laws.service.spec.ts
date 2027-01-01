@@ -142,6 +142,46 @@ describe('EmbedLawsService', () => {
     expect(isStopped).toBe(false)
   })
 
+  it('임베딩이 빠진 법에서 조각이 없는 글만 읽고 저장한다', async () => {
+    const annex = {title: '[별표]', body: '', files: [{format: 'PDF'}]}
+    const provisions = [
+      toProvision({textId: '1', path: '제1조'}),
+      toProvision({textId: '2', path: '제2조', body: '바뀐 글'}),
+      toProvision({textId: '3', path: '별표 1', ...annex} as object),
+      toProvision({textId: '4', path: '별표 2', ...annex} as object),
+    ]
+    const parseAnnexes = vi.fn(async () => [])
+    const save = vi.fn(async (_drafts: {textId: string}[]) => ({
+      totalCount: 1,
+      embeddedCount: 1,
+      removedCount: 0,
+      rewordedCount: 0,
+    }))
+    const service = new EmbedLawsService(
+      {
+        findCurrentLaws: async ({id}: {id: string}) => [
+          {law: {id, name: `법 ${id}`}, version: {id}, sourceUrl: 'url'},
+        ],
+        findProvisions: async () => provisions,
+      } as unknown as LawQueryService,
+      {parseAnnexes} as unknown as AnnexParserService,
+      {
+        save,
+        findUnembeddedLaws: async () => toLaws(2),
+        findEmbeddedTextIds: async () => ['1', '3'],
+      } as unknown as LawChunkService,
+    )
+
+    await service.embedMissing(['법 1'])
+
+    expect(parseAnnexes).toHaveBeenCalledOnce()
+    expect(parseAnnexes).toHaveBeenCalledWith(
+      expect.objectContaining({provisions: [provisions[1], provisions[3]]}),
+    )
+    expect(save).toHaveBeenCalledOnce()
+    expect(save.mock.calls[0]![0].map(({textId}) => textId)).toEqual(['2'])
+  })
+
   it('다섯 번 연달아 실패하면 남은 법을 두고 멈춘다', async () => {
     const {service, save} = toEmbedder((id) => Number(id) > 0)
 

@@ -5,6 +5,7 @@
  * 실행: pnpm --filter @archi/api embed:laws '국토의 계획 및 이용에 관한 법률 시행령' ['법 이름'...]
  * 정해 둔 법령(embed-law-ids.ts)과 저장한 행정규칙·자치법규 모두: pnpm --filter @archi/api embed:laws --all
  * 개정이 시행돼 일부 조문의 임베딩이 빠진 법만: pnpm --filter @archi/api embed:laws --missing
+ *   빠진 조문만 임베딩한다. 매일 법령 개정을 확인할 때도 같은 일을 한다
  * 종료 코드: 모두 저장하면 0, 일부가 실패하면 1, 연달아 실패해 멈추면 2
  */
 import {runCommand} from '@/common/run-command'
@@ -38,7 +39,9 @@ void runCommand([DatabaseModule, LawModule], async (app) => {
   const hasMissing = missing.length > 0
   if (hasMissing)
     logger.warn(`시행 중인 본문이 없어 뺐습니다: ${missing.join(', ')}`)
-  const {failures, isStopped} = await embedLawsService.embedAll(laws)
+  const {failures, isStopped} = await embedLawsService.embedAll(laws, {
+    isMissingOnly,
+  })
   for (const {name, reason} of failures) logger.error(`${name}: ${reason}`)
   logger.log(`법 ${laws.length}개 가운데 ${failures.length}개가 실패했습니다`)
   const isIncomplete = hasMissing || failures.length > 0

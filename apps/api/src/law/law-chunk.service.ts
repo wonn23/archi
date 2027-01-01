@@ -123,10 +123,13 @@ const TERM_RATIO_SQL = `
   ORDER BY place
 `
 
-// 글이 있는 자리는 조각이 있어야 한다. 글 없이 파일만 있는 별표는 읽지 못하는 파일일 수 있어, 앞 버전의 글에 조각이 있던 자리만 본다
+// 읽지 못하는 별표 파일을 날마다 다시 읽지 않게, 시행되거나 저장한 날부터 이만큼만 빠진 것으로 본다
+const FILE_RETRY_DAYS = 7
+
+// 글이 있는 자리는 조각이 있어야 한다. 글 없이 파일만 있는 별표는 처음부터 읽지 못한 파일일 수 있어, 개정으로 새로 생기거나 바뀐 것만 본다
 const UNEMBEDDED_LAW_SQL = `
   WITH embedded AS (
-    SELECT DISTINCT text.provision_id, provision.law_id
+    SELECT DISTINCT provision.law_id
     FROM provision_chunk chunk
     JOIN provision_text text ON text.id = chunk.text_id
     JOIN provision ON provision.id = text.provision_id
@@ -137,6 +140,7 @@ const UNEMBEDDED_LAW_SQL = `
   JOIN provision ON provision.id = placed.provision_id
   JOIN provision_text text ON text.id = placed.text_id
   JOIN law ON law.id = provision.law_id
+  JOIN law_version version ON version.id = placed.law_version_id
   WHERE placed.law_version_id = ANY($2::bigint[])
     AND provision.path <> $3
     AND text.content_hash <> $4
@@ -144,9 +148,28 @@ const UNEMBEDDED_LAW_SQL = `
       SELECT 1 FROM provision_chunk chunk
       WHERE chunk.text_id = text.id AND chunk.embedding_model = $1
     )
+    AND law.id IN (SELECT law_id FROM embedded)
     AND (
-      (text.body <> '' AND law.id IN (SELECT law_id FROM embedded))
-      OR provision.id IN (SELECT provision_id FROM embedded)
+      text.body <> ''
+      OR (
+        text.files <> '[]'::jsonb
+        AND GREATEST(
+          version.effective_date,
+          (version.content_saved_at AT TIME ZONE 'Asia/Seoul')::date
+        ) > $5::date - $6::int
+        AND EXISTS (
+          SELECT 1 FROM law_version older
+          WHERE older.law_id = law.id
+            AND older.effective_date < version.effective_date
+        )
+        AND NOT EXISTS (
+          SELECT 1 FROM law_version older
+          JOIN law_version_provision kept ON kept.law_version_id = older.id
+          WHERE older.law_id = law.id
+            AND older.effective_date < version.effective_date
+            AND kept.text_id = text.id
+        )
+      )
     )
   ORDER BY law.id
 `
@@ -318,16 +341,26 @@ export class LawChunkService {
    */
   async findUnembeddedLaws(): Promise<Pick<Law, 'id' | 'name'>[]> {
     const {model} = this.embeddingService
-    const currentLaws = await this.lawQueryService.findCurrentLaws(
-      {},
-      seoulToday(),
-    )
+    const today = seoulToday()
+    const currentLaws = await this.lawQueryService.findCurrentLaws({}, today)
     return this.db.query<Pick<Law, 'id' | 'name'>[]>(UNEMBEDDED_LAW_SQL, [
       model,
       currentLaws.map(({version}) => version.id),
       WHOLE_LAW_PATH,
       DELETED_HASH,
+      today,
+      FILE_RETRY_DAYS,
     ])
+  }
+
+  /** 적은 글 가운데 지금 모델의 조각이 있는 것 */
+  async findEmbeddedTextIds(textIds: readonly string[]): Promise<string[]> {
+    const {model: embeddingModel} = this.embeddingService
+    const rows = await this.db.getRepository(ProvisionChunk).find({
+      select: {id: true, textId: true},
+      where: {textId: In([...textIds]), embeddingModel},
+    })
+    return uniq(rows.map(({textId}) => textId))
   }
 
   /** 법마다 저장한 조각 수. 지난 시행본의 글에 붙은 조각도 센다. */

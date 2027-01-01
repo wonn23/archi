@@ -82,10 +82,10 @@ describe('toSlackMessage', () => {
     const input = {notices: [], failures: [], webUrl: null}
     const unembeddedLaws = Array.from({length: 12}, (_, index) => `법 ${index}`)
     const message = toSlackMessage({...input, unembeddedLaws})
-    expect(message).toContain('[ARCHI] 법령 임베딩 필요')
-    expect(message).toContain('*임베딩이 필요한 법 12개* 법 0, 법 1')
+    expect(message).toContain('[ARCHI] 법령 임베딩 실패')
+    expect(message).toContain('*임베딩을 채우지 못한 법 12개* 법 0, 법 1')
     expect(message).toContain('외 2개')
-    expect(message).toContain('embed:laws --missing')
+    expect(message).toContain('다음 확인 때 다시 채웁니다')
     expect(toSlackMessage({...input, unembeddedLaws: []})).toBeNull()
   })
 
