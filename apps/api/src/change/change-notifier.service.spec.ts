@@ -157,14 +157,17 @@ describe('ChangeNotifierService', () => {
     expect(slack.send).not.toHaveBeenCalled()
   })
 
-  it('임베딩이 빠진 법은 개정이 없어도 알리고, 찾지 못해도 개정은 알린다', async () => {
-    const {notifier, findUnembeddedLaws} = setUp()
-    findUnembeddedLaws.mockResolvedValueOnce([{id: '1', name: '농지법'}])
-    const {message} = await notifier.notify(STATE, [], TODAY)
-    expect(message).toContain('농지법')
-    findUnembeddedLaws.mockRejectedValueOnce(new Error('모델 없음'))
-    const changed = await notifier.notify(waitingFor('101'), [], TODAY)
-    expect(changed.message).toContain('법 101')
+  it('임베딩을 채운 뒤에도 빠진 법이 있을 때만 알리고, 글만 볼 때는 보내지 않는다', async () => {
+    const {notifier, slack, findUnembeddedLaws} = setUp()
+    expect(await notifier.notifyUnembedded()).toBeNull()
+    expect(slack.send).not.toHaveBeenCalled()
+    findUnembeddedLaws.mockResolvedValue([{id: '1', name: '농지법'}])
+    expect(await notifier.notifyUnembedded(true)).toContain('농지법')
+    expect(slack.send).not.toHaveBeenCalled()
+    await notifier.notifyUnembedded()
+    expect(slack.send).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining('농지법'),
+    )
   })
 
   it('처음 확인한 날에는 이미 있던 개정을 건수와 규칙에 걸린 것만 한 번 요약한다', async () => {

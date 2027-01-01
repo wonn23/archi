@@ -1,10 +1,15 @@
 import type {AdministrativeRuleCollectorService} from '@/law/administrative-rule-collector.service'
+import type {EmbedLawsService} from '@/law/embed-laws.service'
 import type {LawCollectorService} from '@/law/law-collector.service'
 import type {OrdinanceCollectorService} from '@/law/ordinance-collector.service'
 import {Logger} from '@nestjs/common'
 import type {DataSource} from 'typeorm'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
-import {ChangeJobService, WHOLE_CHECK} from './change-job.service'
+import {
+  ChangeJobService,
+  EMBEDDING_STEP,
+  WHOLE_CHECK,
+} from './change-job.service'
 import type {ChangeNotifierService} from './change-notifier.service'
 import type {ChangeRecorderService} from './change-recorder.service'
 import type {ChangeState, ChangeStateService} from './change-state.service'
@@ -33,6 +38,10 @@ const setUp = (params: {laws?: object[]; isLocked?: boolean} = {}) => {
       return 4
     }),
   }
+  const embedMissing = vi.fn(async (_names?: readonly string[]) => {
+    steps.push('임베딩')
+    return {failures: [], isStopped: false}
+  })
   const notifier = {
     findLastVersionId: async () => '100',
     addWaiting: vi.fn(async (state: ChangeState) => ({
@@ -43,6 +52,7 @@ const setUp = (params: {laws?: object[]; isLocked?: boolean} = {}) => {
       steps.push('알림')
       return {message: '글', state: {...state, waiting: []}}
     }),
+    notifyUnembedded: vi.fn(async (): Promise<string | null> => null),
     notifyFailure: vi.fn(async () => undefined),
   }
   const stateService = {
@@ -64,12 +74,23 @@ const setUp = (params: {laws?: object[]; isLocked?: boolean} = {}) => {
     collector as unknown as LawCollectorService,
     collector as unknown as OrdinanceCollectorService,
     collector as unknown as AdministrativeRuleCollectorService,
+    {embedMissing} as unknown as EmbedLawsService,
     recorder as unknown as ChangeRecorderService,
     notifier as unknown as ChangeNotifierService,
     stateService as unknown as ChangeStateService,
     db as unknown as DataSource,
   )
-  return {job, steps, states, collect, recorder, notifier, query, release}
+  return {
+    job,
+    steps,
+    states,
+    collect,
+    recorder,
+    embedMissing,
+    notifier,
+    query,
+    release,
+  }
 }
 
 describe('ChangeJobService', () => {
@@ -77,7 +98,7 @@ describe('ChangeJobService', () => {
     vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined)
   })
 
-  it('모두 저장하고 비교를 기록한 뒤에 알리고, 알리기 전에 상태를 남긴다', async () => {
+  it('모두 저장하고 비교를 기록한 뒤에 알리고, 알린 상태까지 남긴 뒤에 임베딩을 채운다', async () => {
     const {job, steps, states, query, release} = setUp()
     const result = await job.run()
     expect(steps).toEqual([
@@ -89,6 +110,7 @@ describe('ChangeJobService', () => {
       '상태',
       '알림',
       '상태',
+      '임베딩',
     ])
     expect(states[1]?.waiting).toHaveLength(1)
     expect(states[2]?.waiting).toEqual([])
@@ -173,6 +195,36 @@ describe('ChangeJobService', () => {
     await job.run({names: ['건축법']})
     expect(states.at(-1)?.lastCheck).toBeNull()
     expect(states.at(-1)?.lastFinishedAt).toBeNull()
+  })
+
+  it('임베딩을 채우지 못해도 확인을 마치고 알린다', async () => {
+    vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined)
+    const {job, embedMissing, notifier} = setUp()
+    embedMissing.mockRejectedValueOnce(new Error('모델 없음'))
+    const result = await job.run()
+    expect(notifier.notify).toHaveBeenCalledOnce()
+    expect(result?.check).toMatchObject({failures: []})
+    expect(result?.check.finishedAt).not.toBeNull()
+    expect(result?.message).toBe('글')
+    const failure = {target: EMBEDDING_STEP, reason: 'Error'}
+    expect(notifier.notifyFailure).toHaveBeenCalledExactlyOnceWith(failure)
+    embedMissing.mockRejectedValueOnce(new Error('모델 없음'))
+    await job.run({isPrintOnly: true})
+    expect(notifier.notifyFailure).toHaveBeenCalledOnce()
+  })
+
+  it('매일 확인할 때는 모든 법의 임베딩을 채우고, 채우지 못한 것이 있으면 글에 더한다', async () => {
+    const {job, embedMissing, notifier} = setUp()
+    notifier.notifyUnembedded.mockResolvedValueOnce('빠진 법')
+    const result = await job.run()
+    expect(embedMissing).toHaveBeenCalledWith(undefined)
+    expect(result?.message).toBe('글\n\n빠진 법')
+  })
+
+  it('일부 법만 확인하면 그 법의 임베딩만 채운다', async () => {
+    const {job, embedMissing} = setUp()
+    await job.run({names: ['건축법']})
+    expect(embedMissing).toHaveBeenCalledWith(['건축법'])
   })
 
   it('다른 곳에서 확인하고 있으면 아무 일도 하지 않는다', async () => {
