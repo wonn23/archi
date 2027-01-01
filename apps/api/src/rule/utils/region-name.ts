@@ -20,6 +20,9 @@ const SIDO_NAMES: Record<string, string> = {
   '52': '전북특별자치도',
 }
 
+// '대구광역시 달성군 건축 조례'처럼 조례명 앞에 적힌 시도 이름
+const SIDO_PREFIX = /^\S+?(?:특별시|광역시|특별자치시|도)\s+/
+
 /** 주소 없이 규칙 목록에 보일 지자체 이름. 시군 이름은 조례명 앞부분('창녕군계획 조례')에서 읽는다. */
 export const regionName = (
   regionCode: string,
@@ -28,6 +31,7 @@ export const regionName = (
   if (regionCode === '') return NATIONAL_JURISDICTION
   const sido = SIDO_NAMES[regionCode.slice(0, 2)] ?? ''
   if (regionCode.length === 2) return sido
-  const city = /^\S+?[시군]/.exec(ordinanceTitle)?.[0] ?? ordinanceTitle
+  const title = ordinanceTitle.replace(SIDO_PREFIX, '')
+  const city = /^\S+?[시군]/.exec(title)?.[0] ?? title
   return `${sido} ${city}`.trim()
 }

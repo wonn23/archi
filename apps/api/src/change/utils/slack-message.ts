@@ -11,6 +11,7 @@ const MAX_CHANGES = 10
 const MAX_REGIONS = 5
 const MAX_ARTICLES = 10
 const MAX_FAILURES = 10
+const MAX_UNEMBEDDED_LAWS = 10
 
 export interface LegalChangeNotice {
   change: LegalChange
@@ -31,6 +32,8 @@ export interface SlackMessageInput {
   /** 처음 확인한 날에만 있다 */
   baseline?: BaselineSummary | null
   failures: readonly LegalCheckFailure[]
+  /** 시행 중인 글의 일부가 임베딩되지 않아 질문 검색에서 빠지는 법의 이름 */
+  unembeddedLaws?: readonly string[]
   /** web 주소. 없으면 화면 링크를 넣지 않는다 */
   webUrl: string | null
 }
@@ -132,10 +135,19 @@ const toBaselineSection = (baseline: BaselineSummary): string => {
   ].join('\n')
 }
 
+const toUnembeddedSection = (names: readonly string[]): string =>
+  [
+    `*임베딩이 필요한 법 ${names.length}개* ${listed(names, MAX_UNEMBEDDED_LAWS, '개')}`,
+    '바뀐 조문이 법규 질문 검색에서 빠져 있습니다. embed:laws --missing을 실행하세요.',
+  ].join('\n')
+
 const toHeader = (input: SlackMessageInput): string => {
   const {notices, failures, baseline} = input
-  if (notices.length === 0 && baseline) return '[ARCHI] 법령 개정 확인 시작'
-  if (notices.length === 0) {
+  const hasNotices = notices.length > 0
+  const hasFailures = failures.length > 0
+  if (!hasNotices && baseline) return '[ARCHI] 법령 개정 확인 시작'
+  if (!hasNotices && !hasFailures) return '[ARCHI] 법령 임베딩 필요'
+  if (!hasNotices) {
     return `[ARCHI] 법령 개정 확인 실패 ${failures.length}건`
   }
   const ruleSetCount = uniq(
@@ -152,10 +164,12 @@ const toHeader = (input: SlackMessageInput): string => {
   return `[ARCHI] 법령 ${counts}${ruleSetCount > 0 ? `, 재확인할 규칙 묶음 ${ruleSetCount}개` : ''}`
 }
 
-/** 알릴 개정도 실패도 없으면 null. 그런 날에는 보내지 않는다. */
+/** 알릴 개정도 실패도 임베딩할 법도 없으면 null. 그런 날에는 보내지 않는다. */
 export const toSlackMessage = (input: SlackMessageInput): string | null => {
-  const {notices, baseline, failures, webUrl} = input
-  const isEmpty = notices.length === 0 && failures.length === 0 && !baseline
+  const {notices, baseline, failures, unembeddedLaws = [], webUrl} = input
+  const hasUnembedded = unembeddedLaws.length > 0
+  const isEmpty =
+    notices.length === 0 && failures.length === 0 && !baseline && !hasUnembedded
   if (isEmpty) return null
   const ordered = sortBy(notices, [
     ({change}) => (change.rules.length > 0 ? 0 : 1),
@@ -182,6 +196,7 @@ export const toSlackMessage = (input: SlackMessageInput): string | null => {
           ].join('\n'),
         ]
       : []),
+    ...(hasUnembedded ? [toUnembeddedSection(unembeddedLaws)] : []),
     ...(webUrl
       ? [
           link(

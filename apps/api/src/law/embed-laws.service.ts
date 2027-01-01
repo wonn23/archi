@@ -76,21 +76,24 @@ export class EmbedLawsService {
     }
   }
 
-  /** 법령ID를 적은 법령을 적은 순서대로 주고, 그 뒤에 저장한 자치법규를 모두 준다. */
+  /** 법령ID를 적은 법령을 적은 순서대로 주고, 그 뒤에 저장한 행정규칙과 자치법규를 모두 준다. */
   async findScope(lawIds: readonly string[]): Promise<EmbedScope> {
     const today = seoulToday()
-    const [currentLaws, ordinances] = await Promise.all([
+    const [currentLaws, others] = await Promise.all([
       this.lawQueryService.findCurrentLaws(
         {kind: '법령', officialId: In([...lawIds])},
         today,
       ),
-      this.lawQueryService.findCurrentLaws({kind: '자치법규'}, today),
+      this.lawQueryService.findCurrentLaws(
+        {kind: In(['행정규칙', '자치법규'])},
+        today,
+      ),
     ])
     const laws = currentLaws.map(({law}) => law)
     const sorted = [
       ...sortBy(laws, ({officialId}) => lawIds.indexOf(officialId)),
       ...sortBy(
-        ordinances.map(({law}) => law),
+        others.map(({law}) => law),
         ({id}) => Number(id),
       ),
     ]
