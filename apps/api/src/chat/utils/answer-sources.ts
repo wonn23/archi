@@ -29,8 +29,13 @@ export const toSources = (chunks: SourceChunk[]): ChatSource[] => {
   })
 }
 
+// 모델이 [14-⑨-1]처럼 항·호를 붙여 적으면 앞의 번호만 읽는다. [2026-12-31] 같은 날짜는 번호로 보지 않게 세 자리까지만 본다
+const CITED_NUMBER = String.raw`(?:\d{1,3}(?:\s*[-‑–]\s*[^\s,[\]【】‑–-]+)+|\d+)`
 // 모델이 [6 제2항]처럼 항 번호를 함께 적거나 【6】처럼 적기도 한다
-const CITATION = /[[【](\d+(?:\s*,\s*\d+)*)(\s+제[^[\]【】]*)?[\]】]/g
+const CITATION = new RegExp(
+  String.raw`[[【](${CITED_NUMBER}(?:\s*,\s*${CITED_NUMBER})*)(\s+제[^[\]【】]*)?[\]】]`,
+  'g',
+)
 const REFERENCE = /제\s*\d+\s*조(?:\s*의\s*\d+)?|별표\s*\d+(?:\s*의\s*\d+)?/g
 
 const withoutSpaces = (text: string): string => text.replace(/\s+/g, '')
@@ -48,7 +53,7 @@ export const readAnswer = (text: string, sources: ChatSource[]) => {
   const answer = text.replace(CITATION, (_, list: string, place = '') => {
     const marks = list
       .split(',')
-      .map(Number)
+      .map((mark) => Number.parseInt(mark, 10))
       .filter((number) => known.has(number))
       .map((number) => {
         cited.add(number)
