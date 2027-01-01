@@ -60,11 +60,17 @@ const run = async ({item, mode, filter}) => {
   const {id, group, question, answers, similar} = item
   const isUnanswerable = answers.length === 0
   const found = await search(question, filter)
+  const isAdditional = group === '추가질문'
+  // 복합 질문은 첫 적중 순위와 함께 각 근거의 검색 누락도 확인한다.
+  const evidenceRanks = isAdditional
+    ? answers.map((place) => ({...place, rank: rankOf(found, [place])}))
+    : undefined
   return {
     id,
     group,
     question,
     mode,
+    evidenceRanks,
     rank: isUnanswerable ? null : rankOf(found, answers),
     // 다른 지역 조례나 위아래 법의 같은 내용까지 맞는 것으로 볼 때의 순위
     looseRank: isUnanswerable ? null : rankOf(found, [...answers, ...similar]),
@@ -80,9 +86,9 @@ for (let start = 0; start < jobs.length; start += CONCURRENCY) {
   results.push(...(await Promise.all(batch.map(run))))
 }
 
-// 묶음별표는 첫 결과를 본 뒤에 더해, 순위표의 전체에는 넣지 않고 따로 보여 준다
+// 기존 순위와 비교할 수 있도록 후속 평가 묶음은 따로 집계한다.
 const answerable = results.filter(
-  ({group}) => group !== '답없음' && group !== '묶음별표',
+  ({group}) => !['답없음', '묶음별표', '추가질문'].includes(group),
 )
 const plain = answerable.filter(({mode}) => mode === '거르지 않음')
 const groups = [...new Set(plain.map(({group}) => group))]
@@ -135,6 +141,15 @@ for (const [mode, group] of COMPARISONS) {
     '거르기 전': summarize(before.map(({rank}) => rank)),
     '거른 뒤': summarize(filtered.map(({rank}) => rank)),
   })
+}
+console.log('추가질문 · 검색 방식별 근거 순위')
+for (const {id, question, mode, evidenceRanks} of results) {
+  if (!evidenceRanks) continue
+  console.log(`${id} [${mode}] ${question}`)
+  for (const {lawName, path, contains, rank} of evidenceRanks) {
+    const position = rank === null ? `${LIMIT}위 밖` : `${rank}위`
+    console.log(`  ${lawName} ${path} (${contains}) → ${position}`)
+  }
 }
 console.log('여러 별표가 한 파일로 묶인 조례')
 for (const {group, mode, question, rank} of results) {
