@@ -27,8 +27,20 @@ const MAX_MISSING_RATIO = 0.05
 const MIN_LETTERS = 5
 const MIN_LETTERS_WITH_IMAGE = 100
 
+// 행정규칙은 별표 말고도 여러 이름으로 붙인다. 모두 별표처럼 파일을 읽는다
+const ANNEX_PATH = /^(?:별표|별첨|별도|부표|부록|붙임)(?:\s|$)/
+
 export const isAnnex = ({path}: Pick<LawProvision, 'path'>): boolean =>
-  path.startsWith('별표')
+  ANNEX_PATH.test(path)
+
+/** 파일에서 글을 읽어야 하는 자리. 별표와, 글 없이 전문을 파일로만 올린 행정규칙의 본문이다 */
+export const isReadFromFile = (
+  provision: Pick<LawProvision, 'path' | 'body' | 'files'>,
+): boolean => {
+  const {body, files} = provision
+  const isFileOnly = body === '' && files.length > 0
+  return isAnnex(provision) || isFileOnly
+}
 
 /**
  * 별표를 읽는 방법들. 방법 하나는 함께 읽어 이을 파일들이고, 앞의 방법이 안 되면 다음 방법을 쓴다.

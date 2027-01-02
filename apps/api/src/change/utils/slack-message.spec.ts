@@ -78,6 +78,17 @@ describe('toSlackMessage', () => {
     )
   })
 
+  it('개정이 없어도 임베딩이 빠진 법이 있으면 알린다', () => {
+    const input = {notices: [], failures: [], webUrl: null}
+    const unembeddedLaws = Array.from({length: 12}, (_, index) => `법 ${index}`)
+    const message = toSlackMessage({...input, unembeddedLaws})
+    expect(message).toContain('[ARCHI] 법령 임베딩 실패')
+    expect(message).toContain('*임베딩을 채우지 못한 법 12개* 법 0, 법 1')
+    expect(message).toContain('외 2개')
+    expect(message).toContain('다음 확인 때 다시 채웁니다')
+    expect(toSlackMessage({...input, unembeddedLaws: []})).toBeNull()
+  })
+
   it('같은 조문에 걸린 여러 지역은 모아 적고 연계 조문임을 밝힌다', () => {
     const rules = Array.from({length: 7}, (_, index) =>
       rule({

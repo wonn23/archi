@@ -142,9 +142,9 @@ add(
   {path: [BROADCASTING_STATION, '방송통신시설'], from: 1000},
 )
 
+add(['서점'], {path: [FIRST], below: 1000}, {path: [SECOND], from: 1000})
 add(
   [
-    '서점',
     '총포판매소',
     '사진관',
     '표구점',

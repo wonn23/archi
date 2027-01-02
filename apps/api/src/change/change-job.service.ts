@@ -4,12 +4,14 @@ import {toErrorReason, toFailureReason} from '@/common/utils/error-reason'
 import {seoulToday} from '@/common/utils/seoul-today'
 import {AdministrativeRuleCollectorService} from '@/law/administrative-rule-collector.service'
 import {Law} from '@/law/entities/law.entity'
+import {EmbedLawsService} from '@/law/embed-laws.service'
 import {LawCollectorService} from '@/law/law-collector.service'
 import type {CollectResult} from '@/law/law-store.service'
 import {OrdinanceCollectorService} from '@/law/ordinance-collector.service'
 import type {LegalCheck, LegalCheckFailure} from '@archi/types'
 import {Injectable, Logger} from '@nestjs/common'
 import {InjectDataSource} from '@nestjs/typeorm'
+import {compact} from 'lodash'
 import {type DataSource, In} from 'typeorm'
 import {ChangeNotifierService} from './change-notifier.service'
 import {ChangeRecorderService} from './change-recorder.service'
@@ -17,6 +19,9 @@ import {type ChangeState, ChangeStateService} from './change-state.service'
 
 /** 확인 작업 전체가 멈췄을 때 실패 목록에 적는 대상 이름 */
 export const WHOLE_CHECK = '법령 개정 확인 전체'
+
+/** 빠진 임베딩을 채우는 단계가 통째로 실패했을 때 적는 대상 이름 */
+export const EMBEDDING_STEP = '빠진 임베딩 채우기'
 
 // 법제처가 막았거나 멈췄을 때 나머지 천여 건을 계속 부르지 않는다
 const MAX_CONSECUTIVE_FAILURES = 10
@@ -48,6 +53,7 @@ export class ChangeJobService {
     private readonly lawCollector: LawCollectorService,
     private readonly ordinanceCollector: OrdinanceCollectorService,
     private readonly ruleCollector: AdministrativeRuleCollectorService,
+    private readonly embedLaws: EmbedLawsService,
     private readonly recorder: ChangeRecorderService,
     private readonly notifier: ChangeNotifierService,
     private readonly stateService: ChangeStateService,
@@ -144,8 +150,34 @@ export class ChangeJobService {
       isPrintOnly,
     )
     await this.stateService.write(notified)
+    // 4. 시행일이 돼 새로 쓰이는 조문은 임베딩이 없어 질문 검색에서 빠지므로 채운다.
+    // 별표 파일을 읽다가 서버가 멈춰도 개정은 알렸도록 맨 뒤에 둔다
+    const embeddingMessage = await this.fillEmbeddings(isPrintOnly, names)
     const {slackFailure} = notified
-    return {check, recordedCount: recordedCount ?? 0, message, slackFailure}
+    return {
+      check,
+      recordedCount: recordedCount ?? 0,
+      message: compact([message, embeddingMessage]).join('\n\n') || null,
+      slackFailure,
+    }
+  }
+
+  // 개정 확인은 이미 끝났으므로 임베딩이 실패해도 던지지 않고 알린다. 채우지 못한 것이 있으면 보낸 글을 돌려준다
+  private async fillEmbeddings(
+    isPrintOnly: boolean,
+    names?: readonly string[],
+  ): Promise<string | null> {
+    return this.embedLaws
+      .embedMissing(names)
+      .then(() => this.notifier.notifyUnembedded(isPrintOnly))
+      .catch(async (error: unknown) => {
+        const reason = toErrorReason(error)
+        this.logger.error(`빠진 임베딩을 채우지 못했습니다: ${reason}`)
+        if (!isPrintOnly) {
+          await this.notifier.notifyFailure({target: EMBEDDING_STEP, reason})
+        }
+        return null
+      })
   }
 
   // 법제처는 가끔 응답하지 않거나 404를 준다. 끝까지 돈 뒤 실패한 것만 한 번 더 받고, 그래도 안 되는 것을 실패로 남긴다

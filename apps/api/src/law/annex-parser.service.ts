@@ -9,6 +9,7 @@ import {readArchive} from '@/law/utils/read-archive'
 import {
   findMissingContent,
   isAnnex,
+  isReadFromFile,
   type ParsedAnnex,
   toReadingPlans,
 } from '@/law/utils/parsed-annex'
@@ -137,7 +138,7 @@ export class AnnexParserService {
   async parseAnnexes(target: EmbedTarget): Promise<ParsedAnnex[]> {
     const {law, provisions} = target
     const parsed: ParsedAnnex[] = []
-    for (const annex of provisions.filter(isAnnex)) {
+    for (const annex of provisions.filter(isReadFromFile)) {
       parsed.push(await this.parseAnnex(law.kind, annex))
     }
     return parsed

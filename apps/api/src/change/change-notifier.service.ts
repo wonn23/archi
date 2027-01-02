@@ -1,5 +1,6 @@
 import {toErrorReason} from '@/common/utils/error-reason'
 import {LawVersion} from '@/law/entities/law-version.entity'
+import {LawChunkService} from '@/law/law-chunk.service'
 import type {LegalCheckFailure} from '@archi/types'
 import {Injectable, Logger} from '@nestjs/common'
 import {ConfigService} from '@nestjs/config'
@@ -26,6 +27,7 @@ export class ChangeNotifierService {
     private readonly slack: SlackService,
     private readonly diffService: ChangeDiffService,
     private readonly queryService: ChangeQueryService,
+    private readonly lawChunkService: LawChunkService,
     @InjectRepository(LawVersion)
     private readonly lawVersionRepository: Repository<LawVersion>,
   ) {}
@@ -124,6 +126,20 @@ export class ChangeNotifierService {
     if (isPrintOnly) return {message, state}
     const slackFailure = await this.send(message)
     return {message, state: slackFailure ? {...state, slackFailure} : sent}
+  }
+
+  /** 임베딩을 채운 뒤에도 빠진 법이 있으면 알리고 보낸 글을 돌려준다. 없으면 null */
+  async notifyUnembedded(isPrintOnly = false): Promise<string | null> {
+    const laws = await this.lawChunkService.findUnembeddedLaws()
+    const message = toSlackMessage({
+      notices: [],
+      failures: [],
+      unembeddedLaws: laws.map(({name}) => name),
+      webUrl: null,
+    })
+    const isSending = message !== null && !isPrintOnly
+    if (isSending) await this.send(message)
+    return message
   }
 
   /** 확인 작업 전체가 멈췄을 때. 알리지 않으면 개정이 없는 날과 구분할 수 없다. */

@@ -81,6 +81,25 @@ describe('readAnswer', () => {
     expect(cited).toHaveLength(1)
   })
 
+  it.each([
+    ['[2-⑨-1]', '[2]'],
+    ['[2-④]', '[2]'],
+    ['[2-제9항-제1호]', '[2]'],
+    ['[2–⑨]', '[2]'],
+    ['[1-②, 2-⑨-1]', '[1][2]'],
+    ['[9-①]', ''],
+  ])('번호에 항·호를 붙여 적은 %s은 앞의 번호만 읽는다', (mark, expected) => {
+    const {answer, sources: cited} = readAnswer(`설치한다 ${mark}.`, sources)
+    expect(answer).toBe(`설치한다 ${expected}.`)
+    expect(cited.map(({number}) => `[${number}]`).join('')).toBe(expected)
+  })
+
+  it('대괄호로 적은 날짜는 근거 번호로 보지 않고 그대로 둔다', () => {
+    const {answer, sources: cited} = readAnswer('[2026-12-31] 시행', sources)
+    expect(answer).toBe('[2026-12-31] 시행')
+    expect(cited).toHaveLength(0)
+  })
+
   it('자료에 없는 조·별표 번호를 알린다. 띄어쓰기는 가리지 않는다', () => {
     const {unverifiedReferences} = readAnswer(
       '제 85조와 별표 1의2, 제99조의2에 따릅니다 [1]',

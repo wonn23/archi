@@ -23,6 +23,11 @@ export interface EmbedFailure {
   reason: string
 }
 
+export interface EmbedOptions {
+  /** 조각이 없는 글만 파일을 읽고 임베딩한다. 이미 저장한 조각은 고치거나 지우지 않는다 */
+  isMissingOnly?: boolean
+}
+
 export interface EmbedAllResult {
   failures: EmbedFailure[]
   /** 연달아 실패해 남은 법을 두고 멈췄는지 */
@@ -76,21 +81,24 @@ export class EmbedLawsService {
     }
   }
 
-  /** 법령ID를 적은 법령을 적은 순서대로 주고, 그 뒤에 저장한 자치법규를 모두 준다. */
+  /** 법령ID를 적은 법령을 적은 순서대로 주고, 그 뒤에 저장한 행정규칙과 자치법규를 모두 준다. */
   async findScope(lawIds: readonly string[]): Promise<EmbedScope> {
     const today = seoulToday()
-    const [currentLaws, ordinances] = await Promise.all([
+    const [currentLaws, others] = await Promise.all([
       this.lawQueryService.findCurrentLaws(
         {kind: '법령', officialId: In([...lawIds])},
         today,
       ),
-      this.lawQueryService.findCurrentLaws({kind: '자치법규'}, today),
+      this.lawQueryService.findCurrentLaws(
+        {kind: In(['행정규칙', '자치법규'])},
+        today,
+      ),
     ])
     const laws = currentLaws.map(({law}) => law)
     const sorted = [
       ...sortBy(laws, ({officialId}) => lawIds.indexOf(officialId)),
       ...sortBy(
-        ordinances.map(({law}) => law),
+        others.map(({law}) => law),
         ({id}) => Number(id),
       ),
     ]
@@ -136,17 +144,32 @@ export class EmbedLawsService {
   }
 
   /**
+   * 개정이 시행돼 일부 조문의 임베딩이 빠진 법을 채운다. 법령 개정 확인이 매일 부른다.
+   * 메모리가 적은 운영 서버에서 돌므로 빠진 글의 별표 파일만 읽는다.
+   */
+  async embedMissing(names?: readonly string[]): Promise<EmbedAllResult> {
+    const unembedded = await this.lawChunkService.findUnembeddedLaws()
+    const laws = names
+      ? unembedded.filter(({name}) => names.includes(name))
+      : unembedded
+    return this.embedAll(laws, {isMissingOnly: true})
+  }
+
+  /**
    * 법을 차례로 저장한다. 하나가 실패해도 이유를 남기고 다음 법으로 넘어간다.
    * 이미 저장한 조각은 건너뛰므로 멈춰도 다시 실행하면 이어서 한다.
    */
-  async embedAll(laws: Pick<Law, 'id' | 'name'>[]): Promise<EmbedAllResult> {
+  async embedAll(
+    laws: Pick<Law, 'id' | 'name'>[],
+    options: EmbedOptions = {},
+  ): Promise<EmbedAllResult> {
     const failures: EmbedFailure[] = []
     let consecutiveFailureCount = 0
     for (const [index, {id, name}] of laws.entries()) {
       const startedAt = Date.now()
       const label = `[${index + 1}/${laws.length}] ${name}`
       try {
-        const result = await this.embedOne(id, name)
+        const result = await this.embedOne(id, name, options)
         const {totalCount, embeddedCount, removedCount, rewordedCount} = result
         const seconds = ((Date.now() - startedAt) / 1000).toFixed(1)
         this.logger.log(
@@ -165,16 +188,35 @@ export class EmbedLawsService {
     return {failures, isStopped: false}
   }
 
-  private async embedOne(id: string, name: string): Promise<ChunkSaveResult> {
-    const target = await this.findEmbedTargets({
+  private async embedOne(
+    id: string,
+    name: string,
+    options: EmbedOptions,
+  ): Promise<ChunkSaveResult> {
+    const {isMissingOnly = false} = options
+    const found = await this.findEmbedTargets({
       lawEntityPkId: id,
     })
-    NotFound.assert(target, `시행 중인 법을 찾지 못했습니다: ${name}`)
+    NotFound.assert(found, `시행 중인 법을 찾지 못했습니다: ${name}`)
+    const target = isMissingOnly ? await this.withoutEmbedded(found) : found
     const annexes = await this.annexParserService.parseAnnexes(target)
     for (const {path, issues} of annexes) {
       const hasIssues = issues.length > 0
       if (hasIssues) this.logger.warn(`${name} ${path}: ${issues.join(', ')}`)
     }
     return this.lawChunkService.save(chunkProvisions(target, annexes))
+  }
+
+  private async withoutEmbedded(target: EmbedTarget): Promise<EmbedTarget> {
+    const {provisions} = target
+    const embedded = new Set(
+      await this.lawChunkService.findEmbeddedTextIds(
+        provisions.map(({textId}) => textId),
+      ),
+    )
+    return {
+      ...target,
+      provisions: provisions.filter(({textId}) => !embedded.has(textId)),
+    }
   }
 }

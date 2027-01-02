@@ -28,7 +28,7 @@ const item = (serialNo: string, date: string, overrides: object = {}) => ({
 })
 
 /** lists: `${이름}|${범위}`마다 법제처 목록 */
-const setUp = (lists: Record<string, object[]>, hasAllContents = false) => {
+const setUp = (lists: Record<string, object[]>, isUpToDate = false) => {
   const searchAll = vi.fn(
     async ({keyword}: {keyword: string}, scope: string) =>
       lists[`${keyword}|${scope}`] ?? [],
@@ -43,7 +43,7 @@ const setUp = (lists: Record<string, object[]>, hasAllContents = false) => {
   }))
   const store = {
     track: (_law: object, collect: () => Promise<object>) => collect(),
-    hasAllContents: async () => hasAllContents,
+    isUpToDate: async () => isUpToDate,
     save,
   }
   const service = new OrdinanceCollectorService(
@@ -55,13 +55,23 @@ const setUp = (lists: Record<string, object[]>, hasAllContents = false) => {
 }
 
 describe('OrdinanceCollectorService.update', () => {
-  it('최신공포본을 이미 저장했으면 목록 한 번으로 끝낸다', async () => {
+  it('최신공포본까지 확인을 마쳤으면 목록 한 번으로 끝낸다', async () => {
     const lists = {'가시 건축 조례|최신공포본': [item('1', '20260101')]}
     const {service, searchAll, save} = setUp(lists, true)
     const result = await service.update(LAW)
     expect(result.savedDates).toEqual([])
     expect(searchAll).toHaveBeenCalledOnce()
     expect(save).not.toHaveBeenCalled()
+  })
+
+  it('지난 확인이 실패했으면 최신공포본이 그대로여도 전체 연혁을 다시 본다', async () => {
+    const saved = [item('1', '20260101')]
+    const {service, save} = setUp({
+      '가시 건축 조례|최신공포본': saved,
+      '가시 건축 조례|전체버전': saved,
+    })
+    save.mockRejectedValueOnce(new Error('목록에서 빠졌습니다'))
+    await expect(service.update(LAW)).rejects.toThrow('목록에서 빠졌습니다')
   })
 
   it('새 버전이 나오면 번호가 같은 것만 저장하고 지역코드는 그대로 둔다', async () => {

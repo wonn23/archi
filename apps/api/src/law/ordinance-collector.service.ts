@@ -76,16 +76,15 @@ export class OrdinanceCollectorService {
   }
 
   /**
-   * 이미 저장한 자치법규의 새 버전을 저장한다. 최신공포본이 그대로면 목록 한 번으로 끝낸다.
+   * 이미 저장한 자치법규의 새 버전을 저장한다. 최신공포본이 그대로고 지난 확인이 성공했으면 목록 한 번으로 끝낸다.
    * 자치법규는 번호로 목록을 찾을 수 없어, 최신공포본에 없으면 폐지됐는지와 이름이 바뀌었는지를 차례로 본다.
    */
   async update(law: Law): Promise<CollectResult> {
     const {id, officialId, name} = law
     return this.store.track({kind: '자치법규', officialId}, async () => {
       const latest = await this.findVersions(name, officialId, '최신공포본')
-      const isUnchanged =
-        latest.length > 0 && (await this.store.hasAllContents(id, latest))
-      if (isUnchanged) {
+      const isUpToDate = await this.store.isUpToDate(id, latest)
+      if (isUpToDate) {
         return {lawId: id, versionCount: latest.length, savedDates: []}
       }
       const history = await this.findVersions(name, officialId, '전체버전')
